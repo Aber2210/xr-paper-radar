@@ -201,4 +201,17 @@
 
 ### 7.4 发布记录
 
-见文末「发布」节与 `STATUS.md` §5 自检清单。
+见下节「八、发布」与 `STATUS.md` §5 自检清单。
+
+## 八、发布（第 9 步）
+
+| 项 | 结果 |
+|---|---|
+| 发布前自检 `check_release.py` | **N/A（状态日）**：G1 **1332/954/85** PASS ｜ G2 `gates_1129.json` 状态日分支验窗口字段 PASS ｜ G3 无新稿、泄漏 0 PASS ｜ R 残差「不适用」（**未补造** `residual_1129.json`）；C-16 后记账默认开启，已写入 `data/verdicts.jsonl`（共 11 批） |
+| 对账守卫 `check_audit_guard.py` | PASS（32 份脚本：守卫 14 / 基线豁免 18 / 违规 0） |
+| 前端重建 | `verified: {papers: 1332, notes: 954, batches: 85}`，与磁盘三计数逐项一致；11-29 卡 `count=0` + `refPapers=63` |
+| 语法检查 | 抽出 2 个内联 `<script>` 块（4,830,753 / 33,328 字符）→ `node --check` **通过** |
+| CDP 冒烟 | **PASS**：5 标签渲染 4/2/2/3/1、排序 8 项单调性、隐藏开关（localStorage 落盘/复原）、信息弹层；`nCards=85`、lastThree 首卡 `2026-11-29`、`PAGE_ERRORS: none` |
+| **渠道② GitHub Pages** | ✅ 本地 commit **`1ba933f`** → 增量推送（**23** 变更 / 2,598 未变 / 删除 0）→ 远端 main **`d841a539`** → deploy run **`46177146999` success**；线上 **7,617,735 bytes**，LF 归一化 md5 **`7f4638edc934d92b90aa63762857ca32`** 与本地**逐字节相等**；线上 DATA **1332/954/85**、11-29 卡 `count=0 / refPapers=63`、11-27 卡 `count=55` |
+| **渠道① `workbuddy_sites_deploy`** | ⚠️ **不可用**（本会话 ToolSearch 无该工具；`xr-paper-hub.app.workbuddy.host` 根与子路径均 **403 / 3,174 bytes**）→ **累计第 40 批挂账（2026-10-21 ~ 11-29）**，**未声称已发布** |
+

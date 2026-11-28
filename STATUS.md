@@ -106,7 +106,26 @@
 
 ## 5. 每轮自检清单（收尾前逐条打勾）
 
-**2026-11-28（状态日 · 11-27 周五公告组未释放 · 0 新稿）**
+**2026-11-29（状态日 · 11-27 周五公告组连续第 2 日未释放 · 0 新稿）**
+
+- [x] `python scripts/check_release.py` → **N/A（状态日）**（G1 **1332/954/85** ｜ G2 `gates_1129.json` 状态日分支验窗口字段 → PASS ｜ G3 本批无新稿、泄漏 0 → PASS ｜ R 残差「不适用」，**未补造 residual 文件**）；C-16 后记账默认开启，已自动写入 `data/verdicts.jsonl`（共 **11** 批）
+- [x] `python scripts/check_audit_guard.py` 无违规（**32 份**脚本：守卫 14 / 基线豁免 18 / 违规 0；本日新增 `audit_listing_1129.py` 自带 `ok_cats<7 → exit 2` 且在任何 `json.dump(...missed...)` 之前）
+- [x] 对账 `audit_listing_1129.py` **7/7 分类 exit 0**：最新公告日**均为 2026-11-26**（CV 288/GR 10/HC 20/MM 7/RO 109/AI 248/IV 13 = **695 槽位**，逐分类 declared=got）；`NEW_DAYS = [2026-11-27, 2026-11-28, 2026-11-29]` 三日 `declared=None / got=0` → **11-27 周五组连续第 2 日未释放**（工作日公告跳空，同 10-29 / 11-12；周末为 `skipDays`）
+- [x] 交叉复核（`scripts/probe_1129.py`）：`recent?cb=1129a`（cs.CV / cs.AI / cs.RO）、`pastweek`（7/7 分类）、跨学科 `math.AP` / `cs.CL` / `physics.optics` `pastweek` → **均为 `Thu, 26 Nov 2026`**，排除分类级与本机故障
+- [x] 上一组复采：11-26 组逐分类 **declared=got（695 槽位）**，未入馆 **513 篇**，与 11-28 运行 `missed_prev_1128.json` **513/513 逐篇 id 一致（双向差集 0）**；唯一论文 **569 篇**（569 − 56 已入馆 = 513）
+- [x] 漏网复核：`scripts/filter_missed_1129.py`（摘要取自 11-27（上一批，849 条）+ 11-28（398 条）；**今日 RSS 为空文件不可用**）→ 摘要覆盖 **513/513 = 1.0000**，摘要/标题级命中 **47 篇全部**落在 11-27 处置集合 → **0 漏网**（`data/missed_xr_1129.json` 为空）
+- [x] RSS 判读：`OK_CATS=7/7`、**`WROTE=0`**，七分类**全部 0 条目**——本次**无陈旧 feed 陷阱**（与 11-28 的 cs.AI 398 条重戳不同），仍按 listing 日期头复核后判状态日
+- [x] `data/gates_1129.json` 四字段齐全且布尔自洽（`today_max=null`、`margin=null`、`heavy_day_raw/heavy_day/blockbuster/s_awarded` 全 false、`verdict=no_candidate_status_day`）+ `window_excludes_today=true`、`window_excludes_this_run_batches=true`、`this_run_batches_excluded=[]` + `window_lo/hi = 2026-10-30 / 2026-11-29`、`in_window=639`、`top10_mean=4.465`
+- [x] 门③ 现算 **4.465**（与 11-28 同值但窗口已滑动：下界 10-29→10-30 剔除 20 条（10-29 批）均未进 Top10，**Top10 集合与均分不变**，非「未现算」）；已在报告 §5.1 与 MOC 注明「同值属巧合，下一批勿沿用」
+- [x] 残差复核 **不适用**（状态日无 `nonxr_1129`），未生成 `data/residual_1129.json`；历史 rate 留档 1.52%（11-26）/ 5.71%（11-27），距 12% 阈值远
+- [x] 前端重建 `verified: {papers:1332, notes:954, batches:85}`；11-29 卡 `count=0` + `refPapers=63`（前沿参考）、11-27 卡 `表内=55`、backfill-1127 卡 `表内=8`；`BATCH_LABELS` 补 1 条中文标签
+- [x] 前端冒烟 **PASS**：`papersEqDisk / notesEqDisk / batchesEqDisk` 全 true；5 标签渲染 4/2/2/3/1；排序 8 项单调性 + 隐藏开关 + 弹层三组交互；`nCards=85`；lastThree 首卡 2026-11-29；`PAGE_ERRORS: none`（内联脚本另做 `node --check` 双块通过）
+- [x] 总索引刷新：状态注记追加 11-29、批次表加 1 行（`2026-11-29 | — | 0 新稿`，状态日**不配明细段**，与 11-22 / 11-23 / 11-28 同例）、速查入口「最新运行状态」换 11-29 报告、「最后更新」行改 11-29
+- [x] 交付前抽查 `title == id` / `len(title)<12`：本日无新增 registry 行，历史抽查仍 0 命中
+- [x] 渠道② 已实推并核验：本地 commit **`1ba933f`** → 增量推送（**23** 变更 / 2,598 未变 / 删除 0）→ 远端 main **`d841a539`** → deploy run **`46177146999` success**；线上 **7,617,735 bytes**、LF 归一化 md5 **`7f4638edc934d92b90aa63762857ca32`** 与本地**逐字节相等**；线上 DATA 1332/954/85、11-29 卡 count=0 / refPapers=63、11-27 卡 count=55
+- [x] 渠道① 不可用：本会话 ToolSearch **无** `workbuddy_sites_deploy`，`xr-paper-hub.app.workbuddy.host` 根与子路径均 **403 / 3,174 bytes** → 报告与 run_log 写「渠道①不可用（累计第 **40** 批挂账）」，**未声称已发布**
+
+**2026-11-28（上一批，留档：状态日 · 11-27 周五公告组未释放 · 0 新稿）**
 
 - [x] `python scripts/check_release.py` → **N/A（状态日）**（G1 **1332/954/84** ｜ G2 `gates_1128.json` 状态日分支验窗口字段 → PASS ｜ G3 本批无新稿、泄漏 0 → PASS ｜ R 残差「不适用」，**未补造 residual 文件**）；按 C-14 口径记 N/A，不 `--record`
 - [x] `python scripts/check_audit_guard.py` 无违规（**31 份**脚本：守卫 13 / 基线豁免 18 / 违规 0；本日新增 `audit_listing_1128.py` 自带 `ok_cats<7 → exit 2` 且在任何 `json.dump(...missed...)` 之前）
