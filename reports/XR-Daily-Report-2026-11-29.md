@@ -212,6 +212,6 @@
 | 前端重建 | `verified: {papers: 1332, notes: 954, batches: 85}`，与磁盘三计数逐项一致；11-29 卡 `count=0` + `refPapers=63` |
 | 语法检查 | 抽出 2 个内联 `<script>` 块（4,830,753 / 33,328 字符）→ `node --check` **通过** |
 | CDP 冒烟 | **PASS**：5 标签渲染 4/2/2/3/1、排序 8 项单调性、隐藏开关（localStorage 落盘/复原）、信息弹层；`nCards=85`、lastThree 首卡 `2026-11-29`、`PAGE_ERRORS: none` |
-| **渠道② GitHub Pages** | ✅ 本地 commit **`1ba933f`** → 增量推送（**23** 变更 / 2,598 未变 / 删除 0）→ 远端 main **`d841a539`** → deploy run **`46177146999` success**；线上 **7,617,735 bytes**，LF 归一化 md5 **`7f4638edc934d92b90aa63762857ca32`** 与本地**逐字节相等**；线上 DATA **1332/954/85**、11-29 卡 `count=0 / refPapers=63`、11-27 卡 `count=55` |
+| **渠道② GitHub Pages** | ✅ 三次增量推送，最终态一致：批次 commit **`1ba933f`**（23 变更）→ 文档回填 **`6527cbc`**（4 变更）→ MOC 注记补全 + 重建前端 **`af1947c`**（2 变更）→ 远端 main **`10856ec4`**，deploy run **`46177586225` success**（此前 `46177146999` / `46177349770` 亦 success）；线上 **7,618,188 bytes**，LF 归一化 md5 **`b0138b2d38ec1e5cd36aa3a2c4d6b589`** 与本地**逐字节相等**；线上 DATA **1332/954/85**、11-29 卡 `count=0 / refPapers=63`、11-27 卡 `count=55` |
 | **渠道① `workbuddy_sites_deploy`** | ⚠️ **不可用**（本会话 ToolSearch 无该工具；`xr-paper-hub.app.workbuddy.host` 根与子路径均 **403 / 3,174 bytes**）→ **累计第 40 批挂账（2026-10-21 ~ 11-29）**，**未声称已发布** |
 
