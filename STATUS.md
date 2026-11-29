@@ -123,7 +123,7 @@
 - [x] 前端冒烟 **PASS**：`papersEqDisk / notesEqDisk / batchesEqDisk` 全 true；5 标签渲染 4/2/2/3/1；排序 8 项单调性 + 隐藏开关 + 弹层三组交互；`nCards=86`；lastThree 首卡 2026-11-30；`PAGE_ERRORS: none`（内联脚本另做 `node --check` 双块通过）
 - [x] 总索引刷新：状态注记追加 11-30、批次表加 1 行（`2026-11-30 | — | 0 新稿`，状态日**不配明细段**，与 11-22 / 11-23 / 11-28 / 11-29 同例）、速查入口「最新运行状态」换 11-30 报告、「最后更新」行改 11-30
 - [x] 交付前抽查 `title == id` / `len(title)<12`：本日无新增 registry 行，历史抽查仍 0 命中
-- [ ] 渠道② 推送与线上核验（见下方发布结论）
+- [x] 渠道② 已实推并核验：批次 commit **`6470cb8`**（23 变更）→ 增量推送 24 blob → 远端 main **`e40f77e5`**；deploy run **`46296502474`** 首发 `Found 0 artifact(s)` 失败（O-13 平台侧）→ `gh run rerun` 一次即 **success**；线上 **7,642,049 bytes**、LF 归一化 md5 **`73e13108fa8cd87d49da6f0105eccf96`** 与本地**逐字节相等**；线上 DATA 1332/954/86、11-30 卡 count=0 / refPapers=63
 - [x] 渠道① 不可用：本会话 ToolSearch **无** `workbuddy_sites_deploy`，`xr-paper-hub.app.workbuddy.host` 根与子路径均 **403 / 3,174 bytes** → 报告与 run_log 写「渠道①不可用（累计第 **41** 批挂账）」，**未声称已发布**
 
 **2026-11-29（上一批，留档：状态日 · 11-27 周五公告组连续第 2 日未释放 · 0 新稿）**
