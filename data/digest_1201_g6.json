@@ -1,0 +1,323 @@
+[
+ {
+  "id": "2611.35287",
+  "title": "Geometrically Accurate Feed-Forward Gaussian Splatting for Unbounded Scenes",
+  "title_zh": "面向无界场景的几何精确前馈 Gaussian Splatting",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "现有前馈 Gaussian splatting 主要用 photometric loss 训练，稀疏视角下画面好看但几何不可靠：优化式方法靠 densification 把 Gaussian 堆到高频区域，而前馈模型按像素均匀分配 primitive，导致 rendered normal map 在细节处欠重建，normal consistency loss 因此失效。反过来，几何导向的方法又多被限制在室内或图像对设定，无界室外场景的单次前向网格提取仍属空白。",
+  "method": "以 ReSplat 为 encoder（每像素 16 倍减采样，M=N×HW/16 个 primitive），把 depth 预测支路（ResNet + self/cross-attention + plane-sweeping cost volume + Depth Anything V2 单目先验）与 kNN/global attention 的 3D 特征细化结合，再由 MLP 回归 Gaussian 属性。核心几何监督是 edge-aware normal consistency loss：L_n = S ⊙ (1 − n^T N)，其中 N 为 depth 有限差分得到的法向，权重 S = e^{−|∂_x I|} + e^{−|∂_y I|}，把监督集中到低梯度平滑区，正好补偿前馈均匀分配造成的 normal 欠重建。作者进一步把 Mip-Splatting 的 2D Mip filter 依 pinhole 模型反投影为 3D smoothing filter N(0, s·d_k/f_i·I)（s=0.1），用每个 Gaussian 所属源视角的预测深度与焦距代替全相机最大频率，既满足 Nyquist–Shannon 约束又免去 render-time 2D filter——这对不做 2D 投影的 GOF 1D 重参数化尤其关键。训练策略是从 gsplat 纯光度预训练的 encoder 出发，启用滤波后换用 GOF/GGGS 几何 decoder，以 photometric（ℓ1 + 0.5 perceptual）与 0.02 权重的 L_n 联合微调。作者指出 gsplat 与 vanilla 3DGS 的反传链式法则不同（后者经中间变量、用截断梯度回避除零），第一步微调即发散，唯有开启 3D filter 才能让两套 decoder 的反传处于同一数值域，4k 步后与 gsplat 基线相差 1.6 dB 以内。测试时 decoder 换成 Marching Tetrahedra 即可在无界场景提网格。",
+  "key_numbers": [
+   "Tanks and Temples 网格 F1：Barn 0.110（RS+gsplat 0.081，SurfSplat 0.058）",
+   "深度 AbsRel 0.080（RS+gsplat 0.087，DA3 0.119），MAE 34.53（RS+gsplat 49.65）",
+   "重建 0.32 s、网格提取 1.45 s，对比逐场景优化 GGGS Opt. 4k 的 246.72 s / 95.65 s，约快 200 倍",
+   "输出网格 1.89 M 面（SurfSplat 9.41 M，DA3 21.07 M）",
+   "×4 分辨率渲染 PSNR 23.004、LPIPS 0.363（RS+gsplat 22.911 / 0.416）"
+  ],
+  "novelty": [
+   "把图像平滑度图作为 normal consistency loss 的逐像素权重，针对前馈框架下 primitive 均匀分配这一与优化式 densification 根本不同的前提重新设计几何监督。",
+   "将 3D smoothing filter 由全视角最大采样频率简化为源视角的 s·d_k/f_i，使其在前馈设定下可用且无需 render-time 2D filter，并据此解释了跨 decoder 微调发散的数值原因。",
+   "给出 photometric 预训练 encoder 加几何 decoder 微调的迁移路径，使单次前向的网格精度接近逐场景优化而不必重训编码器。"
+  ],
+  "limitations": [
+   "3D filter 的最小采样率推导依赖 inward-facing 环形相机轨迹假设，前向运动、开放轨迹或大基线采集下该近似可能失效，文中未做此类压力测试。",
+   "网格定量评估只在 TnT 的 4 个场景（Barn/Caterpillar/Ignatius/Truck）上进行，且 GT 深度是 GGGS 优化 30k 步得到的伪真值，绝对几何精度缺独立测量。",
+   "几何约束以牺牲光度为代价：1x 分辨率 PSNR 22.437 低于未加滤波的 RS+gsplat 22.548；正文仅写 Code is available here 而未给可访问链接。"
+  ],
+  "concl": "单次前向下 TnT 的 Barn 网格 F1 由 0.081 升到 0.110、速度约 200 倍，但绝对精度仍落后逐场景优化。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 3,
+   "TEC": 4,
+   "EXP": 3,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.35823",
+  "title": "Allies of Atargatis: A VR Game for Healing the Eastern Mediterranean Sea and the Self",
+  "title_zh": "阿塔伽提斯的盟友：一款疗愈东地中海与自我的 VR 游戏",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "东地中海战区青少年、水族馆青少年观众与术前术后儿童需要低唤醒、可自我调节的沉浸体验，但主流 VR 游戏以竞争和胜负为核心机制，缺乏把呼吸调节、生态共情与知识生产整合起来的设计框架。严肃游戏还普遍把教育事实与虚构混在一起而不加标注，读者无法判断哪些是实证、哪些是叙事想象，这在博物馆与水族馆这类自带权威性的场所尤其成问题。",
+  "method": "项目以 Bronze Age 鱼尾神 Atargatis 与 Arava Institute 的跨边境环保合作叙事为骨架，把自我疗愈与治愈海洋并置。内容研究上，作者在 Rhodes 水生物站访谈海洋科学家、记录本地物种，采集水下音视频与 Kallithea 温泉建筑素材，用于世界构建。技术上以 Blender 手工建模保证建筑与章鱼、鹰鳐、赤蠵龟等生物形态准确，再用 Marble 世界模型生成的 3DGS 快速铺出可漫游的水下大场景，兼顾规模与细节。交互以呼吸为接口（沿用并改进作者 2022 年考古 VR 的 breath interface），配合手柄触觉反馈抓取珍珠、抚摸鹰鳐，并用一对 3D 手替代手柄模型以强化 embodied presence。机制上取消胜负，改为奖励放慢节奏、共情与互助：抚摸鹰鳐同时给生物与玩家生命值，珍珠作为货币解锁知识宝箱，宝箱被赋予能动性去讲述生态任务。理论依据分别是 Ryan 的空间/情绪沉浸与 metalepsis、Murray 的 magic circle（水面 Rhodes 港口作为 interstitial zone，可随时上浮以缓解幽闭感）、Böhme 的气氛美学与 Heeter 的 interoception，以及 Barad 的 intra-action 与 Suchman 的 situated action。",
+  "key_numbers": [
+   "全文无任何定量评测：Phase 1 原型（2026 夏）只完成海环境、水下 spa、珍珠与鹰鳐/章鱼建模，Phase 2 推迟到 2027 夏",
+   "计划被试为三类人群（战区前青少年、Rhodes 水族馆青少年游客、UPMC 术前术后儿童），采用问卷加生理数据的混合方法，目前无数据",
+   "世界设定依据 UNEP/MAP 预测：2100 年东地中海海平面上升 0.43–2.5 m，区域升温比全球平均快 20%"
+  ],
+  "novelty": [
+   "把 breath interface 与 interoception 理论落到具体的生态叙事和奖励机制上，用呼吸节奏本身充当难度与进度的调节器。",
+   "以 posthumanist 的 intra-action 取代胜负机制作为交互设计原则，让人、神话生物与海洋生命共享能动性并共同承担任务。",
+   "手工建模与 3DGS 世界生成混合的分工策略：大面积环境交给生成模型，需要生物学准确性的交互对象留给手工建模。"
+  ],
+  "limitations": [
+   "没有任何定量结果或用户实验，减压、术前安抚等核心疗效主张完全未验证，也没有与 DEEP 等既有 breath-based 放松 VR 的对照设计。",
+   "目标人群设定依赖电力可及这一在战区并不成立的前提，作者自己也在文中加了限定，实际可部署性存疑。",
+   "paradata（如何区分实证与虚构）被作者自己列为后续待研究问题，目前原型并未实现，教育有效性无从评估。"
+  ],
+  "concl": "设计论述与理论框架完整但零实验证据，Phase 1 原型仅覆盖环境与 3 种生物，疗效与可用性均要等 2027 年水族馆试验。",
+  "scores": {
+   "IMP": 2,
+   "NOV": 2,
+   "TEC": 2,
+   "EXP": 1,
+   "PER": 1,
+   "TRL": 2,
+   "REP": 2
+  }
+ },
+ {
+  "id": "2611.36369",
+  "title": "HandQuery: Dense Vertex Queries for Multi-View 4D Hand Reconstruction",
+  "title_zh": "HandQuery：面向多视角 4D 手部重建的稠密顶点查询",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "高精度手部动捕依赖 marker 或数据手套，但前者改变外观、遮挡接触区域，后者妨碍自然操作，视觉模仿学习与手物交互分析需要裸手的忠实观测。现有多视角方法多为逐视角独立预测后再三角化或拟合，或逐帧聚合，late fusion 把图像压成点估计，某视角被遮挡或局部歧义的顶点无法借用其他相机与相邻帧的证据；MAMMA、LookMa 这类稠密 landmark 方法同样先逐图估 landmark 再跨视角匹配，严重遮挡下后处理拟合已无法纠正系统性偏差。",
+  "method": "以 778 个 MANO 顶点的 2D 投影作为中间表示，把跨视角与时序的证据交换提前到 landmark 预测之前。encoder 用 ViT-B（patch 16、D=768）处理 S=256 的 perspective crop，并按 MV-TAP 术语组织 temporal / spatial / view 三种 attention：每个 block 先做 TimeSformer 式 divided temporal attention（按帧、按 patch index），再做 spatial 或 view attention，前四层只做 view 内 spatial、后八层在 cross-view 与 spatial 间交替（L_intra:L_multi=1:2）；cross-view 内用 PRoPE 编码 focal-normalized crop intrinsics 与按平均相机-手距归一化的平移，保证对全局坐标变换不变。输出保留 V×T×P×D 结构，每个特征仍绑定具体视角与帧，作为 query 的 memory。解码端舍弃 MAMMA 的 query 间 self-attention，改用 778 个与顶点身份绑定、跨视角跨帧共享的 learned embedding 独立 cross-attend 目标帧 memory（六个 pre-norm 块），因此预测对其他 query 不变，训练每帧只采样 64 个顶点，推理可解全部 778 个，成本从 query 数平方降为线性。每个 query 用线性头输出 2D 位置、uncertainty、visibility 与手物/手手 contact；位置用 capped Gaussian NLL（τ=25、λ_d=0.05）加欧氏距离弱惩罚，可见与遮挡顶点都给 2D 监督，迫使 encoder 借其他视角消歧。为获得一致的稠密监督，作者用 Blender Cycles 把 DexYCB/HO3D/OakInk/ARCTIC/InterHand2.6M 训练集轨迹重渲成 10k 个多视角场景（270 张 DART 皮肤纹理、32 相机 dome 采样 8 视角），图像与 778 顶点投影、可见性、contact 标签同源生成。最后用 uncertainty-aware 三阶段 MANO 拟合（Geman–McClure 重投影 + 三角化 3D anchor + pose prior）得到 4D 网格。",
+  "key_numbers": [
+   "DexYCB-MV MPVPE 4.38 mm（JUMP-Hand 5.45 mm，POEM 6.13 mm，MAMMA 6.84 mm）",
+   "InterHand-MV MPVPE 3.68 mm（WiLoR+Fit 4.83 mm，MAMMA 4.60 mm）",
+   "零样本 HandQuery-Eval 8 相机 MPVPE 2.93 mm（MAMMA 4.80 mm，WiLoR+Fit 5.21 mm），相对 MAMMA 降约 39%",
+   "仅 3 相机 5.11 mm，仍优于所有基线用满 8 相机的 6.44 mm（DexYCB）",
+   "推理 46.79 ms/帧（POEM-v2 Large 74.66 ms，WiLoR+Fit 86.24 ms，UA-Fit 202.88 ms）"
+  ],
+  "novelty": [
+   "把多视角与时序融合放到稠密 landmark 预测之前而非之后，使遮挡顶点在特征阶段就能借用可见视角的证据，消融显示遮挡指尖 2D 误差在 ARCTIC 上降 43.8%。",
+   "用 778 个身份绑定的独立顶点 query 取代 63 个 landmark 加 self-attention 的 DETR 式解码，把解码成本从 query 平方降到线性，同时支持训练采样、推理任意子集。",
+   "构建带精确一致标注的多视角手部视频合成语料与 12 相机 OptiTrack 校验的实测集，量化了真实数据集中标注与图像错位这一被忽视的监督噪声源。"
+  ],
+  "limitations": [
+   "依赖手部检测框裁剪，检测失败或框漂移会直接破坏 crop 相机几何；作者在结论中也把 detection-free 列为未解问题。",
+   "合成数据的外观域差仍是主要泛化来源，无合成训练的版本在零样本 HandQuery-Eval 上反而落后 WiLoR+Fit（7.42 vs 5.21 mm），说明方法本身对真实图像先验仍有依赖。",
+   "评测仍以 MANO 参数化表面为上限，未建模软组织和指甲形变；SHOW3D 与 GigaHands 只能做定性比较，因为其参考标注本身不可靠。"
+  ],
+  "concl": "五基准 MPVPE 全最低，DexYCB 4.38 mm（JUMP-Hand 5.45），零样本较 MAMMA 降 39%，3 相机即胜基线 8 相机。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 5,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.36849",
+  "title": "SpatialToM: Modeling Multi-Agent Theory of Mind for Embodied Spatial Intelligence",
+  "title_zh": "SpatialToM：面向具身空间智能的多智能体心理理论建模",
+  "venue": "arXiv preprint",
+  "code": "https://spatialtom-bench.github.io/",
+  "problem": "空间智能研究把环境当成单人竞技场，Theory-of-Mind 基准又把心智化压缩成无身体的符号逻辑题或纯语言推理，两者在部分可观测下的耦合几乎无人测量。已有具身 ToM 基准（MMToM-QA、MuMA-ToM、SoMi-ToM）的知识不对称多由任务设计指定或从行为反推，而不是由视角、遮挡与观测历史这些空间感知机制自然产生，因此无法区分当前视觉可达与已获得并保留的知识。",
+  "method": "在 VirtualHome 中构建 1,172 道题、14 类任务的三层能力体系。L0 感知（视角推断 VI、参考系变换 RFT、可见性判断 VJ、遮挡推理 OR、可见性跟踪 VT、视角归属 VA）考察 i 由场景布局与 j 的位姿运动推断其视野与遮挡下的视觉可达，形式化为 (B_i,H_i,A_{j|i})→Ô_{j|i}。L1 认知分为两块：信念归属（知识归属 KA、行为反推 ABI、信念修正 BR）建模 (B_i,H_i,Ô,A_{j|i},g_j)→B_ij，区分当前可见与早前获得并保留的知识，并在物体转移后判断 j 能否在同类别候选中识别被移动者；跨智能体整合（空间对应 SC、指代消解 RR）借 j 的表述与 i 的空间记忆对齐两次独立探索。L2 行动（路径引导 RG、信息选择 IS、多智能体协作 MAC）要求按 j 的参考系给指令、做二阶归属（j 认为 i 知道什么）以选非冗余信息、并预测 j 的选择后挑互补物体。数据构建由 scene graph 选物体与容器、用程序采样加语言模型提议生成路径与交互、在模拟器中校验可达观测，再由场景几何与观测历史程序化计算答案，并独立做 observer 视角的可答性核验与人工抽检；渲染对齐 RGB、实例分割、深度与相机几何，支持视野与遮挡度量。评测比较 Direct、Explicit CoT、Explicit Graph 三种推理条件，图记忆把空间断言绑定到实体、信念持有者与证据。",
+  "key_numbers": [
+   "最佳宏平均 71.65%（Gemini4-Argon + CoT），Direct 为 64.95%，Qwen3.8-27B 仅 36.57%",
+   "Belief Revision：Gemini4-Argon 由 Direct 42.86% 升到 CoT 71.43%，GPT6-Astra 仅 22.86%",
+   "给定 oracle 世界记录（初始 scene graph + 相机位姿 + 动作史）后 GPT6-Astra 由 61.1% 升到 87.1%，L0 从 61.8% 升到 84.5%",
+   "视频采样从 Full 降到 0.5 fps，L1–L2 由 56.9% 降到 55.0%，Spatial Correspondence 由 50% 掉到 35%",
+   "规模：1,172 题、14 类任务、812 段视频，平均每题 4.68 条 checklist 项（共 1,405 条）"
+  ],
+  "novelty": [
+   "首次把他人空间知识同时当作信念归属的目标与推断共享空间的证据，用一个三层（感知—认知—行动）体系把视角/遮挡几何与高阶信念、协作决策串起来。",
+   "知识不对称由空间感知机制（视野、遮挡、观测顺序）自然生成而非任务预置，答案由模拟器几何与观测历史程序化导出并做可答性反查，避免标注主观性。",
+   "除准确率外还测推理条件（叙述记忆 vs 图记忆）、观测密度与 oracle 物理记录三条轴，并设计配对视频计划探针检验信念归属是否被自发用于协作。"
+  ],
+  "limitations": [
+   "全部任务在 VirtualHome 的简化几何与刚体动作空间内，渲染风格与真实第一/第三人称视频差距明显，结论能否外推到真实具身场景未验证。",
+   "榜单最好模型宏平均仅 71.65%，且 belief revision 最高 71.43%、information selection 最高 62.07%，多数任务接近随机到中低水平，基准难度分布偏斜（14 类等权宏平均掩盖了题量不均）。",
+   "oracle 世界记录实验同时改变了表示形式（视频到文本）与信息完整度，作者也承认增益不能单独归因于物理记录；Reference Resolution 上 Astra 在 20 题全部答 unsure，说明评分对不确定性的处理仍不稳。"
+  ],
+  "concl": "1,172 题三层基准使空间 ToM 可测：最佳宏平均 71.65%，oracle 记录可提到 87.1%，信念不确定性仍是硬缺口。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 3,
+   "TRL": 3,
+   "REP": 4
+  }
+ },
+ {
+  "id": "2611.37026",
+  "title": "Revisit with Evidence: Agentic Video Generation with Spatial Memory",
+  "title_zh": "带着证据重访：具备空间记忆的智能体式视频生成",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "相机可控视频生成在重访同一地点时应保持物体外观与布局，但历史区域一旦离开生成器的有界时序上下文就会丢失。现有视觉记忆与几何记忆方法各自提供外观或结构线索，然而可用证据常不完整或不可靠：视野重叠不扣除遮挡，重建与累积生成误差会污染后续条件，且没有任何机制按可见性、相关性与可靠性去挑选和配比两类证据。",
+  "method": "把参考选择、条件强度与工具调度建成序贯决策，围绕冻结的 Wan2.2/SCoPE backbone 训练证据条件化的 planner。冻结 VGGT-Ω 从历史观测构建可修订的场景估计 S_s，每个面元 p 记录来自各真实观测的支持分 w_i(p)，只有 |O_s(p)|≥2 才视为支持充分，生成视图不计入支持数，由此区分证据不足与真实观测之间的矛盾。可控接口有两个插件：Memory 走 StoryMem 式 LoRA，把最多四张历史图独立 VAE 编码为 latent slots 注入 self/cross-attention 与 FFN；Geometry 把 S_s 沿目标相机渲染成 RGB 与可见性 mask，编码后以残差形式加到目标 token，两路强度分别由 g^M、g^G 调制（Linear_M(x)=Wx+g^M·α/√r·BAx，h_ℓ←h_ℓ+g^G·Δh^G_ℓ）。历史视图选择用边际证据 Δ_s(i|A)=Σ_p ω_s(p)[w_i(p)−c_A(p)]_+ 衡量互补性，再由 compact 可微树结构的 policy 在可行集里挑参考集与 (g^M,g^G) 离散档位。训练先模仿规则 controller，再在真实生成 rollout 上做 trajectory 级 GRPO，回报兼顾参考保真、时序一致、任务完成与执行开销，目标 RGB 只在 rollout 封存后用于奖励。SceneGuard 是固定验证器：修订提案须带 parent 版本、影响区域与真实观测支撑，且相对当前 S_s 与固定初始 S_0 的深度误差、颜色误差不得上升、覆盖率不得下降，否则回滚，验证回执再喂回 planner 触发重规划。",
+  "key_numbers": [
+   "DL3DV 160 段开发集上 LPIPS 0.3403→0.3336，VBench 六维 75.84→78.68（+2.84）",
+   "K=1 消融中 LPIPS 0.4270→0.3548（16.91%），VB-6 75.25→78.28（+3.03）",
+   "Memory 与 Geometry 同时开启时 LPIPS 0.2680、PSNR 16.505（均关闭 0.5213 / 12.054）",
+   "较 VMem（history-4）LPIPS 0.6433、StoryMem 0.6407、SpMem 0.7029 明显更好"
+  ],
+  "novelty": [
+   "把历史参考选择、记忆/几何条件增益与工具调用统一为一个在真实生成轨迹上用 GRPO 学习的策略，并支持从新交互继续训练，而非固定规则的 Top-k 检索。",
+   "区分不可变观测、几何估计与生成假设三种来源，用固定在当前与初始参考上的双重验证加回滚约束场景更新，把生成结果与场景提交解耦。",
+   "以边际证据把互补覆盖显式化，让外观记忆与几何结构按区域可靠性分别加权，而不是全局统一强度。"
+  ],
+  "limitations": [
+   "总体提升幅度很小：系统对比中 LPIPS 仅降 0.0067（约 2%），VBench 六维绝对提高 2.84 分，且 agent 允许两候选而 Fixed-tool 只生成一次，优势部分来自采样预算而非策略。",
+   "只在 DL3DV 单一数据集上做系统比较，视觉对比另用四款游戏截图，缺少重访专用指标（如 R2M-Bench）的定量结果，作者只在文中把它列为后续诊断方向。",
+   "离线运行于 H100，需 VGGT-Ω 重建与多次工具调用；正文未给代码，关键实现（策略网络、奖励权重、SceneGuard 阈值）几乎全在补充材料，复现门槛高。"
+  ],
+  "concl": "以 RL 调度记忆与几何证据、并用双参考验证器回滚场景修订，LPIPS 0.3403→0.3336、VBench 75.84→78.68，增益幅度仍偏小。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 3,
+   "TEC": 3,
+   "EXP": 3,
+   "PER": 3,
+   "TRL": 2,
+   "REP": 2
+  }
+ },
+ {
+  "id": "2611.37387",
+  "title": "TESLA: Native 4D Gaussian Splatting Generation with Temporally Structured Latents",
+  "title_zh": "TESLA：基于时序结构化 latent 的原生 4D Gaussian Splatting 生成",
+  "venue": "arXiv preprint",
+  "code": "https://weiqi-zhang.github.io/TESLA",
+  "problem": "把扩散模型从图像、视频、静态 3D 推广到原生 4D 生成，难点在于时变几何与外观动力学的深度耦合，每个 Gaussian primitive 都要在整段序列上保持时间相干。现有路线要么用 2D 扩散做 score distillation 逐场景优化，计算重且不稳定，易出现 temporal flickering 与几何不一致；要么先生成多视角视频再重建 4D，视角不一致与时序伪影会沿重建管线放大。",
+  "method": "核心是把几何演化与外观合成解耦到时序结构化 latent。表示上沿用 sparse voxel 结构化 latent 并扩展到时间维：S={S_t}，每个 S_t={(z_{i,t}, p_{i,t})}，p 是 t 时刻活跃体素的网格索引（承载结构变化），z 是该体素上的局部特征（承载外观细节）。生成端用 Rectified Flow 训练速度场 v_θ(x_t,t,I,P) 预测 x_1−x_0，条件为参考图 I 与文本 P；DiT 里做三件事：专设 temporal self-attention 在时间维建长程依赖、parallel attention 让 text cross-attn 与 image cross-attn 并行加回（避免顺序条件的模态瓶颈）、xyz-t 混合位置编码同时编码帧内坐标与帧间进度。生成分两阶段：Temporal SS DiT 先出稀疏几何结构，再由 slat flow 补稠密外观。解码端是原生 4DGS decoder：六个 pre-norm cross-attention 块读时序 latent，直接回归 4D 中心 μ∈R^4、4D 尺度 (s_x,s_y,s_z,s_t)、左右等斜四元数对 (q_ℓ,q_r)、颜色、不透明度与逐 Gaussian 的时序偏移 Δt，从而支持任意时刻采样而非固定帧率。训练损失 L_total = L_recon(=L1+0.2(1−SSIM)+0.2 L_LPIPS) + λ_mot·L_motion(逐 Gaussian 速度模长均值) + λ_vol·L_vol + λ_α·L_α，后两者分别抑制 Gaussian 过度膨胀与过度透明，λ_mot=0.1、λ_vol=10000、λ_α=0.1。数据侧自建 45,000 段动画（Deformthings4D、Objaverse、Objaverse-XL）、1.08 M 帧、每帧 36 或 48 视角、约 50,000 GPU 小时，latent 网格 R=64、训练 T=24 帧。",
+  "key_numbers": [
+   "Consistent4D 上 FVD 778.43（L4GM 876.25，Consistent4D 992.49，4DGen 1713.2）",
+   "CLIP 25.98（GVF 25.75，L4GM 25.72），生成 9.2 s（4DGen 约 1.5 h，L4GM 4.5 s）",
+   "20 人用户研究几何一致性 3.867（AnimateAnyMesh 3.350）、运动-文本匹配 3.850（3.217）",
+   "VBench 动画指标 Sub.Cons. 0.941（AnimateAnyMesh 0.911，Animate3D 0.727）",
+   "消融去掉 L_vol：PSNR 31.82→30.17、LPIPS 0.0285→0.0393"
+  ],
+  "novelty": [
+   "首个不依赖中间视频重建或逐场景优化的原生 4DGS 生成框架，把 4D 表示当作生成目标而非重建结果，因此渲染可脱离离散帧率任意采样时刻。",
+   "提出时序结构化 latent 并显式两阶段（先稀疏几何、后稠密外观），把 4D 的几何-外观耦合拆成条件关系，降低高维时空建模难度。",
+   "原生 4DGS decoder 直接由时序 latent 回归 4D 协方差参数与逐 Gaussian 时序偏移，并用 temporal attention 在解码端维持一致性。"
+  ],
+  "limitations": [
+   "评测规模偏窄：动画生成只有 30 个测试样例，4DGS 生成沿用 Consistent4D 协议，FVD 与 CLIP 的绝对增益有限（CLIP +0.23），优势更多体现在用户研究与多视角渲染。",
+   "仅在物体级动画数据上训练，场景级 4D 与长序列（训练 T=24 帧）未验证，作者也把变长与几何精度放在附录处理。",
+   "解码质量高度依赖自建的 45,000 段渲染数据与 5 万 GPU 小时，第三方难以复现训练；正文未说明代码或数据是否发布。"
+  ],
+  "concl": "原生 4DGS 生成把 Consistent4D 的 FVD 从 L4GM 的 876.25 降到 778.43、9.2 s 出结果，范式意义大于单点指标提升。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 3,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.37946",
+  "title": "Jojo4D: Bundle Adjustment Strikes Back in Dynamic Scenes",
+  "title_zh": "Jojo4D：光束法平差在动态场景中的回归",
+  "venue": "arXiv preprint",
+  "code": "https://ethz-vlg.github.io/jojo4d/",
+  "problem": "从少量（少至两台）未标定、可静止可运动或混合的同步相机重建动态场景，需要把相机内参、位姿与演化几何在同一坐标系里联合恢复。近期前馈模型让动态多相机稠密重建变得易得，但预测看似合理并不等于几何自洽，跨视角一致性差；优化式方法（Sun et al.）虽引入光流与单目深度先验做细化，却把内参固定、用深度先验当优化目标，预测深度与图像对应冲突时会把结果带偏。",
+  "method": "先用 ARROW 逐视频分块（≤30 帧、块间重叠≥15 帧）预测轨迹并缝合，静态相机据轨迹旋转平移判定后退化为单一位姿；再用同一 ARROW 在每时刻跨相机跑一遍，以每个视频一个相似变换、每个时刻一个相似变换做交替中值求解，把各视频轨迹拉到共享坐标系，内参取逐视频估计的逐元素中值作为 BA 初值。对应关系用 RoMa v2 双向稠密 warp 加逐像素置信度建成图 G=(V,E)，只匹配三类边：每时刻全相机对（穷举）、每视频相邻帧、以及每 5 帧取关键帧并连后 5 个关键帧的层级长程边，边数 O(N²T) 随时间长线性增长。track 分两种：单时刻 track 每图最多采 1024 像素连同同刻其他相机的匹配，因同时成像可同时约束静止与运动点；多时刻 track 每帧采 1024 像素沿 RoMa warp 链式追踪、须跨至少 4 个时刻、每 track 至多 24 个观测。BA 联合优化时不变内参 K_i 与位姿 E_i,t（静态相机跨时共享），每个 track 一个自由 3D 点，鲁棒核用尺度仅 0.05 像素的 Cauchy 损失，并加软内参先验 w·Σ_i log(1+‖D⁻¹(K_i−K̄)‖²) 鼓励相近但不强制共享；两轮各至多 50 次迭代，第一轮后剔除重投影误差 >0.5 像素的观测与剩余观测 <2 的 track。相机固定后做 anchor 三角化：把每个匹配视为沿视线的带噪深度观测，噪声 σ_m²=σ_0²+½r_m² 随往返误差增长，按 log-depth 求密度并按置信度加权取众数，峰值过 τ_d 才接受，众数选择使错误匹配只要不互相一致就压不下去；优先只用同刻匹配估深度，被拒再退到跨时匹配。最后用 ARROW 点图做补全：先以 anchor-点对拟合单一相似变换入坐标，再按邻近 anchor 的深度比做高斯加权局部对数深度校正（式 5），只在置信高且远离深度不连续处填充，anchor 保持不动。",
+  "key_numbers": [
+   "七数据集平均点云 F1@2cm 80.9%（最佳基线 π⁴ 65.9%），F1@5cm 91.5%（84.7%）",
+   "相机估计平均旋转误差 0.66°→0.36°，平移方向误差 1.2°→0.54°",
+   "相对焦距误差 0.96%→0.63%，FoV 误差 0.41°→0.29°",
+   "只用单时刻或多时刻 track 之一，旋转与平移误差至少放大 4.7 倍",
+   "benchmark 覆盖 7 个数据集（Hi4D、Perpetua、Syn4D、CHARGE、MultiCamRobolab、MV-Kubric、DexYCB），共 373 个 2–10 相机片段"
+  ],
+  "novelty": [
+   "显式利用同步视角的同时刻约束：单时刻 track 让运动表面也能约束相机，无需遮挡/运动分割即可剔除动态外点（严格 Cauchy 0.05 px）。",
+   "用层级关键帧匹配把对应图控制在 O(N²T)，配合两种 track 分工，使 BA 在长序列多相机下可行且不需要深度先验项当目标。",
+   "anchor 三角化用 log-depth 密度加权众数加深度投票，再以局部深度比校正对齐前馈点图补全空洞，把稀疏可靠重构与稠密预测接起来。"
+  ],
+  "limitations": [
+   "要求视频严格同步且不估计相机间时间偏移；匹配与优化均为离线 clip 级，不能实时，附录给出运行开销但未做在线化验证。",
+   "局部深度校正按图像独立计算、无显式时序一致约束，补全区域可能随时间闪烁，作者在 4.5 节自认此点。",
+   "与 Sun et al. 的对比中两条管线在匹配、场景表示与优化上都不同，归因到具体设计（如内参先验）较困难；ARROW 在 Syn4D 上训练过，对比不完全同分布。"
+  ],
+  "concl": "在 7 数据集 373 片段上平均 F1@2cm 由 π⁴ 的 65.9% 提到 80.9%、旋转误差减半到 0.36°，经典 BA 仍不可替代。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 3,
+   "TEC": 4,
+   "EXP": 5,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 4
+  }
+ },
+ {
+  "id": "2611.36088",
+  "title": "LongWM-Bench: Benchmarking Persistent and Navigable Worlds over Long-Horizon Interaction",
+  "title_zh": "LongWM-Bench：面向长时程交互的持久可导航世界基准",
+  "venue": "arXiv preprint",
+  "code": "https://github.com/NJU-LINK/LongWM-Bench",
+  "problem": "交互式世界模型的短期画质与单步动作跟随，无法说明长时间使用后世界是否仍可靠：连续移动与转向在局部看似正确，场景布局却逐步漂移、物体状态莫名改变、早前动作的痕迹在返回时消失。已有基准（WorldMark、WBench、WorldRoamBench）的交互时程多在 60 秒以内，无法判断可靠性在数十秒到数分钟的持续交互中是否维持，也缺少对延迟重访与反复重访的系统测量。",
+  "method": "构建 300 个任务、目标 rollout 60–180 秒，分两套：150 个 complex-control 测组合按键、方向反转与反复切换控制下的持续可控性，150 个 revisit 覆盖六族轨迹（原地转向、短程往返、径向远行、闭环、交错航点等）含延迟与反复重访。数据三步走：先从真实图像、游戏截图与 GPT-Image-2 生成图在九个场景域采初始帧，由 Gemini 3.8 Flash 写环境/主体/视角描述、四模型池交叉重写核验（人工纠正 10%）；再用同一模型池生成动作序列与重访轨迹，自动检查动作结构、时长、重访有效性与多样性后人工修 5%；最后由三个模型从场景与轨迹抽取能力相关评分槽生成 checklist，人工剔除冗余与不可核验项（保留约 78%），300 例共 1,405 条（每题 4.68 条，PC 736、CC 314、EC 355）。指标分五维：感知质量用 MUSIQ 的 VQ 与光流归一化的 DD；时序一致用 TransNetV2 的 JP、DINOv2+CLIP 的 SC 与 BC；重访记忆用 DINOv2 特征的 GMS（每次重访对比初始锚点观测）与 LMS（相邻重访互比，故需≥3 次观测），两者都按离初始观测的时间加权；物理因果用 Gemini 3.1 Pro 按 checklist 打 1–5 分的 PC/CC/EC；动作可控用 ViPE 恢复相机轨迹后算 TR（平移方向一致比例）与 CR（yaw/pitch 幅度与方向一致比例）。所有分数归一化后逐指标报告而不合成单一总分，以保留诊断性。",
+  "key_numbers": [
+   "Lyra 2.0 与 Matrix-Game 2.0 的 SC 几乎相同（均约 79.4），但 GMS 为 79.81 与 24.78",
+   "Cosmos 3 的 GMS 79.27 高于 Matrix-Game 3.0 的 39.41，而 CR 反向为 23.64 与 95.55",
+   "Evolution Consistency 最高仅 35.70（DreamX-World），12 个模型中 8 个低于 20",
+   "自动指标与人工排序的 Spearman 相关 12 项均 ≥0.900、平均 0.945，映射后 Pearson 平均 0.933（3 名标注者、40 个任务、10 个开源模型）",
+   "规模：300 任务、60–180 s、平均 40.8 个交互轮次（对比 WBench 3.7 轮、WorldRoamBench ≤60 s）"
+  ],
+  "novelty": [
+   "首个把交互时程拉到 60–180 秒并同时对延迟重访与反复重访做定量测量的基准，六族共 150 条重访轨迹远多于既有基准的 1–2 类。",
+   "五维指标全部逐项报告而非加权成单一分数，并证明指标互补（平均 |ρ| 仅 0.22），从而暴露同类外观一致性下重访保持的巨大差异。",
+   "为每个场景生成定制 checklist 并用 MLLM 事件级判定物理因果与演化一致性，同时给出与人工排序的相关性验证而非只用自动指标自证。"
+  ],
+  "limitations": [
+   "Genie 3 只能经官方托管界面访问、最长 60 秒，长时程列记为 N/A，因此最关键的 60–180 秒结论缺少这一强基线；闭源模型仅 2 个。",
+   "PC/CC/EC 完全依赖 Gemini 3.1 Pro 的 checklist 判定，虽有 τ=0.911 的排序一致性，但逐例打分的绝对校准未与人类逐项对齐；错误分析也只到视频级标签，无时间定位。",
+   "长时程分组的样本来自不同场景与轨迹，作者自己指出各组场景不同，跨时长比较（如 Echo-WM 72.7→49.1）混杂了内容难度，不能直接当因果解读。"
+  ],
+  "concl": "300 任务、60–180 秒的评测显示 EC 最高仅 35.70、8/12 模型低于 20，长时程世界演化是所有模型的共同短板。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 3,
+   "TEC": 4,
+   "EXP": 5,
+   "PER": 3,
+   "TRL": 3,
+   "REP": 4
+  }
+ },
+ {
+  "id": "2611.37932",
+  "title": "Mundo: Towards Customizable World Models",
+  "title_zh": "Mundo：走向可定制的世界模型",
+  "venue": "arXiv preprint",
+  "code": "https://mundo-world-model.github.io/",
+  "problem": "视频世界模型有丰富的外观与运动先验，但场景状态隐含在权重里，决定交互结果的物体与物理属性（质量、摩擦、恢复系数）无法直接控制，视觉真实不等于物理有效。复现观测到的轨迹只说明某一组条件下发生了什么，换了力或摩擦就无法推算运动该如何变化；而 real-to-sim 重建出的场景又与源图外观差距明显，靠传统渲染补回外观需要完整几何与材质。",
+  "method": "把世界状态显式化为可编辑、可执行、可仿真的 3D proxy world，用两个接口把感知、推理、仿真、渲染串起来：scene program 连感知推理与仿真，proxy frames 连仿真与视频生成。状态 S_t 是物体集合（类别、中心 p_i、尺寸 s_i、yaw ψ_i、物理参数）加地面与墙面等包裹面，刻意不编码外观。重建是智能体式的三步：先由 VLM agent 列出类别，驱动现成 3D 检测器出 box 提议（会漏检、跨视角重复、虚假框）；再让 agent 跨全部视角推理，决定保留/合并/删除，并用 SAM 3 mask 反投影补漏检物体、以深度拟合地面平面、沿观测到的房间边界放墙；最后做 render-and-compare：从上下文相机渲染 proxy 叠到原图上定位错位，需要精确位姿尺寸时调用数值拟合，由最小二乘解 φ_i* = argmin Σ_v Σ_e ρ(d(ê_v, Π_{c̄_v}(e;b_i))) 只优化指定的 bbox 参数子集，且拟合须在未参与拟合的其余视角上同样吻合，循环直到 reviewer agent 接受或预算耗尽。scene program 用代码声明每个物体的 box、类别、质量、摩擦、恢复系数与时间轴上的动作（力、初速度、脚本运动、重力等全局参数变更），由 MuJoCo 执行得到 S_{1:T}；空间探索时只有相机运动，box proxy 足够，物理交互时接触物体才升级为更细几何（基元组合、3D 生成或现成仿真资产）。渲染端微调 MiniMax H3 Ref2VA 视频扩散 transformer（rank-128 LoRA、3K 步、56 张 A100、124 帧 640×480、至多 12 路上下文视图）：proxy 每帧由 π 光栅化成按类别着色的平涂帧，与上下文视图一起经 VAE 编码后拼到噪声目标 token 后，使每个 transformer block 联合 attend，同时把上下文视图与下采样 proxy 帧送入多模态文本编码器补充语义。",
+  "key_numbers": [
+   "CA-1M F1@IoU0.25 51.3（Boxer 41.0，CuTR 32.3），F1@0.5 27.1（21.2）",
+   "ADT F1@25 39.3、F1@50 20.9（Boxer 35.5 / 19.7）",
+   "ScanNet++ PSNR 15.91、FID 63.3（SEVA 15.15 / 72.8，Gen3C 14.74 / 124.4）",
+   "物理交互轨迹 IoU 0.83、误差 12.7 px（Wan2.2-Fun 0.78 / 19.3，Code Video Model 0.57 / 31.0）",
+   "去掉 proxy video 后 Tanks and Temples PSNR 15.14→11.64，FID 54.4→101.1"
+  ],
+  "novelty": [
+   "把世界模型状态外化为可执行 scene program，物理交给 MuJoCo、外观交给视频生成器，使物体、物理参数与相机可被直接编辑，而模型只需渲染。",
+   "用 VLM agent 做跨视角的提议合成与 render-and-compare 数值精修，把单次前馈检测的漏检、重复、虚假框问题显式修掉（合成步骤单项带来 43.6→50.0 的 F1 提升）。",
+   "同一 proxy world 同时支撑空间探索与物理交互，proxy frames 固定每帧布局与相机轨迹，因而可在训练分布外重组场景、动作与物理设定。"
+  ],
+  "limitations": [
+   "仅支持刚体：布料、流体等可形变物难建模；质量、摩擦、恢复系数无法从上下文视图观测，由 agent 填合理默认值，物理设定的真实性未校验。",
+   "小物体与精细交互仍会失效：重建点云带 floaters、box 难精确对齐，涉及 dexterous manipulation 时渲染器易幻觉；且无长时程记忆机制，遮挡后重现区域细节会变。",
+   "效率远未到实时：单场景重建需数十分钟，渲染器远低于实时；proxy 重建 F1@0.5 仅 27.1，说明箱体级表示对复杂布局仍粗糙。"
+  ],
+  "concl": "scene program 加 proxy 渲染，CA-1M 的 F1@25 从 41.0 升到 51.3、轨迹 IoU 0.83，物理可控性优于隐式模型。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 4,
+   "TRL": 2,
+   "REP": 3
+  }
+ }
+]

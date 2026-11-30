@@ -1,0 +1,362 @@
+[
+ {
+  "id": "2611.35124",
+  "title": "Argus: Toward Low-Drift Human Motion Tracking with Visual-Inertial Odometry Modules",
+  "title_zh": "Argus：用视觉惯性里程计模块实现低漂移人体运动跟踪",
+  "venue": "arXiv preprint",
+  "code": "https://argus-wearable.github.io/",
+  "problem": "实验室外的人体运动跟踪主要依赖 IMU，而纯惯性姿态估计会随时间漂移：绕重力轴的 yaw 不可被加速度计观测，长时间行走后关节角与全局朝向都不可用。传统光学动捕（OMC）精度高但相机固定、把测量限制在实验室内，外部感知方案又需要额外设备。已有 VIO 多用于机器人，体表多模块场景下如何抑制长期漂移并实时映射到生物力学关节角仍缺系统验证。",
+  "method": "每个 Argus 模块由 Raspberry Pi、相机、IMU 与电池组成，板载运行 OpenVINS 做单目 VIO（200 Hz 估计、50 Hz 无线广播），为在 Pi 上实时运行把图像限到 640×400@20Hz、减少跟踪特征数、加图像掩膜、禁动态初始化并开启 ZUPT。相机漂移校正每 5 s 从各模块取一帧，按当前 belief 位姿做畸变，用 ORB 特征匹配与 essential matrix（RANSAC 内点率 ≥30%）只取相对旋转，得到地面修正 G，再以阻尼 full-SO(3) 步 W←exp(γ log(W*Wᵀ))W（γ=0.7）更新，基线 B 消除零时刻失配，目标更新 W*=BG。最终送入 IK 的朝向按 R_GB(t)=W R_ref R_cur(t) C 组合，其中 C 为 IMU←骨骼安装关系，随后由 OpenSim 的 Orientation-based IK 在改进 Rajagopal 模型上以 50 Hz 输出生物关节角（躯干/近端/远端权重 20/5/1）。这样设计让视觉只在慢时间尺度上纠正 heading、IMU 负责高频，规避了单目在绕相机纯旋转时无法三角化的失效。",
+  "key_numbers": [
+   "机器人单轴扫掠平均角度 RMSE 0.88°，漂移率 0.19°/min，相对 Mahony 与原始 OpenVINS 分别降低 84% 与 90%",
+   "20 分钟下肢行走漂移 0.20°/min，对比 OpenSenseRT 1.49°/min、Rokoko SmartSuit Pro II 3.06°/min",
+   "下肢前 2 分钟关节角中位 RMSE 6.90°（OpenSenseRT 9.56°），髋旋转漂移比 Rokoko 低 91%、比 OpenSenseRT 低 77%",
+   "11 项上肢 ROM 动作中 4 项显著改善（Wilcoxon signed-rank，p<0.05）",
+   "端到端延迟 12–15 ms（OpenVINS 10 ms + OpenSim IK 3 ms），关节角 50 Hz"
+  ],
+  "novelty": [
+   "把体表相机当作 IMU 漂移的间歇性外部锚点：模块间 ORB 匹配只估相对旋转并做阻尼 SO(3) 更新，而不是重建场景或做完整多相机 VIO",
+   "提出一套低成本、开源的体表 VIO 硬件 + OpenSim 实时管线，可在单板 Pi 上跑到 50 Hz，为后续算法提供可复现实验台",
+   "给出与商用 Rokoko SmartSuit 及 OpenSenseRT 的长时程漂移定量对照，把“视觉能否抑制体表漂移”这一问题量化"
+  ],
+  "limitations": [
+   "生物力学验证只有 1 名受试者、11 项动作，属概念验证，统计效力弱，无法外推到人群",
+   "依赖模块间相机视场重叠：小腿与大腿安装朝向差异导致无法匹配，实际下肢实验只用了 pelvis+thigh 两个模块，五模块全开时漂移反而变大",
+   "单目在绕相机旋转时无法三角化，无漂移校正的 OpenVINS 在 12 个条件中 11 个最差；硬件为 Pi+电池，佩戴笨重"
+  ],
+  "concl": "每 5 秒一次 ORB 帧校正把下肢漂移压到 0.20°/min（Rokoko 3.06），视觉可作长时程 IMU 跟踪的外部锚点，但仅单受试者验证。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 3,
+   "TEC": 4,
+   "EXP": 3,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 4
+  }
+ },
+ {
+  "id": "2611.35610",
+  "title": "IndoorMem: Floorplan as Spatial Scaffold for Consistent Indoor Video Worlds",
+  "title_zh": "IndoorMem：以平面图作为空间骨架的一致室内视频世界",
+  "venue": "arXiv preprint",
+  "code": "https://riga2.github.io/indoormem",
+  "problem": "从单张图生成长时程可探索的室内视频时，重访旧房间会出现结构与外观漂移。已有记忆机制分两类：基于 3D 重建的方法依赖深度估计，累积误差会造成渲染伪影或错误的空域索引；无重建的方法或用 FoV 重叠做检索启发式而忽略墙体遮挡（视锥相交可能对应被墙隔开的不同区域），或把历史压进隐状态/学习 token 而缺乏显式空间索引，房间切换时难以精确回忆，且对未见区域几乎没有结构引导，容易结构崩塌、相机导航失准。",
+  "method": "用现成 MLLM（GPT-6、Qwen3.8）按扩展的 Floorplan Markup Language 从单图或文本生成无家具 2D 平面图（新增 <HEIGHT>/<WINDOW>/<VIEW>），作为“回忆的索引 + 未来的蓝图”。Tile-indexed Memory 把平面图离散成栅格 tile，对新帧把 tile 中心投影到相机并做 2D ray casting 判可见性与墙体遮挡，用 ψ_i(c)=exp(−a_i(c)/σ_a−d_i(c)/σ_d) 记录观测质量（含墙角边界 ID 与观测侧）；检索分三步：先由目标轨迹可见 tile 取候选帧集合，再按 r_i(c|Q)=ψ_i(c)·κ_i(c|Q) 打分（κ 为历史与目标相机的距离/视角兼容性，几何平均的界内指数衰减），最后在预算 K=8 下贪心最大化边际覆盖 Δ(j|S)=Σ_c max(r_j−H_S,0)。Layout-aware Guidance 把平面图沿竖直方向挤出成粗 3D 代理（墙/地/顶），对每像素投射线求最近交点得归一化深度 D(p)∈[0,1]，再叠加 wall/door/floor/ceiling/window 五类语义，用 G(p)=(1−α)D(p)e+αφ(D)c_p 融进同一通道，并渲染开门动画以支持房间过渡。Spatially Masked Memory Attention 把历史 patch 采样点按粗几何反投影到目标视角，检查面 ID、观测侧与深度一致，按可见比例与阈值 τ_vis 得二值掩膜 M，在 self-attention 中对 M=0 的 target→memory logit 加 −∞。因此无需稠密重建即可在 room 级遮挡下检索到真正共视的历史。",
+  "key_numbers": [
+   "重访多视一致性 Rev. MEt3R 0.425（最强基线 HY-WorldPlay/Infinite-World 0.656），零重叠率 ZOR 5.81%（基线 16.74%）",
+   "相机控制 RotErr 28.58（Matrix-Game-3.5 54.16）、TransErr 1.207（2.021）、CamMC 1.410（2.420）",
+   "记忆写入+检索 0.088 s/clip（Geo-based 9.289 s/clip、I3DM-based 5.54 s/clip）",
+   "407 条 972 帧长时程评测序列（207 张生成图 + 200 张 RealEstate10K/DL3DV 真实图），9 个世界模型基线",
+   "训练用 ProcTHOR 675 个场景、9,516 个 243 帧 clip；大场景示例生成 3,388 帧仍保持一致"
+  ],
+  "novelty": [
+   "首次把粗 2D 平面图同时当作历史检索的空间索引与未来探索的结构蓝图，用轻量表示替代稠密 3D 重建",
+   "tile 索引 + 解析 ray casting 的遮挡感知检索，比点云索引/隐式 3D 检索快约两个数量级（0.088 vs 5.5–9.3 s/clip）",
+   "用粗几何 reprojection 生成 token 级可见性掩膜来屏蔽无关历史，而不是全注意力或逐 token 对应"
+  ],
+  "limitations": [
+   "强依赖 MLLM 生成的平面图质量，室外与非正交布局只在附录用一个改 prompt 的例子示意；评测轨迹本身由平面图构造，可能对自身表示有偏",
+   "静态场景假设，只支持开门等简单动态，动态物体仅观察到“部分保持”；243 帧 832×480 仍要 8×H200 约 3 分钟，非实时",
+   "密集遮挡（物体级）交给生成模型自行处理，细粒度遮挡错误仍会出现；未见区域的“合理补全”缺乏几何正确性保证"
+  ],
+  "concl": "以 2D 平面图作检索索引与几何引导，重访 MEt3R 0.425（基线 0.656）、检索仅 0.088 s/clip，让长时程室内世界模型摆脱稠密 3D。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 5,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.36220",
+  "title": "ARCH3D: Agentic Reconstruction of hierarCHical 3D building models",
+  "title_zh": "ARCH3D：分层 3D 建筑模型的智能体重建",
+  "venue": "CVPR 2027（补充材料写明投稿至 Computer Vision and Pattern Recognition Conference 2027）",
+  "code": "未提供",
+  "problem": "建筑再利用与材料回收需要语义丰富、几何准确且层级化的模型来统计构件类型与数量，但 NeRF/3DGS 只给外观，NeuS 等只给无语义 mesh，无法“选中所有窗户”或整体移除家具；手工建 BIM 成本高、老建筑常无数字记录。已有 agent 方法（AstraLOD3、VIGA）只用轻量几何线索、缺少多视图验证，尺寸、比例与构件位置对不齐。",
+  "method": "先做 semantic-aware geometry extraction：COLMAP 求相机内外参与稠密点云，SAM3 按预定义 prompt（wall/window/door/roof 等 15 类）出实例 mask，stereo fusion 只保留 mask union 内像素，再把每个 3D 点投回可见视图按 prompt ID 投票打语义标签；随后把竖直方向旋到 Z 轴、最长可靠墙面到 X 轴、包围盒底心平移到原点，连同拟合平面、bbox 与相机位姿打包成 evidence package。agent（Codex + GPT-6 Astra）先在多视图上量测尺寸并把拟合边界投回参考图核对，再用 bpy 写参数化 Blender 程序，建模分 initialization 与 ≥5 轮 refinement（每轮选 5 个未用过的互补视角）。每轮用 COLMAP 相机渲染，与参考图、半透明模型+点云叠加、参考/渲染深度图逐一比对，按 geometry soundness → major structure → details 的顺序修错，并用 depth error、silhouette IoU、point-cloud-to-model distance 复核后再进入下一轮。作者把 agent 类比数值优化器（模型是解、agent 是优化器、prompt 定目标与步长），用 Context.txt/Contract.txt 持久化要求、规定“先分析后建模”的操作顺序与 refinement 预算，针对长 prompt 遗忘、过早收敛、过度保守更新等 6 个失效模式做流程约束；LoC-3+ 进一步用算法控制轮次、视角选择与接受判据（平均深度误差下降 >1e−8）。",
+  "key_numbers": [
+   "NYC 数据集 2D IoU 0.726（AstraLOD3 0.647），pc-Dist 1.88×10³（5.48×10³）",
+   "Cottages 2D IoU 0.594（AstraLOD3 0.436），pc-Dist 8.35×10³（18.8×10³）",
+   "Matt1up pc-Dist 5.96×10³（AstraLOD3 27.0×10³），TwinTex 5.74×10³（17.0×10³）",
+   "LoC 递增有效：LoC-2 的 2D IoU 0.569 / pc-Dist 11.9×10³，LoC-3 提升到 0.606 / 8.80×10³",
+   "四个数据集共 20 栋建筑（NYC 10、Matt1up 2、TwinTex 5、Cottages 3）"
+  ],
+  "novelty": [
+   "输出是 IFC 式层级树（Project→Site→Building→Storey→Element），门窗带固定框与可动扇/铰链及开合动画，可直接定位、批量隐藏或替换同类构件，而非无语义 mesh",
+   "把 harness 的约束强度（LoC-1/2/3/3+）、模型版本与 reasoning effort 作为显式实验变量，系统量化“控制越紧越准但 token/时间越贵”的权衡",
+   "用多视图证据仲裁 + 预算化 refinement 抑制 agent 自证与过早收敛，并把 2D IoU（含遮挡重叠加修正）与 pc-Dist 组合成可比的建筑级指标"
+  ],
+  "limitations": [
+   "强依赖闭源前沿 VLM（GPT-6 Astra / 6.2 Sol），换模型结果变化明显（GPT-5.6 Luna IoU 仅 0.112），且无代码发布，复现性与长期可比性差",
+   "主对比每场景只跑 1 次 trial，agent 随机性大（附录跨 5 次 trial 的 IoU/pc-Dist 波动明显）；ablation 只用 1 栋 cottage",
+   "细部（把手、旋钮、插座）精度明显低于主体结构；NYC 合成建筑重复纹理使 COLMAP 失败需人工加纹理；单栋重建耗时与 token 成本高"
+  ],
+  "concl": "把照片变成带语义层级的可编辑建筑程序，NYC 2D IoU 0.726、点云距离降到基线约 1/3，但依赖闭源 GPT-6 且无代码。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 4,
+   "TEC": 3,
+   "EXP": 3,
+   "PER": 4,
+   "TRL": 2,
+   "REP": 2
+  }
+ },
+ {
+  "id": "2611.36562",
+  "title": "HiT: Human Inertial Transformer",
+  "title_zh": "HiT：人体惯性 Transformer",
+  "venue": "arXiv preprint",
+  "code": "https://spice-lab.org/projects/HiT/",
+  "problem": "眼镜、手表、手机中的 IMU 可全天观测人体运动，但现有姿态估计器要求用 T-pose 把每个设备朝向对齐到骨骼并统一到世界系，消费级用户不会做这种标定；同时姿态估计器与活动/语言模型（UniMTS、AnyMo）都被要求输入“传感器戴在哪”，而手机可能放口袋或手里、手表可能在任一手腕。此外这些模型直接把信号映射到词，缺少显式的身体表征，跨数据集泛化差。",
+  "method": "输入是 1–6 个设备的原始 specific force 与 angular velocity（各 6 通道、60 Hz），既不提供位置也不提供标定。训练时做 mounting augmentation（绕皮肤法向随机自旋、≤15° 倾斜、翻转，加上增益/偏置/噪声/降采样/陀螺丢帧）与 position augmentation（沿肢体长轴移动：40% 不动、40% ≤90°、20% 任意，并按 α×Δr+ω×(ω×Δr) 补杠杆臂项，对刚体段是精确的）；输入规范化把平均加速度的平面内分量转到 +x，保留重力与皮肤法向夹角信息。Backbone 仿 VGGT：每个 0.25 s patch（15 采样×10 通道）经共享 MLP 成一个 token，patch 内 local block 与全窗口 global block 交替，配 RoPE 与 registers；共享 decoder 每 patch 出 5 个 pose query（躯干、双臂、双腿）与每传感器一个 sensor query，均从 4 个深度读 backbone token。Placement head 从 sensor query 预测 17 类身体段、绕轴角（von Mises）与朝向（Laplace），并池化出 descriptor，使 pose head 与 caption prompt 能区分传感器。Pose head 用 DPT 式时间融合把 1/2/4 Hz 上采到 60 Hz，因无部位标签，skip connection 靠 descriptor 的 attention 路由到对应部位，heading 只估 yaw rate。损失 L1=Σw_k L_pose+λ_p(L_seg+L_ang+L_ori)。Stage 2 冻结 stage 1，用三种粒度监督训练语言头：narration alignment（与 bge-large 的 SigLIP 对比）、150 类活动标签（one-vs-rest）、以及以 sensor descriptor 为软前缀驱动 Qwen2.5-0.5B+LoRA 生成 narration，使语言建立在姿态表征之上。",
+  "key_numbers": [
+   "十个未见数据集零样本活动识别平均 65.1%（AnyMo 43.9%），macro-F1 58.8%（36.6%）",
+   "IMU–text 检索 MRR 7.0/7.5 → 13.8/13.2，captioning BLEU-4 6.5 → 11.0（Nymeria held-out）",
+   "未见序列上传感器身体段识别 93.6%（单传感器 89.3%），绕轴角中位误差 6.9°、朝向 8.6°",
+   "模拟重挂载（≤180° 自旋、15° 倾斜）下 DIP-IMU MPJPE 7.82→7.88 cm，IMU4D 8.78→25.97 cm",
+   "零样本 IMUPoser MPJPE 11.24 cm（IMU4D 15.03），全监督微调 92.5%（UniMTS 88.0%）"
+  ],
+  "novelty": [
+   "把佩戴位置从输入变成输出：placement head 与姿态联合训练，用同一身体运动模型解释各传感器的局部动力学，从而在不知位置时也能估姿态",
+   "语言头接在冻结的姿态-位置 backbone 上，同一批 narration 下优于端到端语言训练（HAR 59.2%→65.1%、MRR 11.2→13.5、BLEU-4 9.6→11.0）",
+   "一个模型统一 1–6 个任意设备、17 个身体段，同时输出姿态/位置/活动/检索/caption，并用 mounting+position 双重增广换掉 T-pose 标定"
+  ],
+  "limitations": [
+   "不变性只覆盖绕皮肤法向旋转与小倾斜，没有轴沿法向的传感器精度下降；仅眼镜+腕带时腿部不可观测",
+   "离线非因果模型：整窗（≤30 s）全局 attention，实时变体未实现；in-the-wild 消费设备（耳塞常被判成手、口袋手机判成大腿仅 54–72%）需微调才可靠",
+   "零样本上限受文本侧限制（UTD-MHAD 仅 24.5%，多为手臂手势），训练仅用 Nymeria 的 SMPL retarget 标签，与测试集 AMASS 拟合存在监督差异"
+  ],
+  "concl": "无标定、不知佩戴位置的统一 IMU 模型把零样本 HAR 从 43.9% 提到 65.1%，重挂载下 MPJPE 7.82→7.88 cm 几乎不变。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 5,
+   "TRL": 3,
+   "REP": 4
+  }
+ },
+ {
+  "id": "2611.37003",
+  "title": "World-R0: A Unified Representation for World Modeling",
+  "title_zh": "World-R0：面向世界建模的统一表征",
+  "venue": "arXiv preprint",
+  "code": "https://xmw666.github.io/world-r0-pages/",
+  "problem": "世界模型的三条线（视频生成、latent 动力学预测、3D 场景生成）各自依赖不同视觉表征，针对单任务适配导致表征无法作为共享接口复用；而适配本身（时间压缩+因果化）会改变特征分布、造成语义/时序/外观信息损失——V-RAE 在多数 probing 任务上不如其骨干 V-JEPA2.1。另一方面，扩散/流匹配里基于 latent 尺寸的 shift 参数（s0=√(NC/4096)）没有考虑不同表征的能量谱差异，同一套噪声日程会让某些表征过早被噪声主导。",
+  "method": "先建立 5 个冻结 probing 任务（K400/SSv2 Top-1、YouTube-VOS J&F、ScanNet++ AbsRel、RE10K PSNR），系统比较三种适配：temporal feature autoencoder（重构 DINOv3 K7 多层特征，加 L1、方向余弦与相邻帧差分一致性损失）、feature prediction adapter（tube mask + EMA target + 多层 masked/visible L1 + Gram 关系矩阵监督）、以及最终采用的 asymmetric distillation post-training。该方法以因果 ViT-L 为学生（V-JEPA2.1-L 初始化，patch embedding 做 κ× 时间压缩），双向 V-JEPA2.1-g 作视频教师提供跨帧动态与空间结构、DINOv3-H 作图像教师提供细粒度语义与外观；学生在 tube mask 下只访问当前与过去，输出经共享 predictor 与两个 head 映射到两教师空间，masked 与 visible 位置都做 L1 对齐（αv=1.0、βv=0.5、αi=0.5、βi=0.25），EMA 学生用于下游。因果性保证新增观测不改变已有时间单元表示，KV cache 可增量复用，这是 LIBERO 上能滑窗更新的前提。生成侧提出 feature-energy-aware shift modulation：对 latent 通道协方差做特征分解，用有效方向比例 ρ（λ_i≥1e−3λ_max）与 log 谱宽 σ_logλ 修正默认 shift，得 s_mod=s0·σ_logλ·√ρ，只在训练时改 t→τ 映射（τ=s_mod·t/(1+(s_mod−1)t)），不动 DiT 结构与目标。",
+  "key_numbers": [
+   "视频生成 gFVD：UCF101 114.96（V-RAE 117.86）、Diving48 66.07（87.96，降 24.9%）、K600 51.51（52.26）",
+   "LIBERO 平均成功率 97.75%（0.9B 参数，2000 次闭环 trial），比 V-JEPA-Policy 高 0.90 个百分点",
+   "冻结 probing：K400 70.03%、SSv2 52.59%、RE10K PSNR 25.78 dB（双向 V-JEPA2.1-L 为 69.96/51.44/24.32）",
+   "因果约束的代价：YouTube-VOS J&F 0.5791（V-JEPA2.1-L 0.6111）、ScanNet++ AbsRel 0.2160（0.2008）",
+   "单图 3DGS 生成 RE10K gFVD 93.21（OneWorld 83.09，但其用 Wan2.1 预训练且额外输入相机位姿）"
+  ],
+  "novelty": [
+   "用双教师非对称蒸馏把“双向时空先验 + 单帧语义/外观先验”同时灌进因果编码器，而不是在冻结骨干后加时间池化适配模块（V-RAE 路线）",
+   "把生成侧的 noise shift 从“按 latent 维度”改为“按特征协方差谱”，给出 ρ 与 σ_logλ 两个可度量、可迁移到任意表征的调制量",
+   "同一份因果表征同时支撑理解 probing、视频生成、LIBERO 动作生成与 3DGS 生成，验证了“统一接口”而非单任务适配"
+  ],
+  "limitations": [
+   "表征训练仅约 240 万样本，未训练大规模生成基础模型，生成实验以 class conditioning 为主，开放词表文本控制与可控生成未评测",
+   "shift 修正是经验形式，作者明确声明非理论唯一/最优，且训练 shift 与推理 shift 不一致时反而更好（7.746 训练/17.889 推理），说明机理未完全解释",
+   "因果编码在依赖完整时空上下文的任务上确有掉点（J&F −0.032、AbsRel +0.015）；3DGS 结果仍落后带位姿输入的 OneWorld"
+  ],
+  "concl": "双教师蒸馏的因果表征在 Diving48 得 gFVD 66.07（V-RAE 87.96）、LIBERO 97.75%，但生成仅类条件。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 3,
+   "TRL": 3,
+   "REP": 4
+  }
+ },
+ {
+  "id": "2611.37259",
+  "title": "GTR-Mesh: Geometry-Texture-Ready Mesh Reconstruction from Multiview Images",
+  "title_zh": "GTR-Mesh：从多视图图像重建几何与纹理就绪的网格",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "NeRF 与 3DGS 只建模辐射场、不描述几何，无法直接用于物理仿真与碰撞检测；从 Gaussian 派生网格的方法（MeshSplatting、MILo、Blobs to Spokes）仍以 Gaussian 为渲染与监督主体，mesh 只是约束或提取目标，且外观存在顶点上，表现细节必须堆小三角形，顶点数高达千万级。NVDiffRec 需前景 mask、无法扩展到大场景，Meshtryoshka 用不可微光栅器只能靠逐顶点 opacity 更新，训练约 4 小时。缺少在无界场景上用光度损失端到端优化“带纹理流形网格”的方法。",
+  "method": "几何表示为无结构点云上的 SDF（COLMAP SfM 点 + 随机偏移的 support 点），Delaunay 四面体内重心插值成连续场，点位置与 SDF 值都可优化并周期性重剖分（每 10 步）。每轮用 Marching Tetrahedra 在固定等值面 τ1>…>τn 上抽出多层半透明 shell，透明度 α(s)=σ(−Ts)，shell 顶点的 SDF 用 stop-gradient 插值 s̃=(1−sg(λ))s_a+sg(λ)s_b，使前向等于 τ、梯度仍能改顶点 SDF（否则梯度为零）；训练中逐步升温，外壳转透明、内壳转不透明，最终坍缩为单一不透水表面，凸包点 SDF 约束在最外壳之外以保证 shell 闭合无自交。外观用多分辨率 hash grid 存 view-independent 漫反射 b(x) 与 strength w(x)，配合顶点 SH 得 c(x)=b(x)+w(x)v̄，w 充当逐 fragment 高分辨率掩膜，把镜面高光局部化而无需为高光细分三角形。自研 tile-based CUDA 可微光栅器解决四个问题：逐像素 fragment 列表一次解析多层（而非 depth peeling 多趟）、按三角形精确像素覆盖率 κ 计算亚像素覆盖梯度、用 8×8 occupancy mask 区分“相邻”与“前后”以免共享边变成 0.75 透明度、并把 Zip-NeRF 的锥形预滤波改为六边形表面采样（footprint 由 screen-to-surface Jacobian 定）以抗锯齿。致密化判据用 SDF 梯度幅值（而非视图空间位置梯度），把几何细化与纹理细化解耦；训练后 MT 提取剩余壳，Blender Smart UV + xatlas 展开，把 hash grid 烘成 8K RGBA 图集（w 存 alpha），导出 glTF。",
+  "key_numbers": [
+   "Mip-NeRF 360 PSNR 25.88、LPIPS 0.216（Blobs to Spokes 25.10/0.289；3DGS 27.21/0.214）",
+   "顶点 3.0M / 面 6.3M，比 MILo 少 2.3×、比 Blobs to Spokes 少 3.7×（11.2M 顶点）",
+   "Tanks & Temples LPIPS 0.167（3DGS 0.183）、PSNR 21.91（Blobs to Spokes 18.34）",
+   "DTU 15 扫描平均 Chamfer 0.62 mm（NeuS 0.84、MeshSplatting 0.79、Blobs to Spokes 0.49）",
+   "去抗锯齿 PSNR 掉 4.41 dB（25.88→21.47）；光栅器比 nvdiffrast depth peeling 快 2.8×、省 3.3× 显存"
+  ],
+  "novelty": [
+   "首个在无界大场景上用纯光度损失端到端优化“带 UV 纹理的共享顶点流形网格”，而不是从 Gaussian/体素事后提取或后烘",
+   "多层半透明 shell + 升温坍缩，把体积渲染的可微性与拓扑可改性带进三角形光栅化路径，让表面能整体移动而非逐顶点拖拽",
+   "解析亚像素覆盖率 + occupancy mask 的抗锯齿可微光栅器，同时解决多层透明合成与共享边半透明两个经典缺陷"
+  ],
+  "limitations": [
+   "只用光度损失、无几何正则，三角化不规则，复杂曲率处出现 sliver 三角形，需要后处理 remesh；强视角相关效应（DTU scan 65/110）会被错误解释为表面位移",
+   "不透明表面无法表达半透明/体积材质与细草叶等亚像素结构，这是与 3DGS 仍有差距的主要来源；hash grid 需后烘且收敛受哈希碰撞影响",
+   "约 1/3 训练时间花在 CPU 上反复 Delaunay 重剖分；未开源代码，6,000 步在单张 RTX 5090 上训练，超参未公开到可直接复现的程度"
+  ],
+  "concl": "多层 shell 坍缩加亚像素抗锯齿光栅器，顶点少 3.7× 时 PSNR 25.88、LPIPS 与 3DGS 持平，但不能表达半透明材质。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 3,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.37686",
+  "title": "PREP: Predictive Polymorphic Memory for Long-form Egocentric Videos",
+  "title_zh": "PREP：面向长时程第一视角视频的预测式多态记忆",
+  "venue": "arXiv preprint",
+  "code": "https://prep.insait.ai",
+  "problem": "长时程第一视角理解里，问题常取决于几分钟到几小时前的“发生了什么、谁参与、何时、何地”。现有记忆方法过于专门化：episodic 方法把固定时间片压成 caption，丢失视觉与空间细节、在开放式问题上失效；spatial 方法只存物体位置与地图，没有事件、人物与时间。结果是没有任何一个方法在五个 episodic/spatial 基准上全面超过通用 VLM（每个方法至少在 2/5 上不如 Qwen-VL），且多数不能流式处理、每小时视频需数百 MB 存储。",
+  "method": "记忆是无预定义 schema 的有根树 M=(N,E,r)，节点为文本，边为父子关系，目标是构造紧凑 M_t 使 p(y|q,M_t)≈p(y|q,V_≤t)。Predictive branch 决定“存什么”：challenger 看最新观测 O_t（30 s 片段、2 FPS）与当前记忆，按 K 个挑战类别生成 N 个 question-answer 对（challenges）；predictor 只用 M_{t−1} 作答；judge 与参考答案比对得二值正确性 D_t。答对则只给被检索节点追加当前时间戳做 reinforcement（不重复存证据），答错则暴露“记忆推不出的缺口”交给更新。Polymorphic branch 决定“怎么存”：updater 用证据 E_t=(Q_t,A_t,Ã_t,D_t,O_t) 插入缺失信息并强化已有节点，reorganizer 异步只分析现有记忆、把反复出现的证据合并成 routine/抽象（例如把“每天早上看手机”升为一条 routine），节点可插入、改、合并、移动、删除。Retrieval 由 answerer 通过共享操作完成：读层级大纲、读节点与关系、按词法/语义检索并可限定时间区间，可多轮迭代扩展。五个模块全部是 Qwen3.8-27B 的零训练 VLM agent，评测时只给 t 之前的记忆与最后 60 s（1 FPS）视频。",
+  "key_numbers": [
+   "EgoLifeQA 74.5%（MAGIC-Video 71.2、GEB 72.0）；MM-Lifelong 47.8%（GEB 36.8）",
+   "MultiHop-EgoQA 4.52/10（Gemma4-31B 3.76）；UCS-Bench 62.5%（MAGIC-Video 55.8）；Beyond3D 61.1%（52.6）",
+   "存储 0.93 MB/小时（基线文本 5–17 MB/h 加视频 1–2 GB/h），一周 0.15 GB 对 169–334 GB",
+   "流式 30 s 片段平均 23.3 s 处理（predictive 8.9 s、polymorphic 14.4 s），78% 完整更新在 30 s 内完成",
+   "去掉两个分支检索准确率降 19.9 个百分点；两者合用时节点数减 29%、检索效率 +32%"
+  ],
+  "novelty": [
+   "用“预测失败”而非 surprise/novelty 决定写入：challenge 直接暴露记忆答不出的知识缺口，且覆盖事件、位置、惯例等不同类型",
+   "记忆结构不预设 schema，只允许插入/合并/改名等操作，却自发长出“事件→routine”的层级，并用时间戳 reinforcement 代替重复存证",
+   "零训练 agent 组装即可在 episodic 与 spatial 两类基准上同时 SOTA，并原生支持实时流式与亚 MB/小时存储"
+  ],
+  "limitations": [
+   "challenge 由 VLM 生成，可能漏掉问题类别未覆盖的新信息；纯文本记忆会丢细粒度视觉细节（作者建议将来选择性存帧/裁剪）",
+   "反复的 VLM 更新与抽象会累积错误，且没有回滚/一致性校验机制；challenger 类别先验虽影响小（EgoLife 仅 0.1 点），但仍是超参",
+   "每题 14 GPU-s、23.3 s 处理一个 30 s 片段，需 H200，端侧或 AR 眼镜上难以部署；实时性靠异步与批处理折中"
+  ],
+  "concl": "预测失败驱动写入、层级自发涌现，五基准全 SOTA（MM-Lifelong 47.8% 对 36.8）且仅 0.93 MB/h，代价是每题 14 GPU 秒。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 5,
+   "PER": 5,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.35478",
+  "title": "Layered Director Notes for Facial Motion Generation",
+  "title_zh": "分层导演笔记：面向面部运动生成",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "导演一张说话角色的脸要同时控制每个动作的强度、起止相位与动作叠加，现有控制信号只覆盖一部分：audio-driven 方法从语音反推表情与头部运动，会与导演意图竞争；text 方法只给整段情绪；keyframe/mask 方法贴合给定帧，但由语言模型写的关键帧动作很不自然；timeline 方法（Timeline Control）每个区域每帧只给一个类别、无标签即 Neutral，除眨眼外看不到区域内动作叠加，强度也只有 SoftSmile 等少数类，且只有起止帧而没有 onset/offset 相位。",
+  "method": "运动表示为 30 Hz 的 63 维帧 [52 blendshapes, 3 维头平移, 6D 头旋转, 2 维 gaze]。LDN 分三层：clip header（各通道 neutral 与参考朝向）、tendencies（眨眼频率、头能量、头运动频率、视线游移等 7 个整段统计量，按训练集五分位分 5 级）、states（≥1 s 的表情，含 family、intensity、可选 value 与四个时间点 onset/settled/release/end）、events（blink/nod/glance 等瞬时动作，含 amplitude、kind、direction 与 onset/apex start/apex end/offset）。Encoder/decoder 都是规则式、免训练，常数只在 TalkVid 480 段上标定一次：decoder 把 state 画成梯形 φ_τ(t)、event 画成 pedestal+指数峰 y_e(t)，按 x̂=rest+Σ_s v_s φ_τs(t)u_fs+Σ_e A_e y_e(t)u_fe 合成，event 覆盖的 (t,c) 构成约束掩膜 M 与目标 X_obs=X̂⊙M。Encoder 先重平滑（σ=5 高斯 + 31 帧中值）取每帧 level（neutral/slight/moderate/strong），再对 residual ρ=x−rest−ŝ 做滞回检测得事件与幅值，最后统计 tendencies。Generator 是 6 层、宽 256、5.36M 参数的 Transformer 扩散模型，每帧输入 319 维（加噪运动、X_obs、M、neutral、state 曲线、tendency、word timing 与 viseme）；训练时对 notes 做随机掩膜（full/standard/lite/tendencies-only，50% 只留 level，三层各 15% 独立丢弃），目标始终是整段真值运动，所以“未指定”区间必须自然补全而非中性；眨眼在条件里以 0.9 概率丢弃但保留在目标里，学到“没写眨眼≠不眨眼”。采样用 25 步 DDIM（无 CFG），每步把预测的 d̂0 在受约束项上投影到 ±δ（blendshape 0.02–0.05、头旋转 1°），从而硬保证事件被复现。",
+  "key_numbers": [
+   "未约束区间 FMD（归一化到 Ours=1）：Ours 1.00，检索式 R2 1.62、A2F+LDN 6.64、纯中性 R0 8.00",
+   "事件召回 0.744（真人运动重编码上限 0.996），接缝 seam 0.09（R0 0.40、A2F 1.89）",
+   "事件强度一致性 0.823（单层 timeline TL 0.536、TC16 0.492），幅度误差 0.12（TL 0.38）",
+   "30 人用户研究：胜过 A2F+LDN 0.86、胜过 R2 0.67，与真实运动无显著差异 0.45（p=0.33）",
+   "情绪分类 RAVDESS 0.724 / CREMA-D 0.592（TL 0.604/0.556，TC16 0.568/0.525）"
+  ],
+  "novelty": [
+   "把强度、onset/offset 相位、三层时间尺度与动作叠加统一进一套稀疏语言，且同时具备“可从视频抽取、可在未指定处补全、可回读校验”三种能力",
+   "encoder/decoder 确定性且免标注、常数只标定一次即可跨数据集迁移，同一 encoder 既产生训练标签又充当评估器，形成 cycle-consistency 评估",
+   "在 DDIM 每步做投影把 event 变成硬约束（去投影后事件召回 0.744→0.676），未指定区间用扩散自然补全而不是保持中性/插值/检索"
+  ],
+  "limitations": [
+   "训练标签与评估读数来自同一 encoder，存在自证偏差：对人标注的 micro-F1 仅 0.53，brow raise 与 squint 报得比人多；FMD 只在运动参数上算，不在渲染视频上算",
+   "无音频输入，嘴部只按 word timing/viseme 生成，不与语音同步；clip header（neutral 与参考朝向）评测时取自真实片段，新角色需另给参考",
+   "tendency 只保序，精确等级仅 23–30% 复原；FACS/blendshape 类其它格式在同一信息量下的比较只能靠“拍平分层笔记”，对比不完全对等"
+  ],
+  "concl": "三层稀疏语言加 DDIM 投影约束，未指定区间 FMD 比检索基线低 38%、事件强度一致性 0.823，30 人已难与真人运动区分。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.37331",
+  "title": "MoVelo: World-Grounded Human Motion Recovery with Feedback from Conditional Velocity Field",
+  "title_zh": "MoVelo：以条件速度场反馈实现世界坐标系下的人体运动恢复",
+  "venue": "arXiv preprint",
+  "code": "https://dali936.github.io/Movelo-page/",
+  "problem": "单目在线人体运动重建要在统一世界坐标系中、只靠当前与过去帧恢复 3D 人体与全局轨迹；遮挡加上人体关节运动与相机运动的耦合，使逐帧估计不一致，产生抖动与不可靠的全局轨迹。Human3R 用 recurrent state 携带跨帧证据，但相邻 body state 之间只有隐式关系，没有显式的关节速度/加速度约束，因此无法把“上一帧到这一帧应如何运动”作为先验约束当前帧。",
+  "method": "沿用 Human3R 的融合结构：CUT3R 场景特征与 Multi-HMR 人体先验经 MLP 成 human prompt，temporal prompt 由 sg(human prompt) 初始化，二者在冻结的 recurrent decoder 内与图像 token、场景记忆交互得到 h_t 与 z_t；世界系以每段首帧相机为锚并固定。条件速度场 f_φ(X,z_t,s,Δ_t) 对每个关节输出世界系速度，输入包含 z_t、关节嵌入 e_j、pelvis 位置 x0（保世界位置）、pelvis 相对关节位置、整体姿态编码 E_pose(Flatten(X−x0))、查询时间 s 与帧间隔 Δ_t，输出经训练集速度均值/方差反标准化为 m/s。积分用单步 Heun：v0=f_φ(X0,z_t,0,Δ_t)、X_E=X0+Δ_t v0、v1=f_φ(X_E,z_t,Δ_t,Δ_t)、v_t=(v0+v1)/2、X_t^field=X0+Δ_t v_t；加速度用 autograd 沿轨迹对速度求全导数（网络与嵌入全用 SiLU 保证光滑）。Motion feature feedback 把标准化速度 ṽ0/ṽ1、积分位移 X_t^field−X0 与 Δ_t 编码成 r_t，按 z'_t=z_t+m_t tanh(r_t) 修正 temporal token（m_t 在无身份匹配或 Δ_t≤0 时为 0），再用 MLP 把 z'_t 与人体先验以残差加到 h_t、p_t 上，最后由 human head 回归 SMPL-X；这样网格重建损失能沿反馈路径训练速度场。训练在 BEDLAM 上，L_temporal 同时监督积分位置、区间平均速度与端点加速度，只训 73.23M 参数，历史状态用 sg 阻断跨帧反传。",
+  "key_numbers": [
+   "EMDB-2 W-MPJPE 257.9 mm（Human3R 267.9，−3.7%），RICH 170.7 mm（184.9，−7.7%）",
+   "EMDB-2 世界系抖动 W-Jitter 202.8（Human3R 225.1，−9.9%），W-Accel 42.9（46.9）、W-FS 29.5（31.6）",
+   "速度场 vs 直接运动回归：W-MPJPE 262.9→257.9 mm，W-Jitter 209.3→202.8，W-FS 30.2→29.5",
+   "4.6 FPS、平均延迟 0.22 s（Human3R 4.8 FPS/0.21 s，OnlineHMR 3.3 FPS/0.30 s）",
+   "仅训 73.23M 参数（占模型 6.24%），单张 RTX 4090 约一天完成训练"
+  ],
+  "novelty": [
+   "把相邻 body state 的过渡显式写成世界系条件速度场，并用积分/微分把位置-速度-加速度绑在同一函数上联合监督（PINN 思路迁移到在线人体重建）",
+   "motion feature feedback 让速度场估计反向修正人体 latent，使网格损失能训练速度场，而不是只做注意力交互或一致性损失（后者仅到 265.5 mm）",
+   "在保持在线因果与 KV 复用的前提下几乎不增延迟（+0.01 s），比 Human3R 更准且吞吐不低于 OnlineHMR"
+  ],
+  "limitations": [
+   "积分起点来自上一帧重建关节，网格与相机位姿误差会沿链传播；身份匹配失败时反馈被 mask 掉，长遮挡与快速相机运动的鲁棒性未验证",
+   "只在 EMDB-2（25 段）与 RICH（191 段静态相机）评测，训练用合成 BEDLAM，缺真实 in-the-wild 在线序列与多人场景",
+   "增益幅度有限（W-MPJPE 仅 3.7%），RTE 仅从 2.2 降到 2.1；场监督中“位置监督”几乎无增益，说明机理收益集中在速度/加速度项"
+  ],
+  "concl": "把帧间过渡写成世界系条件速度场并反馈进人体 latent，EMDB-2 W-MPJPE 267.9→257.9 mm、抖动 −9.9%，但增益仅个位数百分比。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 3,
+   "TEC": 4,
+   "EXP": 3,
+   "PER": 3,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2610.27690",
+  "title": "NeoWorld-3: From Pixels to Code-Defined Physical Worlds",
+  "title_zh": "NeoWorld-3：从像素到代码定义的物理世界",
+  "venue": "arXiv preprint",
+  "code": "https://github.com/NeoWorldProject/NeoWorldStudio",
+  "problem": "现有 3D 重建重外观不重物理交互：NeRF/3DGS 给不出可仿真几何，生成式 3D（TRELLIS、SAM 3D）缺关节结构，articulated 重建（SINGAPO、PhysX-Anything）的物理有效性与仿真稳定性仍差。编码 agent（VIGA、Articraft、Real2Code）能写可编辑程序，但有三个场景级缺陷：自回归 token 缺连续数值精度、对不齐尺度与位姿；单 agent 编辑整场景会跨物体互相破坏且缺视觉仲裁；只在静止或稀疏位姿做物理检查，漏掉开口网格、全关节范围碰撞与物理上不合理的摆放。",
+  "method": "场景建成 hierarchical scene program tree：根是墙/地等房间级结构，内部节点按语义或空间分组，叶节点是可编辑 grounded prototype P=(S,θ,T)——S 是可执行的 Python 构造程序，T 是场景位姿，参数分三类 θ=(θ_meas,θ_fit,θ_asm)：量测值由多视图分割 + MoGe-3 深度反投影与自由空间 carving 得到（含阵列数量、间距、表面颜色），拟合值对多视图数值优化，假设值保留 agent 对被遮挡内部（如微波炉内壁颜色）的语义先验；部件间用显式 joint（类型/轴/运动范围）连接，可直接导出仿真，重复实例共享 S、θ 只改 T，共享参数 θ_k 保证抽屉面板等同尺寸联动。Hierarchical agentic harness 三原则：planner 清点物体并把树切成不相交子树并行建模，每个 agent 只看自己子树但可见全场景；任何编辑与异议必须引用支持视图，被多视图否证的编辑一律回滚（MLLM critic 标出缺失物体、类别/朝向错误、面片错位），先修语义与拓扑再做数值拟合，避免“用扭曲尺寸补偿缺失部件”；物理作为第二 critic，把穿透、悬空、开口与关节扫掠碰撞回传给 owning agent。NeoSDK 做 physics-in-the-loop 优化：在 GPU 上批量执行 S 得张量几何并一次光栅化，用 cross-entropy method 在可行域搜 θ（只搜“移动 ε 会改变至少 τ 像素可见表面”的方向，先朝向后形状），位姿 T 用 yaw+平面偏移穷举；随后校验 mesh 闭合流形、全关节范围扫掠碰撞与摆放穿透，可修的自动修（水密闭合、最小位移修正），修不了的带视觉+物理证据回报。最后把 twin 导出 MuJoCo，agent 在 twin 内把任务写成 state machine 并 rollout 自改，零示教迁移到真实双臂（力由电机电流估计做柔顺控制）。",
+  "key_numbers": [
+   "RoboCasa365 场景 DINOv3 0.863（VIGA 0.785），Obj@25% 0.685（0.288）、Pair@10cm 0.284（0.018）、OCD 15.6 cm（42.5 cm）",
+   "3DCodeBench：Framed IoU 0.7310（VIGA 0.5870）、Chamfer 0.0380（0.0602）、闭合率 99.1%（Articraft 69.8%）",
+   "PartNet-Mobility 77 件：关节类型准确率 91.45%、轴误差 0.2687 rad、pivot 误差 0.0996、闭合 100%",
+   "真机四任务共 120 trials：52.5%（21/40）对 π0.5 的 12.5%（5/40）、SIMPACT 的 7.5%（3/40），平均分 0.57 对 0.15/0.13",
+   "发布 NeoWorld-10K：10K 关节化资产、912 个叶类、19 个领域"
+  ],
+  "novelty": [
+   "把“可编辑程序”与“物理在校验回路中”真正合起来：并行 GPU 参数/位姿拟合解决连续精度，物理 critic（闭合、全范围关节碰撞、摆放穿透）解决仿真可用性",
+   "层级程序树 + planner 分区并行 + 证据仲裁回滚，把单 agent 的场景级编辑变成可扩展协作，并让每个改动可追溯到具体物体节点",
+   "从照片重建直接打通 Real-Sim-Real 零示教操作（真机 52.5%），同时开源 10K 关节化资产与工具链，超出纯重建论文的验证范围"
+  ],
+  "limitations": [
+   "只用被动视觉，无法确定内部质量分布、质心偏移、摩擦系数与被遮挡关节限位，作者承认需主动探测/触觉才能消歧",
+   "强依赖前沿闭源 MLLM 与大量算力，单场景需多轮 agent 建模 + GPU 拟合，成本与可复现性受限；无开源代码则第三方难以复现数字",
+   "真机成功率的“zero-shot”仍包含部署前在 twin 内反复 rollout 精修与短暂真机 refinement，且每任务仅 10 个布局、单人评分"
+  ],
+  "concl": "把场景重建为可执行程序树并用物理回路校验，真机零示教成功率从 π0.5 的 12.5% 提到 52.5%，同时开源 10K 关节资产。",
+  "scores": {
+   "IMP": 5,
+   "NOV": 4,
+   "TEC": 5,
+   "EXP": 4,
+   "PER": 5,
+   "TRL": 4,
+   "REP": 4
+  }
+ }
+]

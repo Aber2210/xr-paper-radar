@@ -1,0 +1,360 @@
+[
+ {
+  "id": "2611.35007",
+  "title": "The Content–Geometry Tradeoff in World Models: When JEPA Learns Latent Maps",
+  "title_zh": "世界模型中的内容—几何权衡：当 JEPA 学会隐空间地图",
+  "venue": "arXiv preprint",
+  "code": "https://agenticlearning.ai/content-geometry-tradeoff/",
+  "problem": "用于规划的 latent world model 需要两种性质：latent 距离随到目标的进度平滑变化（geometry），任务相关因子仍可从表征解码（content）。常用的防坍缩手段虽是为训练稳定性而选，却决定了表征结构：stop-gradient 只做单侧预测，不要求相邻 latent 落在平滑路径上，真实平滑路线在 latent 中常呈锯齿，latent 距离无法指引远距离目标；VICReg/SIGReg 式分布正则针对 i.i.d. 多视图批次设计，约束过强。有限数据下噪声的 lag-1 互协方差（量级 σ²√(d/T)）还会被冻结目标编码器选中，出现 latent 方差健康但在读噪声的 signal collapse。",
+  "method": "先在线性编码器加线性预测器下消去最优预测器，得到 Theorem 2.1：无 stop-gradient 时损失为 tr(WΣ̂11Wᵀ) − tr(C_zᵀΣ_z⁻¹C_z)，其中含不可解释目标方差项，因而抑制噪声方向；有 stop-gradient 时目标方差在单次更新中为常数，噪声不受惩罚。据此提出 sliced variance regularization（SVReg）：对随机方向 u 的 latent 投影标准差设单侧下限 R=E_u[max(0,1−std_t(z_t·u))²]，允许坐标相关、只要求每个方向有方差，训练时不用 stop-gradient。针对 content 丢失，再提出 Slow SVReg：在固定的一小部分 slow channels 上加方差归一化 slowness 项 E_t‖b_{t+1}−b_t‖²/(2trVar(b))，并用 gated residual predictor ẑ_{t+1}=z_t+c⊙f(z_≤t,a_t)（c 初始 0.1，LayerScale 形式）使缓慢变化因子预测代价低。两者共同偏向持久性 φ 接近 1 的模态，缓解有限维 latent 下的模态竞争。评估上用 held-out ridge readout 的 R² 与 AUC 度量 content，用距离秩相关 ρ、jaggedness J 与 participation ratio 度量 geometry，规划用 CEM-MPC。",
+  "key_numbers": [
+   "第一人称 Medium 迷宫 hard 目标规划成功率 92.9%（基线 SG 21.2%，SVReg 75.3%）",
+   "第一人称 U-maze hard 95.6%（SG 42.0%）；top-down Medium hard 84.7%（SG 71.6%）",
+   "PushT 位移≥4 cm 目标成功率 87.3%（SG 44.0%、SIGReg-BN 60.4%）；Cube 同类目标 81.9%（SG 67.2%）",
+   "Wanderland 城市场景 13Skv 位置读出误差 1.6 m、map R² 0.88（SG 3.4 m / 0.26）",
+   "十个城市场景平均 map R² 0.63（SIGReg-BN 0.21）；Reacher 99.6%（SG 86.5%）"
+  ],
+  "novelty": [
+   "用 Theorem 2.1 把“防坍缩方式”与“latent 几何”直接挂钩：只有去掉 stop-gradient 才惩罚不可预测方差，从而解释 SG 的锯齿几何与分布正则的过度约束",
+   "SVReg 以随机方向单侧方差下限替代整体分布约束，不要求去相关或各向同性，适配时间相关轨迹",
+   "显式提出 content–geometry tradeoff，并用 slow channels 加 gated residual predictor 在不使用 stop-gradient 的前提下补回慢变内容"
+  ],
+  "limitations": [
+   "content 的获取由随机初始化决定：SVReg 是否丢掉 cube height 取决于初始编码器，弱初始化需约两倍训练步数才恢复，说明失败是“获取延迟/获取失败”而非容量问题",
+   "慢通道比例、β 与 gate 初值（c0=0.1）与任务强相关，默认 gate 会丢掉频率高于 ω≈0.5 的信号，需要逐任务调参",
+   "全部为仿真任务加 3DGS 重建渲染的 Wanderland，无真实机器人或实拍视频验证；规划仍依赖 goal image 与 CEM 超参"
+  ],
+  "concl": "SVReg 用无 stop-gradient 的随机方向方差下限把 latent 变成平滑地图，Slow SVReg 补回慢变内容，第一人称 Medium hard 达 92.9%（SG 21.2%），防坍缩方式本身决定规划几何。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 5,
+   "EXP": 5,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.35452",
+  "title": "SplatTether: Tightly Coupled Visual-Inertial Localization with 3D Gaussian Splatting Maps via Learned Correspondence Uncertainty",
+  "title_zh": "SplatTether：借助学习式对应不确定性、与 3D Gaussian Splatting 地图紧耦合的视觉惯性定位",
+  "venue": "arXiv preprint",
+  "code": "https://smrg-students.github.io/splattether-site/",
+  "problem": "基于 3DGS 地图的相机定位精度高，但地图不完整、质量退化或环境变化会造成对应点不足或错误匹配，使位姿估计失稳；而把地图定位结果先聚合成单一 pose 观测再与 VIO 融合，会在优化中丧失对每条对应几何残差的再评估能力。不同对应的不确定性随地图质量差异极大，统一权重无法反映这种差异。VIO 单独使用会累积漂移，也无法在地图坐标系中独立定位。",
+  "method": "在滑动窗口因子图中同时放三类因子：由 3DGS 渲染深度反投影得到的 2D-3D reprojection 因子、KLT 视觉 track 与 IMU preintegration，联合优化状态 x_k=(T_k, v_k, b_k)。渲染视角先用 NetVLAD 检索库初始化，之后直接用当前联合估计位姿渲染参考图做 local matching（XFeat + LighterGlue），并以不透明度归一化的均值深度 μ_i=Σw_jd_j/Σw_j 把匹配点反投影为地图点。协方差头 h_rend 输入渲染图 descriptor、descriptor 差的绝对值、depth geometry（均值/方差/主导深度/歧义度）与匹配置信度，输出 3 个标量构造 Σ_i^rend=L_iL_iᵀ+δI；经 backprojection Jacobian 与旋转传播为 3D 协方差，再投影得 S_{i,k}，用 Mahalanobis 距离 e=½rᵀS⁻¹r 加权每条对应。协方差头以真实-渲染图像匹配的像素残差做 Gaussian NLL 自监督训练。匹配不足时用检索加 PnP-RANSAC 重定位，把验证过的位姿作为 recovery pose factor 接回图中，随后恢复局部匹配。",
+  "key_numbers": [
+   "ScanNet 六场景平均 ATE 0.110 m（MASt3R loc. 0.196 m、HLoc 0.489 m、STDLoc 3.121 m）",
+   "自采数据 4-DoF 对齐后平均 ATE 0.087 m（VINS-Mono 0.164 m、MASt3R-Fusion 0.233 m）",
+   "单帧定位 45.1 ms、峰值显存 1602 MiB（SplatLoc 231.6 ms / 2708 MiB）",
+   "故意挖空地图区域时仍保持 0.055 m ATE，而 map-only 基线中断或定位到错误区域",
+   "去掉 recovery 因子后自采数据平均 ATE 1.163 m，完整模型 0.352 m"
+  ],
+  "novelty": [
+   "把 3DGS 的 2D-3D 对应以 reprojection 因子而非 SE(3) pose 观测接入因子图，使每条对应的几何与不确定性可随状态更新被重新评估",
+   "针对渲染图像关键点预测各向异性协方差并沿反投影/重投影传播为因子权重，用 Gaussian NLL 自监督，而非沿用固定 1.5 px 各向同性噪声",
+   "联合估计位姿反过来决定渲染视角，配合检索恢复因子形成闭环，使建图外区域由 VIO 兜底、有图区域由地图抑制漂移"
+  ],
+  "limitations": [
+   "ScanNet 上的 IMU 为合成数据，真实噪声与偏置特性仅在自采三个场景验证，跨数据集泛化证据有限",
+   "依赖离线构建的 3DGS 地图（DN-Splatter 管线），反射、透明、弱纹理与从未观测区域只能靠 VIO 或重定位",
+   "线性化时固定协方差并忽略其对位姿的导数；位姿误差过大时仍可能落入局部极小，长时反复进出建图区的稳定性未验证"
+  ],
+  "concl": "把 3DGS 对应做成不确定性加权的 reprojection 因子，ScanNet 平均 ATE 0.110 m（基线 0.196 m）、单帧 45 ms，地图约束与 VIO 应在对应层紧耦合。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 4,
+   "TRL": 4,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.36186",
+  "title": "Edit2MeshGS: Bridging 3D Scene Editing and Mesh Reconstruction with 2D Gaussian Splatting",
+  "title_zh": "Edit2MeshGS：用 2D Gaussian Splatting 打通 3D 场景编辑与网格重建",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "现有基于 Gaussian Splatting 的 3D 编辑方法只用逐视图像素级监督优化高斯，没有直接约束高斯的空间分布，编辑过程中出现局部空间漂移，网格化后表现为表面畸变。同时，部分源高斯仅靠修改颜色与不透明度就能满足编辑目标，原始几何被保留，重建时变成与编辑意图不符的冗余结构。mesh-based 编辑方法只能处理单个物体，难以扩展到整场景的高保真编辑。",
+  "method": "以 2DGS 的有向面元为基础，用 SAM3 多视图 mask 加 Soft Veto Gaussian Tagging 选出可编辑子集 G_edit，其余高斯固定。FLUX.2 在共享条件（渲染图、风格参考图与文本指令）下生成多视图编辑监督，使各视图编辑方向一致。优化目标为 L_opt=λ1L1+λpLp+λdLd+λnLn+λsLs，其中 L_s 用渲染表面深度 D_v 约束每个可编辑高斯沿视线的深度 z_{i,v}，抑制局部漂移。Semantic Transition Pruning 为每个高斯按 alpha 合成权重在多视图上加权，得到源关联 s_i 与目标关联 u_i，乘以最终尺度积 a_i 得 r_i=s_i(1−u_i)a_i，按 top-τ_p 剪除，去掉“被颜色掩盖但几何仍在”的源结构后再用 TSDF 融合提网格。SVGT 用一组视图做初始选择、另一组视图做逐视图校验，把不一致转成 veto 惩罚 s_i^tag=s_i⁺−λ_veto·mean(1−h_{i,v})，以减少背景误标。",
+  "key_numbers": [
+   "12 个编辑任务平均 CDS 0.1836（次优 GaussianEditor* 0.1295），相对提升 41.8%",
+   "网格指标 NV 39.21、BER 0.0185（次优 51.63 / 0.0712），SCAR 0.0026（次优 0.0078）",
+   "60 人用户研究网格质量得分 33.33%（次优 11.67%），渲染质量同为 33.33%（次优 11.67%）",
+   "SVGT 标记 mIoU 95.14%、耗时 7 s（SAGA 97.12% / 121 s，COB-GS 66.68% / 125 s）",
+   "单场景约 10 min、38 GB 显存（GaussianEditor* 约 23 min、37 GB）"
+  ],
+  "novelty": [
+   "把“编辑后能否提出干净网格”当作一等目标，用 2DGS 加表面深度正则显式约束编辑中的几何，而不是只优化渲染像素",
+   "STP 用源到目标的语义迁移残差（含尺度几何权重）挑出残余源结构，替代不透明度或孤立点等启发式剪枝",
+   "SVGT 以多视图语义聚合加另一组视图 veto 的自校验方式做局部高斯标记，避免语义 tracing 在遮挡重叠处的背景误标"
+  ],
+  "limitations": [
+   "需要用户提供风格参考图与精心设计的 prompt，复杂编辑下语义迁移估计不稳定（作者自述），失败案例缺定量统计",
+   "定量对比中部分基线用 InstructPix2Pix 等较弱先验，虽有同用 FLUX.2-klein-9B 的对照，但仅报 12 任务均值，无逐场景方差与失败率",
+   "STP 直接剪枝会带来轻微渲染退化（CDS/CS 略降），整体依赖 SAM3 分割质量，且未验证编辑后网格在下游仿真/动画中的可用性"
+  ],
+  "concl": "把表面深度正则与语义迁移剪枝加入 2DGS 编辑流程，CDS 0.1836（次优 0.1295）、网格 BER 降低约 74%，使编辑结果可直接产出可用网格。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 3,
+   "TEC": 3,
+   "EXP": 4,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 2
+  }
+ },
+ {
+  "id": "2611.36484",
+  "title": "MeshAxiom: An Agent-Native 3D Foundation Stack for Programmable Worlds",
+  "title_zh": "MeshAxiom：面向可编程世界的智能体原生 3D 基础栈",
+  "venue": "arXiv preprint",
+  "code": "https://github.com/AlayaLab/MeshAxiom",
+  "problem": "智能体构建可编程 3D 世界需要可检查、可编辑、可复用的显式资产，但 TRELLIS.2、Pixal3D 等稠密生成器从单图产出数十万到上百万三角面，庞大的几何数组让检查、修复、绑定与渲染代价高。开源的低模生成模型多以点云为输入，难以直接由图像驱动；商业 API 虽返回紧凑网格，但不开源。现有生成器也缺少面数预算控制与可供 agent 调用的工具接口。",
+  "method": "MeshAxiom-Base 沿用 Nexus 的解耦框架：vertex diffusion 在 512³ 八叉树上由粗到细预测子单元占用，最细层占用单元即顶点，条件为冻结 DINOv3 图像 token 加一个面数预算 token（把 F_req 编码为 log(1+F_req)/logF_max，F_max=20,000，经两层 MLP），因此可按 2K/4K/8K 请求生成。topology diffusion 为每个顶点采 64 维 latent，拓扑 autoencoder 解码器先给候选边打分再给三角面打分，限制每条边最多两个面以避免非流形。两个 transformer 各 22 层、宽 2048、约 2.05B 参数，用 flow matching 速度回归训练，数据为 60 万个 UE 真实资产（每个少于 20,000 面）。推理用 DPM-Solver++ 与 CFG（前 4 层 3、5–9 层 5），前 3 层采 8 个候选按 IoU 一致性做 MBR8 选择。外围是 agent harness：几何检查/修复工具、资产记录（参考图、面数预算、随机种子）、assembly 与 scene program，以及基于 episode trace 的 skill-level RSI。",
+  "key_numbers": [
+   "500 个开发物体上 CD 0.1278（2K）/0.1249（8K），最优基线 TRELLIS 0.3009",
+   "HD 0.3053、ECD 0.1286（TRELLIS 0.5948 / 0.3114、Pixal3D 简化后 0.3491）",
+   "请求 2K/4K/8K 实际得 1,978/4,188/8,837 面，4K 预算中位生成 6.7 s（单张 H200）",
+   "低模输入下 agent 导出任务省 65% 输出 token、76% 时间；装配任务省 32% 总 token",
+   "RSI 学到的 workflow 每成功资产 20,736 token / 104.2 s（原 77,690 / 158.8）"
+  ],
+  "novelty": [
+   "把面数预算作为可学习条件注入顶点扩散，直接生成面数可控的显式低模，而不是先生成稠密再简化",
+   "提出 agent-native 整套栈：资产记录、几何检查/修复工具、assembly 与 scene program，使生成结果可被 LLM agent 编程复用",
+   "在固定模型权重下用 skill-level RSI 学习 workflow，并以质量门控的 A/B 替换 harness，给出可度量的成本下降"
+  ],
+  "limitations": [
+   "法向一致性明显弱于稠密生成器（8K 时 NC 0.2436，TRELLIS.2 官方简化后 0.2102），折边处面法向不连续，影响需要平滑法向的下游",
+   "底座依赖 Nexus 框架与 UE 合成资产（每件少于 20K 面），对真实扫描细节、透明/薄壁结构与极低模（<1K）未验证",
+   "RSI 仅在 48 个资产、固定权重的 pilot 上验证，agent 评测只用单一 LLM（gpt-6.1-sol），成本结论可能随模型与提示变化"
+  ],
+  "concl": "以面数预算为条件的低模生成加 agent 工具栈，500 物体 CD 0.1249（TRELLIS 0.3009）、4K 预算 6.7 s，单图资产首次可被智能体直接复用。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 5,
+   "TRL": 4,
+   "REP": 4
+  }
+ },
+ {
+  "id": "2611.36957",
+  "title": "FReSH: Feed-Forward Joint Reconstruction of Scene-Hand from Uncalibrated Sparse Videos",
+  "title_zh": "FReSH：从无标定稀疏视频前馈联合重建场景与手部",
+  "venue": "arXiv preprint",
+  "code": "https://lym29.github.io/FReSH/",
+  "problem": "在共享世界坐标系里重建手部运动与场景几何，对具身智能、VR 与操作数据标注都很有价值，但以往依赖密集标定相机阵列，采集被绑定在专用场地，难以规模化。单个或少量无标定 RGB 相机虽降低门槛，却带来遮挡、深度歧义与未知相机位姿，难以在手与相机运动之间解耦。已有手部重建方法只输出手几何，分阶段 pipeline 会把相机误差传导到手运动；场景级基础模型在手指仅占几十像素时对细节不敏感。",
+  "method": "双分支结构：global 分支用 VGGT-Ω 编码整图得 scene token，local 分支用 DINOv2 ViT-L/14 编码手部 crop，并按 VGGT 的视图内/跨视图交替注意力聚合，与 MANO query 组成 local token。两分支经双向 cross-attention 交换特征，再用 21 个共享 joint query 预测每视图 2D 关节位置与置信度，并按解剖对应跨视图融合特征以更新 scene token 与 joint query。解码器输出相机内参/位姿、canonical 场景深度、MANO 参数与一个尺度因子 s。手部放置用 2D 关节与 metric 深度反投影得到 3D anchors，再用每手一个平移做鲁棒对齐，把 wrist-relative 手网格锚进场景。时序上用 bounded causal memory（初始视图组、近期组、稀疏旧组）做 causal attention，并由 registration head 预测 (R_t^a, a_t, α_t) 把每组注册到首帧世界系。local 分支先在单视图真实数据与随机视角合成的多视图 hand-object 数据上预训练。",
+  "key_numbers": [
+   "DexYCB-Mv 8 视图 Procrustes MPVPE 3.75 mm（标定方法 POEM v2 3.84 mm，无标定 HandMvNet-HR 4.42 mm）",
+   "HO3D-Mv PA-MPVPE 4.21 mm（POEM v2 4.59 mm、HandMvNet-HR 10.93 mm）",
+   "H2O 单目深度 D-MAE 6.16 cm、五视图 3.11 cm（EgoFound3R 10.43 cm）",
+   "DexYCB 单目视频 PA-J 4.30 mm（HaWoR 4.76 mm），75%–100% 遮挡段 5.05 mm（HaWoR 5.07 mm）",
+   "RTX 4090 上五视图 HO3D 前向 0.45 s；501 帧五视图 H2O 序列约 8 min"
+  ],
+  "novelty": [
+   "以手部关节作为跨视图解剖对应来融合无标定视图证据，同一组关节既用于相机估计也用于把手网格锚进场景",
+   "global/local 双分支加双向特征交换，同时保留整图场景上下文与手部局部细节，避免整图输入的细节丢失与手部 crop 的场景缺失",
+   "bounded causal memory 加学习式 world registration，把逐组重建锚到固定世界系，显存与每步注意力代价不随视频长度增长"
+  ],
+  "limitations": [
+   "egocentric 视频的相机轨迹估计仍是主要短板（作者归因于训练中静态相机视图占比过高），HOT3D 上相机旋转误差 23.65° 明显差于 HaWoR 的 12.95°",
+   "多数指标仅小幅领先（DexYCB-Mv PA-MPVPE 3.75 vs 3.84），部分设置下相机平移与深度不如专用基线",
+   "训练约需 2,500 A100 小时，评测依赖 GT 手部框（与 HaWoR 共享），真实部署与无框场景的鲁棒性未验证"
+  ],
+  "concl": "整图场景分支与手部 crop 分支经解剖关节对应耦合，DexYCB-Mv PA-MPVPE 3.75 mm 超过标定方法，无标定稀疏视频也能联合重建场景与手。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 3,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.37118",
+  "title": "HABI-12K: A Synthetic Indoor World Dataset",
+  "title_zh": "HABI-12K：一个合成室内世界数据集",
+  "venue": "arXiv preprint",
+  "code": "https://huggingface.co/datasets/Inception3D/HABI-12K",
+  "problem": "室内重建与视图合成需要跨视角一致几何的真实感图像，但现有数据集各有缺口：真实采集（DL3DV-10K、ScanNet++）缺少稠密深度与法向，合成数据集（Hypersim、Structured3D、InteriorNet）场景数仅数百、视角离散或只覆盖住宅。没有一个同时具备稠密深度与法向、连续相机轨迹、全景观测与非住宅类别的资源，导致几何模型与 NVS 模型缺少统一的评测基准。",
+  "method": "把 3ds Max、Unity 等异构资产统一到 Blender，按门洞做多房间拼接（平面内旋转加平移对齐门、约束搜索避免重叠与堵门、验证可通行性）。在可容纳人形碰撞胶囊的地板栅格上建导航图，规划同时兼顾空间覆盖（按到路径的最短可走距离，墙后区域不算覆盖）与内容可见性（以作者机位全景定义应看到的物体，漏看物体追加观察位）的连续轨迹。转换会破坏光照，因此按视图与 6 个水平扇区测亮度，标定曝光并放置局部补光，只有光度分数提升且没有视图变差才保留。用 LLM agent 诊断几何报告并提出修复计划，确定性程序执行并校验，逐帧审计暗帧与深度异常。以 2 Hz 采样、path-trace 渲染 2048×1024 全景，输出 RGB、metric ray depth、world-space shading normals 与精确位姿；全景可在同一位置重采样任意朝向与 FOV 的透视图而无需重渲染。最后构建 HABI-Bench，用 GT 共视做视图选择，评测 9 个几何模型与 9 个 NVS 模型。",
+  "key_numbers": [
+   "12,081 个场景、2,158,764 张 2048×1024 全景，合计 300 小时、838 km 相机行程",
+   "15 大类 75 小类，非住宅 6,907 场景（57.2%），场景数约为 Hypersim 的 26 倍",
+   "中位轨迹 56 s、113 张全景、45.1 m；装配住宅中位路径 96 m",
+   "深度重投影中位相对误差 0.06%，中位全景 99.9% 有效深度覆盖",
+   "16 视图下 VGGT-Ω AbsRel 0.042、ATE 0.087 m（最差 OmniVGGT 1.021 m）"
+  ],
+  "novelty": [
+   "首个同时具备全景观测、连续轨迹、稠密深度加法向和大规模非住宅类别的合成室内数据集",
+   "agent-in-the-loop 生产管线（拼接、轨迹规划、补光、确定性校验）把“为展示机位设计的资产”改造成可行走、可渲染的场景",
+   "HABI-Bench 用 GT 共视选视图，并在固定 anchor 视图上区分“上下文带来的收益”与“被评测内容变化”，避免多视图评测的常见混淆"
+  ],
+  "limitations": [
+   "合成渲染与真实采集在噪声、运动模糊、材质真实性上仍有差距，直接用于训练时的 domain gap 未量化",
+   "论文本身不提出方法，benchmark 只给零样本基线，没有“在该数据上训练后性能提升”的实验，性能增益维度证据不足",
+   "长距离场景相机估计误差随范围迅速放大（VGGT-Ω ATE 增长 4.2×），且全景重采样透视图存在畸变与分辨率不均"
+  ],
+  "concl": "12,081 场景、216 万张带 metric 深度与法向的全景、非住宅占 57.2%，配 117 场景 benchmark，补上室内 3D 学习的规模与几何监督空白。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 3,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 2,
+   "TRL": 4,
+   "REP": 4
+  }
+ },
+ {
+  "id": "2611.37505",
+  "title": "Vibe Coding Reality: Rapid Prototyping of Spatially Aware Augmented Reality Applications",
+  "title_zh": "Vibe Coding Reality：空间感知增强现实应用的快速原型",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "vibe coding 已能凭自然语言生成应用，但 AR 仍不可及：编码 agent 对被部署的物理环境一无所知，最多看到一张相机图或 WebXR 的粗平面，不知道房间里有哪些物体、在哪里、哪些能被 IoT 控制。结果是生成的应用“空间盲”，虚拟内容无法注册到真实物体，也无法完成“把控制面板放到某设备旁”这类上下文推理。传统 Unity/Unreal 工作流把编码与手工场景编辑耦合，LLM 难以直接产出场景层级与资产摆放。",
+  "method": "以 WebXR + three.js + XR-Blocks 为运行时（纯文本 JavaScript，便于 LLM 生成），把 semantic scene graph（物体、标签、包围盒、空间与语义关系、房间 mesh）与 IoT registry（26 台设备，CouchDB 存设备/命令/地址，MQTT 桥接）作为 agent 与环境共享的持久表示。SSG 与头显 ego-tracking 用已知位置的 ArUco marker 做空间配准，多 marker 平均成一个变换以降低单 marker 误差。Agent 走 analysis–action–evaluation 循环，工具含 scene overview、graph query、node lookup、IoT device lookup、example retrieval、文件读写与 xr_preview。其中 xr_preview 在 headless 浏览器里运行项目，回传 console 错误与 three.js 场景图，使“空场景”“只有部分需求被实现”这类源码看不出问题也能被发现。验证被嵌入生成循环：agent 必须反复执行—观察—修复直到无错误，并把用户请求拆成显式 checklist 逐项在场景图中确认；生成代码不硬编码坐标与设备地址，而在运行时查询 SSG，从而对家具挪动等环境变化保持韧性。后续修改通过 capture 手势截屏加 set-of-mark 叠加节点 id 与可见节点 JSON，把用户的空间指代解析成具体 SSG 节点。",
+  "key_numbers": [
+   "10 位专家 × 4 场景共 40 个应用，87.5% 落在 5 分制前两档（均值 4.45），中位 2 个 prompt 完成",
+   "平均 SUS 85.25（SD 9.31，区间 67.5–95），NASA-TLX 心理负荷 4.7/21、时间压力 2.0/21",
+   "单项目平均 12.8 min（4.0–23.7），平均 75k 输入 token / 10k 输出 token",
+   "120 个 prompt × 4 个模型共 480 个项目，首轮 headless 验证通过率 88–94%，自修复后 94–98%",
+   "复现 16 篇已发表 AR/XR 系统，最好模型（Claude Opus 5）评分 98%/97% 进入前两档"
+  ],
+  "novelty": [
+   "首次把 semantic scene graph 暴露给代码生成 agent，并在生成时与运行时都可查询，使应用从 immersive 变为 situated",
+   "把静态代码检查扩展为“物理可行性 + 运行时场景图”验证，形成嵌入生成循环的执行—观察—修复闭环",
+   "用 capture 加 set-of-mark 把用户的空间指代解析成 SSG 节点，支撑无坐标描述的增量修改"
+  ],
+  "limitations": [
+   "由单一评分者按固定准则人工打分，主观性强；无与传统 Unity/Unreal 工作流的对照实验，“快得多”的结论主要来自访谈",
+   "输出以 primitive 拼装为主，视觉保真度是公认瓶颈；SSG 只有包围盒，缺部件级朝向与结构，agent 只能猜（如柜门朝向）",
+   "每个 session 需扫 marker 配准，且验证只看 headless 加载，运行时帧率、工效学与交互稳健性无法自检"
+  ],
+  "concl": "把语义场景图接入 vibe coding agent，10 位专家 40 个应用 87.5% 成功、SUS 85.25、中位 2 个 prompt，空间接地是 AR 原型对话化的关键。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 3,
+   "EXP": 5,
+   "PER": 3,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.35284",
+  "title": "FACET: Ray-Traceable Local Implicit Neural Representations for Editable Images",
+  "title_zh": "FACET：可光线追踪的局部隐式神经表示，用于可编辑图像",
+  "venue": "arXiv preprint",
+  "code": "https://github.com/rtobiasz/FACET",
+  "problem": "INR 把图像编码为连续函数，却不暴露可移动、可抬升到 3D、可被光照的表面；Gaussian 表示有表面，但颜色固定在每个 primitive 上（细节需要海量 primitive 与显存），或从邻域聚合特征解码（编辑改变邻域就改变外观）。因此现有表示无法同时做到：被手工或物理仿真形变、被深度抬升、被放进带灯光/镜面/玻璃的场景，同时保持拟合好的外观。",
+  "method": "图像由一组有向平面组件表示，每个组件含中心 μ_i、朝向 θ_i、log 尺度 s_i、支撑形状 k_i、基色 c_i、不透明度 logit a_i 与 4 维 descriptor z_i，支撑为广义高斯 g_i=exp(−‖u_i‖^{2κ}/2κ)。所有组件共享一个小解码器 D_φ（4 级 grid encoding、两层宽 64、hard-swish），输入局部坐标 u_i、descriptor 与固定光线方向，输出颜色与不透明度调制：C_i=c_i⊙ReLU(q_i)、α_i=σ(a_i)g_iσ(q_i^α)。共面组件无法由几何定序，因此按索引固定顺序做 front-to-back alpha 合成，并让拟合去适应这个顺序。形变时做 frame transport：A_i=F_iR(θ_i)diag(e^{s_i})，于是 u'_i=A_i⁻¹F_i(x−μ_i)=u_i，解码器收到完全相同的局部坐标，外观严格保持；mesh-cage 形变把组件绑到三角网格并按重心坐标与顶点切线传输两轴，MPM 仿真直接取求解器的 F_i。抬升时用深度图把组件放到 P=Z(p)[(p_x−c_x)/f_x,(p_y−c_y)/f_y,1]，其 Jacobian 含深度梯度项，使组件在斜面上正确倾斜。渲染用 t+δρi/2^19 的排序偏移保留原始叠放序，主光线与次级光线（反射、折射）都查询同一解码器，因此插入的玻璃与镜面能与拟合图像共享同一套外观。",
+  "key_numbers": [
+   "Kodak-24 PSNR 81.35 dB（GaINeR 72.97、MiraGe 71.33），DIV2K-100 70.29 dB（GaINeR 61.34）",
+   "推理状态 28 MB（GaINeR 44.1 MB、MiraGe 212.7 MB），Kodak 静帧 120 FPS",
+   "Hotdog 抬升后全图 PSNR 30.65 dB（GaINeR 20.15、textured mesh 22.95），空洞 0.1%（mesh 2.3%）",
+   "1024×768、含玻璃球折射的帧约 50 ms（2×2 超采样，单张 RTX 4090）",
+   "DIV2K 8× 超分 PSNR 23.85（IBP 23.55）；风格相似度 71.7（OmniStyle-INR 70.0、CLIPGaussian 66.4）"
+  ],
+  "novelty": [
+   "用“共享解码器 + 每组件 compact descriptor + 局部坐标”替代 per-primitive texture map，把细节存进共享权重而非每组件纹理",
+   "frame transport 让外观在仿射形变下严格不变（u'=u），并用 SVD 的极分解选帧以消除镜像与交换歧义",
+   "把抬升后的平面组件接入递归光线追踪，使同一张拟合图像参与反射、折射、阴影与焦散，且外观无需重训"
+  ],
+  "limitations": [
+   "依赖外部深度图（Depth Pro 或 GT），非生成式，源图中被遮挡的表面留空洞",
+   "单图拟合需数分钟到 20 分钟，定位在离线准备可编辑资产，不适合快速编码",
+   "解码器只在单一视线方向拟合，抬升后必须沿用该方向，因此不是视角相关外观，也未恢复材质与光照"
+  ],
+  "concl": "共享解码器放进可形变平面组件坐标系，Kodak PSNR 81.35 dB、抬升后 Hotdog 30.65 dB，一张图同时可形变、可抬升、可光线追踪。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 4
+  }
+ },
+ {
+  "id": "2611.36381",
+  "title": "Foveation: Past, Present, and Future",
+  "title_zh": "Foveation 的过去、现在与未来",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "主流机器视觉在均匀像素栅格上处理图像，而人类视网膜采样密度从中央凹向周边急剧下降，并在 V1 呈现皮层放大。学界普遍把 foveation 视为算力不足时代的压缩技巧，认为算力充足后不再需要，这一判断却缺少对“foveation 是否具有功能必要性”的系统梳理。图形学实现、深度学习对照实验与机器人主动感知三条线各自发展，没有放进同一框架评估，导致“该不该让机器也 foveate”长期缺少可检验的判据。",
+  "method": "综述按 Past（Graphics）/Present（Deep Learning）/Future（Robotics）三段组织，并把神经科学证据归纳为五个互不排斥的假设。这五个假设是：resource allocation（非均匀采样降低生物成本）、ecological tuning（周边与中央提供互补空间频率信息）、biological regularization（foveation 作为空间变换族起正则作用、提升鲁棒性）、task-dependent inference（价值取决于该次注视对当前决策的信息增益）、active sensing & embodiment（注视与行动闭环）。技术线梳理 log-polar mapping、Gaussian pyramid 自适应模糊、基于纹理合成与 crowding 的三类实现，并指出纹理型方法曾需 6 小时到 1 天渲染一张图，靠深度学习才降到分钟甚至秒级。方法论上，作者用 θ=f(D,A,L,ø) 与 θ_F=f(D_F,A_F,L,ø) 的对照范式来检验“用 foveated 数据训练或嵌入 foveated 架构”在精度、鲁棒性、效率上的增益，并据此判断哪个假设成立。未来部分讨论 VLM 的 foveated sampling（LLMind、Foveated Reasoner）、机器人主动视觉，以及 foveation 与 attention 的关键区别：后者作用于已均匀高分辨的表征，不改变入射光的采样。",
+  "key_numbers": [
+   "综述转引：Foveater 的 foveated transformer 报告 SOTA 提升 8%、图像吞吐提升 76%",
+   "综述转引：纹理型 foveation 渲染从 6 小时–1 天（2010 年代初）降到分钟级，再降到秒级",
+   "综述转引：log-polar 空变架构可带来 2–4 个数量级的数据压缩优势（Schwartz 1995）",
+   "综述转引：foveated 检测器可在显著降低算力下接近均匀高分辨检测器（Akbas & Eckstein 2017）"
+  ],
+  "novelty": [
+   "把 foveation 从“进化偶然/压缩技巧”重新论证为具有功能必要性的机制，并给出五个可检验假设及其优先级时间表",
+   "用 Past/Present/Future 三段把图形学实现、深度学习对照实验与机器人主动感知串成一条可执行的研究路线，并明确 foveation 与 attention 不等价"
+  ],
+  "limitations": [
+   "纯综述，无新方法、无自有实验，所有性能数字均转引自他人工作，不能作为方法有效性的独立证据",
+   "五个假设之间区分度有限，缺少可操作的判定性实验设计与定量元分析，多数结论停留在“与证据一致”",
+   "覆盖面偏视觉认知与 CNN/Transformer，对 XR 显示端 foveated rendering 的工程权衡与延迟预算讨论较薄"
+  ],
+  "concl": "这篇综述把 foveation 从“省算力的压缩技巧”重构为五个可检验的功能假设，并给出图形学—深度学习—机器人的路线图，但本身不含新方法与新实验。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 2,
+   "TEC": 2,
+   "EXP": 1,
+   "PER": 1,
+   "TRL": 2,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2608.04842",
+  "title": "RORA: Realistic Object Reconstruction with Articulation",
+  "title_zh": "RORA：带关节的真实物体重建",
+  "venue": "arXiv preprint",
+  "code": "https://anonymous.4open.science/w/project-rora-FD49/",
+  "problem": "用 NeRF/3DGS 把真实环境复制进仿真能缩小 sim-to-real gap，但带关节的物体难以进入仿真：多状态方法需要把物体摆到多个关节配置分别拍摄，关节数增加时配置组合指数增长，且部分方法假设所有活动件都挂在同一静态基座上，无法表达运动链。VLM 与学习式方法依赖训练资产池与语义先验，对分布外真实物体泛化差，语义标签不清时关节会放错位置。",
+  "method": "整条流水线是六阶段、学习-free 的 real-to-sim 方案，输入只是一段静态物体的 RGB 扫描视频。首先用 GS2Mesh 得到初始 Gaussian 与 mesh，并按 mask 投影比例过滤高斯；随后做网格精修：去小于 0.2D_R 的碎块、screened Poisson 重建、去 z<0 顶点、decimate 到 15k 面、各向同性 remesh 到 0.01D_R 边长并封底补洞。用 CoACD 把网格切成互不重叠的凸片，假设活动件在扫描构型下呈挤出形状；用户点击把凸片分组成 part（part 1 为静态体），标签传到网格顶点，高斯按最近三个顶点多数投票继承同一分割。核心是 Automatic Joint Suggestion：对每个 part 的边界环，用 SVM 拟合单平面法向 n，用硬分配 EM 拟合两平面（凸/凹）并取交线 x=n1×n2，得到单向连接 (o,n,x)。再用匈牙利匹配按 c_ab=w_p‖o_a−o_b‖/D_A+w_a(1−|n_aᵀn_b|) 双向融合成 B=(o,n,x,p)，其中 p=n×x；同一 part 对存在多个接口时补一个 pair-level 候选。用户在 GUI 里为每个 part 对选候选、指定 revolute 或 prismatic 并微调，系统按 BFS 组成运动树，把闭环或一对多关节的非法选择丢弃。导出 URDF 时每个 link 携带 mesh 与绑定高斯，关节范围默认 revolute 为 [−π,π]、prismatic 为 [−D_A,D_A]，可直接进入 Isaac Sim 与 Unreal Engine。",
+  "key_numbers": [
+   "PartNet-Mobility 16 物体 33 关节中恢复 32/33（Articulate-Anything 28/33、ScrewSplat 14/33、Articulate AnyMesh 22/33）",
+   "RORA-Full 角度误差 Cat. I 0.74°、Cat. II 1.64°、Cat. III 0.89°，位置误差 ≤2.04%（AA 在 Cat. III 为 40.04°）",
+   "15 人用户研究：带建议 56.0 s / 32.2 次输入（手工 103.6 s / 59.1 次），时长与输入近减半",
+   "Cat. II 零状态 SSIM 0.862（ScrewSplat 0.773、AA 0.763），Cat. III 0.883（AA 0.585）",
+   "21/32 个关节在选中候选后被人工微调，单物体总编辑时间不足 1 min"
+  ],
+  "novelty": [
+   "只用一次静态扫描、不需移动关节，从边界几何直接推候选轴，绕开多状态采集与配置数指数增长",
+   "学习-free 的关节建议：单平面法向、两平面交线、二者叉积分别覆盖 prismatic、hinge 与薄件关节，并做双向融合与 pair-level 候选",
+   "导出 mesh 加绑定高斯的混合 URDF，可直接进 Isaac Sim 与 Unreal Engine 做灵巧操作数据采集"
+  ],
+  "limitations": [
+   "分割与关节建议依赖几何特征，未挤出或相对整体极小的活动件会失败；反射/透明表面与扫描中被遮挡的面无法重建",
+   "仍需人工分组与选关节（21/32 需微调），本质是半自动，扩展到成百上千物体时人工成本仍在",
+   "只在 16 个 PartNet-Mobility 物体与少量真实物体上验证，未做 sim-to-real 策略迁移实验，也未统计大规模真实资产成功率"
+  ],
+  "concl": "用静态单次扫描加学习-free 的边界几何关节建议，在 33 个关节中恢复 32 个、角度误差 ≤2°，并把人工成本减半，使带关节真实物体可直接进仿真采数据。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 3
+  }
+ }
+]

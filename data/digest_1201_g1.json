@@ -1,0 +1,351 @@
+[
+ {
+  "id": "2611.34997",
+  "title": "Preliminary Demonstration of Aerial 2D Projection via CT-Based Ray Superposition in Fog",
+  "title_zh": "基于 CT 射线叠加的雾中空中二维投影初探",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "体显示希望无需头显或眼镜即可 360° 观看，但现有方案要么依赖旋转屏、LED 阵列等物理结构，难以扩展且阻挡直接交互；要么用飞秒激光等离子体、光镊粒子、无人机编队在空中直接生成发光点，显示体积或帧率严格受限。雾中投影光束相交（RayGraphy、Light of Birth）虽无需屏幕且可扩展，但只按视点投影轮廓剪影，本质是二值单色，无法表现凹陷结构、纹理与强度渐变，也缺乏理论框架。",
+  "method": "把空中成像重构为 CT 反投影问题。先对目标图像做 Radon 变换 p(t,θ)=∫∫I(x,y)δ(x cosθ+y sinθ−t)dxdy 得到平行束投影数据（实现上按角度旋转图像后沿轴求和）；因投影仪光线呈扇形发散，再用 p_f(α,θ_i)=p(R sinα, θ_i+α) 把平行束数据换算为 fan-beam 数据，R 为投影仪布置半径、α 为单条射线的角度偏移。随后把每个角度的投影数据归一化到 0–255，写入投影图中央 30 像素高的水平条带、其余填黑，得到各投影仪的投影图案。多台投影仪从不同角度把图案射入雾中，射线按 I′(x,y)=1/N Σ p_f(α,θ_i) 简单反投影叠加成空中图像。关键在于投影图案携带的是沿射线的线积分而非轮廓，因此叠加后理论上可重建任意体素分布（含凹陷、纹理、灰度），且随投影仪数量增加可逼近目标图像——这正是 silhouette 类方法原理上做不到的。",
+  "key_numbers": [
+   "原型使用 10 台扫描激光投影仪（1280×720、水平 FOV 39°），沿半径 0.6 m 圆环每 36° 布置，作者计划扩展到 N=50 但本文未验证",
+   "雾机配水基雾液，粒子传感器测得 PM0.5:PM1.0:PM2.0:PM4.0 ≈ 3:12:7:1，实验在 3 m×3 m 全暗室、依靠 Mie 散射可视化",
+   "带空洞的箭头与地球图标两例空中图像与同参数 N=10 的仿真结果一致，但全文无 PSNR、无对比基线的定量指标",
+   "投影数据仅占投影图中央 30 像素条带，复杂图形内部细节在 N=10 时不可辨认（作者归因于投影仪数量不足与未做 filtered back-projection）"
+  ],
+  "novelty": [
+   "首次把雾中光束叠加成像纳入 fan-beam CT 反投影框架，给出 Radon→fan-beam→反投影的完整流程，使此前只能做剪影的媒体艺术装置获得可解释的理论基础。",
+   "由此原则上可显示带空洞的结构与灰度渐变，作者以 silhouette 方法无法生成的空心箭头作为存在性证据，并指出同一原理可直接推广到三维体投影。"
+  ],
+  "limitations": [
+   "仅 10 台投影仪、仅水平面二维图像、仅定性观察，没有亮度、对比度或识别率的量化评估，也没有任何用户实验。",
+   "使用简单反投影而未做 filtered back-projection，图像模糊、高频缺失；而 FBP 的负值无法由投影光强直接表达，作者只提出归一化映射的设想。",
+   "受 Mie 散射各向异性影响只能俯视观察，近水平视角因对向射线散射过强而无法正确叠加；投影仪对准误差、光衰减、雾粒子不均匀均未建模。"
+  ],
+  "concl": "10 台投影仪在雾中首次以 CT 反投影生成可辨的二维空中图像并与仿真一致，证明“按层析设计投影图案”可行，但仍是纯定性、仅水平面的可行性验证。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 4,
+   "TEC": 2,
+   "EXP": 2,
+   "PER": 2,
+   "TRL": 1,
+   "REP": 2
+  }
+ },
+ {
+  "id": "2611.35382",
+  "title": "SSF-GS: Steady-State Filtered Densification for Efficient 3D Gaussian Splatting",
+  "title_zh": "SSF-GS：面向高效 3D Gaussian Splatting 的稳态滤波致密化",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "3DGS 的 adaptive density control 用一个致密化区间内平均视空间位置梯度是否超过阈值来决定 clone/split，但梯度超阈往往是暂态的：作者在 Bicycle 场景追踪发现，仅 45.2% 首次超阈的 Gaussian 在下一轮仍超阈，82.2% 在随后九轮中至少一次跌回，30.6% 在回弹后再次跌破。于是大量中间 Gaussian 被无谓创建、随后又被剪枝，抬高显存与训练时间。已有改进（FastGS、ImprovedGS、LeGS、AdpSplit、CAdam 的 SNR 门控）改的是候选信号或致密化轮数，都没有回答“当前梯度是否足以作为增容证据”。",
+  "method": "把控制论中的 online steady-state detection 引入致密化门控，做成 plug-and-play filter，只决定何时允许 backbone 执行其原有拓扑操作，不改阈值与 clone/split 规则。三个组件：其一，信号平滑，对每个 Gaussian 的有效可见观测序列用 EMA m_{i,n}=β m_{i,n−1}+(1−β)g_{i,n} 并做零初始化偏差修正 m̂_{i,n}=m_{i,n}/(1−β^n)，且只在有可见观测时推进，避免把“未观测”误当零信号；其二，归一化信号变化，以生命周期内平滑信号峰值 p_{i,n}=max_{j≤n} m̂_{i,j} 作参考尺度，计算 d_i=|m̂_{i,n}−m̂_i^prev|/p_{i,n}，消除 Gaussian 间绝对幅度差异，也使参考尺度随优化衰减而稳定；其三，连续窗口校验，d_i≤ε_tol 连续通过 K 次才置 settled=true，且每次比较后前移参考值，因此检测的是“局部稳定”而非与初值一致。最终由 e_i(t)=1[settled ∨ a_i≥a_timeout] 生成掩码，把 backbone 候选集 D(t)、P(t) 过滤为 D′(t)、P′(t)；超时释放避免持续上升或振荡的信号被无限期扣押。默认 β=0.999、a_warm=100、a_timeout=800、ε_tol=0.05、K=3，每个 Gaussian 仅常数状态，O(N) 存储与计算，无推理开销。",
+  "key_numbers": [
+   "MipNeRF360：PSNR 27.572（3DGS 27.526），最终 Gaussian 1.83M（2.64M，−30.6%），训练 1292 s（1400 s，−7.7%），峰值显存 8.75 GB（9.92 GB）",
+   "Tanks&Temples PSNR 24.107（3DGS 23.758）、Gaussian 1.28M（1.56M）、148.4 FPS（138.8）；Deep Blending PSNR 29.796（29.701）",
+   "接在 FastGS+AdpSplit 之上：MipNeRF360 训练 250 s，相对 3DGS 的 1400 s 为 5.6× 加速，PSNR 仅低 0.025 dB",
+   "Bicycle 场景累计 split/clone 从 1.03M/4.80M 降到 0.73M/2.79M，剪枝从 1.14M 降到 0.49M",
+   "动态场景 Deformable-GS：HyperNeRF PSNR 27.116→27.249、时间 −31.4%；AbsGS 上接 SSF 则 MipNeRF360 27.001→27.196、Gaussian −33.8%"
+  ],
+  "novelty": [
+   "把“信号是否已稳定”作为与“信号幅值是否够大”解耦的独立判据；SNR/ROG/VWG 只更换证据或调整寿命，不判断梯度是否为暂态。",
+   "用归一化连续窗口校验加超时释放实现零侵入门控，可直接插到 FastGS、LeGS、ImprovedGS、AbsGS 以及 Deformable-GS、DropGaussian 上，且实验显示在 6 类 backbone 上都带来额外收益。"
+  ],
+  "limitations": [
+   "PSNR 提升基本在噪声内（+0.046 dB），SSIM 0.8127→0.8108、LPIPS 0.2208→0.2285 反而略退化，属“以少量感知质量换效率”而非全面提升。",
+   "Gaussian 数下降与训练时间不成比例：Bicycle 数量 −35.0% 但时间仅 −16.7%，因为留存 Gaussian 投影足迹变大，渲染成本取决于可见覆盖而非实例数。",
+   "依赖迭代式 signal-based densification，对纯 feed-forward 重建不适用；且“信号稳定”只说明不再需要增容，并不保证几何正确。"
+  ],
+  "concl": "以 −30.6% Gaussian 换得同等 27.57 dB（3DGS 27.53），并让 FastGS+AdpSplit 训练缩到 250 s。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 3,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 3,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.36099",
+  "title": "Reconsolidatable Streaming 3D Reconstruction",
+  "title_zh": "可再巩固的流式三维重建",
+  "venue": "arXiv preprint",
+  "code": "https://github.com/robbyant/lingbot-map-v2",
+  "problem": "流式重建把每帧一次性写入 KV cache 或循环状态，早期部分观测造成的错误永久留在上下文里，并随长序列不断累积成漂移；后续视图即使看见错误也无法改写。已有修法各有缺陷：MASt3R-SLAM、VGGT-SLAM 靠外挂 SLAM 后端与手工回环检测；HorizonStream、ABot-Recon、CLoSeR、Map2SLAM 等后端只修正输出轨迹而不改缓存，后续帧继续读漂移状态；SLAM-Former 系列虽在网络内部改状态，却重开全部层，把对后视几乎不变的每视图局部几何与真正漂移的跨视图位姿关系同等对待，代价高且破坏流式所需的稳定参考。",
+  "method": "提出 Geometric Context Reconsolidation（GCR），按层把几何上下文切成 committed 与 revisable 两段。前 L_c=12 层始终遵循因果可见性——查询只看到初始化 anchor 前缀 A、局部窗口 W_t 与历史关键帧的 context token K_t——归纳可证其对后续视图不变，因此这部分的 KV 与末层 token H_k 一旦写定即不再改变，可作稳定参考；后 12 层在再巩固时改为对全部保留关键帧做双向注意力，用同一套权重从存档的 H_{K_τ} 重算 revisable 上下文 G^r_τ，不重新编码图像、不重跑下层，然后把新的 KV 与 camera-head cache 原位写回，使历史位姿与深度被修正，同时后续帧直接读到修正后的上下文。训练分两阶段：先做多视图离线训练再逐步拉长因果流式训练（序列长度渐进、16-way context parallelism、每序列尺度归一化、并对所有相邻帧加 L1 平移与 SO(3) 测地相对位姿监督）；再做 mixed-mode 连续训练，每批等概率采样因果、全双向、双向前缀加因果后缀三种 attention mask，仅作用于 12 个 revisable 层，使单一 checkpoint 同时支持在线流式、再巩固与再巩固后继续流式。",
+  "key_numbers": [
+   "VBR 长轨迹 ATE：Ours(Online) 17.01 m（HorizonStream 29.21 m），再巩固后 4.72 m（ABot-Recon w/ LC 9.98 m），AUC@5 从 8.66 升到 37.94",
+   "Oxford Spires 再巩固 ATE 3.92 m、AUC@30 93.16（CLoSeR 4.45 m / 81.16）；KITTI ATE 9.42 m、AUC@30 87.73，单帧流式 27.51 views/s 时 AUC@30 已达 77.28",
+   "CroCoDL 位姿 AUC@15 由 50.70（Online）升到 74.09（Reconsolidation）、ATE 0.44 m，比 VGGT-Ω 高 15 个 AUC@30 点以上",
+   "稠密重建 F1：CroCoDL 77.14（VGGT-Ω 60.69）、EuRoC 97.71、Oxford 95.46；12 committed/12 revisable 的 ATE 14.96 m 优于 16/8 的 17.40 m 与 0/24 的 16.06 m",
+   "再巩固仅重算 12 层、复用 committed 缓存，吞吐 21.41 keyframes/s；全序列在线加序列末再巩固端到端 19.17 frames/s"
+  ],
+  "novelty": [
+   "把“修正”从输出轨迹后处理改为改写产生估计的缓存上下文，并且只重开上层、复用下层，首次让纯 feed-forward 一次前向、无任何回环检测与 pose-graph 优化时超过带 loop closure 的流式系统。",
+   "指出并利用层间分工：下层捕获单视图局部几何（对后视不变）、上层负责跨视图对齐（漂移所在），由此得到可证明的 committed-context 不变性与选择性重算。",
+   "mixed-mode 训练让同一权重适配因果/双向/过渡三种可见性；消融显示直接把双向注意力套到纯因果权重会让 ATE 从 24.04 恶化到 72.28 m，说明该训练配方是必要条件。"
+  ],
+  "limitations": [
+   "保留关键帧的 context token 与存档的 H_k 仍随关键帧数线性增长，再巩固时全双向注意力对关键帧数是二次复杂度，尚不是终身运行的常数内存方案。",
+   "仅支持未标定单目 RGB，尺度不可观，快速运动与弱纹理下纯视觉线索会失效，缺少 IMU 或深度等多模态锚定。",
+   "主表增益部分来自“同时强化了 base model”（更长序列训练、相邻帧监督、LingBot-Vision 初始化），GCR 本身的净贡献只能靠 KITTI 消融间接说明。"
+  ],
+  "concl": "把 VBR 的 ATE 从 29.21 m 压到 4.72 m，首次让纯前向流式重建在多数基准上胜过带回环后端的系统。",
+  "scores": {
+   "IMP": 5,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 5,
+   "PER": 5,
+   "TRL": 4,
+   "REP": 5
+  }
+ },
+ {
+  "id": "2611.36476",
+  "title": "CamCanvas: Absolute Camera Placement in Video World Models",
+  "title_zh": "CamCanvas：视频世界模型中的绝对相机放置",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "交互式视频世界模型逐块生成，相机指令本应“立即把相机放到指定位姿”，回到旧地点也应看到当初生成的画面；但现有模型每条指令只执行约 2° 的小步，51–110° 的跳变只执行一小部分——Wan2.2-5B 在 90° 回访时中位偏差 70°，HY-WorldPlay 81.4°。作者把原因归为相对位姿编码（PRoPE 只让 P_iP_j^{−1} 进入注意力）加有限 KV 窗口（18 个 latent frame），并证明首访帧一旦离开窗口，返回帧与首访在给定窗口内容和相对指令下条件独立，换更好的编码或更长训练都无法弥补。",
+  "method": "核心洞察是“回到访问过的位姿是检索内容，而不是执行运动”。CamCanvas 把模型自己生成的世界存在注意力窗口之外：纯旋转时存 equirectangular panorama，平移时存彩色点云（VGGT 估深并按已有点云对齐尺度后反投影）。写入用 U_c=B_c(1−M_c)、M_{c+1}=max(M_c,U_c)、C_{c+1}=(1−U_c)C_c+U_c x̃_c 的更新掩码，保证每个位置只写一次、永不覆盖，因此回访读到的是首访生成的内容，误差只在写入时产生一次。每个 chunk 按指令位姿渲染画布 r_p=Π(S_c,W_p^pix)，把渲染序列用目标 VAE 编码后与目标 latent 交织在同一 token 网格，作为 timestep 0 的无噪条件注入（不加噪、也不作为额外上下文帧），并做 per-frame binding——chunk 内第 k 个目标 latent 只能看第 k 个条件 latent，避免混合多个位姿的渲染。由于渲染视图与目标共享位姿，二者的相对变换是单位矩阵，注意力可以直接复现请求视图而无需推断视点变化。训练冻结 Wan2.2-5B，只在 30 个 self-attention 上加 rank-32 LoRA（23.6M 参数），用 teacher-forced flow matching 只监督目标 token 的速度场，共 2000 步。",
+  "key_numbers": [
+   "90° 跳变回访：return AUC 从 0（Wan2.2-5B）升到 94.7，中位回访误差从 70° 降到 0.2°（位姿估计器下限约 0.1°），GEN3C 为 30.0",
+   "真实视频 RealEstate10K 跳变返回 AUC 0.5→96.2、PSNR 9.9→21.0 dB、LPIPS 0.703→0.199；HM3D 室内回访 AUC 0→96.3、中位误差 53.6°→0.13°",
+   "消融：把“只写首访”改为每次覆盖 93.5→4.7，条件加噪 →9.7，去掉 per-frame binding →68.2，画布只保留一个 chunk →16.9，以额外上下文帧注入 →54.9",
+   "平移循环：paired-frame PSNR 15.8→24.3 dB，位置误差 d̄ 0.384→0.036，朝向误差 7.9°→0.4°；SANA-WM 迁移后 PSNR 15.4→23.2 dB、ē 8.0°→1.4°",
+   "出站路径也受益：中位朝向误差 2.08°（Wan2.2-5B 7.84°）；部分覆盖回访（中位覆盖 69%）AUC 72.1、中位误差 0.76°"
+  ],
+  "novelty": [
+   "首次把“绝对相机放置”形式化为交互式世界模型的独立能力，并给出 return blindness 定理（首访离开窗口后条件独立），说明该缺陷不能靠更好的编码或更长的训练解决。",
+   "提出三条必要性质——首访存储、无噪且位姿对齐的条件、逐帧绑定——并用消融逐一证伪替代方案；与刷新缓存（GeoStream）或把 warp 视图部分加噪（WorldWarp）的路线相反。",
+   "提出 return test：只用帧本身、由 VGGT 估计返回帧与模型自己首访帧的视角差，不需对齐轨迹或参考视频，从而暴露被轨迹平均相机指标掩盖的失败。"
+  ],
+  "limitations": [
+   "依赖 VGGT 提供深度与位姿，其 0.1–0.2° 级误差构成评测下限；平移画布的点云在遮挡与弱纹理处会写入错误几何且永不修正。",
+   "画布只增不改，错误一旦写入即被永久复用；chunk 内多个 latent 需要逐帧条件，显存与渲染开销随条件帧数线性增长。",
+   "仅在 Wan2.2-5B 与 SANA-WM 两个 backbone 上验证，缺少长时探索（数百 chunk）、画布内存增长与用户主观体验的评估。"
+  ],
+  "concl": "90° 跳变回访的 return AUC 从 0 升到 94.7、中位误差 70°→0.2°，把回访从运动执行改写成内容检索。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 5,
+   "EXP": 5,
+   "PER": 5,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.36925",
+  "title": "When 3DGS Meets Narrow Baselines",
+  "title_zh": "当 3DGS 遇上窄基线",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "窄基线下相机位移仅为场景深度的 0.11%–1.23%（角代理 θ_proxy 仅 0.12°–1.41°），视差极弱、深度估计病态；即使 SfSM 能恢复位姿与稀疏深度，标准 3DGS 后端仍隐含三个不成立的条件。其一，用相机中心 extent R 当作场景尺度，导致 size pruning 阈值 0.1R 在 Bikes 上只相当于 0.57 像素，把约 93.9% 所需 Gaussian 判为过大而删除，首次 opacity reset 后 95.0% 被剪、4k 迭代只剩 1%。其二，把稀疏深度当精确标签，弱视差下亚像素匹配误差被放大成 7.26%–17.46% 的深度 nRMSE。其三，固定近平面（z=0.2）与任意重建尺度不匹配，造成模糊与走样。",
+  "method": "三处改造逐一补上三个条件。第一，Depth-based Scene Rescaling：用稀疏点中位深度 Z̄ 取代 R，并同时作用于 size pruning、clone/split 阈值与位置学习率，保持三者尺度一致（只换 pruning 到 30.37 dB，三者同换到 30.49 dB）。第二，Probabilistic Depth Modeling：把每条稀疏逆深度观测建成正态分布 ρ_r∼N(μ_r*,σ_r*²)，其中 μ_r*=1/Ẑ_tj，σ_r*²=(μ_r*)²σ_rel²/c_r+(0.5Δ̄_ρ)²，c_r 融合跟踪、重投影、视差、条件数与可见性诊断，可靠性越低分布越宽；再沿每条监督射线把 Gaussian 贡献按逆深度分箱得到累积分布 F_r(e_k)=Σ_{l≤k}p_l(r)，与目标正态 CDF 做 squared-CDF（CRPS 类）匹配，并按 1/μ_r* 归一化；另加 outside-mass 项（抑制 μ*±2σ* 之外的贡献质量）与 opacity coverage 项 max(0,0.75−A(r))²，整体按 c_r 加权。第三，Depth-Guided Adaptive Near Plane：由 Z̄_r=1/(μ_r*+2σ_r*) 取每相机 z_near,t=min_r Z̄_r，协方差预滤波与光栅化共用同一深度边界，使不确定前景不被误删。",
+  "key_numbers": [
+   "10 个 small-motion 场景平均 PSNR 32.01 dB（Mip-Splatting 30.63，+1.38 dB；G4Splat 28.08，+3.93 dB），SSIM 0.94、LPIPS 0.09",
+   "iPhone LiDAR 片段：δ1.25 为 0.725（Mip-Splatting 0.714，+1.1%），AbsRel 0.214（0.253）；两者 PSNR 同为 28.08 dB 但几何误差不同",
+   "Vanilla 3DGS 在窄基线下崩溃：10 场景平均 6.43 dB、逐场景 3.8–9.8 dB；首次剪枝删掉 95.0%，4k 迭代仅剩 1% Gaussian",
+   "消融：自适应近平面比固定 0.2 高 1.50 dB（32.01 vs 30.51）；CDF 匹配比 relative-L1 深度监督高 1.04 dB（32.01 vs 30.97）",
+   "β=R/Z̄ 仅 0.11%–1.23%（Bikes 0.29%、Notre-Dame 0.11%），远低于 COLMAP 稳定三角化所需的 θ_proxy>1.5°"
+  ],
+  "novelty": [
+   "把窄基线失败定位为 3DGS 后端三个隐含假设的同时失效，并逐条给出尺度替换、分布化深度监督、自适应近平面，而不是只更换前端位姿估计。",
+   "提出用可靠性条件化的逆深度正态分布同时驱动损失与渲染边界，让“不确定性”真正进入后端（监督、分箱匹配、近平面），而不只是当损失权重。"
+  ],
+  "limitations": [
+   "仅在 10 个 30 帧 small-motion 场景与 4 段 15–20 帧 iPhone 片段上评测，规模小、场景单一，未验证宽基线与大场景泛化。",
+   "相对 Mip-Splatting 的 PSNR 增益约 4.5%，且在 4 个场景上 Mip-Splatting 仍更高；物理上仍依赖 SfSM 前端提供的稀疏深度与可靠性诊断。",
+   "无公开代码；σ_rel、逆深度 bin 数 K=6、置信阈值 0.05 等超参需要按场景调节，复现门槛较高。"
+  ],
+  "concl": "中位深度替代相机 extent 让 3DGS 不再崩到 6.43 dB，10 场景达 32.01 dB（Mip-Splatting 30.63）。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 3,
+   "PER": 3,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.37087",
+  "title": "UniFoS: Unifying 3D Foundation Priors with Stereo Geometry for Real-Time Human Gaussian Splatting",
+  "title_zh": "UniFoS：统一 3D 基础先验与立体几何的实时人体 Gaussian Splatting",
+  "venue": "arXiv preprint",
+  "code": "https://shunyuanzheng.github.io/UniFoS",
+  "problem": "人体新视角合成同时要求几何细节、跨视图一致与实时性，而 feed-forward Gaussian Splatting 的质量几乎完全取决于中间深度。基于双目代价体或极线约束的方法（GPS-Gaussian、MVSGaussian）在源视图重叠大时表现好，但需要精确标定，在遮挡与弱纹理处显著退化，部分还要 GT 深度监督。3D 基础模型（DUSt3R、VGGT、DA3）提供强全局先验且支持无位姿，但其深度过于平滑、跨视图不一致，且预测相机与点图误差互相补偿，导致诱导出的极线几何与实际对应不符，直接接渲染头细节不足。",
+  "method": "四个部件协同。其一，冻结 DA3 在降采样图上预测粗深度与相机（可选以输入相机为条件），标定情形用 Umeyama 估计尺度因子 a*，双相机时插一个 slerp 中间位姿以满足其至少三相机的要求，再替换回输入 (K,E)。其二，Lightweight Iterative Depth Refinement：把两视图校正为水平立体并转成视差，以基础深度给出的 f_FM^(0) 为初值，用 ConvGRU 只预测残差 δf，即 f^(t)=f_FM^(0)+δf^(t)、δf^(t+1)=δf^(t)+Δu^(t)，共享权重双向并行迭代后做 learned convex upsampling。相比零初始化回归，初值大幅缩小匹配候选范围，遮挡/弱纹理处第一步不会跑偏，而学习到的残差又锐化轮廓、提升跨视图对齐。其三，High-resolution Rendering：位置图由细心化深度反投影直接得到、颜色取源图，只回归 rotation/scale/opacity；用通道与卷积各减半的金字塔深度编码器、以及终止于半分辨率的共享 sub-pixel Gaussian head（pixel-unshuffle 下采样、pixel-shuffle 回全分辨率）压住 2K 开销。其四，Camera Self-correction：无标定时以星形匹配图建 track，固定内参与首帧、仅对特征数 ≥20 的相机做 bundle adjustment 最小化重投影误差，使校正后相机诱导的极线与观测对应一致；全程仅靠可微渲染训练，不用深度监督。",
+  "key_numbers": [
+   "标定合成数据 PSNR 29.63 / SSIM 0.946（GPS-GS+ 29.24/0.939、MVS-GS 29.56/0.928），EPE 1.86 px（GPS-GS+ 2.63、DepthSplat 2.51）",
+   "标定真实数据 PSNR 30.76（GPS-GS+ 30.40、MVS-GS 30.34）；2048² 单视角 76 ms（GPS-GS+ 71 ms）",
+   "无标定真实数据 PSNR 30.80、SSIM 0.957（HiReFF 29.38、NoPoSplat 30.16）；PSNR_src 35.85，远高于 NoPoSplat 的 29.41",
+   "沉浸式显示系统在 2K 分辨率下达到 30 FPS（标定）/15 FPS（无标定）",
+   "消融：去掉深度细化 24.70 dB（完整 29.63）、EPE 8.23→1.86；去掉相机自校正 25.18 dB、MAVD 5.159 px（完整 1.510 px）；无标定合成 27.53 略低于 HiReFF 27.76"
+  ],
+  "novelty": [
+   "把 3D 基础模型当“全局几何初始化器”而非端到端渲染器，用轻量立体残差细化补上其缺失的显式多视图约束；两者互补——基础模型补遮挡与弱纹理，立体约束补细节与跨视图一致。",
+   "无 GT 相机监督的 self-correction 让框架在未标定条件下仍保持极线一致，并通过轻量深度编码器与共享 sub-pixel 头把 2K 实时性保住（76 ms/帧）。"
+  ],
+  "limitations": [
+   "无标定时相机与 GT 存在系统偏差，产生“自洽但整体扭曲”的几何，被像素对齐指标惩罚：无标定合成 PSNR 27.53 实际低于 HiReFF 的 27.76，作者只能以 PSNR_src 佐证。",
+   "仍以双目两源视图为主，宽基线、大遮挡与快速运动未验证；DA3 冻结且工作在 512 分辨率，高频细节全部依赖细化模块。",
+   "真实数据仅 4 段共 1050 帧自采上身序列，未在 MVP、THuman 等公开人体基准上对比。"
+  ],
+  "concl": "冻结 DA3 加立体残差细化把 EPE 降到 1.86 px，2048² 下 76 ms/帧，真实数据 30.76 dB 超 GPS-GS+。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 3,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 3,
+   "TRL": 4,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.37461",
+  "title": "FlowSurf4D: Dynamic Surface Reconstruction with Dense Correspondences from Multi-View Video",
+  "title_zh": "FlowSurf4D：从多视图视频重建带稠密对应关系的动态表面",
+  "venue": "arXiv preprint",
+  "code": "https://mohamed-ebbed.github.io/FlowSurf4D（代码与基准声明即将发布）",
+  "problem": "从多视图视频重建形变表面时，“每帧几何准确”与“跨时间稠密对应”难以兼得：逐帧独立重建（PGSR、2DGS、NeuS2）几何最准但各帧网格顶点互不相关；template-based 方法与动态 Gaussian 自带跟踪，但模板限制细节、Gaussian 基元不落在表面上；canonical-deformation 方法（SceNeRFlow、MoAngelo）只通过各自拟合的形变进入 canonical 空间关联两帧，两个形变互不约束，对应只是近邻搜索的近似，且形变不可逆，无法在 mini-batch 射线训练中作为对应使用。",
+  "method": "用 canonical SDF（16 级 hash grid 加单隐层 MLP）、每帧 deformation field（预测 se(3) 再指数映射为 R_t、T_t）以及相邻帧双向 3D flow field（φ(x)=R(x)x+T(x)）共同表示序列。flow field 是时间局部的，故采用 sliding window 联合优化 (t−1,t,t+1) 三个 triplet，窗口前移时复用两帧、用前一帧初始化新帧，canonical 表示也被每个窗口微调，显存不随序列增长。监督有三路：把 flow 作用后的采样点用体积渲染权重合成 2D 光流 V_{τ→τ′}=π(Σw φ(x))−π(Σw x)，用 FlowSeek 光流做无遮挡掩码、无 cycle 一致性的 L1 监督；再用 flow 建立对应做 normal consistency——比较“本帧形变后的 canonical 法向”与“先经 flow 到邻帧、再经邻帧形变得到的 canonical 法向”，误差取 1−n^T n，按渲染不透明度与运动因子加权（光流越大权重越小），并固定更收敛帧的法向、只让梯度流向欠收敛帧，从而把已优化好的法向“传递”给正在拟合的帧；另有 motion-guided importance sampling，90% 射线落在前景掩码膨胀并集、按前后向光流幅度加权，使约占图像 4% 的运动像素获得约 45% 的射线。对应读出时，每帧 Marching Cubes 后用 flow 把 ℳ_t 顶点推到 t+1 再取最近顶点 π_{t+1→t}，逐帧复合即得任意远距离帧的对应，且每步都落在网格顶点上、属性不会漂离表面。",
+  "key_numbers": [
+   "ActorsHQ Chamfer 3.12 mm（MoAngelo 3.62、AT-GS 5.18），DeformingThings4D 7.62 mm（MoAngelo 9.51），TCE 2.87 mm（AT-GS 3.18）",
+   "DeformingThings4D 对应测地误差 4.14（Dynamic 3DGS 7.26、SC-GS 7.56、MoAngelo 7.58），比次优动态方法低 43%",
+   "同一表面上改走 canonical 空间做对应为 5.08，flow field 使误差降低 18%；直接把光流 lift 到网格则为 10.5",
+   "真实捕获上对应投影到留出相机、与 CoTracker3 轨迹的中位偏差 3.20/3.21 px（canonical 路线 4.16/4.53 px）",
+   "运动引导采样把运动像素的射线占比从约 4% 提到约 45%；代价是单 GPU 每帧 43 分钟（Lite 变体 29 分钟、对应退化到 5.48）"
+  ],
+  "novelty": [
+   "把相邻帧 3D flow field 作为模型的显式输出，既当对应关系读出、又在训练中当跨帧几何正则，使“表面精度”与“对应精度”互相增强而不是互相让步。",
+   "sliding window 三联帧联合优化加“固定更收敛帧法向”的 normal consistency，让相邻帧真正互相约束——这正是 canonical-deformation 方法因形变不可逆而做不到的。",
+   "构建 DeformingThings4D 的 10 角色 × 50 相机基准（GT 网格顶点跨帧共享），可同时评几何与对应。"
+  ],
+  "limitations": [
+   "单 GPU 每帧 43 分钟，只能离线用于内容创作与视效；Lite 变体省约三分之一时间但对应精度明显下降。",
+   "对应精度直接受益于 FlowSeek 光流质量，快速运动与遮挡边界靠 ARAP 与平滑项兜底；评测序列仅 50 帧，长序列漂移未评估。",
+   "代码与基准仅承诺“即将发布”，当前不可复现；canonical SDF 仍难以表示拓扑变化（如前臂穿越身体）。"
+  ],
+  "concl": "flow field 兼作对应与跨帧正则，Chamfer 7.62 mm、对应误差低 43%，但需 43 分钟/帧。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 4,
+   "TRL": 2,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.35062",
+  "title": "Toward Social World Models: Emergent Stories and Playable Cinematic Worlds",
+  "title_zh": "迈向社交世界模型：涌现故事与可游玩电影化世界",
+  "venue": "arXiv preprint",
+  "code": "https://research.zoooo.ai/Zoooo-WM",
+  "problem": "交互式生成世界模型能按相机或动作指令逐块生成画面，却缺少社会因果的持久性：一次相遇应改变关系、一个决定应改变他人所知、一次用户干预应改变后续事件，这些都需要跨时间连续的显式状态。纯视频世界模型只保留视觉上下文，视觉误差还会污染后续续写；agent-based 社会模拟（Generative Agents）有记忆与反思，但缺乏电影化呈现与可执行控制；code world model 有可执行状态，却不负责把持续演化的社会组织成有视角的故事。",
+  "method": "六阶段系统把三个层次串起来。世界初始化给定 premise、人物档案、初始关系、场景与道具参考图；社会模拟用显式三维状态对象建模角色、道具与环境固定物，视觉受视野与遮挡限制、听觉按传播距离与对话角色区分、近距检视依赖物理接近，记忆分情景/语义/前瞻三类并记录信息来源以便评估可信度，选择性注意在显著线索或动作结束时触发，反思与规划在仿真时间中推进；叙事发现由 Story Agent 异步扫描持久事件历史，抽取承诺形成、行动受阻、人际冲突、目标达成等转折，输出 script 与 storyboard 及视角；可执行构建由 Coding Agent 做实体 grounding、动作分解与时间编排，编译为确定性 runtime 的场景代码并产出 structure video；外观条件化把参考图与首帧结构帧合成初始帧；最后由预训练因果流式视频模型（逐 chunk 四步采样、滑窗 KV cache、流式 VAE 解码，配合张量并行、FP8、AdaLN 低秩压缩与 kernel fusion）生成电影化序列。用户可只改视角（叙事层），也可做世界改变型干预（执行层），执行结果按“各角色实际能看到什么”回流社会模拟。",
+  "key_numbers": [
+   "1344×768 视频在 8×H200 上以 14.30 FPS 输出，稳态下平均每 1.189 s 产出一个 17 帧 chunk",
+   "系统由六个阶段串成（初始化/社会模拟/叙事发现/可执行构建/外观条件化/视频渲染），全部为定性演示",
+   "全文无 PSNR、无用户研究、无消融表；对比仅为与 authored branching、interactive video world models、Generative Agents、Code/Programmable World Model 的四维定性表",
+   "演示仅覆盖三个场景（如换装间中 Teddy 与 Jam 的两种续写、以及多智能体对话与视角切换）"
+  ],
+  "novelty": [
+   "把“社会状态—可执行状态—视频渲染”三层用显式状态打通，并让执行结果按 agent 的可观测性回流社会模拟，使干预具有可追溯后果而非仅切换预写分支。",
+   "叙事发现作为独立模块，从同一段社会历史按角色、主题、视角抽出多条故事线，把“发现故事”与“生成画面”解耦。"
+  ],
+  "limitations": [
+   "纯系统报告：只有三个场景的定性演示，没有量化指标、没有消融、没有用户实验，“能力”主张缺乏证据。",
+   "渲染依赖 8×H200 与 1.189 s/chunk 的延迟，交互性有限；结构视频与生成视频之间只有概念性的两类检查，未给数值。",
+   "社会模拟自洽性、长期记忆漂移、叙事质量均未评估；“反馈闭环”只被描述为设计意图，未见端到端验证。"
+  ],
+  "concl": "六阶段串起可干预的社会世界，8×H200 上 14.30 FPS 出 1344×768 画面，但只有三个场景的定性演示。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 2,
+   "EXP": 2,
+   "PER": 2,
+   "TRL": 2,
+   "REP": 2
+  }
+ },
+ {
+  "id": "2611.36206",
+  "title": "ReWorldBench: Evaluating Code-Based Reconstruction and Editing of Realistic 3D Scenes",
+  "title_zh": "ReWorldBench：评测真实感三维场景的代码化重建与编辑",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "用 coding agent 通过 Blender Python 程序构建与编辑 3D 场景，要求不仅是代码可执行、渲染好看，还要布局连贯、物体关系物理合理。现有 benchmark 不足：3DCodeBench 与 CADPrompt 只到物体级，WorldCoderBench 与 VoxelCodeBench 停留在简化或体素场景，LEGO-Bench 不含物理交互，BlenderWorld 无 GT 场景代码，Code4Scene 的碰撞与静支撑检查过于通用。更根本的困难是自由生成程序里物体归属隐式：桌子腿与桌面重叠是合法装配，椅背穿透桌面是非法穿插，二者都表现为网格相交，无法区分。",
+  "method": "数据侧用多 agent 视觉准备、三阶段代码生成、物理与视觉校验、多视角渲染与图像精修，构建 50 个场景（20 类，29 室内 21 室外）、2350 个独立建模的可复用资产，每个语义物体由一个或多个 mesh 组成并显式记录组件归属，同时给出 GT Blender 程序与场景。资产边界显式后，可把“资产内部允许的重叠”与“资产间非预期穿插”分开，从而在布局与编辑任务上做可靠的物体级物理规则检查。任务侧设三个互补任务共 200 个实例：图像条件重建（自由生成完整场景）、资产约束布局（给定固定几何资产只调位姿，须维持支撑/附着、不得悬空或穿插）、指令引导编辑（T1 基础编辑、T2-1/T2-2 多物体协调、T3 故障修复、T4 不可行性判断、T5 综合）。评测结合执行有效性 E、任务特定 rubric、视觉质量 V 与物理合理性 P；重建走 rubric 化 VLM 评审加辅助几何检查，布局与编辑走规则化物理校验。",
+  "key_numbers": [
+   "8 个前沿 coding agent、200 个实例；重建最佳为 GPT-6.1 Sol 总分 70.75（E 100.00、S 65.21、V 56.33、P 92.57），参考相似度与视觉质量上限仅 65.21/56.33",
+   "资产约束布局 Claude Opus 5.5 得 77.66（布局精度 87.68、物理校验 67.63），GPT-6.1 Sol 与 GPT-6 Astra 仅 64.87/64.79",
+   "指令编辑 Claude Opus 5.5 76.08 领先（GPT-6 Astra 63.76）；T4 不可行判断 Claude 95.00、其余 ≤50.00；T3 故障修复最高仅 61.50",
+   "GPT-6.1 Sol 输入视角 1→4→8 时总分 71.37→72.48→72.69，但 9 个场景多视角反而低于单视角；三轮视觉反馈 72.48→74.04 且非单调（第二轮降至 73.28）"
+  ],
+  "novelty": [
+   "用显式资产组件归属把“合法装配重叠”与“非法穿插”分开，使自由布局/编辑任务上的物体级物理校验可自动化，弥补 Code4Scene 通用碰撞检查的语义缺失。",
+   "同时覆盖重建、布局、编辑三类任务，室内外各半，并提供场景级 GT 代码与可复用资产库，而既有 benchmark 多只覆盖其中一类。"
+  ],
+  "limitations": [
+   "重建任务因程序自由、mesh 归属不明，只能用 rubric 化 agent 评审加辅助几何检查，物理校验不像布局/编辑那样规则化，主观性仍存。",
+   "每实例给 3600 s、单次提交，未评估迭代式 agent 工作流或多轮修复的上限；只测 8 个闭源/半闭源 agent，可复现性受限。",
+   "benchmark 与资产库未见公开下载链接；自动评审与人工一致性只在 Task 1 的 10 个场景 ×3 评审上验证，未覆盖布局/编辑任务。"
+  ],
+  "concl": "50 场景/200 实例下八款 agent 重建最优仅 70.75、布局 77.66，暴露可执行代码与物理可信场景的落差。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 3,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 2,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2511.08763",
+  "title": "Modeling multi-agent motion dynamics in immersive rooms",
+  "title_zh": "沉浸式房间中的多智能体运动动力学建模",
+  "venue": "arXiv preprint",
+  "code": "https://github.com/jerrymhuang/TogetherFlow",
+  "problem": "沉浸式房间（由 CAVE 演化而来，含全景显示、多通道空间音频与动捕）支持多人共处同一虚拟世界，但很少用这些运动轨迹去反推“感知驱动的社会动力学”。个体级跟踪数据无法直接推广到群体；物理人群的 collective motion 理论也未覆盖“共享建筑/共享虚拟世界”这一情形，因为房间作为整体在虚拟世界中移动，成为共享的导航基底而非个体参考系。缺少形式化模型把原始轨迹与高层空间/社会特征连起来。",
+  "method": "把 agent 运动写成外部（个体）与内部（群体）影响的加权混合：θ_{a,t}=w_a θ_{a|b,t}+(1−w_a)θ_{a|n,t}，位置同理。外部影响建模为 2D spatial drift diffusion：agent 在房间检测范围 R_M 内选最近 beacon b_{a,t}=argmin‖x_a−x_b‖，朝向按 dθ=(ω_a+φ_{a,t})dt 更新（φ∼U(−κ,κ)，κ<0.01），位置按 dx=v[cosθ,sinθ]dt+σdW_t 做带 Wiener 扰动的漂移，即每步大致朝 beacon 前进并叠加噪声。内部影响采用 Vicsek 模型：θ_{a|n}=⟨θ_n⟩_{‖x_a−x_n‖<r_a}+γ_a，γ∼N(0,η_a)，位置沿邻居平均朝向推进，从而产生对齐与凝聚。四个待估参数 w（个体/群体权重）、r（感知半径）、v（漂移速度）、η（内部噪声）分别刻画行动能力与环境感知。逆问题用 amortized Bayesian inference：时间序列 transformer 作 summary network、flow matching 作推断网络（BayesFlow），在 3k/30k 仿真与 online 训练（48 万次）三档下用 SBC 覆盖率/ECE 检验校准，用 NRMSE 与 posterior contraction 检验可辨识性；另做 partial pooling 分层版本（12 agent，个体 w_a、r_a 从总体分布抽样）。",
+  "key_numbers": [
+   "基线配置 A=49 个 agent、B=8 个 beacon、T=600 步（dt=0.1，即 60 s 记录）；训练规模 3,000/30,000 次仿真与 online（480,000 次）三档",
+   "参数恢复 NRMSE（30k 档）：w 0.231、v 0.180、η 0.310，而感知半径 r 为 0.491（3k 档 0.660），contraction 仅 0.839，说明 r 局部不可辨识",
+   "校准 ECE：offline 3k/30k 系统性 undercoverage；online 训练把 w/v/η 的 ECE 降到 0.015/0.011/0.011，但 r 仍为 0.040",
+   "partial pooling（12 agent、20 s）：个体 w_a 平均 RMSE 0.054（先验中位数基线 0.240）、95% 覆盖率 95.8%；个体 r_a RMSE 0.824（先验 1.272）、相关仅 0.422"
+  ],
+  "novelty": [
+   "把空间 drift-diffusion（个体趋近显著 beacon）与 Vicsek 自驱动粒子（群体对齐）用单一权重 w 连续耦合，形成可解释的“个体能动性 vs 随大流”谱系。",
+   "首次把 SBI/ABI 用于沉浸式房间的群体运动逆建模，并系统检验哪些参数能从简单可观测量（位置、朝向、邻居数、邻居距离）恢复，明确指出感知半径的不可辨识。"
+  ],
+  "limitations": [
+   "全部结果来自仿真（in silico），没有真实被试的动捕数据；作者亦承认不能据此断言这些行为机制可在真人数据中被识别。",
+   "模型是一阶（速度与朝向），无加速度项；只在二维平面建模，不区分注视方向与运动朝向，不支持垂直运动与离地目标；假设 agent 全程在场、不处理进出。",
+   "beacon 显著性被简化为“最近者优先”，未建模视听特征差异与个体敏感性差异。"
+  ],
+  "concl": "以 drift-diffusion 加 Vicsek 混合模型做 SBI 反演，w/v/η NRMSE 0.231/0.180/0.310，但 r 不可辨识。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 2,
+   "PER": 2,
+   "TRL": 1,
+   "REP": 4
+  }
+ }
+]

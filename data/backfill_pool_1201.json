@@ -1,0 +1,47 @@
+{
+ "2503.01199": {
+  "cat": "cs.CV",
+  "title": "LiteGS: A High-Performance Framework to Train 3DGS in Subminutes via System and Algorithm Codesign",
+  "abstract": "While 3D Gaussian Splatting (3DGS) has revolutionized novel view synthesis with its photorealistic and real-time rendering, its lengthy training process remains a critical bottleneck. Existing acceleration methods largely treat algorithm design and system optimization in isolation, failing to fully unleash hardware potential. To systematically address this, we propose LiteGS, a high-performance framework driven by a fundamental system-algorithm codesign. At the GPU and data layers, LiteGS introduces a warp-based rasterization paradigm and a Cluster-Cull-Compact pipeline, fundamentally resolving data conflicts and spatial locality issues. Empowered by this robust backend, we introduce a variance-guided densification metric at the algorithm layer to accurately identify under-reconstructed regions. This powerful synergy establishes a new state-of-the-art: LiteGS consistently achieves the highest rendering quality and the fastest training speed across all parameter scales. Extensive evaluations demonstrate our milestone performance. Compared to the high-quality SOTA (3DGS-MCMC), LiteGS achieves at least a $10\\times$ speedup while matching or exceeding its fidelity. Furthermore, by unlocking a \"space-for-time\" aggressive densification strategy, LiteGS successfully compresses the training time to the sub-minute level on RTX 3090 (further to about 30 seconds on RTX 4090) while securing rendering quality comparable to the original 3DGS.",
+  "announce": "replace",
+  "published_rss": "2026-11-30",
+  "in_registry": false,
+  "track": "神经渲染"
+ },
+ "2608.04842": {
+  "cat": "cs.RO",
+  "title": "RORA: Realistic Object Reconstruction with Articulation",
+  "abstract": "arXiv:2608.04842v2 Announce Type: replace-cross Abstract: Replicating real-world environments into simulation by realistic visual representation such as NeRF and 3D Gaussian Splatting (3DGS) has been an effective strategy to reduce the sim-to-real gap in robot learning. However, bringing articulated objects into simulation is still a challenging task. Existing methods either require capturing the object in multiple joint configurations or rely on learned priors that generalize poorly to multi-joint or out-of-distribution objects. We propose RORA, a learning-free articulation pipeline that reconstructs simulation-ready assets with articulation from a video scan of a static object, through a suggestion-based human-in-the-loop process. RORA reconstructs an object with hybrid representation combining mesh and Gaussian for both interactive articulated structure and photorealistic rendering. RORA consists of six main stages: RORA (1) generates initial mesh and Gaussian representation from a static video, (2) refines mesh, (3) decomposes mesh into convex fragments, (4) segments object by grouping the fragments, (5) articulates the object given suggestion, (6) exports the simulatable asset. An Automatic Joint Suggestion Algorithm helps the articulation suggesting candidate joint axes from the local geometry at segmented part boundaries. On evaluation of 16 objects in PartNet-Mobility dataset, RORA recovered 32 of 33 joints, including chained linkages, with low angular and positional errors. A user study showed that the suggestion algorithm could reduce the articulation cost nearly by half. We also deploy reconstructed real-world assets in simulation for dexterous manipulation.",
+  "announce": "replace",
+  "published_rss": "2026-11-30",
+  "in_registry": false,
+  "track": "重建与SLAM"
+ },
+ "2609.08449": {
+  "cat": "cs.CV",
+  "title": "GSComplete: Gaussian Splat Completion with 2D Diffusion Priors",
+  "abstract": "Gaussian splats provide a fast, high-fidelity representation for 3D objects but are often constructed from incomplete input data in practice, leaving missing regions. Existing completion methods either do not preserve the original splats or require scarcely available 3D training data. We propose GSComplete, which combines 3D generation based on Score Distillation Sampling with a novel preservation loss that encourages the original splats to be preserved where they should be visible. This effectively completes the Gaussian splat object using only 2D diffusion priors while fully preserving existing splats and generating new splats only in missing regions, without occluding the input. To evaluate our approach, we introduce a new dataset of partial Gaussian splat objects and show that GSComplete achieves significantly more accurate preservation of the input than existing methods with comparable plausibility of the completed result. Our code and dataset will be made available upon acceptance.",
+  "announce": "replace",
+  "published_rss": "2026-11-30",
+  "in_registry": false,
+  "track": "神经渲染"
+ },
+ "2610.27690": {
+  "cat": "cs.CV",
+  "title": "NeoWorld-3: From Pixels to Code-Defined Physical Worlds",
+  "abstract": "Existing 3D reconstruction prioritizes visual fidelity over physical interactivity, whereas cutting-edge MLLMs can synthesize geometry programs via tools like Blender yet lack effective physical validation. Unlike prior coding agents, **NeoWorld-3** integrates editable scene reconstruction, physics-in-the-loop optimization, and embodied validation within a unified framework, transforming visual observations into executable physical worlds. We make two technical contributions. First, we introduce a structured, editable scene representation based on a hierarchical scene program tree, enabling planner-guided decomposition and parallel reconstruction of composed scenes and articulated objects. Second, we develop **NeoSDK**, a physics-in-the-loop optimization workflow that couples parallel GPU fitting of program parameters and object poses with automated geometric and physical repair. NeoWorld-3 surpasses coding-agent baselines on object geometry benchmarks, raises scene-level DINOv3 similarity on RoboCasa365 from $0.785$ to $0.863$, and boosts **zero-shot real-robot success** on multiple manipulation tasks from $12.5\\%$ to $52.5\\%$. We also release **NeoWorld-10K**, comprising $10$K articulated assets across $912$ categories and $19$ domains.",
+  "announce": "replace",
+  "published_rss": "2026-11-30",
+  "in_registry": false,
+  "track": "世界模型与仿真"
+ },
+ "2511.08763": {
+  "cat": "cs.HC",
+  "title": "Modeling multi-agent motion dynamics in immersive rooms",
+  "abstract": "Immersive rooms are increasingly popular augmented reality systems that support multi-agent interactions within a virtual world. However, despite extensive content creation and technological developments, insights about perceptually-driven social dynamics, such as the complex movement patterns during virtual world navigation, remain largely underexplored. Computational models of motion dynamics can help us understand the underlying mechanism of human interaction in immersive rooms and develop applications that better support spatially distributed interaction. In this work, we propose a new agent-based model of emergent human motion dynamics. The model represents human agents as simple spatial geometries in the room that relocate and reorient themselves based on the salient virtual spatial objects they approach. Agent motion is modeled as an interactive process combining external diffusion-driven influences from the environment with internal self-propelling interactions among agents. Further, we leverage simulation-based inference (SBI) to show that the governing parameters of motion patterns can be estimated from simple observables. Our results indicate that the model successfully captures action-related agent properties but exposes local non-identifiability linked to environmental awareness. We argue that our simulation-based approach paves the way for creating adaptive, responsive immersive rooms -- spaces that adjust their interfaces and interactions based on human collective movement patterns and spatial attention.",
+  "announce": "replace",
+  "published_rss": "2026-11-30",
+  "in_registry": false,
+  "track": "空间计算与UI"
+ }
+}

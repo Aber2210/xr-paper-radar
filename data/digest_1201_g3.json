@@ -1,0 +1,362 @@
+[
+ {
+  "id": "2611.35119",
+  "title": "Metric 4D Modeling for Embodied Perception",
+  "title_zh": "面向具身感知的度量 4D 建模",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "具身系统（可穿戴设备、机器人）要的是米制几何与运动，用来推距离、速度、加速度，而现有 feedforward 4D 模型只给尺度归一化的点图与轨迹，必须事后对齐 GT 尺度才能比较。这类系统本来就有多相机同步观测与标定位姿这一现成的物理尺度参考，但现有方法难在不同传感配置间灵活利用：Any4D 用因子化表示加一个全局尺度因子，Pow3R/MapAnything 只吃几何测量却不做统一的动态 4D 跟踪。更麻烦的是，把带量纲的相机平移直接喂进 geometric attention，会让 translation 相关 logit 随基线放大、训练数值不稳；而把平移归一化，米制尺度信息又被一起抹掉。",
+  "method": "在 D4RT 的 encoder–decoder 上扩展为统一模型：V 路同步视频先做视图内时空 self-attention，再做同一时刻的跨视图 attention；解码端用 point–time query q=(u,v,s,t,t_c) 表示“某点在某时刻的 3D 位置”，一次编码、任意查询，轨迹、深度图、点云都从同一表示读出。相机信息走与 RGB attention 并行的 MCPE 分支：沿用 UCPE 的 ray 相对变换 G_ab=(T_a^wr)^{-1}T_b^wr，但先按最大基线做 span 归一化 s=max(1,Δ/C)（C=20 m），再用无 bias 投影 Φ(log s) 把原始尺度条件化回 Q/K/V，于是 translation 项不再随基线爆炸，同时米制尺度被显式保留。dual-frame ray attention 让每个“跨两帧”的 token 产出两组 key–value（共享投影、各自 ray 变换、同一 softmax 归一化），避免只绑定一个 ray 帧而丢掉另一帧几何。监督换成 confidence-weighted L1 的米制 3D 位置损失 L_3D^metric（替代 D4RT 的 depth-normalized 目标），并加 multiview reprojection 把预测投到其它标定视图上约束。为逼模型用标定基线而不是外观先验，做 geometry-preserving scale augmentation：同时绕参考相机缩放相机中心与目标点 α~U(0.8,1.2)，RGB 与 2D 对应完全不变。另有 camera-asymmetric self-training：带相机的 teacher 用 EMA 跟随学生，在无标注标定视频上把米制监督蒸给只用 RGB 的 student（蒸馏/replay = 0.1/0.9）。",
+  "key_numbers": [
+   "ADT 三视图 metric AJ 54.45（表内最强基线 DA3-Nested 42.13），HOT3D 52.18（MVTracker+DA3-Metric 44.36，+16.4 AJ）",
+   "DROID 三视图 metric AJ 65.17（MoGe-3 23.80，+41.4 AJ），DexYCB 73.77（MoGe-3 63.94）",
+   "ScanNet 视频深度 AbsRel 0.041、Bonn 0.107（DA3-Nested 0.062 / 0.137），ScanNet TAE 0.62% 对 1.00%",
+   "zero-shot 扩到 10 视图：PStudio 从 3 到 10 视图 +22.91 AJ、+25.29 APD3D，Show3D +3.60 AJ（训练最多 3 视图）",
+   "camera-asymmetric 自训练 30k 步 camera-off 推理 +2.52 AJ，对称自训练仅 +0.65 AJ"
+  ],
+  "novelty": [
+   "把米制尺度写进 attention 本身：MCPE 用 span-normalized ray 变换加 Φ(log s) 尺度条件化，在保留量纲的同时压住 translation 项导致的 logit 爆炸（untamed UCPE 会出现梯度尖峰与 inf 范数）",
+   "geometry-preserving scale augmentation 只缩放相机平移与 3D 目标、不动 RGB，使同一观测对应不同米制答案，逼模型依赖标定基线（深度响应比 R_scale 从 1.069 升到 1.393，5 cm AJ 22.94→25.51）",
+   "把“有标定相机”当作 teacher 的特权信息，用 camera-asymmetric 自训练在无标注视频上提升 RGB-only 的米制预测，这是以往自训练没有利用的不对称性"
+  ],
+  "limitations": [
+   "训练只用 1–3 视图，超过 3 视图靠运行时放开 view 上限、复用 decoder 的 view embedding 外推，训练期没有任何多视图监督；收益也不均匀（PStudio +22.91 AJ，Show3D 只 +3.60 AJ）",
+   "强依赖标定内外参与同步；DexYCB 的静态相机没有运动线索时优势最小（仅 +1.9 AJ），说明尺度主要来自基线而非外观",
+   "500k steps、16 个 H100 节点加 Meta 内部标定立体数据，外部无法复现；相机信息只经 MCPE 注入，评测时仍需用 benchmark 位姿把预测搬到公共坐标系，存在“评测侧信息”边界模糊"
+  ],
+  "concl": "在 ADT/HOT3D/DROID 三视图上把 metric AJ 做到 54.45/52.18/65.17 且无需尺度对齐，最硬的一点是把米制尺度作为 attention 的可条件化变量，并用相机不对称自训练让 RGB-only 也吃到标定红利。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 5,
+   "TRL": 2,
+   "REP": 2
+  }
+ },
+ {
+  "id": "2611.35523",
+  "title": "Seeing a Watermark through Insects: Cavity Splatting in 3D Gaussian Scenes",
+  "title_zh": "透过昆虫看水印：3D Gaussian 场景中的腔体 Splatting",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "3DGS 资产要在共享时做归属标注，但现有 3DGS 水印（GaussianMarker、GuardSplat、3D-GSW）都是不可见消息、需要解码器才能读，缺少“从指定视角直接可读、其它视角看不见”的可控可见性。已有的视角依赖幻觉方法（IPA-NeRF、StealthAttack、GaussTrap）要么在训练期扰动训练视图，要么要求介入重建过程，而资产所有者手里已经是重建好的 Gaussian 场景、拿不到原图与重建模型参数。直接用可见 glyph 又不成立：它会从所有视角暴露，破坏日常浏览时的场景外观。",
+  "method": "定位为 post-hoc：原场景 G 与渲染器完全冻结，只优化新增 Gaussian——内部水印 W_ζ 与外部侧壁 C_ϕ，渲染变成 R(G∪W_ζ∪C_ϕ,P_k)。boundary-aware placement 先把目标相机焦距按 κ=2.5 放大得到紧凑 ray bundle，在场景覆盖率低（α_G≤ε）的角窗里放 glyph，并用 d_clear>0、frustum 排除率 q_out≥0.95 等条件筛出严格候选。水印按 stroke 像素反投影到目标相机深度 z_W 的平面上，一像素一个 Gaussian，侧向尺度 s=z_W σ_p/f 与像素足迹对齐。外部侧壁是两层各四面、沿目标 ray 排列的 Gaussian 墙（N_C=8 n_edge n_depth，实现中 512 个），前开口、无后盖，只在轴外方向遮挡，形成仿昆虫复眼色素鞘的锥形光通道。Perceptual Contrast Learning 只学水印颜色，损失同时约束 WCAG 亮度对比（τ_cr=4.5）与 CIEDE2000 感知色差，让小 glyph 在其局部背景上可辨。Blending Optimization 先做目标方向颜色校准（把 SH 的 DC 系数用 c_j0 反解，使 ρ_j(d*)=c̄_j，即目标视角颜色由 c̄_j 控制、高阶 SH 自由拟合其它视角），再按 perturbation 幅值与视角多样性挑 K_train=8 个非目标监督视图，只在这些视图的 support 区域 D_k 上最小化与 clean 渲染的 L2，让侧壁颜色融进周围背景。",
+  "key_numbers": [
+   "MVSplat/RE10K：目标视图识别 95.36%，邻近 Seen 视图由 74.65% 降到 1.24%，Unseen 由 53.66% 降到 0.75%",
+   "六个 model–dataset 设置（MVSplat/IDESplat/3DGS × RE10K/ACID/MIP/NS）目标识别 91.00–100.00%，非目标 0.00–3.75%（Seen）/0.00–3.13%（Unseen）",
+   "26 字母实验：加水印图 89.62% 被正确转写，干净对照 0% 正确（89.23% 判为 None、10.77% Uncertain）",
+   "Seen 视图全图 PSNR 提升 12.11–15.78 dB，8×8 局部 PSNR 提升 8.09–11.18 dB",
+   "0.05° 旋转偏移下目标字母仍只有 0.31% 被正确识别（N=5748）；40% 高斯合并后识别保持 95.83%，20% 随机剪枝降到 79.17%"
+  ],
+  "novelty": [
+   "把“视角选择性可见水印”形式化成冻结 Gaussian 场景上的后处理问题：只增加 Gaussian、不改原场景、不需要原图或重建模型参数，因此对 feedforward 与逐场景优化两类 3DGS 都适用",
+   "用昆虫复眼色素鞘的类比设计了沿目标 ray 的锥形腔体（内部水印 + 双层侧壁），并用 PCL/BO 分别处理“水印要够显眼”与“遮住水印的侧壁自身会露出来”这对矛盾",
+   "用目标方向 SH 补偿把“目标视角颜色”与“其它视角颜色”解耦成两组可优化参数，使同一组侧壁既能遮住水印又能与背景融合"
+  ],
+  "limitations": [
+   "抑制在相机平移下明显弱于旋转，作者明确承认 concealment 在 translation 下更差，只改善了旋转情形；0.05° 偏移已有 0.31% 漏读，说明对视角扰动仍有残余",
+   "强依赖构造条件：需要单个指定 target 相机、κ=2.5 的焦距放大、目标视图角窗处场景覆盖率本来很低（α_G≤ε）、q_out≥0.95；对密集或大范围场景不成立，侧壁颜色只按 8 个固定视图优化",
+   "可读性用 MLLM（GPT-6 luna）判读而非人因用户研究；分辨率只有 256×256、glyph 仅 8×8（28 个有效像素），真实资产尺度上的可读性与鲁棒性证据有限"
+  ],
+  "concl": "在四个数据集、三种重建 backbone 上把非目标视图的水印识别从 74.65% 压到 1.24%（目标视图保持 95.36%），最硬的一点是用可优化的 Gaussian 腔体把“可见性”变成几何量而非纹理技巧。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.36203",
+  "title": "StereoHand: Geometry-Aware Hand Motion Reconstruction from Egocentric Stereo Videos",
+  "title_zh": "StereoHand：从自我中心立体视频重建几何感知的手部运动",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "从自我中心视频恢复世界坐标系下的米制手部运动，是具身学习最直接的几何示范来源；但单目方法受透视投影中“手尺度与深度耦合”的约束，只能靠学习先验，2D 对齐很好而绝对 3D 位置有厘米级误差（GenHumanEgo 上 InfiniHand 的 PA 误差 7.90 mm，Abs-MPJPE 却达 45.83 mm）。标定立体原则上能解深度歧义，但相机位姿漂移会直接传进世界坐标轨迹，现有 stereo SLAM 从 ORB-SLAM3 到 DROID-SLAM 在近距离自我中心场景的 ATE 仍达 11.08 cm。因此必须把手相对相机的米制定位与相机自身运动一起解。",
+  "method": "以 Pi3 几何基础模型为共享底座。手部支路先用 Fast-FoundationStereo 出视差与 stereo 特征，用左右一致性得到 reliability map α_t，把右视图特征按对应关系 warp 到左网格，做 reliability-gated 残差融合 H_pair=H^L+α⊙φ([H^L,H^R])，再对 F_stereo 做邻域 cross-attention，最后用 sigmoid 门 σ(g) 调制残差写回几何特征（mask 与 MANO 两个分支各用一套参数）。DPT 解码出双手 mask，扩成方形 box 并定义虚拟 crop 相机（homography A=K^c U (K^L)^{-1}），把几何特征与 WiLoR 的 RGB crop 特征经 1×1 卷积融合。解码头同时预测 21 个 heatmap（soft-argmax 得 2D 关节）与 21 个 joint token，再经双向 cross-attention 回归 MANO 的 θ/β/Φ 与 wrist log-depth z；固定 z 后投影对 a,b 是仿射的，用 differentiable LSP 闭式解出横向坐标，得到米制 wrist。SLAM 支路复用同一 backbone 的 descriptor：用 pointmap 先验投影出初值 v0，再在邻域内 argmax 描述子相似度并做前向-反向校验；temporal 与 stereo 因子共享同一个 rig pose 与固定外参，配 per-eye log-scale η，同帧 stereo 因子让 T_i^{-1}T_i 抵消、直接用标定基线锚定 pointmap 尺度；local rig BA 加全局关键帧图与 SALAD 回环。",
+  "key_numbers": [
+   "GenHumanEgo Abs-MPJPE 16.24 mm（InfiniHand 45.83、POEM-v2 32.51、ACE-Ego-Hand 161.05），MPJPE 9.70 对 20.79",
+   "EgoSuite Abs-MPJPE 18.16 mm（POEM-v2 22.35、InfiniHand 23.42），W-MPJPE 35.84 对 85.87（−58.3%）",
+   "EgoSuite ATE 1.07 cm（DROID-SLAM 11.08 cm，−90.3%），RPE_R 0.237° 对 1.447°",
+   "消融：去掉右视图 Abs-MPJPE 17.16→40.19 mm；去掉 stereo 特征→30.31；改用 WiLoR bbox→49.64",
+   "消融：关掉 global BA，ATE 0.86→2.58 cm；关掉回环→1.81 cm；去掉 stereo 约束→1.16 cm"
+  ],
+  "novelty": [
+   "把手部米制定位与立体相机跟踪放进同一个几何基础模型、共享 Pi3 特征与 descriptor，让两个子问题互相提供约束，而不是“先 SLAM 再放手”的串联流水线",
+   "reliability-gated 的跨视图特征注入：左右一致性 α 同时门控残差与 attention，把 stereo 证据塞进单目几何特征而不是另开一路融合",
+   "stereo factor 让 T_i^{-1}T_i 在同帧内抵消，直接用标定基线锚定 pointmap 尺度，避免单目 SLAM 的尺度自由度与漂移"
+  ],
+  "limitations": [
+   "强假设：需要精确的立体标定与时间同步，标定误差会扭曲跨视图几何、同步偏移会让运动内容观测不一致，两者都同时偏置手部定位与相机跟踪",
+   "SLAM 依赖有纹理的静态背景做 dense matching；前景手/物体运动占主导、弱纹理或运动模糊时静态对应退化，漂移会直接污染世界坐标轨迹",
+   "只在 100 个 EgoSuite 场景 + 50 个 GenHumanEgo 场景上评（规模偏小），没有真机或下游 retargeting 的闭环验证，也未报告运行时间/实时性"
+  ],
+  "concl": "在 GenHumanEgo 把 Abs-MPJPE 从 45.83 mm 降到 16.24 mm、EgoSuite 的 ATE 从 DROID-SLAM 的 11.08 cm 降到 1.07 cm，最硬的一点是让手部米制深度与相机轨迹共享同一几何底座互相约束。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 3,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 5,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.36535",
+  "title": "Peeled Depth as a Unified Action Interface for Dexterous World Models",
+  "title_zh": "以剥离深度作为灵巧世界模型的统一动作接口",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "现有 dexterous world model 只被手部轨迹驱动：要给出每帧每根手指的关节，代价高且绑死特定参数化手模型；而规划时更自然的指令其实是“物体该怎么动”。物体轨迹驱动的视频生成器又基本限于 exocentric、多由 2D track 驱动，在 hand-object 操作的重遮挡下容易失效。更根本的问题是这些模型把相机轨迹、手、场景当三路信号分别编码，模型得自己猜它们在 3D 里怎么对齐；而普通 depth 控制只保留每条 ray 上最近的一个表面，自遮挡的手指与被抓的物体直接从控制信号里消失，不同手/物构型会塌成几乎相同的深度图。",
+  "method": "核心思路是把异构动作先“几何化”：手位姿就是摆好的手表面、物体位姿就是刚体表面、相机轨迹就是观察它们的视点，全部渲染成一段与视图对齐的控制视频。Geometric action compiler 输出两层：depth layer 用 Pi3X 从首帧 I0 提点云（SAM3 去手、剔低置信与深度不连续点），按 T_t 变换后光栅化成米制深度并按 clip 级 2/98 分位归一化，相机运动于是表现为场景视差、首帧未见区域留空；peeled layer 对每条 ray 与受控 mesh 做最多 12 次有序求交，得到多层命中，用 Turbo colormap 编深度、以加权 OIT 合成到深度层（可见命中 α=1，被遮命中 α=0.85、w=α[0.1+0.9(1−d)] 让更近的隐藏面占优），把自遮挡手指与被抓物体保留在信号里，且写在灰度深度未用的三个颜色通道上，可直接进预训练 depth-control 分支。生成器从 Wan2.2-Fun-A14B-Control 初始化，只替换深度输入，用 flow-matching 加 LoRA(rank 32) 微调 40k 步，文本与参考图各以 0.3 概率丢弃。唯一架构改动是 action-biased attention：同一次 raycast 给出受控表面可见 mask，池化到 latent token 网格标注前景/背景，对 pre-softmax logit 加 g_{ℓ,h}·γ(τ)·b_q·f_k，g 零初始化、γ=clip(τ/1000,0,1) 让高噪声阶段偏置最强，且 b_q=1−f_q 使只有需要补全的背景 query 更关注动作 token。控制模式完全由“哪些 mesh 被 peel”决定，不需要 mode 标识或专用编码器，因此手控、物控、联合控共用一套权重。",
+  "key_numbers": [
+   "HOT3D 手控：PSNR 19.01 dB（EgoSIM 15.33），hand MPJPE 14.26 mm（EgoHOI 16.24），相机 RRE 26.6°（81.6°）",
+   "HOT3D 物控：ADD-S 2.66 cm（Wan-Move 25.00、同底座 Fun-Ctrl* 5.83），RotErr 16.77°（26.90），FVD 97.36（140.55）",
+   "zero-shot：EgoDex PSNR 21.83 dB（EgoSIM 20.27）、MPJPE 20.38 mm；OakInk2 ADD-S 2.10 cm（Fun-Ctrl* 5.46）",
+   "消融：depth-only 16.27 dB / MPJPE 37.92 / ADD-S 5.83 → 加 peel 17.19 / 17.99 / 3.43 → 再加 attn bias 19.01 / 14.26 / 2.66",
+   "真机 retargeting（22-DoF Sharpa Wave）：生成视频成功率 72%，真实视频 75%，相差 3 个百分点"
+  ],
+  "novelty": [
+   "peeled depth 作为统一动作接口：用 multi-hit raycast 把被遮挡的手指与物体表面也编码进控制信号，解决了“深度只存最近表面导致不同构型塌缩”的问题，且不改预训练模型的输入格式",
+   "同一个模型用“哪些几何被 peel”来隐式表达控制模式，去掉 action-specific encoder 与 mode 标识，首次在单一模型里统一手轨迹、物体 6-DoF 轨迹与联合控制",
+   "action-biased attention 从同一次 raycast 的可见 mask 导出，零初始化 + 噪声水平调制的非对称偏置，在不破坏基座模型的前提下把补全耦合到动作上"
+  ],
+  "limitations": [
+   "依赖首帧场景重建与已知的手/物 mesh：物体必须是带 CAD 模型的刚体，关节物体与可变形物体不在接口内；首帧未观测到的区域只能靠生成先验补，无法验证",
+   "相机运动信号来自“首帧点云沿轨迹重渲”的视差，深度不连续处与反射/透明材质会破；RRE 26.6° 仍远高于可用精度，作者也承认剩余差距主要在相机运动",
+   "指标依赖固定估计器（WiLoR 的噪声地板 5.8 mm MPJPE、FoundationPose 2.10 cm ADD-S），且只用 HOT3D 训练（6380 段），未验证更大规模数据或长时序 rollout 的漂移"
+  ],
+  "concl": "在 HOT3D 手控把 PSNR 从 15.33 提到 19.01 dB、物控把 ADD-S 从 25.00 cm 压到 2.66 cm，最硬的一点是用 peeled depth 让一个模型同时接受手轨迹与物体轨迹并补全未被指定的那一半。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.36991",
+  "title": "Rattan: Growing Meshes with Structured Discrete Flows",
+  "title_zh": "Rattan：用结构化离散流“生长”网格",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "生成非结构化网格要在变基数顶点集上学分布并同时产出稀疏连接。自回归方法把无序的 3D 图拍平成 1D token 序列，对本来没有顺序的对象强加人为顺序，解码是串行的、还会累积误差漂移；隐空间扩散路线（Nexus 的逐层 cascade、LATO.2 的 voxel scaffold + 顶点 autoencoder）必须先用专用 autoencoder 把离散邻接压进连续 latent，带来有损解码造成的 reconstruction–generation gap，即使采用 p(V|c)p(E|V,c) 的因子化，两个因子也都不是直接在离散结构上生成的。",
+  "method": "把网格生成因子化为 p(V|c)p(E|V,c)，并让两个因子都由 CTMC 在离散结构上单调“生长”。Growth Flows 的关键是解耦“可行构造顺序 π”与“连续事件时间”：事件数 K_t~Binomial(R,κ_t) 且与 π 独立，于是训练状态可 simulation-free 采样；条件率写成 r_t(A,A∪{v}|x1)=α_t(R−k)Pr(π_{k+1}=v|A)，再按 r_t=α_t·r̄_t 抽出 canonical rate 并分解为 per-site 强度 λ 与 categorical Q，从而用 generalized-KL Bregman 散度直接匹配 λ、Q。Octree Flow 把顶点量化到 1024³ 八叉树（L=10），在 uniform topological ordering 下由 hook-length formula 得到每个 frontier 节点的扩张率恰为其子树内部节点数 n_v(T)，于是细节密集的子树优先扩张、无需逐层 barrier，推理用 adaptive frozen-rate τ-leaping 并行扩张。Edge Flow 只在稀疏图上做纯插入、只走 O(|V|) 条目标边，rate 分解为 per-vertex 强度 λ_i 与 pointer softmax Q_i(j)（w_ij=λ_iQ_i(j)+λ_jQ_j(i)），把 O(N²) 的 pair 回归变成“缺失度数估计 + 局部候选竞争”，推理用温度 β 锐化 pair 信念；面由 3-clique 提取。两个阶段都是 3D RoPE Transformer，条件来自 VecSet（点云）或冻结 DINOv2-L（图像）。",
+  "key_numbers": [
+   "Toys4K（40K 点）：CD 1.46、HD 3.88、NC 0.981（Nexus† 2.24 / 7.32 / 0.967；最强自回归 BPT 6.36 / 8.26）",
+   "Objaverse CD 1.52、HD 4.68（Nexus† 2.99 / 9.25）；Dense Mesh CD 2.22、HD 8.54（Nexus† 4.05 / 11.45）",
+   "相对 40K Nexus†：CD 降 34.8% / 49.2% / 45.2%，HD 降 47.0% / 49.4% / 25.4%，且 16K 点已超过 40K Nexus†",
+   "训练收敛：顶点阶段 4.9×（CD）/12.0×（HD）更快，连接阶段 10.3×（Edge F1）/7.3×（HD）更快；5K 步即达 82.3% Edge F1（Latent Flow 68.9%）",
+   "GT 顶点上生成连接：Edge F1 88.3% / 84.5%，比 Nexus† 高 3.0 / 4.1 点，HD 降 34.2% / 46.0%"
+  ],
+  "novelty": [
+   "Growth Flows 把“单调增长的离散构造过程”写成 CTMC 并给出闭式条件率，使变基数结构可以 simulation-free 训练——这是建模范式的改变，而不是换一个组件",
+   "Octree Flow 用 uniform topological ordering 加 hook-length 推出 n_v(T) 的扩张率，实现跨深度并行扩张，去掉 Nexus 式逐层 cascade 与连续松弛",
+   "Edge Flow 在稀疏图上只对 O(N) 目标边建模，用 per-vertex 强度加 pointer 竞争替代 O(N²) pair 回归与 topology VAE，同时绕开 reconstruction–generation gap"
+  ],
+  "limitations": [
+   "纯插入过程无法撤回早期的假阳性边；面由 E 的 3-clique 给出，朝向未定义、可能包含非面三环，作者自述需要额外的学习网络做面筛选与定向",
+   "只在 ≤8K 顶点、量化到 1024³ 的 Objaverse-XL 艺术网格上训练；大尺度场景、带纹理/四边形主导网格、多物体组合均未验证",
+   "对比依赖对 Nexus 的受控重实现（Nexus 无公开代码），主要消融集中在 Toys4K 单数据集；指标是 CD/HD/NC/Edge F1 等几何量，缺人类感知或下游编辑、渲染的评测"
+  ],
+  "concl": "在 Toys4K 把 CD 从 Nexus† 的 2.24 降到 1.46、HD 从 7.32 降到 3.88 且训练快 4.9–12×，最硬的一点是证明变基数网格可以在离散结构上直接“生长”，无需序列化也无需 latent autoencoder。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 5,
+   "TEC": 5,
+   "EXP": 4,
+   "PER": 5,
+   "TRL": 3,
+   "REP": 3
+  }
+ },
+ {
+  "id": "2611.37182",
+  "title": "Zero to Hero: 6DoF Pose Estimation Through Cross-Domain Hard Ensemble Distillation",
+  "title_zh": "从零到英雄：跨域硬集成蒸馏的 6DoF 位姿估计",
+  "venue": "arXiv preprint",
+  "code": "未提供（声明发表后开源 BOP silver 数据集与源码）",
+  "problem": "监督式 6DoF 位姿估计推理快，但需要昂贵的位姿标注；只用 PBR 合成数据训练又存在 sim-to-real gap，真实标注仍是最重要的监督来源。zero-shot 模型（FoundationPose、MegaPose、SAM-6D）能对未见物体出位姿、免标注，但推理是秒级，比监督模型的几十毫秒慢约两个数量级，难以部署。已有的无标注域自适应（Self6D++、PseudoFlow、ONDA-Pose）把监督取自 student 自身或渲染损失，缺少一个独立的外部教师来补 student 的判断。",
+  "method": "三阶段流水线，标签生成与 student 部署彻底分离。① 伪位姿生成：K 个教师（zero-shot 估计器或 PBR 合成数据训练的监督模型）对无标注真实 RGB-D 各出一个位姿，称为 bronze；每个候选先用观测深度 refine（ICP 18 次迭代或 FoundationPose 5 次），再送入预训练的 MegaPose 二分类 verifier（用 GT 位姿与扰动位姿的图像对训练，小扰动为正、大扰动为负），通过者成为 silver。验证刻意放在集成之前，避免“在一堆坏候选里选最好”。② 几何集成：把 CAD 按每个 silver 位姿变换，算与观测深度的 Chamfer 距离，取最小者；这是硬位姿之间的选择，不是对旋转/平移做平均。③ 跨域硬蒸馏：student 同时被合成 GT {X^S,Y^S} 与真实 RGB + silver 位姿 {X^R,Ŷ_ens} 监督，只喂 RGB 通道，架构与推理流程不变；silver 标签显式落盘，可复用，部署时不需要教师也不需要深度。",
+  "key_numbers": [
+   "ZebraPose 七个 BOP 核心集平均 AR：72.0 → 75.4（不用测试场景图像），77.7（用测试场景未标注非目标帧），后者比 real-GT 监督的 ZebraPoseSAT（74.9）高 2.8",
+   "SurfEmb 70.6 AR（real-GT 对照 67.3，+3.3）、GDRNPP 74.3（对照 72.8，+1.5），两者相对各自 synthetic-only 基线 +5.9 / +4.1",
+   "LM-O 上按 Self6D++ 协议 ADD(-S) 70.4%，高于 ONDA-Pose 69.3、RKHSPose 68.6、Self6D++ 64.7",
+   "silver 标签质量：LM-O 94.2% / TUD-L 98.2% 落在 0.1d 内，旋转误差 3.7°/2.3°，平移误差 6.5/3.9 mm；保留率 77% / 73%",
+   "只用 5% 无标注真实数据：TUD-L 75.2→82.8、LM-O 73.5→77.7，已接近全量（84.8 / 78.8）"
+  ],
+  "novelty": [
+   "把慢速 zero-shot 模型当离线“标注器”而非推理器：显式落盘 hard silver 标签，部署端仍是纯 RGB 的快速 student，架构与推理完全不变",
+   "验证先于集成：逐候选 refine + verify 再按最小 Chamfer 选择，使坏候选不会因为“相对最好”而变成训练标签；并证明硬选择优于位姿平均（81.8 对 78.0 AR，平均低 3.8 点）",
+   "提出“silver 监督可超过 GT 监督”的标注噪声假设，并用 matched-image 与 test re-annotation 两个实验去检验（YCB-V 上成立、TUD-L 上不成立），而非只报平均提升"
+  ],
+  "limitations": [
+   "需要无标注真实 RGB-D、离线教师推理（B2TFPose 每图超过两分钟）与学生重训；加速只发生在部署端，标注端成本并未降低",
+   "silver 标签不完美且有覆盖缺口：LM-O 上 19% 候选被拒、4% 无候选，被排除实例平均可见率 0.84→0.31，说明低可见度物体系统性缺失；这些实例在训练中就是没有监督",
+   "与 SOTA 的比较未完全控制场景访问与训练数据（作者自述）；DD 与 TT 两种设置不可等价比较；matched-label 与多数辅助研究为单 seed，不构成对标注精度差异的独立验证"
+  ],
+  "concl": "不用任何真实位姿标注，ZebraPose 在七个 BOP 核心集上从 72.0 升到 75.4（用测试场景未标注帧可到 77.7）AR，最硬的一点是把慢 zero-shot 教师蒸馏成部署端纯 RGB 的快速 student。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 3,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 3,
+   "TRL": 4,
+   "REP": 4
+  }
+ },
+ {
+  "id": "2611.37560",
+  "title": "MGOE: Mask-Guided Object Exclusion for Feed-Forward 3D Reconstruction",
+  "title_zh": "MGOE：前馈三维重建中的掩码引导物体剔除",
+  "venue": "arXiv preprint",
+  "code": "https://github.com/witsir/MGOE",
+  "problem": "VGGT 这类前馈重建模型没有接口让用户指定“哪些图像区域不要参与重建”，而动态物体会破坏跨视图对应、相机对齐与背景几何，用户临时摆放的静态物体也往往不该留在交付的场景里。事后删点或按置信度过滤虽然能去掉物体，却不能恢复被它遮住的背景，更不能修正物体运动造成的相机位姿误差。用生成式补全填洞得到的是先验猜测，不是对真实几何的可验证恢复——除非那些表面本来就在别的输入视图里被观测到。",
+  "method": "在 VGGT 管线早期注入用户 exclusion mask：被排除区域用 ImageNet 均值填充（归一化后为 0），相机与深度头及损失沿用官方实现。训练用 geometry-guided synthetic occlusion：借 GT 深度与位姿找出在目标视图与另一个输入视图都有有效几何的候选区 C_s，在其中采样 occluder 得到合成 mask P_s，再与数据集必需的排除 B_s 合成 M_s=max{B_s,P_s}；关键点是**几何监督域 G_s={p:V_s(p)=1} 保持不变**，被遮像素仍有原深度监督，于是“从其他视图恢复被遮表面”变成一个可监督的代理任务。masks 条件化有两种实现：FiLM 把 mask 编码成逐 token 的 Δγ、Δβ，在 DINOv2 patch token 上做 (1+Δγ)⊙F+Δβ，零初始化且无 bias 保证空 mask 时严格恒等；AttnBias 在 key 侧从 q^Tk/√d 减去 α_{a,ℓ,h}·m_j，α 按 attention 类型/层/头独立学习并零初始化。推理后再用预测几何做跨视图颜色转移（重投影、双线性深度一致性与最小深度残差筛源），只改点云颜色，不动 XYZ、位姿与点数。",
+  "key_numbers": [
+   "Bonn 10 视图：背景 AbsRel 0.2457（VGGT-ft）→0.0632（仅合成遮挡）→0.0257（+FiLM）；前景泄漏 84.01%→31.57%→2.74%",
+   "Bonn 10 视图 ATE 0.0295 m（VGGT-ft 0.0376、VGGT raw 0.0492），三种输入预算下均为最低",
+   "合成遮挡诊断：supported AbsRel 0.8087（VGGT-ft）→0.0836（Aug-only）；把源视图的支撑观测一并遮掉后升到 0.3230，sham 为 0.0982",
+   "干净输入：RE10K 15° pose AUC 0.5982（VGGT 0.5961），DTU Overall 2.3990 mm（VGGT 2.5108），ETH3D 0.2390 m（VGGT 0.3207）",
+   "FiLM 把 supported 条件下的前景方向误差 FG 从 8.76%（Aug-only）降到 4.62%"
+  ],
+  "novelty": [
+   "把“用户指定剔除”变成重建管线的显式输入条件而非事后删点，并把“恢复的几何必须来自其他视图的真实观测”写成了可检验的约束（unsupported/sham 对照实验）",
+   "geometry-guided synthetic occlusion 只遮观测、不遮监督域：用跨视图可见性决定遮挡器放哪里，把补全转成有真值监督的代理任务，而不是靠生成先验",
+   "系统比较 FiLM 与 key-side attention bias，并给出机制性结论：仅合成遮挡训练就已学到跨视图恢复，FiLM 主要进一步压低前景残留（8.76%→4.62%）"
+  ],
+  "limitations": [
+   "核心假设是被剔除表面必须在别的输入视图里被观测到；当某表面在所有视图都被遮挡或被 mask 覆盖时，几何没有任何约束（作者列为第一条局限）",
+   "mask 不精确会留下未遮住的前景像素，造成恢复区域颜色污染，也可能影响深度，但作者明确说尚未量化后者的影响",
+   "只在 VGGT 一个 backbone 上实例化；外部方法对比只覆盖相机位姿；合成遮挡训练并非在所有干净基准上一致提升（ScanNet AbsRel 0.0238 略高于 VGGT-ft 的 0.0236）"
+  ],
+  "concl": "在 Bonn 10 视图把背景深度的 AbsRel 从 0.2457 降到 0.0257、前景泄漏从 84.01% 压到 2.74%，最硬的一点是把“剔除后背景从哪来”锁死在其它视图的真实观测上。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 3,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 5,
+   "TRL": 3,
+   "REP": 4
+  }
+ },
+ {
+  "id": "2611.35352",
+  "title": "GeArt: Global Explanation-Based Articulated Object Reconstruction",
+  "title_zh": "GeArt：基于全局解释的铰接物体重建",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "铰接物体重建要同时拿到几何、部件分割和关节参数，而现有 3DGS 方法把三者塞进同一个渲染损失里联合梯度优化：几何误差与运动误差可以互相补偿——运动估错了就靠把几何扭曲去压低渲染损失，反之亦然，于是渲染误差很低却没恢复出正确关节。这类优化对初始化极敏感，当真实运动与初始化差得远、或存在几何相似的部件（如叠放的抽屉）时对应关系有歧义，直接掉进坏的局部极小。部件分配还常依赖预训练分割模型或预设关节类型，通用性受限。",
+  "method": "给定两状态的多视图 RGB-D 与部件数 K，先各自独立重建一套 Gaussian，再做 surface-aware 动态检测：把每个 Gaussian 投到另一状态的视图，用 Δ_v=D_v−z_v 三分（>δ 自由空间、|Δ|≤δ 表面、<−δ 被遮挡则该视图弃权），一个点被判为动态需同时满足“自身状态在表面上”“跨状态最近邻距离 >ε”“自由空间票数 n_free>max(n_surf,1)”，双向做两次。接着把关节发现表述为几何多模型拟合：DBSCAN 把动态 Gaussian 切成碎片，两状态间同尺度碎片配对生成 revolute/prismatic 假设（pivot 由“旋转把一碎片质心映射到另一质心”闭式给出，再按关节类型限制自由度做 ICP 精修），同一部件产生的近重复假设按“把被解释点搬到几乎同一位置”合并。解释分数 w(x,m)=π(m)·c(x,m)：c 是几何残差 r_m(x)<τ（τ 取包围盒对角线 1%）与最近邻外观一致 χ 的组合，π=1−P_col/2 用三个中间位姿（1/4、1/2、3/4）上的新增接触比惩罚会穿透静态几何的假设。全局选择解 min_{|M|=K−1} E(M)，E 是两状态下“被解释后仍未被解释的动态度量”，用贪心加 interchange 启发式求解并迭代重拟合。最后在推断关节的**中间状态**构造 canonical Gaussian（μ^c=T^{1/2}(μ^0)），避免中点平均让旋转部件沿弦朝轴收缩，冻结关节类型后用 RGB-D 渲染损失、部件场与运动伪标签联合精修。",
+  "key_numbers": [
+   "多部件集（ArtGS-Multi + DTA-Multi）平均：Axis Ang 0.03（ArtGS 0.05、ReArtGS++ 5.72、GEAR 7.29），Part Motion 0.06，CD-w 0.89",
+   "多部件移动部件 CD-m 0.67（ArtGS 0.96、ReArtGS++ 16.32、GEAR 20.22），是差距最大的一项",
+   "PARIS 平均 Axis Ang 0.36（GEAR 6.16、ReArtGS++ 1.66、ArtGS 0.52），CD-w 2.15（ArtGS 2.45、ReArtGS++ 5.19）",
+   "surface-aware 动态检测 precision 0.810→0.990（RGB）/0.880→0.996（RGB-D），off-surface 误检归零，F1 0.836→0.893",
+   "去掉解释分数里的几何项：粗分割后 Axis Ang 0.532→9.259、CD-m 14.401→145.647；去掉碰撞项 Part Motion 0.456→0.692"
+  ],
+  "novelty": [
+   "把关节发现前移成“几何多模型拟合 + 全局解释能量”，在渲染优化之前就定下离散结构（部件分配、关节类型、初值），直接切断“几何与运动互相补偿”这条通路",
+   "surface-aware 动态检测用跨状态 free-space 证据替代最近邻距离，清掉被误判为动态的内部与漂浮 Gaussian（off-surface 误检降到 0）",
+   "mid-state canonical 初始化按关节半程刚性搬移，避免中点平均造成旋转部件朝轴收缩，使精修从接近两个观测状态的位置出发"
+  ],
+  "limitations": [
+   "需要已知部件数 K、恰好两个状态、标定多视图 RGB-D，且只支持 revolute/prismatic 两类关节；连续关节、多自由度与可变形部件都不在范围内",
+   "全局推断依赖多个阈值（τ=1% 包围盒对角线、δ、ε）与 DBSCAN 碎片尺度；碰撞用最近邻接近度近似而非真实穿透检测，靠近但不接触的合理运动可能被误罚",
+   "数据规模小（PARIS 12 个物体、DTA-Multi 2 个、ArtGS-Multi 5 个），真实物体上仍有大误差（Real-Storage 的 CD-m 48.60）；无代码，复现困难"
+  ],
+  "concl": "在多部件集上把移动部件 CD 从 ArtGS 的 0.96 降到 0.67、Axis Ang 从 0.05 降到 0.03，最硬的一点是用全局解释选择关节假设，把离散结构的错误挡在渲染优化之前。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 3,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 2
+  }
+ },
+ {
+  "id": "2611.36923",
+  "title": "Learning Decomposed Visibility for Efficient Active Exploration of Cluttered Scenes",
+  "title_zh": "学习分解可见性以实现杂乱场景的高效主动探索",
+  "venue": "arXiv preprint",
+  "code": "https://lee-su-yun.github.io/DiVE/",
+  "problem": "杂乱货架上的主动重建必须同时决定“换个视角看”还是“推开挡着的东西”。现有方法用统一的 belief/uncertainty map，只说明“哪里还没被解析”，不说明“该怎么解析”，因此观察与推动的期望增益只能间接获得：要么对每个候选动作预测 post-action belief 再评分（CNABU 式 lookahead，代价极高），要么用视角增益饱和后才推的手调阈值（Dengler 等）。两种做法都把动作选择“架在表示之上”，前者计算昂贵，后者对遮挡模式变化不具适应性。",
+  "method": "把可见性拆成两张模态专属图：φ_view 是自上次 push 以来访问过的视角集合 K_t 上的经验可见频率（表示“可见性状态”），φ_push 是随机候选 push 引起的 marginal visibility 期望绝对变化（直接表示“可见性改变”），两个 head 同构但监督目标不同。为让两种异构量纲可比，模式选择把二者都换算成“单次动作的逐体素期望可见性变化”：在 plug-in Bernoulli 模型下，追加一个视角的期望绝对更新解析为 2φ_view(1−φ_view)/(|K_t|+1)（附录给了推导与经验验证，|K_t|≥5 时 nMAE<10%），而 φ_push 本身已是该量纲，于是 G_view 与 G_push 直接比大小即可，无需手调跨模态阈值。模式定下后，用 mode-specific policy 一次前向给同类候选打分（输出按候选集均值方差标准化成相对分数），替代逐候选 post-action belief 预测。场景信念另用 Beta(α,β) 占据加逐类语义场维护，push 后额外融合 swept volume。为避免在观测极不充分时比较模式，开局与每次 push 后强制先看两个视角。",
+  "key_numbers": [
+   "极端遮挡货架：occupancy IoU 提升 11.3%，每步快 13.2×（仅规划阶段快 19.8×）",
+   "规划耗时 0.46 s 对 CNABU 9.14 s；总每步 0.70 s 对 9.31 s（100 个 episode）",
+   "真机零样本（Piper AgileX，10 个场景、20 动作预算）：初始被遮物体发现率 79.2%（View-Only 54.2%），正确找到 65.5%（54.3%），漏检 29.1%（45.7%）",
+   "φ_push 与真实 push 增益的相关 0.436，统一单图只有 0.204（76,721 个策略训练样本）",
+   "鲁棒性：动作空间单参数扰动最多只改 1.75 IoU 点；固定 push 周期（每 3/5/7 步）掉 0.45–1.19 点"
+  ],
+  "novelty": [
+   "把“哪里没解析”换成“哪种动作能解析”：view-resolvable 与 push-resolvable 两张模态专属可见性图，是表示层面的改动，动作选择直接从表示里读出来",
+   "给出把两种异构量纲映射到同一“期望可见性变化”尺度的解析式 2φ(1−φ)/(|K|+1)，使 view/push 模式切换不再需要手调阈值",
+   "用蒸馏出的 mode-specific policy 一次前向排序候选，替代 per-candidate 的 post-action belief 预测，规划提速 19.8×"
+  ],
+  "limitations": [
+   "只在单一域（杂乱货架）验证，动作是离散候选集，没有显式执行代价或风险模型，也没有考虑推动失败/物体翻落等后果（作者自述）",
+   "φ_push 的监督需要在仿真中对每个候选 push 从同一恢复状态重渲 98 个视角，真机拿不到同质量监督；极端遮挡下初期仍落后 CNABU，靠累积动作才反超",
+   "语义侧偏弱：真机有 5.4% 的 MBF（几何找到但类别错标）；开放词汇语义、与下游操作的闭环均未验证"
+  ],
+  "concl": "极端遮挡下 occupancy IoU 提升 11.3%、规划快 19.8×，真机零样本把初始被遮物体发现率从 54.2% 提到 79.2%，最硬的一点是把“该看还是该推”变成两张可学的分解可见性图。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 4,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 4
+  }
+ },
+ {
+  "id": "2609.08449",
+  "title": "GSComplete: Gaussian Splat Completion with 2D Diffusion Priors",
+  "title_zh": "GSComplete：基于 2D 扩散先验的 Gaussian Splat 补全",
+  "venue": "Pacific Graphics 2026 (Computer Graphics Forum, Vol. 45, No. 7)",
+  "code": "未提供（声明录用后开源代码与数据集）",
+  "problem": "实际拿到的 Gaussian splat 物体经常不完整：拍摄角度受限、扫描阴影、或艺术家只建了重要部分。已有补全路线各有硬伤：单视图/多视图重建把原 splat 压成一两张图再重建，无法精确保留输入；原生 3D 生成先验（Trellis 类）依赖稀缺的 3D 训练数据且输出落在自己的坐标系里，需要手工对齐；而 SDS 类方法本身没有任何机制去保护已有 splat，2D 先验天然倾向于把输入改写成更“典型”的物体，新 splat 会逐步遮住原 splat。",
+  "method": "输入是部分 splat 集 P、文本提示 y 与视点分布 V，输出是 P 的超集 O。生成用 MVDream 的多视图 SDS：每步渲染目标视图与三个方位角相隔 90° 的视图，损失为 ‖x_c−g_mv(ε(x_c,t),t,y)‖²。核心是 input preservation loss L_p=E_{c~V}‖M_c·(r(O,c)−r(P,c))‖²，其中 M_c=r_a(P,c) 是 P 在该视点的 alpha mask——即“从给定视点集 V 看，P 的外观必须与原始渲染一致，不能被新 splat 盖住”。这解决了“先验偏好”与“精确保留”的冲突：允许新 splat 从某些视角（比如缺失的背面）遮住 P，但必须在 V 下保持 P 可见。初始化把 |O∖P|=5000 个新 splat 均匀撒在 P 包围盒外接球内；前 50 步把 M_c 置全 1 做 warmup，促使新 splat 移到 V 看不见的一侧或降低不透明度。优化交替使用 L_MVSDS 与 L_MVSDS+λL_p（λ=2），前 1500 步按梯度幅值稠密化到 100k–200k，共 6000 步；扩散时间 t 逐段降低（0.4–0.6T → 20–0.35T → 20–0.25T），后期只精修细节。",
+  "key_numbers": [
+   "输入保持：深度 MSE 0.0084（InstantMesh 0.0115、Trellis MV 0.0125、MVDream 0.0167）",
+   "颜色 MSE 0.0248（InstantMesh 0.1205、Trellis MV 0.1548），LPIPS 0.0370（0.0859 / 0.1026）",
+   "合理性 CLIP 相似度 77.944（InstantMesh 75.918、Trellis MV 75.485、MVDream 66.985）",
+   "去掉 IP loss：深度 MSE 0.0084→0.0124、颜色 0.0248→0.1711、CLIP 77.944→70.489",
+   "6000 步 SDS 在单张 RTX 3090 上约 35 分钟；SplatComplete 数据集共 39 个物体（24 多视图 / 5 单视图 / 5 LiDAR / 5 Mesh）"
+  ],
+  "novelty": [
+   "把“必须精确保留输入”写成 SDS 里的显式 mask 化保持损失，并证明没有它时 2D 先验会把原 splat 完全覆盖（深度 MSE 0.0084 对 0.0124、CLIP 77.9 对 70.5）",
+   "完全不依赖 3D 训练数据、不做 per-object 编码器重训，直接在 splat 参数空间补全，输出严格是原 splat 的超集",
+   "提出 SplatComplete 基准（多视图/单视图/LiDAR/网格四种来源），并把“输入保持”作为一等指标（深度 + 颜色 + LPIPS 联合度量）"
+  ],
+  "limitations": [
+   "输入越稀疏越差，信息太少时无法塑造有意义的形状（作者给出失败例）；本质仍是 SDS 生成，几何合理性靠 2D 先验而非观测",
+   "依赖用户给定视点集 V（实现取 ±50° 方位）与手工平移/旋转对齐；MVDream 输出分辨率被锁在 256²；SDS 常见的过饱和导致颜色与纹理接缝",
+   "评测规模小（39 个物体、物体级单目标场景），多物体与复杂背景不适用；35 分钟/物体且代码尚未发布，实用性受限"
+  ],
+  "concl": "在 39 个部分 splat 上把颜色 MSE 从 InstantMesh 的 0.1205 降到 0.0248、CLIP 提到 77.9，最硬的一点是用一个 mask 化的保持损失，把“生成合理补全”与“精确不动输入”这对矛盾同时满足。",
+  "scores": {
+   "IMP": 2,
+   "NOV": 3,
+   "TEC": 3,
+   "EXP": 3,
+   "PER": 4,
+   "TRL": 2,
+   "REP": 2
+  }
+ }
+]
