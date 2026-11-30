@@ -63,6 +63,13 @@ jobs:
         with:
           path: web/
 
+      # 2026-12-01（O-13）：产物上传成功（finalize 完有 Artifact ID）到 deploy-pages 查询之间只隔 0.4 s，
+      # 而 artifacts API 存在秒级可见性延迟 → `Found 0 artifact(s)` 直接失败，2024 起有多个同类 issue。
+      # 该失败与内容、权限无关，纯时序问题：加 10 s 等待让 API 追平，比反复重跑更确定
+      # （重跑会再上传一份同名 artifact，反而触发 `Multiple artifacts ... count is 2`）。
+      - name: Wait for artifact visibility
+        run: sleep 10
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
