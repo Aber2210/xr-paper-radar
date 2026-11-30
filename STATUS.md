@@ -23,7 +23,7 @@
 | O-9 | 历史 `data/gates_*.json`（≤1117）缺 `window_excludes_*` 留痕字段 | 事后无法自证当时口径 | **grandfather 不回算**（与门③ 历史值政策一致） | 仅新批必须齐四字段 |
 | O-10 | `update_moc_<MMDD>.py` 等一次性锚点脚本，重跑即 `ANCHOR NOT FOUND` | 无法幂等重跑 | 已知限制，不修；重跑前用 `git show <批次前commit>` 还原 MOC | 需要重跑时按此办法 |
 | O-11 | Jev API 返回 **451**（法律原因不可用）；AnyJev 需本地 LLM，本机无 GPU | 决策模型路线受阻 | 搁置；已用现有模型做盲评基线（7/7 精确） | 若区域放开或有 GPU 再评估 |
-| O-13 | `deploy-pages.yml` 的 **`schedule` 触发**必失败：`No artifacts named "github-pages" were found`；**11-26 追加观察**：push 与 `workflow_dispatch` 亦会复现（run `45682922667` / `45683161976` 连续 failure），而 `Upload artifact` 明确成功，`deploy-pages` 侧 `Found 0 artifact(s)`；**12-01 追加两条关键经验**：① `gh run rerun --failed` 会**再上传一份同名 artifact**，第二次报 `Multiple artifacts named "github-pages" ... count is 2`（比原故障更难恢复）；② 正解是 **`gh workflow run deploy-pages.yml --ref main` 起一个全新 run**（同一 SHA、尝试号 1、只有一份产物）→ 一次 success | push 触发的重部署偶发空跑；用 rerun 修会把 run 弄成「双产物」死局 | 未改 workflow（如实登记）。**遇 `No artifacts` 不要 rerun**，直接 `gh workflow run` 起新 run；同一 SHA 起新 run 不产生额外提交 | 若平台固化为常态故障，再评估把 artifact 名改为带 `${{ github.run_attempt }}` 后缀 |
+| O-13 | `deploy-pages.yml` 的 **artifact 可见性竞态**：`Upload artifact` 已 finalize（Artifact ID `15412292649`、5,181,611 bytes），`deploy-pages` 在 **0.4 s 后**查询却 `Found 0 artifact(s)` 并**直接失败**——12-01 连续 3 次复现（run `46491265308` / `46492100269` / `46492258143`），事后查 `actions/runs/<id>/artifacts` 产物已在；且 **`gh run rerun --failed` 会再上传一份同名产物** → `Multiple artifacts named "github-pages" ... count is 2`，比原故障更难恢复 | push / schedule 重部署会随机空跑（内容、权限均无关，纯时序） | **已处置**：workflow 在 Upload 与 Deploy 之间加 `sleep 10`（远端 `b95530c0`），push 触发 run `46492480989` **一次 success**；**遇 `No artifacts` 不要 rerun**，改用 `gh workflow run deploy-pages.yml --ref main` 起全新 run（同 SHA、尝试号 1） | `schedule` 触发（每日 22:00 UTC）待实测确认；若仍失败再评估把 artifact 名带 `run_attempt` 后缀 |
 
 ## 2. 已关闭（保留编号，不删）
 
@@ -122,7 +122,7 @@
 - [x] 前端重建 `verified: {papers:1399, notes:1012, batches:88}`；12-01 卡 `count=62` / backfill-1201 卡 `count=5`；`BATCH_LABELS` 补 2 条中文标签；两个内联脚本 `node --check` 通过
 - [x] 前端冒烟 **PASS**：`papersEqDisk / notesEqDisk / batchesEqDisk` 全 true；5 标签渲染 4/2/2/3/1；排序 8 项单调性 + 隐藏开关 + 弹层三组交互；`nCards=88`；lastThree 首卡 2026-12-01；`PAGE_ERRORS: none`
 - [x] 总索引刷新：状态注记追加 12-01（含积压窗口 / 三关 / 证据等级 / 剔除归因 / 残差 / cross 说明）、批次表加 2 行、速查入口换 12-01、头部累计 1,399 与跨度到 12-01；明细段 61 段、白名单外 0 缺行
-- [x] 渠道② 已实推并核验：本地 commit **`5e05386`** → 增量推送 **121 blob**（未变 2,636 / 删除 0）→ 远端 main **`dde36241`**；push 触发的 deploy run `46491265308` **failure**（`Found 0 artifact(s)`）→ `gh run rerun --failed` 后报 `Multiple artifacts ... count is 2` → 改用 `gh workflow run` 起全新 run `46491596516` **success**；线上 **HTTP 200 / 8,131,690 bytes**，LF 归一化 md5 `4cd37e50…` 与本地**逐字节相等**
+- [x] 渠道② 已实推并核验：本地 commit **`5e05386`** → 增量推送 **121 blob**（未变 2,636 / 删除 0）→ 远端 main **`dde36241`**；push 触发的 deploy run `46491265308` **failure**（`Found 0 artifact(s)`）→ `gh run rerun --failed` 后报 `Multiple artifacts ... count is 2`（rerun 会双上传）→ `gh workflow run` 起新 run `46491596516` **success**；随后两个收尾提交 `55ce3c0`（STATUS）与 workflow 修复（远端 `b95530c0`）各自触发 run `46492100269` failure / `46492480989` **success**（加 `sleep 10` 后不再空跑）；线上 **HTTP 200 / 8,131,690 bytes**，LF 归一化 md5 **`4cd37e50…`** 与本地 `web/xr-paper-hub.html` **逐字节相等**（含 `const DATA` / `2026-12-01` / `1399`）
 - [x] 渠道① 不可用：无 `workbuddy_sites_deploy` 工具，`xr-paper-hub.app.workbuddy.host` 根与子路径均 **403 / 3,174 bytes** → 报告写「渠道①不可用（累计第 **42** 批挂账）」，**未声称已发布**
 - [x] 本文件 §1/§4/§5 已按事实更新（O-1 → 42 批；O-13 补「rerun 会产生双产物、须用 workflow_dispatch 起新 run」；§4 最近一批改记 12-01 PASS）
 
