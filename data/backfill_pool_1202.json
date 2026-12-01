@@ -1,0 +1,47 @@
+{
+ "2606.27720": {
+  "cat": "cs.CV",
+  "title": "Scene and Human in One World: Reconstruction in a Feedforward Pass",
+  "abstract": "Reconstructing humans in dynamic scenes from moving monocular cameras remains challenging due to scale ambiguity, human-scene misalignment, and occlusion interference. Rather than treating human mesh recovery and scene reconstruction as separate tasks, we believe that accurate human-scene reconstruction requires the two tasks to mutually inform each other: parametric human models offer semantic structure and metric-scale priors, while scene geometry provides spatial context for human localization and alignment. Built on this insight, we introduce SHOW, a mask-promptable human mesh recovery framework that couples feed-forward 3D scene reconstruction with Human Mesh Recovery in a unified metric space. SHOW injects human semantics and scale priors from parametric human models into normalized point-map prediction, enabling metric-scale scene reconstruction from inherently scale-ambiguous monocular input. In turn, the recovered scene geometry constrains human mesh estimation, encouraging spatially consistent human placement and improved human-scene alignment. To handle complex multi-person and cluttered scenes, SHOW further incorporates a promptable masking mechanism that enables flexible target-human selection while suppressing background distractions and occlusion interference. Through joint training, the model learns both human-aware geometric features and geometry-constrained human features, producing aligned metric-scale reconstructions from monocular human-centric videos. Extensive experiments demonstrate that SHOW improves metric-scale consistency, human-scene alignment, and reconstruction accuracy under challenging camera motion, occlusion, and cluttered backgrounds.",
+  "announce": "replace",
+  "published_rss": "2026-12-01",
+  "in_registry": false,
+  "track": "化身与人体"
+ },
+ "2609.06017": {
+  "cat": "cs.CV",
+  "title": "FujinSplat: Seeing Through Smoke with RAW-Domain Novel-View Synthesis",
+  "abstract": "Novel-view synthesis through smoke must reconstruct a scene from input views in which the smoke attenuates the scene radiance and adds light scattered toward the camera. Existing dehazing and medium-aware reconstruction methods model this scattered light as a uniform airlight and attribute the spatial variation of the haze to scene depth. We analyze real indoor smoke in linear RAW domain, where pixel values are proportional to the incident light, and find that this assumption does not hold. The transmission is nearly uniform within each view, and the spatial variation of the smoke instead comes from the scattered light, which follows local light sources in both distribution and color. Its share of the recorded light is set by how brightly the smoke is lit relative to the scene. In linear RAW, this structure allows the smoke to be removed by rescaling the recorded signal rather than by synthesizing content. We therefore propose FujinSplat, a RAW-domain Gaussian splatting framework for novel-view synthesis through indoor smoke. For each view, a network predicts a low-resolution gain field that removes the scattered light and a single transmission that restores the attenuated detail. The corrected views remain physically valid linear images, and Gaussian splatting fuses them while averaging out the sensor noise that the detail restoration amplifies. The network is trained exclusively on a simulated dataset that reproduces these lighting effects. On real-world RealX3D dataset, FujinSplat achieves a novel-view PSNR of 18.88 dB and outperforms the strongest non-generative baseline by 2.80 dB. Code is available at https://i2wm.github.io/FujinSplat/.",
+  "announce": "replace",
+  "published_rss": "2026-12-01",
+  "in_registry": false,
+  "track": "神经渲染"
+ },
+ "2607.05376": {
+  "cat": "cs.CV",
+  "title": "MV-Forcing: Long Multi-View Video Generation via 4D-Grounded Spatio-Temporal Self-Forcing",
+  "abstract": "arXiv:2607.05376v2 Announce Type: replace-cross Abstract: Recent advances in video diffusion models have enabled either long single-view generation through temporal autoregression, or short multi-view synthesis through bidirectional attention. However, generating long, multi-view consistent videos of dynamic scenes remains unsolved. In this work, we present MV-Forcing, a framework that composes temporal and view-wise autoregression within a single diffusion model by introducing a 4D geometric bridge between sequentially generated views. Our key insight is that an autoregressive 3D reconstruction model naturally interfaces between autoregressively generated views. Given a completed source view, we reconstruct its 3D structure and render a geometric prior of the next target viewpoint, which the diffusion model refines into a high-quality video. To extend generation beyond the teacher's fixed temporal window, we introduce a joint denoising regime where both view slots are initialized from noise during training, enabling temporally unbounded generation. We distill the model via Distribution Matching Distillation with Spatio-Temporal Self-Forcing, closing the train-inference exposure bias gap for both temporal and view-sequential autoregression. Extensive experiments on both synthetic and real-world data demonstrate that MV-Forcing produces geometrically consistent multi-view videos of dynamic scenes at arbitrary lengths and viewpoint counts using a single few-step student model.",
+  "announce": "replace",
+  "published_rss": "2026-12-01",
+  "in_registry": false,
+  "track": "内容生成"
+ },
+ "2605.09620": {
+  "cat": "cs.HC",
+  "title": "MiXR: Harvesting and Recomposing Real-World Geometry for In-Situ Fabrication",
+  "abstract": "Digital fabrication increasingly begins with generative AI: text or image prompts can produce a plausible 3D model in seconds. However, these models offer little control over spatial structure and no guarantee that the result is printable, and geometry that is dimensionally or personally specific, a hand's grip shape, a pet's exact proportions, a surface bent to fit a particular use, is difficult to specify through prompting alone. We present MiXR, an AR system that harvests geometry from real-world objects and composes it, through direct 3D manipulation, into fabricable designs. Users capture physical objects as 3D proxy meshes, extract meaningful segments, and arrange them explicitly in space; a generative model then integrates the arrangement into a single coherent mesh by operating on structured latent representations rather than merging raw geometry. In a 100-sample stress test, MiXR's composition pipeline converts open, non-manifold segmented input, none of which is watertight, into watertight output in 86/100 cases, reducing boundary edges by 99.3\\% on average. We demonstrate the pipeline on three 3D-printed, functional artifacts built from harvested, dimensionally-specific geometry that general-purpose asset libraries cannot provide. A controlled user study ($N=12$) further shows that novices using MiXR produce designs rated significantly closer to their intended target, and report greater perceived control, than with a generative composition baseline.",
+  "announce": "replace",
+  "published_rss": "2026-12-01",
+  "in_registry": false,
+  "track": "空间计算与UI"
+ },
+ "2610.37098": {
+  "cat": "cs.CV",
+  "title": "SplatScout: Query-Driven Part-Level Referring Segmentation in Gaussian Scenes",
+  "abstract": "Existing referring segmentation methods on Gaussian scenes primarily target whole objects, relying on segmenter-generated candidates from which a vision-language model (VLM) selects. In such a two-stage process, the candidates may omit fine-grained parts needed as targets or cues for identifying objects. We introduce SplatScout, a query-driven, closed-loop approach that places perception under VLM control. The model actively selects views, directs segmentation, and inspects rendered 3D results to refine its predictions. For part-level evaluation, we introduce PartRef-ScanNet++, comprising 261 manually verified queries across 12 ScanNet++ scenes with mesh-derived ground truth. On PartRef-ScanNet++, SplatScout achieves 0.538 mIoU, substantially outperforming existing methods. Ablations demonstrate the benefits of iterative refinement, while comparisons across VLM backbones show that SplatScout makes fuller use of stronger VLMs. SplatScout also achieves higher scores on four existing referring benchmarks. Code and the PartRef-ScanNet++ benchmark are available at https://github.com/kaust-violab/SplatScout.",
+  "announce": "replace",
+  "published_rss": "2026-12-01",
+  "in_registry": false,
+  "track": "感知与认知"
+ }
+}

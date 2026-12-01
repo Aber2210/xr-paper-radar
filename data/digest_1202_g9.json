@@ -1,0 +1,160 @@
+[
+  {
+    "id": "2606.27720",
+    "title": "Scene and Human in One World: Reconstruction in a Feedforward Pass",
+    "title_zh": "人体与场景同一世界重建",
+    "venue": "arXiv preprint",
+    "code": "https://github.com/bowieshi/4D-show-official-codebase",
+    "problem": "单目视频中人体与场景联合重建受尺度二义性与人-场景错位困扰。现有流水线把二者当独立目标事后对齐：Human3R 从 CUT3R 几何骨干解码 SMPL-X，靠头部检测定位人体，遮挡或罕见姿态下失效；UniSH 冻结人体与场景双分支，再用额外真实视频训练的对齐网络估计尺度。两者的人体米制尺寸与场景米制尺度来自不同组件，只能近似一致；评测也分属不同基准，两项指标都高并不代表二者在空间中真的吻合。",
+    "method": "输入单目视频帧 I_t 与人体掩码 m_t。轻量 mask encoder 把掩码注入 VGGT 几何特征，并用仅训练期的 DensePose 头加权监督，使特征在人区可判别，输出归一化点图与内参。解码器取 PromptHMR 的 DINOv2 人体 token，叠加内参 ray positional encoding，与几何 token 送入 4 层 Transformer：SMPL、scale、location 三个 query token 先自注意力再交叉注意力，读取 VGGT 第 4/11/17/23 层。三个 MLP 头回归 θ、β、相机空间 τ 与点图尺度 s，τ 用归一化 2D 平移加逆深度表示。训练分 100/100/200 epoch 三阶段（4/2/4 张 B200）；损失含 log 尺度监督、序列尺度一致性正则，以及把 s 缩放后的人体区点图拉向渲染 SMPL-X 可见面的 chamfer（stop-gradient）。推理 30 帧 2.5 s、15 GB。",
+    "key_numbers": [
+      "3DPW 上 PA-MPJPE 41.0 mm、MPJPE 67.7 mm，优于 Human3R 的 44.1/71.2 与 UniSH 的 48.8/75.6。",
+      "EMDB-1 上 PA-MPJPE 45.8 mm、PVE 88.8 mm，远低于 UniSH 的 86.6/140.0。",
+      "3DPW 人-场景 HS-V5 为 0.030，Human3R 为 0.652，相差逾 20 倍；HS-CF5 为 5.69，Human3R 为 1.30。",
+      "RICH 世界对齐 MPJPE 107.3 mm、RTE 2.2%，Human3R 为 110.0/3.3%，但 GVHMR 的 78.8 mm 更优。",
+      "30 帧视频推理 2.5 s、15 GB，Human3R 5 s、UniSH 3 s、JOSH 37.5 s。",
+      "去掉 ray encoder，HS-V5 从 0.028 恶化到 0.734；去掉 mask prompt，HS-CF5 从 9.44 升到 14.12。",
+      "训练仅用 BEDLAM2.0 的 4250 条合成序列（6 FPS、5 帧 clip）。"
+    ],
+    "novelty": [
+      "把场景尺度显式写成点图归一化因子 s，与人体参数在同一解码器中联合回归，而非 UniSH 式冻结双分支加对齐网络事后估尺度。",
+      "将人体掩码作为几何骨干的稠密 prompt，并用 DensePose 部件级监督替代二值前景，使场景特征本身在人区可判别，而不只是人体分支受益。",
+      "提出 HS-CF 与 HS-V 两个互补指标，分别解耦位置错配与尺度错配，填补联合重建长期缺少一致性评测的空白。"
+    ],
+    "limitations": [
+      "仅在 BEDLAM2.0 合成数据上训练，作者自承存在 sim-to-real gap，极端尺度变化或人体占画面极小时明显退化。",
+      "依赖外部掩码提示，多人近距离交互或严重遮挡时掩码误差会直接传导到重建。",
+      "3DPW 上 HS-CF5 为 5.69，明显差于 Human3R 的 1.30 与 UniSH 的 0.013，绝对贴合度并非全面领先。",
+      "RICH 静态相机下不如 GVHMR，说明依赖多视角视觉几何先验。",
+      "未做头显端到端延迟或用户验证，仅离线视频评测。"
+    ],
+    "concl": "以人体作米制标尺联合解出场景尺度，HS-V 降至 0.030。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 3, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2609.06017",
+    "title": "FujinSplat: Seeing Through Smoke with RAW-Domain Novel-View Synthesis",
+    "title_zh": "RAW 域穿烟高斯泼溅",
+    "venue": "arXiv preprint",
+    "code": "https://github.com/I2WM/FujinSplat",
+    "problem": "烟雾场景的新视角合成中，参与介质（衰减与空气光）和相机 ISP 的非线性色调、色彩映射在 sRGB 中相互纠缠。逐视角 2D 去烟（PromptIR、MoCE-IR、ConvIR 等）在 ISP 之后处理，跨视角残余差异会被 3DGS 吸收成模糊、色偏与伪结构；物理散射模型（SeaThru-NeRF、I2-NeRF、WaterSplatting）需从同一纠缠观测中估介质参数；NeRF-W、PPCC、Luminance-GS 一类逐视角外观码缺少固定光度锚，共享变换会在视角码与场景外观之间自由漂移。",
+    "method": "每场景标定并冻结 Base ISP：曝光/白平衡、CCM、shaper、颜色格、色调曲线与编码，用含烟 RAW 对相机直出 RGB 监督，只复现渲染、不去烟，作为固定光度锚。195 对校正显示烟残差近秩一（0.990/0.972/0.982），专家校正由 8 种操作×4 档强度加恒等张成，最近邻余弦中位 0.98，操作类型从 RAW 分类准确率 0.91。据此定义 Monotone Color Flow：8 条通道单调曲线（每条 3×16 knot）加 7 个保体积耦合，共 573 系数，恒等中心化且闭式可逆。控制器为 4 块卷积栈（64×64 RAW 摘要→2048→512→256），9 头输出 573 参数，1.51 M 参数、8 场景共用；用逆 ISP 合成 1400 条精确标签训练（smooth-L1 回归加 0.2 图像重建，1500 步）。3DGS 优化 18k 迭代，13k–16k 用逐视角标量 α 的零均值 Δ-ISP 吸收残余后冻结；V100 单卡约 42 分钟/场景。",
+    "key_numbers": [
+      "RealX3D 八个烟场景平均 PSNR 18.42 dB、SSIM 0.679、LPIPS 0.541，且八个场景 PSNR 全部第一。",
+      "比最强物理方法 I2-NeRF 的 11.76 dB 高 6.66 dB，比最强 2D 复原+3DGS（ConvIR 15.85 dB）高 2.57 dB。",
+      "七场景 NTIRE 对比为 18.2083 dB，超 MSDG 0.66 dB，落后 Dehaze-then-Splat 0.17 dB、Smoke-GS 0.46 dB、GenSmoke-GS 约 2.0 dB。",
+      "单场景重建 42 分钟，混合流水线需约 5–250 小时并调用约 170 次 MLLM API。",
+      "消融：仅 Base 11.81 dB，仅曲线 16.62 dB，仅耦合 18.08 dB，去 Δ-ISP 18.25 dB，全模型 18.42 dB。",
+      "以 oracle 逐像素系数投影掉主色度方向后，同 ISP 与干净图一致性从 19.83 dB 升到 37.99 dB。"
+    ],
+    "novelty": [
+      "首次把去烟前移到 RAW 域并与 3DGS 联合：用可标定 Base ISP 提供固定光度锚，区别于在 sRGB 上先 2D 复原再重建。",
+      "用实测秩一色度结构把去烟降维成“每场景一个颜色动作 + 每视角强度”，并以逆 ISP 合成精确参数标签训练控制器，绕开 ISP 参数的 gauge 二义。",
+      "零均值有界 Δ-ISP 只在校准阶段修正跨视角残余、推理时完全不用，区别于 NeRF-W/PPCC 的逐视角自由外观码。"
+    ],
+    "limitations": [
+      "只在 RealX3D 一个基准的 8 个场景上评测，跨相机、跨烟型泛化未验证（作者自承）。",
+      "需要训练位姿处的 195 对含烟/干净配对来拟合校正分布，新场景无配对时无法直接套用。",
+      "平均 LPIPS 0.541 仍逊于 ConvIR 的 0.493，感知质量并非全面领先。",
+      "颜色动作是空间全局的，无法处理局部浓烟团或空间非均匀烟羽。",
+      "仍落后闭源生成式混合方法 GenSmoke-GS（20.21 dB）。"
+    ],
+    "concl": "RAW 分离烟与 ISP，均值 18.42 dB，超基线 2.57 dB。",
+    "scores": {"IMP": 3, "NOV": 4, "TEC": 4, "EXP": 3, "PER": 4, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2607.05376",
+    "title": "MV-Forcing: Long Multi-View Video Generation via 4D-Grounded Spatio-Temporal Self-Forcing",
+    "title_zh": "四维锚定长多视角视频生成",
+    "venue": "arXiv preprint",
+    "code": "未提供",
+    "problem": "现有视频扩散只能二选一：单视角靠时间自回归做长视频（Self-Forcing），多视角靠整段双向注意力保 3D 一致（SynCamMaster、CVD）。后者注意力在时间×视角网格上二次增长，无法流式推理，只能固定 2 视角、81 帧。若直接把时间自回归搬到多视角，每个新视角只条件于前一视角、没有几何锚，误差沿视角链累积，出现结构漂移、同刻姿态不一致与相机轨迹偏移。",
+    "method": "学生继承 Wan2.1-T2V-1.3B 与 SynCamMaster MVS 模块，把双向时间注意力换成块因果掩码（K=3），时间层用 Self-Forcing 权重并冻结，只微调 MVS。训练两阶段：教师 1000 对 ODE 解初始化 3000 步（16×A100），再 1600 步非对称 DMD（2e-6/4e-7，约 26 h）。三个关键设计：其一，视角序贯展开，从 GT 首视角自回归生成 ẑ1、ẑ2，以自身输出作条件，消除视角维暴露偏差；其二，联合去噪，以 p=0.3 让两个视角槽都从纯噪声初始化，统一文生首视角与视角条件生成；其三，4D 几何桥，把已生成视角解码后增量写入冻结 CUT3R 状态 S，用目标相机 raymap 查询得 RGB 与置信图，经 3D VAE 编码后与置信图通道拼接，再由零初始化 Conv3d 加到 patch 嵌入（ControlNet 式）。推理 4 步，单视角 81 帧约 20 s，每次切换的 CUT3R 更新与查询约 30 s。",
+    "key_numbers": [
+      "3 视角 162 帧真实域：FID 153.27，对比 SF+ReCamMaster+SF 的 156.78；RotErr 3.88° 对 4.89°，TransErr 8.78° 对 10.61°。",
+      "同设置 Mat.Pix 239.37K 对 127.48K（约 +88%），FVD-V 1554.23 对 1771.34，CLIP-V 90.83 对 86.61。",
+      "2 视角 81 帧短序列：RotErr 3.64° 优于教师 SynCamMaster 的 3.83°，TransErr 8.26° 对 8.83°，CLIP-V 91.81 对 90.13；FID 167.90 略差于 166.57。",
+      "消融（3 视角 162 帧）：去视角展开 FID 212.89、Mat.Pix 159.73K；去 CUT3R 199.10/173.75K；去状态累积 193.66/229.63K；全模型 186.73/243.63K。",
+      "视角从 2 扩到 5（81 帧），FID 167.9→169.13、RotErr 3.64→3.67°，指标基本不掉。",
+      "时长从 81 扩到 648 帧，Mat.Pix 251.13→249.14K、RotErr 3.64→3.67°，但 CLIP-F 从 99.21 降到 96.23。",
+      "2 视角 81 帧约 70 s、5 视角 648 帧约 30 min，峰值显存恒为 23 GB，相对 50 步教师约 5× 加速。"
+    ],
+    "novelty": [
+      "首个把时间自回归与视角自回归组合进单一扩散模型的长多视角生成框架，突破 SynCamMaster 固定 2 视角、81 帧的窗口限制。",
+      "用 CUT3R 的递归 4D 状态当“几何桥”，以渲染图加置信图条件替代全网格双向注意力，形成增量式 4D 重建-生成闭环。",
+      "把 Self-Forcing 的展开式 DMD 扩展到视角维，并给出联合去噪机制统一首视角生成与视角链生成。"
+    ],
+    "limitations": [
+      "主要在合成 SynCamVideo 上训练；真实域仅靠 ReCamMaster 教师微调 500 步，数据多样性受限。",
+      "DMD 教师一次只看 2 视角，超过 2 视角的一致性从未被直接监督，只能靠成对链式外推。",
+      "长时程仍退化：648 帧时 CLIP-F 从 99.21 降至 96.23，FVD 从 1468 升到 1859。",
+      "几何先验受 CUT3R 能力限制，极端相机位移或快速运动时肢体几何出错并跨视角传播。",
+      "首视角伪影（如手部畸形）会沿自回归链复制；无用户研究或下游任务验证。"
+    ],
+    "concl": "时间×视角双自回归加 4D 几何桥，162 帧 Mat.Pix 提升 88%。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 3, "TRL": 2, "REP": 2}
+  },
+  {
+    "id": "2605.09620",
+    "title": "MiXR: Harvesting and Recomposing Geometry from Real-World Objects for In-Situ Fabrication",
+    "title_zh": "AR 就地几何采集与重组",
+    "venue": "arXiv preprint",
+    "code": "未提供",
+    "problem": "文生/图生 3D（Magic3D、TRELLIS、SAM3D）几秒出模，却几乎不给空间结构控制：用户无法指定某部件转多少度、相对缩放多少、如何非对称排布，只能反复改 prompt，每次重生成都丢特征，设计退化为提示词调参。现有 AR 就地设计工具（MixFab、TinkerXR、pARam、BrickStARt）依赖基元、参数化操作或草图；XR-Objects、InteRecon 侧重增强与捕获，都不支持把真实物体拆件后重组为新几何。",
+    "method": "系统为 Generate/Segment/Compose 三模式非线性闭环，WebXR + XRBlocks 实现，跑在 Samsung Galaxy XR 的 Chrome 中，后端单卡 A40 40 GB。Generate：透视截图加语音描述送入 SAM3D，返回 glTF 网格，同时缓存 64³ 体素粗形状与 SLAT 潜变量，使结果成为可复用素材。Segment：3D 画笔在网格表面涂 Keep/Drop，按笔刷半径标记顶点布尔掩码，笔刷在局部坐标并做缩放补偿，刻意不用语义分割，以支持“花瓶上三分之一”这类跨语义边界选择。Compose：自研手势 gizmo（三轴旋转环、1:1 平移球、缩放立方）直接拖动各段。Refine：把用户齐次变换同时施加到网格与 SLAT 体素，顶点掩码按邻近阈值传播到源体素，多段 SLAT 取并集后体素化，每体素取最近源体素潜特征（最近邻投影、不跨界混合），再交回 SAM3D 解码器输出统一网格，无需重训。端到端延迟约 15 s。",
+    "key_numbers": [
+      "用户研究 N=12，2×2 被试内设计（MiXR vs Gemini+SAM3D 生成式基线 × 积木/真实物两任务），每条件下限时 10 分钟完成。",
+      "输出与目标匹配 Q2 为 6.08 对 3.08（7 点量表，p_holm<.001），掌控感 Q4 为 5.92 对 3.04。",
+      "NASA-TLX 总负荷 2.50 对 3.56（p<.01），Performance 子项 1.96 对 5.00。",
+      "强制选择：控制、准确、信心、空间复杂度四项均 12/12 选 MiXR（p<.001），总体偏好 11/12。",
+      "几何基准覆盖 5 类 Objaverse 模型、25 个有序对、3 种变换各 33 步；恒等变换下 Mesh IoU 仅 0.78。",
+      "平移 0→2.5 个物体尺度时 IoU 从 0.78 降到 0.67；旋转全程维持 0.78–0.84；缩放 3.2× 时 Chamfer 3.8e-3、10× 时 3.4e-2。"
+    ],
+    "novelty": [
+      "把用户的空间排布当作生成模型的硬约束输入：直接在 SAM3D 的 SLAT 潜空间做并集与最近邻投影再解码，区别于 prompt 或布局图条件生成。",
+      "用 3D 画笔做意图驱动分割而非语义分割，使分割边界服从设计意图而非模型部件分类。",
+      "首个把真实物体采件、重组、生成细化到 3D 打印串成就地 AR 闭环，并用对照用户研究量化其相对 VLM 中介组合的优势。"
+    ],
+    "limitations": [
+      "只接 SAM3D 一个生成后端，结论对更强模型的泛化未知（作者自承）。",
+      "受固定 64³ 体素网格限制，大间距与大缩放时保真度骤降，实用稳定区约 3–4×。",
+      "仅支持静态网格，无运动部件与材料柔性；缺尺寸约束工具，不适合紧公差制造。",
+      "继承单图重建误差，系统内没有代理网格纠错机制。",
+      "N=12 均为高校新手，未覆盖专业设计师与手部运动受限用户，也无跟踪精度或延迟的量化。"
+    ],
+    "concl": "空间排布作硬约束，TLX 2.50 对 3.56，12/12 偏好。",
+    "scores": {"IMP": 3, "NOV": 4, "TEC": 3, "EXP": 4, "PER": 3, "TRL": 3, "REP": 2}
+  },
+  {
+    "id": "2610.37098",
+    "title": "SplatScout: Query-Driven Part-Level Referring Segmentation in Gaussian Scenes",
+    "title_zh": "高斯场景部件级指代分割",
+    "venue": "arXiv preprint",
+    "code": "https://github.com/kaust-violab/SplatScout",
+    "problem": "高斯场景的指代分割多针对整物体，流程是“分割器出候选、VLM 从中选”（GaussDet、ZeroSplat、OpenGround、TAB）。候选在预处理或查询时一次生成，粒度由分割器决定；目标部件缺失或被切成错误粒度时，VLM 视觉推理再强也只能在错误集合里挑。部件粒度还随查询变化：同一把椅子可能指整体、靠背或扶手，固定场景分解无法覆盖；且 VLM 看不到中间结果，无法回退纠错。",
+    "method": "场景用 2DGS 平面盘集合 G 表示，经射线-盘片求交与 alpha 合成得贡献矩阵 W^f，任意高斯子集 S 的掩码由 σ_S(p)=Σ w 阈值 0.5 给出，遮挡由合成自然处理。VLM 控制器（GPT-5.6 或 Qwen3.5-397B）在 16 步、150k 输入 token 预算内自选工具：Navigator 的 explore 按“新增可见高斯加权面积”贪心选帧，nearby 以与已选视角的最小夹角最大化为准则选互补视角并返回高分辨率裁剪；Segmenter 用 SAM3 以文本加框提示出掩码，可限定父物体，掩码与父掩码交并比需≥0.8；Lifter 用 FlashSplat 式前/背景贡献投票 ν1、ν0，取 ν1>ν0 且至少在两个视角投影落入掩码的高斯，按需补视角迭代至高斯数相对变化≤5%，再把实例渲染回观测帧形成 render-back 反馈。VLM 可重分割、合并组或继续 lift，只有已 lift 且有多视角支撑的实例才能作为答案。",
+    "key_numbers": [
+      "PartRef-ScanNet++（12 个 ScanNet++ 场景、261 条人工核验查询、201 物体与 95 部件实例、216 测试帧）上 mIoU 0.538，最强基线 ZeroSplat 为 0.277。",
+      "Acc@0.5 为 0.59，ZeroSplat 与 GaussDet 均为 0.21；部件子集 mIoU 0.519 对 0.260。",
+      "外部五基准胜其四：Ref-LERF 61.1 对 GaussDet 45.9，Causal-LERF 65.7 对 CausalSplat 47.0，GR-LERF 63.3 对 ZeroSplat 50.8，Causal-ScanNet 23.6 对 14.9。",
+      "GR-ScanNet 上 24.0 输给 ZeroSplat 的 41.2，作者归因于类别级 GT 与实例级预测口径不符。",
+      "换 VLM：Qwen3-VL-30B 0.128、Qwen3.5-397B 0.450、GPT-5.6 0.538；ZeroSplat 仅 0.222–0.325，OpenGround 0.161–0.180。",
+      "消融（397B 档）：单轮“看一眼切一刀”0.209，one-pass 0.412，去视觉探索 0.319，去 3D 闭环 0.395，全系统 0.450。",
+      "Oracle：给 GT 框 0.571、GT 掩码 0.689；每查询 9.3 次 VLM 调用、74k 输入 token（约 12k 全价）、26 帧 SAM3、64 s，ZeroSplat 需 208 s。"
+    ],
+    "novelty": [
+      "把 VLM 从候选选择者改为感知控制者，取消预处理语义候选，是首个不绑定固定流程的零样本部件级 3D 指代分割。",
+      "闭环里加入 render-back 的 3D 反馈与父物体约束分割，使 2D 掩码错误能在 3D 中被发现并回退重做。",
+      "提出 PartRef-ScanNet++，首次系统覆盖部件作为目标、判别器、关系锚点三种角色，并用激光扫描网格射线求交生成遮挡感知 GT。"
+    ],
+    "limitations": [
+      "强依赖闭源强 VLM，30B 档骤降到 0.128，成本与结果可复现性受 API 制约。",
+      "部件越小越差：把手/旋钮 mIoU 0.333、Acc@0.5 仅 0.22，最小三分之一下降到 0.353。",
+      "类别级 GT 的 GR-ScanNet 明显退步（24.0 对 41.2），暴露实例级与类别级口径冲突。",
+      "硬预算 16 步/150k token，复杂多目标查询可能被截断；无真人用户评估。",
+      "依赖已有 2DGS 重建与位姿，重建空洞或薄结构会限制 lift 质量。"
+    ],
+    "concl": "闭环感知让 VLM 控制观察与分割，mIoU 0.538 近基线两倍。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 3, "EXP": 4, "PER": 4, "TRL": 3, "REP": 3}
+  }
+]

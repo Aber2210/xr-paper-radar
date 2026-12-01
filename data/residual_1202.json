@@ -1,0 +1,299 @@
+{
+ "mmdd": "1202",
+ "n_scanned": 1046,
+ "n_flagged": 35,
+ "rate": 0.0335,
+ "by_track": {
+  "神经渲染": 2,
+  "化身与人体": 8,
+  "重建与SLAM": 5,
+  "世界模型与仿真": 11,
+  "交互与输入": 1,
+  "评估与数据集": 2,
+  "内容生成": 5,
+  "渲染与显示": 1
+ },
+ "flagged": [
+  {
+   "id": "2611.38025",
+   "n": 39,
+   "title": "PlayRender: Streaming Neural Rendering for Interactive Worlds",
+   "cat": "cs.CV",
+   "track": "神经渲染",
+   "why": "PlayRender 流式神经渲染，引擎光栅化代理驱动生成式渲染，属交互式渲染核心"
+  },
+  {
+   "id": "2611.38028",
+   "n": 41,
+   "title": "TERZI: Three-dimensional Garment Generation and Retargeting via Optimization-free Inference",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "TERZI 单图可分解服装生成与重定向，虚拟试穿/服装资产"
+  },
+  {
+   "id": "2611.38227",
+   "n": 102,
+   "title": "LoopVGGT: Training-Free Looped Vision Geometry Transformers",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "LoopVGGT 免训练循环推断提升几何基础模型精度"
+  },
+  {
+   "id": "2611.38246",
+   "n": 111,
+   "title": "Less Noise, More Motion: Revisiting Human Motion Diffusion",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "人体动作扩散的表征/预测目标/损失三选择再审视，直接服务虚拟人动画"
+  },
+  {
+   "id": "2611.38361",
+   "n": 142,
+   "title": "WorldEdge: Persistent Task-Driven World Expansion",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "WorldEdge 持久任务驱动世界扩展，3D 交互环境跨任务延续"
+  },
+  {
+   "id": "2611.38380",
+   "n": 147,
+   "title": "Passive Mechanical Interfaces for Movement-Based Interaction",
+   "cat": "cs.HC",
+   "track": "交互与输入",
+   "why": "被动机械接口把接触式被动交互扩展到惯性运动，属无源触觉输入"
+  },
+  {
+   "id": "2611.38624",
+   "n": 209,
+   "title": "GC-Motion: Streaming Text-to-Motion with Granularity-Aware Conditioning and Contact-Guided Decoding",
+   "cat": "cs.RO",
+   "track": "化身与人体",
+   "why": "GC-Motion 流式文本到动作生成，虚拟人/动画"
+  },
+  {
+   "id": "2611.38657",
+   "n": 221,
+   "title": "Scaling to Adapt: Amortized In-Context Dynamics Adaptation in Visual World Models",
+   "cat": "cs.AI",
+   "track": "世界模型与仿真",
+   "why": "视觉世界模型的上下文动力学自适应"
+  },
+  {
+   "id": "2611.38678",
+   "n": 227,
+   "title": "Causal Self Forcing: Causal Teachers Beat Bidirectional Teachers in Interactive Video Model Distillation",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "Causal Self Forcing 交互式视频世界模型蒸馏"
+  },
+  {
+   "id": "2611.38780",
+   "n": 257,
+   "title": "LeM\\'emoire: Memory-Conditioned JEPA World Models for Planning in Changing Worlds",
+   "cat": "cs.LG",
+   "track": "世界模型与仿真",
+   "why": "Le Mémoire 记忆条件 JEPA 世界模型"
+  },
+  {
+   "id": "2611.38824",
+   "n": 272,
+   "title": "InterMo: Streaming Interactive Co-Speech Motion Generation via Speech-Motion Interleaving",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "InterMo 流式共语动作生成，虚拟人交互"
+  },
+  {
+   "id": "2611.38891",
+   "n": 284,
+   "title": "NERVFace: Native-topology Face Reconstruction via Surface Correspondence",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "NERVFace 单张肖像重建原生拓扑 3D 头部，化身核心"
+  },
+  {
+   "id": "2611.38954",
+   "n": 302,
+   "title": "VGGT-$\\forall$ : 3D Scene Affordance Discovery from Images Alone",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "VGGT-∀ 从无标定图像联合重建几何与发现场景可供性"
+  },
+  {
+   "id": "2611.39225",
+   "n": 362,
+   "title": "Per-Light Reshading Learned from Single Images",
+   "cat": "cs.CV",
+   "track": "神经渲染",
+   "why": "单图学习的逐光源重着色，室内场景重光照"
+  },
+  {
+   "id": "2611.39332",
+   "n": 388,
+   "title": "Expressively Controllable Talking Face Generation via Identity-Aware AU Conditioning and Neutral-Reference Debiasing",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "AU 条件与中性帧解耦的表情可控说话头生成"
+  },
+  {
+   "id": "2611.39378",
+   "n": 404,
+   "title": "Gen3DOrient: Generative Modeling of 3D-Structured Latents for Object Orientation",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "Gen3DOrient 用 3D 结构隐变量生成物体朝向"
+  },
+  {
+   "id": "2611.39514",
+   "n": 451,
+   "title": "ReACE: Revisiting Local Descriptors for Accelerated Coordinate Encoding",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "ReACE 加速坐标编码的视觉重定位，AR 定位直接相关"
+  },
+  {
+   "id": "2611.39566",
+   "n": 468,
+   "title": "HumanBridge: Bridging Dissimilar Human Motions with Contact Planning",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "HumanBridge 带接触规划的人体动作桥接，角色动画"
+  },
+  {
+   "id": "2611.39709",
+   "n": 499,
+   "title": "Persistence Floors: What Copying the Last Frame Already Scores in World-Model Evaluation",
+   "cat": "cs.LG",
+   "track": "评估与数据集",
+   "why": "Persistence Floors 揭示世界模型评测中复制上一帧的平凡基线"
+  },
+  {
+   "id": "2611.39999",
+   "n": 571,
+   "title": "HeatGen: Intrinsic Texture Diffusion with Heat-Closed Chart Tokens",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "HeatGen 热核闭合图集的网格内蕴纹理扩散"
+  },
+  {
+   "id": "2611.40088",
+   "n": 597,
+   "title": "ModularReactor: Text-Free Whole-Body Human Reaction Generation",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "ModularReactor 无文本全身反应动作生成"
+  },
+  {
+   "id": "2611.40351",
+   "n": 664,
+   "title": "Swerve, Don't Wait: In-Flight Action Response for Interactive World Models",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "Swerve 交互式世界模型的飞行中动作响应"
+  },
+  {
+   "id": "2611.40451",
+   "n": 691,
+   "title": "StateStream: Agentic World-State Reasoning and Control for Interactive Long Video Generation",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "StateStream 交互长视频生成的智能体世界状态推理"
+  },
+  {
+   "id": "2611.40523",
+   "n": 714,
+   "title": "SCAPE: Condition-Checked Story Graphs for Interactive Video World Models",
+   "cat": "cs.HC",
+   "track": "世界模型与仿真",
+   "why": "SCAPE 条件校验故事图的交互视频世界模型"
+  },
+  {
+   "id": "2611.40544",
+   "n": 721,
+   "title": "Acting on Recorded Events: Agentic Viewpoint Authoring via Dynamic Target Grounding and Correction",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "4D 世界模型下的智能体视角编排"
+  },
+  {
+   "id": "2611.40798",
+   "n": 783,
+   "title": "AgentAssemble: Self-Improving Agents for Articulated 3D Asset Assembly",
+   "cat": "cs.AI",
+   "track": "内容生成",
+   "why": "AgentAssemble 关节化 3D 资产自组装生成"
+  },
+  {
+   "id": "2611.40905",
+   "n": 815,
+   "title": "Rational Harmonic Textures: High-Frequency Surface Appearance with Heat Kernels",
+   "cat": "cs.CV",
+   "track": "渲染与显示",
+   "why": "有理调和纹理，热核表面外观的高频表达"
+  },
+  {
+   "id": "2611.40922",
+   "n": 820,
+   "title": "Adversarial Procedural Modeling: Learning Programs for Building Interiors",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "对抗式程序建模生成室内 3D 场景程序"
+  },
+  {
+   "id": "2611.40995",
+   "n": 838,
+   "title": "Flow4RT: Seeing Motion through Geometry",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "Flow4RT 通过几何读运动，点图与刚体图统一位姿/重建/跟踪"
+  },
+  {
+   "id": "2611.41277",
+   "n": 900,
+   "title": "Ref-Renderer: Beyond Geometric Proxies for Appearance-Aware Video Worlds",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "Ref-Renderer 超越几何代理的外观感知视频世界渲染"
+  },
+  {
+   "id": "2611.41314",
+   "n": 909,
+   "title": "RIFT: How Faithfully Can Agents Reconstruct Interactive Worlds?",
+   "cat": "cs.RO",
+   "track": "世界模型与仿真",
+   "why": "RIFT 从单张照片重建可交互 3D 世界"
+  },
+  {
+   "id": "2611.41757",
+   "n": 1008,
+   "title": "WorldOlympiad 2.0: Evaluating Embodied World Models with a Self-Evolving Agent Harness and Continuous Action Evaluation",
+   "cat": "cs.RO",
+   "track": "评估与数据集",
+   "why": "WorldOlympiad 2.0 自演化智能体编排评测具身世界模型"
+  },
+  {
+   "id": "2611.41760",
+   "n": 1009,
+   "title": "Anchor the Man, Move the Camera",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "人物主体锚定的相机控制视频生成"
+  },
+  {
+   "id": "2611.41903",
+   "n": 1041,
+   "title": "LoopCA: Joint Embodied 4D World Modeling with Looped Computation and Aligned Camera-Action Control",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "LoopCA 联合具身 4D 世界建模与相机-动作对齐"
+  },
+  {
+   "id": "2611.41909",
+   "n": 1045,
+   "title": "Semantic Forcing: Unfolding Semantic Evolution for Streaming Interactive Video Generation",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "Semantic Forcing 流式交互视频生成的语义演化展开"
+  }
+ ],
+ "note": "只报警清单：入馆须另行走全文抓取→评分→产物，本文件不改变 registry"
+}
