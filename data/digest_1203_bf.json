@@ -1,0 +1,258 @@
+[
+ {
+  "id": "2605.30215",
+  "title": "D\\'ej\\`a View: Looping Transformers for Multi-View 3D Reconstruction",
+  "title_zh": "既视迭代：用循环 Transformer 做多视图三维重建",
+  "venue": "arXiv preprint",
+  "code": "已开源（论文给出项目页 research.nvidia.com/labs/dvl/projects/dvlt/，声明发布代码与模型）",
+  "problem": "前馈多视图重建 transformer 已经卷到十亿参数级：VGGT 1257 M、MapAnything 1228 M、DA3-G 1201 M，主要靠加深度、加宽度换精度。但已有两条证据指向“深度其实在隐式买迭代”：RAPTOR 表明训练好的 ViT 层可被少量权重共享的 looped block 逼近；对 DUSt3R 逐层探测发现点图随解码器深度逐步细化，尽管各层参数独立。作者据此认为，深度的收益有一部分来自重复的精化操作，代价是大量冗余的层专属参数。本文要回答的是：把这种迭代显式写进结构，能否用不到十分之一的参数达到同等甚至更好的重建与位姿精度，并把迭代步数变成推理时可调的算力旋钮。",
+  "method": "输入 V 张图，用共享 DINOv2 ViT-B 提 token，加 register 与每视图 camera token，2D RoPE。之后把同一个 looped block 反复作用 K 次：块内先 frame attention 再 global attention。时间条件用通道尺度控制：$\\mathbf{z}'=\\mathbf{z}_k+\\mathbf{s}_{attn}\\odot LS_1(Attn(LN_1(\\mathbf{z}_k)))$，$\\mathbf{z}_{k+1}=\\mathbf{s}_{out}\\odot(\\mathbf{z}'+\\mathbf{s}_{mlp}\\odot LS_2(MLP(LN_2(\\mathbf{z}'))))$，$\\mathbf{s}=\\mathbf{1}+MLP(\\gamma(t_k,t_{k+1}))$ 由两时间点正弦编码给出，MLP 零初始化。训练时每 batch 从 $[8,16]$ 按 Beta(2,1) 采 K，按 $t_k=k/K$ 均匀划分施加，得到 K-elastic 单 checkpoint；推理取 $K_{inf}=16$。状态不收敛到不动点而是“方向细化”：范数单调增，但与终态余弦相似度趋 1、相对更新量从约 0.5 降到约 0.1。解码两支：射线头用 pixel-shuffle 出逐像素 $(R^o,R^d)$，深度头出深度与置信度，世界点由 $X=R^o+D\\cdot R^d$ 解析得到。损失为尺度归一化后的深度 L2、深度梯度、射线 L1、点图 L2 与相机 L1，第二阶段只微调深度头。",
+  "key_numbers": [
+   "117 M 参数、75.9 TFLOPs 总前向、3.2 TFLOPs/图、24 视图下峰值显存 4.9 GiB",
+   "五基准平均 IR 80.3%、AUC@30 91.8%，Pi3 为 77.4%/88.6%，VGGT 为 66.0%/84.0%",
+   "ScanNet++ AUC@3 79.4，VGGT 15.1、Pi3 76.5、VGGT-Ω-1B 29.9",
+   "DTU 点图 Rel. L2 0.009、IR 97.1，与 VGGT 的 0.010/95.8 相当",
+   "训练 K~Beta(2,1) 落在 [8,16]，推理 K_inf=16；K_inf=12 时 Rel. L2 0.043、IR 66.7%",
+   "块设计消融（五基准平均）：decoupled 0.056/61.1/23.0/82.0 → shared 0.045/66.4/30.2/84.8 → +residual gates 0.042/67.0/31.5/85.9 → +state gate 0.040/69.2/33.3/86.9",
+   "训练用 128 张 H100、V∈[2,18] 视图、最长边 504 px、约 2.5 M token/步、29 个公开数据集",
+   "参数量约为 decoupled 16 块变体的 1/16，却在该消融中全面更优"
+  ],
+  "novelty": [
+   "把“深度即隐式迭代”变成显式的权重共享循环，并用“方向细化”刻画其动力学（方向收敛、相对更新量 0.5→0.1），与 DEQ 式不动点收敛区分开",
+   "条件变量是连续时间区间 $(t_k,t_{k+1})$ 而非离散 step index，因此单个 checkpoint 可覆盖任意 K，这是相对 Universal Transformer 的实质差别",
+   "端到端训练 looped block（不是 RAPTOR 的后验蒸馏），并在同数据同算力下击败参数独立、层数相同的 decoupled 变体，说明共享权重是更强归纳偏置而非单纯省参数"
+  ],
+  "limitations": [
+   "自述：递推不外推，K_inf 超过 K_max 后少数通道发散；尝试 looped-transformer 稳定化技巧只在训练预算外平台化，收益不增",
+   "自述：variable-K 训练只追平同预算的 fixed-K，并未超越，等于用少量精度换跨预算灵活性",
+   "自述：不显式处理动态场景",
+   "推断：128 张 H100、29 个数据集、200K+40K 迭代的训练成本极高，学界难以复现",
+   "推断：DTU 位姿 AUC@3 仅 83.2，明显落后 VGGT 的 96.5，说明在合成物体场景的紧阈值位姿上仍有短板"
+  ],
+  "concl": "单块循环 K 次替代堆深度：117 M 参数、IR 80.3%，步数可调。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 5,
+   "TEC": 4,
+   "EXP": 5,
+   "PER": 4,
+   "TRL": 3,
+   "REP": 3
+  },
+  "scores_why": "IMP=4：前馈重建的参数/算力膨胀是当前主线瓶颈，但并非卡脖子级未解问题。NOV=5：把深度换成显式权重共享迭代并给出方向细化的经验刻画，属新范式。TEC=4：有完整架构、五项损失、块设计与步数两组消融，但缺理论证明。EXP=5：五个跨域基准、六个以上强基线、统一评测框架。PER=4：平均 IR 80.3 对 77.4，ScanNet++ AUC@3 领先近 50 点，但 DTU 位姿明显落后。TRL=3：可复现原型，项目页承诺开源，尚无端侧部署。REP=3：仅 arXiv，代码为项目页承诺而非仓库。"
+ },
+ {
+  "id": "2606.05124",
+  "title": "Geometry Gaussians: Decoupling Appearance and Geometry in Gaussian Splatting",
+  "title_zh": "几何高斯：解耦高斯泼溅中的外观与几何",
+  "venue": "arXiv preprint",
+  "code": "未提供",
+  "problem": "3DGS 用同一个 per-splat opacity 同时决定颜色贡献与几何占据，这一假设在透明或半透明物体上直接失效：颜色来自表面之后，而深度与法线要求样条贴在表面上。作者用完整 GT 纹理与 GT 深度去训练两个几何感知方法，发现几何监督会压掉渲染——2DGS 在 NeRF Synthetic 上 PSNR 从 32.97 掉到 30.80，PGSR 从 31.76 掉到 29.78；TransLab 上 PGSR 从 38.21 掉到 35.32。这说明问题不是优化不足或正则太弱，而是默认参数化本身无法同时表达纹理与几何。现有靠 opacity 阈值、外挂 SDF 或联合网格的做法，仍默认“视觉贡献≈几何占据”，在多视图光度一致性下会漏掉大片透明表面。",
+  "method": "核心是在每个 splat 上加一个只服务几何的标量 geometry opacity：默认 opacity 只参与 RGB 渲染，深度与法线改用几何透明度加权累加，于是同一组高斯可以“颜色在前、表面在后”，只多一个标量且不改 3DGS 其余管线。几何监督沿用 PGSR 的平面化正则，法线项 $\\mathcal{L}_n=\\lambda_{normal}(\\|N_r-N_{gt}\\|+\\|N_d-N_{gt}\\|)$，深度项 $\\mathcal{L}_d=\\lambda_{depth}\\|d_r-d_{gt}\\|$。无 GT 时用基础模型出伪标签：SAM3 开放词表分割出透明区 $M_{seg}$，再用渲染差 $M_{diff}=\\|d_{photo}-d_{geo}\\|>\\epsilon$ 补检；非透明区由 VGGT 监督、透明区由在透明数据上微调的 DKT 监督，即 $\\mathcal{L}_d^{VGGT}=(1-M_{full})\\odot\\|d_r-\\tilde d_{VGGT}\\|$ 与 $\\mathcal{L}_d^{DKT}=M_{full}\\odot\\|d_r-\\tilde d_{DKT}\\|$。为吸收基础模型的系统性偏差，每个训练视图学一张零初始化像素偏移图 $D$，令 $\\tilde d=d+D$，并加 $\\lambda_p\\|D\\|_2$ 抑制漂移。多视图光度一致性改为掩码 NCC，只在非透明像素上算，避免透明处被背后纹理误导。总损失由 RGB、两路深度与法线、偏移惩罚、几何正则和掩码 MVS 相加。",
+  "key_numbers": [
+   "2DGS 在 NeRF Synthetic 上加 GT 深度后 PSNR 由 32.97 降到 30.80，再加 opacity_geo 回升到 33.24",
+   "PGSR 在 TransLab 上加 GT 深度 PSNR 由 38.21 降到 35.32，加 opacity_geo 与 GT 深度后为 39.34",
+   "TransLab 全管线：PSNR 39.95、CD 1.665、F1 0.960、0.5 h；TSGS 为 37.39、1.870、0.954、1.5 h",
+   "NeRF Synthetic：PSNR 32.52、CD 0.015、F1 0.503；2DGS 为 32.97/0.018/0.325",
+   "MipNeRF360 全场景 PSNR 27.56，3DGS 27.21、GOF 27.47、PGSR 27.25；室内 31.21",
+   "DTU 平均 Chamfer 0.55，PGSR 0.52、GOF 0.74、2DGS 0.80",
+   "消融去掉 opacity_geo：TransLab PSNR 37.81、CD 1.679（完整 39.95/1.665）",
+   "消融去掉 VGGT：CD 2.245、F1 0.920；去掉 MVS 掩码：CD 1.833、F1 0.938"
+  ],
+  "novelty": [
+   "相对 PGSR/2DGS/GOF 的“加正则或换几何表征”路线，先证明默认参数化存在表征上限：即使给满 GT 几何，渲染与几何也无法同时最优",
+   "只加一个标量 geometry opacity 即解耦外观与几何，不引入 SDF、网格等第二表征，可直接插进任意 geometry-aware 3DGS 管线",
+   "配套检测引导的双模型监督：SAM3 分割加渲染差自检，非透明走 VGGT、透明走 DKT，避免为透明微调而牺牲开放域精度",
+   "提出透明度感知的掩码多视图光度损失与可学习深度偏移，把基础模型的系统偏差当软先验而非硬标签"
+  ],
+  "limitations": [
+   "自述：只在 opacity 维度解耦，未建模反射/折射光路，NeRF Synthetic 上 PSNR 32.52 反而低于 2DGS 的 32.97",
+   "自述：依赖 SAM3、VGGT、DKT 三个外部大模型，其推理开销与显存占用未量化，复现门槛高",
+   "推断：DTU 平均 CD 0.55 仍落后 PGSR 的 0.52，说明普通材质上增益有限，收益集中在透明场景",
+   "推断：透明检测阈值 ε 与掩码质量无敏感度分析，$M_{diff}$ 依赖 $d_{photo}$ 与 $d_{geo}$ 的尺度一致性",
+   "推断：未提供代码或实现细节补充材料，第三方难以复现 0.5 h 的训练配置"
+  ],
+  "concl": "几何透明度解耦颜色与表面，TransLab PSNR 39.95。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 3,
+   "TEC": 4,
+   "EXP": 5,
+   "PER": 3,
+   "TRL": 3,
+   "REP": 3
+  },
+  "scores_why": "IMP=4：3DGS 的渲染-几何权衡是重建/机器人应用的真实卡点，但已有大量工作围攻。NOV=3：几何透明度思路与 Car-GS 的 hybrid opacity 同源，本文是推广到通用场景并配套透明监督，属实质改进而非新范式。TEC=4：有表征分析实验、完整损失体系与五项消融，但无收敛性或误差界证明。EXP=5：NeRF Synthetic、DTU、TransLab、MipNeRF360 四套数据加五个基线。PER=3：TransLab CD 降 34%、PSNR +1.74 dB，但 DTU 与 NeRF Synthetic 基本持平或略差，收益限于透明子集。TRL=3：可复现原型，单卡 0.5 h，但无代码与产品化证据。REP=3：仅 arXiv，未给代码。"
+ },
+ {
+  "id": "2608.01726",
+  "title": "G-Skin: Learning to Bind 3D Gaussians with Generative Visual Priors",
+  "title_zh": "G-Skin：用生成式视觉先验学习绑定三维高斯",
+  "venue": "arXiv preprint",
+  "code": "项目页 yaoyx689.github.io/GSkin.html（含视频与结果，未给代码仓库）",
+  "problem": "3DGS 资产已大量以高斯点云形式产出，但要驱动骨骼动画必须先估 skinning 权重；直接训前馈网络不可行，因为没有配对的高斯骨骼数据，且高质量 rigging 数据要靠专业美术，成本极高。把 mesh 方法搬过来有两处硬伤：高斯点不贴表面、无显式拓扑，需要先抽网格，而网格质量在镜面反射处明显退化——作者用 GOF 抽网格后，UniRig 与 Puppeteer 在同一只熊的左右两侧给出肉眼可见的不一致权重；且这两者依赖 Objaverse 系训练集，对未见类别泛化差。MIA 则把高斯当点云、忽略各向异性协方差，且模板绑定人类骨架，无法处理任意拓扑。",
+  "method": "给定高斯资产与骨架树 $\\mathcal{B}=\\{\\mathcal{J},\\mathcal{A}\\}$，按 LBS 变形：$\\hat{\\mathbf{x}}=\\sum_b\\omega_{\\mathbf{x},b}\\mathbf{P}_b\\bar{\\mathbf{x}}$，$\\omega$ 即待学权重。高斯中心同式变形，协方差按混合旋转 $\\hat{\\mathbf{T}}_i$ 传播 $\\hat{\\Sigma}_i=\\hat{\\mathbf{T}}_i\\Sigma_i\\hat{\\mathbf{T}}_i^T$；有代理网格时用重心坐标加法向偏移 $\\beta r\\mathbf{n}_f$ 参数化中心。初始权重按点到骨段距离并做可见性校正，再用 $\\omega\\propto((1-\\gamma)D+\\gamma D^2)^{-2}$，$\\gamma=0.5$。把 2D 生成先验变伪监督：以 Qwen-Image-Edit 为骨干、沿用 TVEdit 控制结构加掩码编码器，只微调控制模块；控制信号由关节投影得 handle/target 点，动态掩码由初始权重的 LBS 渲染差取凸包。权重场用 CNN 体素解码。损失 $\\mathcal{L}=\\mathcal{L}_{render}+w_a\\mathcal{L}_{ARAP}+w_c\\mathcal{L}_{couple}$，$\\mathcal{L}_{render}=0.8\\ell_1+0.2(1-\\mathrm{SSIM})$，$w_a=10^3$、$w_c=0.1$；ARAP 保刚性，coupling 约束骨点与表面距离。",
+  "key_numbers": [
+   "自建评测集 85 个资产（50 个人形、35 个非人形），由 Flux/Doubao 文生图加 Trellis 转 3D，刻意避开紧身简化模型",
+   "训练集取 Articulation-XL 2.0 的 351 个物体，随机形变、4 视角渲染，合成约 10 万对图像",
+   "Articulation-XL 2.0 rest 设置：PSNR 26.58、SSIM 0.966、LPIPS 0.0426、MSE 1.93、D_max 0.14、CD 4.02；Puppeteer 26.19/4.28，UniRig 25.61/4.88",
+   "非 rest 设置：PSNR 26.65、CD 3.16；Puppeteer 26.33/3.04",
+   "vanilla 3DGS 表示：PSNR 26.48、SSIM 0.967、LPIPS 0.0462，UniRig* 25.32、Puppeteer* 25.62",
+   "消融：仅初始权重 23.83 → 去 ARAP 26.16 → 去 coupling 26.30 → 完整 26.58（CD 6.83→4.31→4.20→4.02）",
+   "引导图生成 2.5 s/张，默认 4 视角×25 张；体素 256³，稠密粗网格 32³",
+   "用户研究 26 份问卷、40 段动画，对人形生成资产对比 UniRig 胜率 97.3%、平 1.9%、负 0.8%"
+  ],
+  "novelty": [
+   "首次把 2D 生成先验用于 3D 高斯资产的 skinning 权重学习，绕开 3D rigging 数据缺失，也绕开“先抽网格再绑骨”的网格质量依赖",
+   "骨架可控的图像生成：把静止/新位姿关节投影成 handle/target 点，再配动态掩码，保证生成图与骨架姿态空间对齐；此前 video diffusion 或 SDS 路线无法做到这种细粒度控制",
+   "同一权重场同时适配 vanilla 与 mesh-anchored 高斯，并对各向异性协方差做四元数混合传播，而非把高斯降级成点云",
+   "用 ARAP 与 skeleton-surface coupling 两项几何正则吸收生成伪标签的噪声，使无需 3D 监督也能稳定优化"
+  ],
+  "limitations": [
+   "自述：几何邻近但运动学无关的部件会“粘住”（身体与道具），局部伪影仍存在，根源是小邻域几何正则把相邻但不同运动学部件耦合",
+   "自述：依赖 2D 先验，必须 test-time 优化把 2D 知识搬到 3D，无法端到端直接回归 3D 权重",
+   "自述：未显式优化高斯参数以消除形变渲染伪影，腋下等未观测区域仍会出问题",
+   "推断：每资产 100 张引导图×2.5 s，加 200 次迭代优化，单资产成本高，不适合批量管线",
+   "推断：非 rest 设置 CD 3.16 反而略差于 Puppeteer 的 3.04，L1 0.63 也高于 Puppeteer 0.46，说明权重并非逐点最准，优势主要在视觉与泛化"
+  ],
+  "concl": "2D 生成先验监督高斯蒙皮，免 rigging 数据，PSNR 26.58。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 5,
+   "PER": 3,
+   "TRL": 2,
+   "REP": 3
+  },
+  "scores_why": "IMP=3：高斯资产绑定骨架是内容生产与 VR 化的真实需求，但影响面小于重建/跟踪主线。NOV=4：把生成式 2D 先验用于 skinning 权重学习是明显新监督路径。TEC=4：有 LBS/协方差推导、双表示适配与三项消融，但无理论保证。EXP=5：合成、生成、真实三类数据加用户研究，基线含学习型与优化型。PER=3：PSNR 仅 +0.4 dB、CD 略优，胜率虽高但客观指标提升有限。TRL=2：离线 per-asset 优化，无代码，2.5 s/图成本高。REP=3：仅 arXiv，项目页给结果但不给代码。"
+ },
+ {
+  "id": "2611.15834",
+  "title": "Where to Generate Touch: Do Image Latents Preserve Material Recognition?",
+  "title_zh": "触觉该在哪个潜空间生成：图像潜变量还保留材质识别能力吗",
+  "venue": "arXiv preprint",
+  "code": "承诺接收后开源（正文写 Code will be released upon acceptance）",
+  "problem": "要从照片生成触觉，第一步是选一个 latent space，候选就是现成的图像基础模型：连续型如 SD-VAE，离散型如 MAGVIT-v2、Janus-Pro、Cosmos DI。此前主要用像素保真度（PSNR）挑空间，但触觉下游关心的是材质识别——在真实 GelSight 按压上训好的分类器，能否直接吃 encode–decode 重建？如果不能，生成数据就与真实训练的模型不兼容。这个“表征是否保语义”的问题在触觉上没被量化过，而 PSNR 在接近的情形下并不区分：YCB-Slide 上 Cosmos CI 16× 的 PSNR 41.9 dB 高于 SD-VAE 的 40.7 dB，掉点却显著（2.5 对 1.2）。",
+  "method": "评测协议是“编码-解码往返后精度掉多少”：对重建 $R$ 与真实数据上训好的分类器 $f$，在留出按压 $x$ 上算 $\\Delta_R=\\mathrm{Acc}(f,x)-\\mathrm{Acc}(f,R(x))$，并用产品族/录制日/轨迹分组切分，防止同款产品跨折泄漏。主分类器为冻结 DINOv2-base 特征上的类别平衡逻辑回归，CLIP 与 Sparsh 特征作交叉验证；显著性用按产品族重采样的 90% bootstrap 区间，下界大于 0 即显著。候选空间分连续（SD-VAE、Cosmos CI 16×/8×）与离散（MAGVIT-v2、Janus-Pro、Cosmos DI 16×/8×），全部在 512 px 上往返，并报告潜变量尺寸。为区分量化与下采样，用同 backbone 的 Cosmos DI 与 CI 做匹配对照；另微调 MAGVIT-v2（带/不带 GAN 损失）、只重训解码器、纯 resize 作为控制。恢复实验在固定标签预算下把一部分真实训练样本替换为重建并保留原标签，重训分类器后在真实与重建上分别测，以判断掉点有多少只是真实-重建域偏移。最后在选中的 SD-VAE 潜空间训一个条件 rectified-flow 生成器：输入物体照片、接触点几何与固定按压策略，输出 8 帧按压序列。",
+  "key_numbers": [
+   "ObjectFolder Real：71 个物体、2,093 次 GelSight 按压、7 类材质；真实单次按压材质识别 34.0%，随机 14.3%",
+   "OF-Real 上三个 16× 离散 tokenizer 掉 6.5（MAGVIT-v2）、9.7（Janus-Pro）、8.1（Cosmos）点，SD-VAE 仅掉 0.3 点",
+   "Touch and Go：3,082 次按压、14 类材质，三个离散 tokenizer 掉 7.5、8.4、11.8 点，SD-VAE 掉 0.7 点",
+   "YCB-Slide（DIGIT）：3,000 帧、50 条滑动轨迹、10 个物体，真实训练 77.3%；离散掉 21.1–28.0 点，SD-VAE 掉 1.2 点",
+   "重建 PSNR：MAGVIT-v2 约 34–37 dB，SD-VAE 约 40–44 dB",
+   "物体匹配：真实画廊 78.9%，SD-VAE 重建 76.7%，MAGVIT-v2 重建 67.0%",
+   "重训分类器（无新标签）后离散 16× 回到 31.6–32.7%，真实为 34.0%",
+   "潜变量规模：SD-VAE 为 64²×4，离散 16× 为 64²×16，前者少 4 倍"
+  ],
+  "novelty": [
+   "提出用“真实训练分类器在重建上的精度保持”来挑生成潜空间，而非 PSNR；并给出 PSNR 与材质掉点总体 Spearman ρ=−0.95、但在近邻情形失效的证据",
+   "跨 3 个数据集、2 种触觉传感器（GelSight、DIGIT）、3 个特征主干验证，切分按产品族/录制日/轨迹分组，避免同款泄漏",
+   "用 Cosmos DI 与 CI 的匹配对把量化误差与下采样误差分离：16× 的损失主要来自量化（比连续版多掉 7.6 点）",
+   "证明固定标签预算下仅替换 25% 训练样本为重建，就能拿回大部分掉点，说明差距有相当部分是域偏移而非信息丢失"
+  ],
+  "limitations": [
+   "推断：结论是“选空间”而非新生成模型，生成器只作示例，未做下游策略学习或真机抓取验证",
+   "推断：主分类器是冻结特征上的线性 probe，结论是否对端到端微调的大模型成立未知；CLIP 读出时 SD-VAE 在 Touch and Go 掉 13.0 点，推荐并非无条件",
+   "推断：真实触觉规模有限（2,093/3,082/3,000 次），材质仅 7/14 类，长尾材质与柔软/可变形物体未覆盖",
+   "自述：代码将在接收后释放，当前无法复现",
+   "推断：只评测 encode–decode 重建，不含生成样本本身的物理合理性，生成触觉能否用于策略训练仍待验证"
+  ],
+  "concl": "按材质识别保持率选潜空间：SD-VAE 掉 0.3，16× 离散掉 6.5 起。",
+  "scores": {
+   "IMP": 3,
+   "NOV": 4,
+   "TEC": 3,
+   "EXP": 5,
+   "PER": 2,
+   "TRL": 2,
+   "REP": 3
+  },
+  "scores_why": "IMP=3：触觉数据稀缺是真实瓶颈，但本文只解决表征选型这一环。NOV=4：把“语义保持”作为潜空间选择准则并做量化/下采样分离，思路新。TEC=3：协议与统计严谨（分组切分、bootstrap、多主干），但没有新模型或理论。EXP=5：三数据集、两传感器、多分类器、多空间，实验矩阵完整。PER=2：主结果是“掉点更少”，属保持而非提升，无 >10% 的性能增益。TRL=2：离线分析加一个生成示例，代码未放。REP=3：仅 arXiv，承诺开源但无链接。"
+ },
+ {
+  "id": "2611.39976",
+  "title": "HoloMotion-1.5: Training a 0.4B MoE Transformer for Humanoid Motion Tracking on 10,000+ Hours of Data within 100 GPU-Hours",
+  "title_zh": "HoloMotion-1.5：100 GPU 小时内用万小时数据训练 0.4B MoE 人形动作跟踪器",
+  "venue": "arXiv preprint",
+  "code": "已开源 github.com/HorizonRobotics/HoloMotion（论文页给出）",
+  "problem": "HoloMotion-1 用 0.4B 稀疏 MoE Transformer 在 2,000+ 小时动捕上做到零样本人形全身跟踪，但训练要约 9,200 GPU-hours，换动作库或加专家的迭代成本极高。数据侧却在快速膨胀：OmniHuMo 约 5,048 小时、Movens-5M 上万小时机器人参考，而把 1 万小时塞进训练会同时撞上三重瓶颈——显存放不下整库、采样覆盖不足、稠密路由下每个想象步都要评估全部专家。反过来，若一开始就 hard routing，早期梯度只走少数被选中的专家，其余专家拿不到训练信号。本文要在这对矛盾里同时拿到规模、精度与可负担的训练成本。",
+  "method": "三阶段共用同一套奖励、终止与观测。奖励在 20 ms 控制步上为 $r=0.02[\\sum_i w_i\\exp(-E_i/\\sigma_i^2)+\\mathbf{1}_{d\\le1}-0.1\\|a_t-a_{t-1}\\|^2-10\\sum_j(\\text{软关节越界})]$，跟踪骨盆系位置/朝向、世界系线/角速度与头腕脚，失败度 $d=|R_{torso,zz}-R^{ref}_{torso,zz}|/0.8$。阶段一在六库上训共享通才（单卡 16 active 小时，取 150K checkpoint），actor 输入 8 个历史 token×383 维，用 SuperMimic 式 imagined update：拟合一步动力学后在 24 步想象 rollout 上反传。阶段二把 7 库切成 N=32 组、每组 E=32 专家，各组在冻结通才上并行学残差 $g_{train}\\sum_i w_i f_i(x)$，稠密路由也只评本组 32 个；路由按 $w(z,s)=(1-s)\\mathrm{entmax}_{1+s}(z)+s q_K(z)$ 从 softmax 退火到 hard Top-2。阶段三把局部 router 按行拼成全局 router 并蒸馏，再冻结 router 拟合门控：$h(x,r)=f_{shared}(x)+g(r)\\sum_{i\\in T_K(r)}w_i(r)f_i(x)$，$g(r)=\\mathrm{clip}_{[0,1]}((a^{\\top}r+b+3)/6)$，门控只读参考。数据侧用 284 B/帧紧凑页替代 1,336 B 格式。",
+  "key_numbers": [
+   "动作目录 10,103.5 小时（7 库），阶段一 3,282.4 小时；比 HoloMotion-1 的 2,000+ 小时约 5 倍",
+   "训练预算 83 active GPU-hours（阶段一 16、专家 64、路由 1、门控 2），对比前作约 9,200 GPU-hours",
+   "HumanTracker 留出 2,500 条：成功率 90.36%（2,259 条），SONIC 1.1 为 89.56%，HEFT 88.16%",
+   "LAFAN1 全动作 XY 对齐误差 25.88 mm，比 ScaleBFM-M 的 54.86 mm 低 52.8%",
+   "BONES-SEED 误差 17.66 mm，比前最佳低 36%；BONES-SEED 评测含 129,561 条参考",
+   "模型 406.1 M 参数、FP32 占 1.62 GB；每控制步只用 4.23 M 参数，1,024 个专家中评 2 个",
+   "32 组并行时关键路径 16+2+1+2=21 小时；记录的 trainer 时间合计 89.62 GPU-hours",
+   "Jetson Orin NX 上策略步中位延迟 1.25 ms、p99 从 2.88–3.19 ms 降到 1.32 ms"
+  ],
+  "novelty": [
+   "三段式“共享通才 + 组内残差专家 + 全局路由/门控”：专家训练被限制在组内，每个想象步只评 32 个而非 1,024 个，把大专家库的训练成本压到线性以下",
+   "Annealed Top-K 路由：从 dense softmax 经 entmax 连续退火到 hard Top-2，前期给所有专家梯度、后期锁定部署算力，避免 hard routing 从零开始的冷启动",
+   "参考驱动的门控只读 reference、不看机器人状态，因此固定参考下路由与门控逐位一致（可复现），且 $g(r)=0$ 时严格退化为通才",
+   "紧凑参考页（284 B/帧）+ 异步双区轮转，使万小时目录能在固定显存下流式训练，首个 rollout 从 34.6 min 降到 7.5 min"
+  ],
+  "limitations": [
+   "自述：83 GPU-hours 不含数据准备、retarget、调度与评估，端到端成本被显著低估",
+   "自述：多卡同步数据并行反而更差——16 卡在 16 GPU-hours 下 HT 只有 82.88%，单卡为 89.52%，扩展性问题未解",
+   "推断：LAFAN1 与 BONES-SEED 都在训练目录内，MotionChallenge 分数衡量的是拟合而非零样本泛化",
+   "推断：HumanScore 38.80 明显低于 HEFT 的 47.25，成功率与感知自然度不一致，指标间存在张力",
+   "推断：依赖 OmniHuMo/MotionMillion/ChingMu 等外部动作库与 Horizon 内部训练基础设施（Ascend/多卡编排），第三方难完全复现"
+  ],
+  "concl": "万小时人形跟踪训练压到 83 GPU-hours，成功率 90.36%。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 5,
+   "PER": 5,
+   "TRL": 4,
+   "REP": 4
+  },
+  "scores_why": "IMP=4：人形全身跟踪的训练成本与数据规模是当前具身智能主瓶颈之一。NOV=4：三段式残差专家加退火路由是明显新训练架构，但组件可追溯到 FlexOlmo/Branch-Train 与 BumbleBee。TEC=4：有完整系统、奖励/路由/门控公式与多组消融，但缺收敛性分析。EXP=5：三个公开基准、2,500 条留出动作、真实 G1 与 Jetson 部署。PER=5：LAFAN1 比前最佳低 52.8%、BONES-SEED 低 36%，均超 30%。TRL=4：真机 G1 部署、Rust 控制环、Jetson 上 1.25 ms 延迟且有开源仓库。REP=4：代码开源，但训练数据与内部编排未开放，且仅 arXiv。"
+ },
+ {
+  "id": "2611.40722",
+  "title": "FAST-LIVO-RS: Rolling-Shutter Aware LiDAR-Inertial-Visual Odometry",
+  "title_zh": "FAST-LIVO-RS：卷帘快门感知的激光-惯性-视觉里程计",
+  "venue": "arXiv preprint（正文标注 2026-10-04 接收）",
+  "code": "未提供（自采数据集与标定参数承诺接收后公开）",
+  "problem": "主流 LIVO（FAST-LIVO2、R3LIVE）都按全局快门建模，一帧图像只用一个位姿。但机器人上更常见的是卷帘相机：成本相近却有更高分辨率、帧率、信噪比与动态范围。RS 逐行曝光，每行对应不同位姿，快速运动下这种行相关的时间-空间耦合会打破单一位姿投影假设，误差直接传进光度残差、patch warp、点云上色与图像去畸变。VO/VIO 侧已有 RS 方法（DSO-RS 的恒速模型、Ctrl-VIO 的均匀三次 B 样条），但它们没有 LiDAR 几何约束，固定 knot 间距也不随运动自适应，无法直接塞进紧耦合顺序 ESIKF 与 LiDAR 支撑的可视地图。",
+  "method": "状态在 $\\mathcal{M}=SO(3)\\times\\mathbb{R}^{16}$ 上，含位姿、速度、零偏与逆曝光 $\\tau$；RS 增广再拼最多 $K_{max}$ 个位姿 clone，误差维数 $n=\\dim(\\mathcal{M})+6K$。IMU 传播只更新基态，clone 插入即冻结。插入时机由插值误差界定：子区间误差按 $\\frac{1}{8}\\|\\ddot{\\mathbf{q}}\\|\\Delta t^2$ 增长，故用 IMU 估的角加速度与重力补偿加速度算 $\\Delta t_{lim}=\\min(\\Delta t_{lim}^{\\omega},\\Delta t_{lim}^{a})$，其中 $\\Delta t_{lim}^{\\omega}=\\max(\\Delta t_{min},\\sqrt{8\\theta_{tol}/(\\|\\dot{\\omega}\\|+\\epsilon)})$，每隔 $\\Delta t_{lim}$ 插一个 clone。增广协方差按 $[I;J]P[I;J]^{\\top}$ 组装，$J$ 只含两个 $3\\times3$ 单位块；视觉更新收敛后边缘化。投影需解行相关不动点 $u^{*}=\\pi({}^{C}T_G(u_y^{*}){}^{G}p_i)$。光度残差 $r_q=\\tau_k I_k(u_i+\\Delta u)-\\tau_r I_r(u_i'+A_i^r\\Delta u)$，行位姿雅可比按权重 $(1-\\lambda^{*},\\lambda^{*})$ 分给两个 knot。地图点额外存创建帧 knot 轨迹与该行位姿。",
+  "key_numbers": [
+   "标定读出时间 T_r=49.6 ms；参数 K_max=4、θ_tol=0.002 rad、d_tol=0.2 cm、Δt_min=0.005 s、定点迭代上限 5",
+   "JT 平台每帧 26.23 ms（FAST-LIVO2 24.07、R3LIVE 83.13、Ctrl-VIO 162.87），AVIA 平台 24.73 ms",
+   "JT-O1 端到端漂移 0.02 m，FAST-LIVO2 为 704.59 m；AVIA-O1 为 0.05 m 对 57.86 m",
+   "JT-O2 端到端 0.04 m，Ctrl-VIO 443.51 m；JT-M2 RMSE 0.043 m，FAST-LIVO2 0.169 m",
+   "GrandTour GRI-1（455 s）RMSE 0.076 m，FAST-LIVO2 0.087 m；SPX-3 0.019 m 对 0.018 m",
+   "同步 RS/GS 重建（3DGUT 后端）有效平均 PSNR：本方法+RS 26.80 dB，FAST-LIVO2+RS 25.07 dB，FAST-LIVO2+GS 27.32 dB",
+   "自采数据 9 条手持序列（jt+rs 6 条、avia+rs 3 条），另用 4 条 GrandTour；动捕定位精度 ±0.5 mm，回原点平均位移 4.2 mm"
+  ],
+  "novelty": [
+   "在顺序 ESIKF 内做运动自适应 clone 增广：按 IMU 角加速度与线加速度决定插入间隔，把帧内轨迹支撑集中到运动最剧烈的时段，区别于固定间距 B 样条与恒速/恒旋模型",
+   "行一致光度更新：定点求解行时间投影，并把行位姿雅可比按 $(1-\\lambda^*,\\lambda^*)$ 精确分摊到两个相邻 knot，既保证每行用正确位姿线性化，又保住雅可比的块稀疏",
+   "RS 一致的可视地图管理：地图点存创建帧的整条 knot 轨迹与该行相机位姿，而非单端位姿，修掉参考 patch 与行投影不匹配导致的偏置残差",
+   "用同一平台同步 RS/GS 双相机做受控对比，把“RS 建模收益”和“传感器差异”分离，并串起上色、去畸变、3DGUT 重建三个下游"
+  ],
+  "limitations": [
+   "自述：未做在线时间标定，T_r 用 Gyroflow 频闪法离线标定后对所有序列固定；未来工作才处理在线标定与更高动态场景",
+   "推断：相对 FAST-LIVO2 每帧多约 2 ms（26.23 对 24.07），clone 上限 4 在更强机动下可能不够，精度与开销的权衡未给曲线",
+   "推断：自采数据仅 9 条序列、2 个平台，室内外各若干，未覆盖透明、低纹理、雨雾等退化场景",
+   "推断：与 Ctrl-VIO 的比较不完全对等（后者无 LiDAR），R3LIVE 的大误差更多来自其后端而非 RS 建模，削弱了基线说服力",
+   "推断：重建对比用不同光心、不同快门的相机，作者也承认衡量的是整条里程计-重建链路而非纯重建质量"
+  ],
+  "concl": "行时间建模进 ESIKF，26 ms/帧，RS 序列漂移降到厘米级。",
+  "scores": {
+   "IMP": 4,
+   "NOV": 4,
+   "TEC": 4,
+   "EXP": 5,
+   "PER": 3,
+   "TRL": 4,
+   "REP": 3
+  },
+  "scores_why": "IMP=4：卷帘相机在机器人上占多数，而 LIVO 普遍假设全局快门，是真实且被忽视的卡点。NOV=4：自适应 clone 增广加行一致雅可比分摊是新机制，但仍在 ESIKF 框架内。TEC=4：有插值误差界、协方差增广/边缘化推导、完整系统与组件消融，缺理论保证。EXP=5：9 条自采序列加 4 条 GrandTour、同步 RS/GS 对照、三个下游任务。PER=3：RS 主导序列提升巨大（704.59→0.02 m），但多数序列与 FAST-LIVO2 持平，提升集中在特定子集。TRL=4：两套真机手持平台、硬同步、实时 26 ms，但无开源代码。REP=3：仅 arXiv，代码未给，数据集仅承诺接收后释放。"
+ }
+]

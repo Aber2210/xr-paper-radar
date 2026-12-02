@@ -1,0 +1,511 @@
+[1] 2612.00011 | cs.LG | cross | recall=KW
+  T: Safe Multi-Agent Spacecraft Docking with Control Barrier Functions and Reinforcement Learning
+  A: Multi-agent reinforcement learning (MARL) with centralised training and decentralised execution (CTDE) can synthesise decentralised policies feasible for on-board execution. We investigate whether control barrier functions (CBFs) can be used with communication-constrained MARL during training and deployment to enforce safety whi
+
+[2] 2612.00042 | cs.CV | new | recall=KW
+  T: Knowing When You Do Not Know: Sequential Map-Anchored Visual Localization for GNSS-Denied UAV Flight
+  A: Matching a downward-looking camera against a pre-loaded satellite map is the standard route to absolute position when GNSS is denied. The recent literature optimises this as a single-image retrieval problem, and the common benchmark is close to saturated.
+
+[3] 2612.00050 | cs.CV | new | recall=KW
+  T: KV-SLAM: Real-Time SLAM via Flexible KV Caching
+  A: We present KV-SLAM, a real-time monocular dense SLAM system built around flexible key-value (KV) caching with an off-the-shelf geometry model. A bounded local cache supports frame-level tracking, while a persistent global keyframe map retains a longer history.
+
+[4] 2612.00125 | cs.RO | new | recall=KW
+  T: SwapBot In The Wild: Learning Complex Robot Manipulation with Sensorized Tool-Centric End-Effectors
+  A: Complex robot manipulation in real-world tasks such as cooking, assembly, and surgery often relies on interaction through end-effectors with diverse geometries, contact modes, and actuation mechanisms. These complex and contact-rich tasks remain challenging for robots and often require learning from human demonstrations.
+
+[5] 2612.00140 | cs.CV | new | recall=KW
+  T: World Turing Machine: Learning Read-Write Memory for 3D Worlds
+  A: Spatial world modeling requires collecting evidence across viewpoints and maintaining it in a persistent state for predictions at unobserved views. However, organizing and accessing such accumulated information over time remains a central challenge.
+
+[6] 2612.00146 | cs.RO | new | recall=TITLE_EXTRA:spatial
+  T: ARISE: Augmented-Reality Intervention with Action Preview and Spatial Editing for Robot Policy Adaptation
+  A: Imitation learning policies usually suffer from covariate shift at deployment---the policy-induced state distribution might drift from the expert training distribution, causing unexpected failures. Human corrections at learner-visited states can help adapt the policy.
+
+[7] 2612.00147 | cs.CV | new | recall=KW
+  T: TENON: Structured Co-Latents for Compositional 3D Generation
+  A: Modern 3D generative models synthesize high-fidelity shapes but typically produce monolithic meshes without explicit part structure. We present TENON, which generates 3D assets with separate parts from a single image or a partial point cloud.
+
+[8] 2612.00189 | cs.CV | new | recall=TITLE_EXTRA:gaze
+  T: SCoPE: Leveraging Search and Confirmatory Patterns in Eye-Gaze Improves Gaze-Guided Medical Image Analysis
+  A: Image-based medical diagnosis involves distinct phases of visual attention, including exploratory search for potential abnormalities and focused inspection of diagnostic evidence. Despite their distinct visual characteristics, existing gaze prediction models do not explicitly distinguish between these phases.
+
+[9] 2612.00210 | cs.CV | new | recall=KW
+  T: TracksTo4DGS: Feed-Forward 4D Gaussian Splatting from Dense Tracks
+  A: Rendering dynamic scenes from monocular video has attracted growing interest, driven by applications in AR/VR, egocentric perception, and embodied AI. The task is challenging, as it requires jointly recovering accurate geometry, motion, and appearance from a single moving viewpoint.
+
+[10] 2612.00223 | cs.CV | new | recall=KW
+  T: Revisiting Rotary Frequencies for Multi-View Attention
+  A: Incorporating camera geometry into multi-view attention makes spatial relationships between image patches explicit. Recent projection-based positional encodings use camera geometry and depth hypotheses to project patch positions from one view into another, then encode their positions with rotary positional encoding (RoPE).
+
+[11] 2612.00239 | cs.AI | new | recall=TITLE_EXTRA:depth
+  T: Improved Wire Lower Bounds for Constant-Depth Threshold Circuits Computing Parity
+  A: Impagliazzo, Paturi, and Saks (SICOMP 1997) proved that depth-$d$ threshold circuits with arbitrary real weights computing parity on $n$ bits require $n^{1+\Omega(c^{-d})}$ wires for a constant $c$; the base quoted for the known bounds is $c = 1+\sqrt{2} \approx 2.414$, while the constructions of Paturi and Saks use $n^{1+O(\phi
+
+[12] 2612.00260 | cs.CV | new | recall=TITLE_EXTRA:spatial
+  T: AuditMap: Self-Auditing Spatial Video Agents with Persistent Map
+  A: Vision-Language Model agents can query geometric tools, yet a plausible tool response may describe the wrong object when the agent supplies an incorrect input. Reusing such a measurement can propagate the error through subsequent reasoning and memory.
+
+[13] 2612.00389 | cs.RO | new | recall=KW
+  T: iCub-LeRobot: A VR Teleoperation Framework for Scalable VLA Dataset Generation
+  A: The emergence of autonomous skills in humanoid robots requires a deep integration of multimodal sensory streams and motor control. We present iCub-LeRobot, an open-source framework designed to advance cognitive developmental robotics by bridging the iCub humanoid with the modern LeRobot ecosystem.
+
+[14] 2612.00393 | cs.CV | new | recall=KW
+  T: TriAct: Video Object Insertion with Action, Reaction, and Interaction
+  A: Inserting a new subject into an existing video often requires existing scene entities to respond to its actions. Reference-guided video insertion methods typically preserve the original behavior of these entities, limiting the interactions they can create.
+
+[15] 2612.00432 | cs.RO | new | recall=KW
+  T: Tactile-Based Robotic Object Manipulation: From Contact Perception and Sensorimotor Learning to Embodied Tactile Intelligence
+  A: Robotic object manipulation in unstructured environments requires intelligent systems to perceive, interpret, and regulate physical interactions under uncertainty. Although significant advances in visual perception and robot learning have improved manipulation capabilities, vision alone cannot reliably characterize local contact
+
+[16] 2612.00442 | cs.CV | new | recall=KW
+  T: Reinforcing Abstention in 3D-LLMs: Why the Starting Checkpoint Matters
+  A: A 3D large language model (3D-LLM) can describe a point cloud yet still answer questions that the scene cannot support. We investigate whether reinforcement learning can improve abstention on unsolvable questions while preserving accuracy on solvable questions.
+
+[17] 2612.00468 | cs.CV | cross | recall=KW
+  T: $HTP$: Hessian Tube Priors on Neural SDFs for Sparse Vessel Reconstruction
+  A: Accurately reconstructing a vessel from sparse annotations is an ill-posed problem and often fails to model thin, highly-branched anatomies due to discrete resolutions, and results in disconnected vessel segments, and merging of nearby vessels. Neural signed distance functions (SDFs) offers to represent vascular geometry as cont
+
+[18] 2612.00479 | cs.CV | new | recall=KW
+  T: Answer or Abstain? Point-Token Evidence for Frozen 3D-LLMs
+  A: A good 3D-LLM should describe a point cloud fluently and still indicate when it can't answer. For example, every option is wrong, the question does not match the geometry, or the requested attribute is absent.
+
+[19] 2612.00484 | cs.CV | new | recall=KW
+  T: Order Sensitivity in Multiview Diffusion Models for Set-Novel View Synthesis
+  A: From a few photographs of a scene, generative models can now render views from unobserved viewpoints. In set novel-view synthesis, the input views have no natural order, and the output should, in principle, not depend on the order in which they are presented.
+
+[20] 2612.00520 | cs.CV | new | recall=KW
+  T: LoRATv3: Foveated Search and Low-Cost Relocation in Frame-Wise Causal Trackers
+  A: In real-world applications, visual trackers often struggle under fast motion, full occlusion, and out-of-view, when the target lies outside their local search region. In this paper, we introduce LoRATv3, a one-stream tracker built on LoRATv2 that addresses this limitation with two designs.
+
+[21] 2612.00528 | cs.GR | new | recall=TITLE_EXTRA:spatial
+  T: Spatial Precedent as Generative Resource: A Retrieval and Adaptation Framework for Residential Floor Plan Design
+  A: Generative models for floor plan design are becoming more capable of synthesising layouts from scratch, obscuring the connection between computational output and the design knowledge black-boxed in their weights. This paper presents a framework that instead makes the RPLAN corpus of 80,000 human-designed residential floor plans 
+
+[22] 2612.00532 | cs.RO | new | recall=KW
+  T: Plan2Pose: Prescient Downward Refinement of Symbolic Plans over Long Horizons
+  A: Task and motion planning uses symbolic abstractions to determine a high-level, symbolic action plan, and then refines the actions into continuous robot configurations. This downward refinement typically makes use of hand-designed samplers, constraint solvers, or predicate-specific learned models, which require hand-crafted predi
+
+[23] 2612.00535 | cs.CV | cross | recall=KW
+  T: QUADify: Extracting Meshes with Pixel-level Details and Materials from Images
+  A: Despite exciting progress in automatic 3D reconstruction from images, excessive and irregular triangular faces in the resulting meshes still constitute a significant challenge when it comes to adoption in practical artist workflows. Therefore, we propose a method to extract regular quad-dominant meshes from posed images.
+
+[24] 2612.00592 | q-bio.NC | cross | recall=TITLE_EXTRA:gaze
+  T: Modeling Human Highway-Merging Decisions as Gaze-Dependent Evidence Accumulation
+  A: Models of human driver behavior support the development and testing of advanced driver assistance and automated driving systems, from interaction-aware planning to safety validation in simulation. Drift-diffusion models (DDMs), which describe decision-making as the accumulation of noisy evidence, are a promising tool for modelin
+
+[25] 2612.00636 | cs.RO | new | recall=KW
+  T: Physical AI through Touch: From Embodied Perception and Learning to Foundation and World Models for Robotic Manipulation
+  A: Robotic manipulation requires the acquisition and regulation of physical interactions under uncertainty. This review develops an interaction-centric perspective on Physical AI in which tactile observations are generated by embodied actions, rather than treated as independent measurements of object identity.
+
+[26] 2612.00679 | cs.CL | cross | recall=TITLE_EXTRA:gaze
+  T: Gaze-Only Reading-Goal Classification via Knowledge Distillation From a Word-Aligned Teacher
+  A: Reading interfaces could adapt to whether users read for comprehension or seek specific information. Recent work combines fixation-level gaze with contextual text, requiring fixation-to-word alignment and a language encoder at inference.
+
+[27] 2612.00691 | cs.RO | new | recall=KW
+  T: From Sim to Real and Back: A Physics Simulator for FIRST Tech Challenge
+  A: For low-cost robots such as those of FIRST Tech Challenge (FTC), we argue that much of the gap between simulation and the real robot lies in the control stack between robot code and motors, not in the rigid-body dynamics. Motor velocity and position loops run in the REV hub's firmware, and every hardware call takes time, so code
+
+[28] 2612.00716 | cs.CV | new | recall=TITLE_EXTRA:gaussian
+  T: EvoGauss: A Multimodal Structured Gaussian Evolution World Model For Occupancy Forecasting and Planning
+  A: Occupancy-based world models connect three-dimensional scene understanding with future prediction and planning for autonomous driving. Current methods have two limitations: limited perception quality leaves scene initialization incomplete, while the lack of explicit local rigidity constraints permits structural drift during pred
+
+[29] 2612.00726 | cs.RO | new | recall=KW
+  T: Rest-to-rest time-optimal trajectories for differential drive vehicles with bounded wheel accelerations: finite switching, switch patterns and a numerical synthesis
+  A: We study the minimum-time problem for a differential drive vehicle with bounded wheel accelerations and no speed bounds, for motions that start and end at rest. Earlier work showed that optimal controls are bang-bang and left open whether the number of switches is finite.
+
+[30] 2612.00730 | cs.CV | new | recall=KW
+  T: Metric Depth Extrapolation Beyond Sensing Range via Boundary-Referenced Geometric Transport
+  A: Mobile active depth sensors return no measurements beyond a maximum range of about 5 m. Unlike sparse depth completion, where observations are spread over the scene, range truncation confines all measurements to the near field and leaves contiguous far-field surfaces unobserved, constrained only by $z \geq R$.
+
+[31] 2612.00733 | cs.AI | new | recall=TITLE_EXTRA:mesh
+  T: MESH: Co-Evolving Beliefs and Solutions for Recursively Self-Improving Discovery
+  A: Language-model agents increasingly automate discovery by iteratively proposing, implementing, and evaluating candidate solutions. Each execution consumes part of a limited budget and reveals information about the task, and using this information to choose subsequent executions enables recursive self-improvement.
+
+[32] 2612.00746 | cs.CV | new | recall=KW
+  T: Towards AI-Driven High-Fidelity Virtual Colonoscopy through Accurate Colon Lumen Segmentation
+  A: High-fidelity virtual colonoscopy requires anatomically accurate three-dimensional reconstruction of the colonic lumen from Computed Tomography Colonography (CTC). General-purpose segmentation models, and the public resources on which they are trained, have predominantly provided coarse organ-level delineations that, despite hig
+
+[33] 2612.00753 | cs.CV | new | recall=KW
+  T: Splatting the Invisible: Geometry and Appearance Scene Completion from Sparse Views
+  A: Novel view synthesis methods such as 3D Gaussian Splatting degrade under sparse-view settings, suffering from an inability to extrapolate beyond observed regions. To enable high fidelity reconstruction and rendering from sparse views, inpainting of sparsely observed areas and completion of occluded regions is required.
+
+[34] 2612.00754 | cs.CR | cross | recall=KW
+  T: WorldClave: Extending Enclave Boundaries to Devices for Trusted Robotic Workloads
+  A: A robot's data passes between DMA-capable devices and the software nodes that process it, and sits in DRAM in plaintext throughout, exposed to a compromised kernel or a rogue DMA device. Existing TEEs either shut devices out of protected memory or admit them only into a whole VM or one of two worlds, never into the domain of the
+
+[35] 2612.00762 | cs.CV | new | recall=KW
+  T: TweenGS: Supervising 4D Gaussians Between Captured Frames
+  A: 4D Gaussian Splatting enables free-viewpoint, continuous-time reconstruction from multi-view video. However, its accuracy at unobserved timestamps remains below per-camera video frame interpolation for human performance.
+
+[36] 2612.00794 | cs.CV | new | recall=KW
+  T: ProxyCam: Extreme-View Video Reshooting with Proxy Representation
+  A: We propose ProxyCam, a proxy-conditioned framework for video reshooting under extreme viewpoint changes. This requires accurately inferring how scene content appears from a new viewpoint and synthesizing previously unseen regions while preserving consistency with the source video.
+
+[37] 2612.00815 | physics.plasm-ph | cross | recall=KW
+  T: Benchmarking Neural Moment Closures for Landau Damping across Physical Conditions
+  A: Neural moment closures model kinetic effects without explicitly evolving the velocity distribution, but their ability to generalize across physical conditions remains unclear. We introduce a benchmark for the one-dimensional Vlasov--Poisson system, built from a dataset of 326 kinetic simulation cases covering variations in pertu
+
+[38] 2612.00827 | cs.RO | new | recall=KW
+  T: M-TaSA: Two-Phased Deep Predictive Learning of Multi-Fingertip Tactile Sensory Attenuation for In-Hand Grasp and Manipulation
+  A: Humans coordinate multiple fingers during manip- ulation while distinguishing self-generated touch from object contact. Robots often avoid self-contact, limiting dexterity.
+
+[39] 2612.00853 | cs.CV | new | recall=KW
+  T: GROW: A Diagnostic Egocentric VideoQA Benchmark for Orchard Decision Reasoning
+  A: Agricultural decision making requires workers to combine fine-grained visual observations with specialized cultivation knowledge. Understanding the reasoning behind such decisions is essential for developing intelligent agricultural systems, yet remains largely unexplored in real-world agricultural operations.
+
+[40] 2612.00865 | cs.CV | new | recall=KW
+  T: ManyBody: Towards Physics in Body-Aware Text-to-Motion Generation
+  A: Text-to-motion models generate plausible movement, but for no one in particular: their output is a generic skeleton, with no mass and no contact with the ground. Three gaps stand in the way of physically meaningful generation: there are no data in which the same motions are performed by different bodies, no validated metrics to 
+
+[41] 2612.00896 | cs.CV | new | recall=TITLE_EXTRA:spatial
+  T: Recognition Gains, Compositional Gaps: Rethinking Spatial Reasoning in Vision-Language Models
+  A: Spatial reasoning requires vision-language models to recognize spatial attributes and coordinate them to satisfy multiple constraints. However, individual-task accuracy offers limited insight into the relationship between recognition and composition, or whether recognition gains translate into better compositional reasoning.
+
+[42] 2612.00910 | cs.RO | new | recall=KW
+  T: Long-Horizon Online Planning via Temporal Hierarchical Diffusion
+  A: Learning to plan from demonstrations removes the need for hand-specified environment and robot models, with diffusion planners well suited because they capture multimodal trajectory data. However, generating long trajectories online with these planners is computationally expensive.
+
+[43] 2612.00916 | cs.RO | new | recall=KW
+  T: DexLaWAM: Geometry-Grounded Latent World Action Model for Dexterous Manipulation
+  A: Latent world models have manifested great potential in enhancing policies' performance on various kinds of gripper-based manipulation tasks with world dynamic priors gained through pretraining over colossal egocentric data, but extending their success to dexterous manipulation tasks remains challenging because the coarse-grained
+
+[44] 2612.00920 | cs.CV | cross | recall=KW
+  T: RETAIN: Online Visual Query Localisation with Bounded Object-Level Memory
+  A: With the growing adoption of smart glasses, wearable cameras and embodied agents such as autonomous robots, an increasing amount of egocentric video is becoming available, powering applications such as lost-object retrieval, personalised assistance and robot navigation. Many of these applications rely on visual query localisatio
+
+[45] 2612.00926 | cs.RO | new | recall=KW
+  T: TickTac: Long-Context Tactile Diffusion Policy
+  A: Touch lets humans regulate grip force, recognize what they hold and sense slip, yet most imitation learning policies for manipulation rely on vision and proprioception alone, and adding tactile signals to them does not help uniformly. We ask which capabilities pressure-based touch adds to an imitation learning policy, and throug
+
+[46] 2612.00937 | cs.CV | new | recall=KW
+  T: Field-PIC: Point Cloud In-Context Learning via Field Transfer
+  A: Point cloud in-context learning enables a single model to perform multiple tasks from example prompts. However, strong performance on training tasks does not establish whether a model can follow prompts that specify new operations or task combinations.
+
+[47] 2612.00948 | cs.CV | new | recall=TITLE_EXTRA:spatial
+  T: Humans in Space: Benchmarking Dynamic Human-Grounded Spatial Reasoning
+  A: People continually reshape the spatial meaning of a scene: walking and turning change what lies ahead, carrying changes where objects are, and a glance can single out an object to be found later. Understanding real-world scenes therefore requires dynamic human-grounded spatial reasoning: tracking how such behavior reorganizes sp
+
+[48] 2612.00978 | cs.AI | cross | recall=KW
+  T: Kairos3.2: Steerability-Centric Scaling of World-Action Pretraining for Reliable Embodied Agents
+  A: General-purpose agents excel at reasoning, planning, and tool use, yet reliable physical task completion remains challenging. World-action models (WAMs) can bridge this gap, but physical capability alone does not make them reliably accessible to an agent.
+
+[49] 2612.00987 | cs.CV | new | recall=TITLE_EXTRA:tracking
+  T: Camera-Free Lane Determination and Carrier-Phase Lane Tracking on Smartphones
+  A: Showing a driver which lane they are in, without a camera, requires deciding the lane from smartphone positioning alone. Published results are promising but rest on private data, incompatible definitions and a single positioning engine each.
+
+[50] 2612.00988 | cs.RO | new | recall=KW
+  T: DiffSAM: Differentiable Simulation with Slack-Enabled Artificial Muscles for Co-Designing Musculoskeletal Robots
+  A: Musculoskeletal robots can be designed to be slender and lightweight while producing large instantaneous power by exploiting elastic energy. This requires the co-design of motor control and body structure that governs the elastic energy.
+
+[51] 2612.00989 | cs.LG | cross | recall=TITLE_EXTRA:depth
+  T: Speculative Loop: An Empirical Analysis of Draft Depth for Loop Transformers
+  A: Loop Transformers reuse a shared block to increase computation per token, but every iteration lengthens autoregressive decoding. This report examines draft depth in native self-speculation: fewer loop iterations produce proposals, and standard full-depth verification preserves the target output distribution.
+
+[52] 2612.01080 | cs.RO | new | recall=KW
+  T: DUAL-Fusion: A Deep UWB-IMU Adaptive Learning Framework for Robust Indoor Positioning
+  A: The fusion of ultra-wideband (UWB) and inertial measurement unit (IMU) sensors is widely adopted for indoor localization in GPS-denied environments, but in cluttered spaces UWB measurements are often corrupted by non-line-of-sight propagation and multipath. Conventional estimators reject or downweight corrupted measurements, dis
+
+[53] 2612.01086 | cs.RO | cross | recall=KW
+  T: Contact-WAM: Unifying Geometry and Touch in World Action Models
+  A: World action models learn how the world responds to a robot's motion by generating future observations together with actions. Most of them, however, predict only future camera images, while contact-rich manipulation also depends on the 3D geometry needed to align parts and on contact that only touch reveals.
+
+[54] 2612.01109 | cs.RO | cross | recall=KW
+  T: TouchMem: Improving Embodied Coding Agents with Tactile Memory
+  A: Code-as-Policies enables vision-language models (VLMs) to perform robotic manipulation by generating code that coordinates perception and control. However, existing coding agents typically rely on visual and proprioceptive signals, while lacking mechanisms to manage and reuse tactile information for contact-rich manipulation.
+
+[55] 2612.01122 | cs.AI | new | recall=TITLE_EXTRA:hand
+  T: HandsOffBench: Can Agents Autonomously Complete Everyday Projects from Start to Finish?
+  A: Large language models are increasingly deployed as general-purpose assistants to fulfill everyday user requests across applications and services. As their performance on individual tasks improves, a central question is whether agents can reliably complete entire everyday projects without further human intervention.
+
+[56] 2612.01125 | cs.CV | new | recall=TITLE_EXTRA:mesh
+  T: Anchor4D: Geodesic-Aware Attention for Video-Driven Mesh Animation
+  A: We aim to turn a static 3D mesh into a production-ready animated asset. To this end, we present Anchor4D, which animates a given mesh from a monocular video.
+
+[57] 2612.01170 | cs.CV | new | recall=KW
+  T: USGLoc: Uncertainty-Aware Visual Localization via 3D Evidential Semantic Gaussian Splatting
+  A: Visual localization should estimate both camera pose and its uncertainty to enable principled fusion in Bayesian state estimators. Recent semantic 3D Gaussian Splatting (3DGS) localizers achieve high accuracy but return only point estimates, while uncertainty-aware mapping approaches quantify map reliability without performing l
+
+[58] 2612.01173 | cs.CV | new | recall=KW
+  T: RePin: Benchmarking Interaction-Grounded Object Memory in Egocentric Video
+  A: We introduce RePin, a benchmark for interaction-grounded object memory in egocentric video. Its three connected tasks (Instance Identification, Place Tracking, and Direction Estimation) link a past use event to a specific instance among similar objects, its latest resting place, and that place's direction from the current view.
+
+[59] 2612.01184 | cs.CV | new | recall=KW
+  T: PGGR-Splat: Differentiable Polarization Guidance for Feed-Forward Gaussian Geometry Refinement
+  A: Feed-forward Gaussian Splatting enables efficient 3D reconstruction from sparse RGB views, yet plausible renderings may conceal geometric inaccuracies, particularly on reflective and textureless surfaces. Polarization provides complementary geometric cues, but existing polarization-guided methods rely on costly per-scene optimiz
+
+[60] 2612.01187 | cs.RO | new | recall=TITLE_EXTRA:spatial
+  T: CoReMem: Coverage-Aware Multi-Resolution Spatial Memory for Vision-Language Navigation
+  A: Vision-language navigation (VLN) requires agents to integrate spatial information across time under partial observability. However, accumulated environmental information poses a challenge to the bounded context of vision-language models (VLMs), making it difficult to balance global spatial coverage and fine-grained local geometr
+
+[61] 2612.01202 | cs.CV | new | recall=TITLE_EXTRA:gaze
+  T: A Dual Lens on Human Interaction: Grounding Social Video Reasoning with Dense Gaze Dynamics
+  A: Understanding social interactions requires connecting fine-grained perception of non-verbal cues with high-level social reasoning. Gaze is a particularly informative cue, grounding spoken references and indicating speaker and listener attention.
+
+[62] 2612.01211 | cs.CV | new | recall=TITLE_EXTRA:tracking
+  T: FaB-Fly: Foresight and Backtracking for Aerial Vision-and-Language Navigation
+  A: In aerial vision-and-language navigation, an unmanned aerial vehicle (UAV) follows natural-language instructions specifying landmarks and movement relative to them. Recent memory-based hierarchical approaches retrieve candidate landmark locations from memory and use a planner to select successive targets.
+
+[63] 2612.01257 | cs.CV | new | recall=TITLE_EXTRA:spatial,tracking
+  T: SparTrack3D: Spatial Attention Distributions for Robust Tracking in 3D
+  A: Tracking points in 3D through occlusion remains challenging. 2D point trackers follow points through occlusions, but cannot recover the 3D position of a hidden point.
+
+[64] 2612.01283 | cs.CL | cross | recall=KW
+  T: Augmented Reality for Lexical Learning in French as a Foreign Language: The Textbook Story as a Support for Interactive Reading in the Second Year of Middle School
+  A: This study examines the integration of augmented reality into the didactic use of a French textbook story for second-year middle school learners in Algeria, focusing on lexical learning. The Contarium application combines audio narration, visual elements, and interactive activities based on ''The Little Boy and the Witch'' (Le p
+
+[65] 2612.01291 | cs.CV | new | recall=KW
+  T: Beyond a Single Score: No-reference Multi-dimensional Geometric Quality Assessment of Denoised Point Clouds
+  A: Point cloud denoising aims to suppress noise and outliers while preserving the underlying geometric structure. However, whether in a full-reference or no-reference manner, existing geometric quality assessment methods for denoised point clouds predominantly rely on a single overall metric.
+
+[66] 2612.01299 | cs.CV | new | recall=KW
+  T: 4K4World: Photorealistic Feed-Forward 3D Gaussian Splatting at 4K Resolution
+  A: Feed-forward 3D Gaussian Splatting enables fast novel view synthesis, but scaling to a high resolution, like 4K or 2K, remains costly in memory and computation. We present 4K4World, a framework that reconstructs a 3D Gaussian scene for 4K novel-view rendering from fewer than 10 forward-facing 4K images in approximately 2 seconds
+
+[67] 2612.01304 | cs.AI | new | recall=KW
+  T: Hybridizing Large Language Models and Ontologies for the Automated Generation of XR Learning Scenarios
+  A: The growing adoption of eXtended Reality (XR) in the field of training has sparked interest in automating the creation of pedagogically grounded, semantically structured learning scenarios in order to overcome the technical limitations of users who do not have programming skills. As existing authoring tools often fall short of m
+
+[68] 2612.01307 | cs.RO | new | recall=KW
+  T: Anchorless Robot SLAM with UWB Radar: Per-Reflection AoA and Metric Loop Closure
+  A: Robotic Simultaneous Localization and Mapping (SLAM) in visually degraded environments requires sensing that remains reliable when cameras and LiDAR may fail. Ultra Wideband (UWB) radar is a promising alternative, yet anchorless UWB radar SLAM struggles to estimate reflection bearings without custom antenna arrays or platform mo
+
+[69] 2612.01326 | cs.CV | new | recall=KW
+  T: Infusing Visuophysical Object-World Properties into Generalized Feature Extraction Image Encoders
+  A: Pretrained vision encoders excel at semantic discrimination but systematically lack physically grounded object representations: metric depth, complete 3D shape including occluded geometry, and object-level properties such as center of mass are absent from their latent spaces because these concepts were never part of their traini
+
+[70] 2612.01342 | cs.RO | cross | recall=KW
+  T: GSWAM: A Unified Gaussian World Action Model for Robotic Manipulation
+  A: World action models (WAMs) provide a promising learning paradigm for robotic manipulation by jointly modeling future observations and robot actions. However, most existing methods operate in 2D image spaces, making it difficult to explicitly capture spatial scene dynamics, maintain cross-view geometric consistency, and effective
+
+[71] 2612.01350 | cs.RO | new | recall=TITLE_EXTRA:tracking
+  T: Reinforcement Learning for Diverse Motion Tracking in Musculoskeletal Simulation with Biased Sampling
+  A: Musculoskeletal simulation is an important tool that gives insights into the kinematics, kinetics and most importantly joint loads for human motion. Recent approaches have focused on training controllers using reinforcement learning to track a given reference trajectory under the guidance of a physics model.
+
+[72] 2612.01364 | cs.CV | new | recall=KW
+  T: PersistGS: Persistence-Aware Gaussian Mapping in Changing Environments
+  A: Recent 3D Gaussian Splatting methods have begun to reconstruct dynamic environments, but they still struggle with transient dynamic disturbances and persistent scene changes. To address this gap, we propose \textbf{PersistGS}, the first unified Gaussian mapping framework that jointly handles both types of scene variations via va
+
+[73] 2612.01372 | cs.CV | new | recall=KW
+  T: Accurate and robust 3D reconstruction of wind turbine blade leading edges from high-resolution images
+  A: Leading edge erosion of wind turbine blades reduces energy production and blade lifetime, a growing issue with larger blades. Effective monitoring is crucial to tracking erosion and controlling maintenance costs.
+
+[74] 2612.01376 | cs.AI | cross | recall=KW
+  T: CounterStrike-25K: A Large, Multi-View Gameplay Dataset for Multi-Agent Imitation Learning & Shared World Modeling
+  A: Action and world models are predominantly trained on single-view data, yet real environments involve multiple agents who cooperate and compete. Modeling these interactions requires synchronized observations: an action that changes the shared environment should be reflected consistently across viewpoints.
+
+[75] 2612.01380 | cs.CV | new | recall=KW
+  T: OnQue: Spatial Memory with Query-adaptive Agentic Graphs for Streaming 3D Visual Grounding
+  A: Open-vocabulary 3D visual grounding from streaming observations requires embodied agents to preserve visual and geometric evidence for queries about previously observed objects. Existing methods based on 3D Gaussian Splatting (3DGS) often precompute and store detailed semantic representations, increasing processing and storage c
+
+[76] 2612.01388 | cs.CV | new | recall=TITLE_EXTRA:3d reconstruction
+  T: Segmentation and quantification of surface defects in 3D reconstructions for damage assessment and inspection
+  A: Detecting surface defects is crucial for maintaining the integrity of critical infrastructure. Traditional RGB image-based methods are limited by their reliance on 2D information, which impairs accurate damage assessment.
+
+[77] 2612.01407 | cs.RO | new | recall=KW
+  T: DexFaith: Faithful Dexterous Replay from Monocular Videos via Metric Anchoring and Replay Verification
+  A: Human videos are an abundant source of dexterous manipulation data, but converting them into robot demonstrations requires faithfully reproducing the observed interaction. A replay of a reconstructed hand-object interaction can succeed in simulation without reproducing the original object motion.
+
+[78] 2612.01411 | cs.CV | new | recall=KW
+  T: DexUnity: Towards Unified Cross-Embodiment World Models for Dexterous Manipulation
+  A: Action-conditioned video world models predict future visual observations given candidate actions, offering a promising paradigm for robotic planning and learning. In dexterous manipulation, accurate prediction requires capturing fine-grained finger coordination, since subtle changes in hand kinematics can alter hand-object conta
+
+[79] 2612.01427 | cs.RO | new | recall=KW
+  T: DQ-Flow: Depth-Supervised Query Flow Matching for Humanoid Whole-Body Loco-Manipulation
+  A: Humanoid loco-manipulation requires a robot to coordinate object manipulation with whole-body motions, which continuously change the viewpoint and body configuration, making it challenging for visuomotor policies to maintain reliable execution. To address these challenges, we present an integrated framework that couples a hybrid
+
+[80] 2612.01457 | cs.CV | new | recall=TITLE_EXTRA:3d reconstruction
+  T: Redraft, Don't Resample: When Test-Time Compute Scales in Generative 3D Reconstruction
+  A: Generative 3D reconstruction completes geometry that the input never shows, from a single image of an object to a multi-view capture of a real room. Its structural errors, such as a missing leg or an extra slab, look plausible until the output is laid over the images.
+
+[81] 2612.01461 | cs.CV | new | recall=KW
+  T: EgoSOS: Benchmarking Streaming Off-Screen Sound Understanding for Proactive Egocentric Assistants
+  A: Omni-modal LLMs perceive streaming video and audio, making them natural candidates for proactive egocentric assistants that speak up without being asked. In egocentric streams, the sounds of objects outside the wearer's view often change, such as a microwave beeping once heating is done, and a wearer busy with another task may m
+
+[82] 2612.01474 | cs.CV | new | recall=KW
+  T: KENT: Accessory-Based Identity Masking for Privacy-Preserving 3D Facial Avatars
+  A: Every frame a photorealistic head avatar renders shows its subject's face, and the avatars we evaluate verify as their subjects at a 100% true-accept rate. Most facial-privacy methods would protect such an avatar by modifying its face, at the cost of the resemblance it is built to provide.
+
+[83] 2612.01487 | cs.CV | new | recall=KW
+  T: Unified 4D Reconstructor: Feed-Forward Dynamic Scene Reconstruction from Monocular Video with State Space Models
+  A: Reconstructing a dynamic scene from video is usually split across separate systems for camera pose, depth, optical flow and segmentation, whose outputs must then be reconciled. We present the Unified 4D Reconstructor (U4DR), a feed-forward network that reads a video clip and predicts, in one pass and in a shared world frame, eve
+
+[84] 2612.01495 | cs.CV | new | recall=KW
+  T: PhysMap: Online Gaussian Splatting Mapping of Physical Parameters for Interactive Scenes
+  A: Online 3D maps capture the geometry of a scene and answer language queries about its objects, but they do not tell how the objects respond when pushed or pressed. Existing estimators of physical parameters work offline on one finished object at a time and from appearance alone.
+
+[85] 2612.01501 | cs.CV | new | recall=KW
+  T: Stereo Geometry Transformer
+  A: We present Stereo Geometry Transformer (SGT), a large transformer for full-resolution stereo matching with strong zero-shot generalization. Despite the success of transformers in 3D vision, effective model scaling for full-resolution stereo matching remains challenging.
+
+[86] 2612.01506 | cs.RO | new | recall=KW
+  T: Invariant EKF Based Active SLAM for 3D Exploration with Frontier-Guided Uncertainty-Aware Action Selection
+  A: Active simultaneous localization and mapping (SLAM) for autonomous exploration requires balancing environment coverage and estimation accuracy. Covariance-based planning relies on uncertainty estimates, which conventional extended Kalman filter (EKF) SLAM can underestimate because of linearization errors.
+
+[87] 2612.01507 | cs.CV | new | recall=TITLE_EXTRA:spatial
+  T: SPIRE: Spatially-grounded Progressive Injection with Reciprocal Exchange for Medical Reasoning Segmentation
+  A: Medical reasoning segmentation aims to generate precise target masks and spatially consistent positional explanations from natural-language queries. However, existing approaches often lack progressively refined spatial guidance for accurate target localization and delineation, while effective guidance injection remains challengi
+
+[88] 2612.01512 | cs.CV | new | recall=KW
+  T: Splatialize: Lifting Monocular Video to Real-Time Spatial Video in Minutes
+  A: Head-mounted displays let viewers move their heads inside a recorded scene, yet most videos are monocular and offer no motion parallax. We present Splatialize, a training-free and pose-free method that lifts a monocular pinhole or 360-degree video of any length to a 4D Gaussian representation for limited 6-DOF viewing in minutes
+
+[89] 2612.01524 | cs.CV | new | recall=KW
+  T: ClassTell: Universal Text-Promptable Finding Classification in 3D Medical Images
+  A: A radiologist reads a 3D scan at full resolution and chooses, for each finding, where to look: the kidney for a small cyst, the whole spleen to judge whether it is enlarged. Yet models that recognise many findings read all of them from the same views, fixed in advance: usually either the whole scan shrunk to a fixed grid, which 
+
+[90] 2612.01532 | cs.CV | new | recall=KW
+  T: Mat-PMG: Addressing Material Ambiguity in Object-Centric PBR Estimation via Part-aware Multimodal Guidance
+  A: While Stable Diffusion (SD) based object-centric PBR estimation excels at albedo prediction, it often struggles on Metallic and Roughness (MR) properties. This stems from a domain gap: unlike high-frequency albedo textures, MR properties are typically ``part-wise low-frequency'', remaining mostly spatially uniform across macrosc
+
+[91] 2612.01556 | cs.RO | new | recall=KW
+  T: Touch Before You Harvest: A Simulator for Tactile Ripeness Grading in Robotic Tomato Harvesting
+  A: Tomato harvesting robots judge ripeness from colour, which fails at night and cannot detect overripe fruit. Firmness, the quantity that growers and postharvest standards actually use, can only be measured by touching the fruit.
+
+[92] 2612.01566 | cs.CV | new | recall=TITLE_EXTRA:3d reconstruction
+  T: Make Diffusion Models Quasi-Autoregressive for 3D Reconstruction
+  A: Multi-view diffusion models generate images from a single reference view for 3D reconstruction, yet their one-shot parallel generation paradigm forces extrapolation up to 180$^\circ$, causing geometric consistency to degrade sharply at large angular distances. Autoregressive methods alleviate this by conditioning on nearby views
+
+[93] 2612.01632 | cs.RO | new | recall=KW
+  T: Re-enact, Don't Reconstruct: Compiling Human Videos into Physically Grounded Humanoid Data
+  A: Useful demonstrations for humanoid learning span diverse scenes and tasks, satisfy physical constraints, and carry dense per-frame annotations. Human videos are a scalable source, typically used by reconstructing and retargeting human and object motion.
+
+[94] 2612.01640 | cs.CV | new | recall=KW
+  T: AgroMap3D: Reliability-Aware Dense Mapping from Agricultural UAV Video
+  A: Dense 3D mapping from agricultural UAV video is difficult due to repetitive crop structure, weak texture, thin vegetation, and wind-driven motion, which can make visual constraints ambiguous or temporally inconsistent. We present AgroMap3D, a reliability-aware framework that uses feed-forward 3D geometry as a local provider and 
+
+[95] 2612.01656 | cs.CV | new | recall=TITLE_EXTRA:tracking
+  T: Tracking over a Thousand Objects with Frozen SAM
+  A: Segment Anything Models such as SAM 2.1 and SAM 3 perform full-frame tracking independently for each prompted object. This makes tracking hundreds or thousands of objects, such as cells and people in crowds, computationally expensive.
+
+[96] 2612.01678 | cs.RO | new | recall=KW
+  T: LocoMan: A Large-Scale Dataset and Benchmark for Whole-Body Humanoid Loco-Manipulation
+  A: Whole-body humanoid loco-manipulation is crucial and challenging for general-purpose embodied intelligence, requiring the integration of locomotion, dexterous manipulation, and adaptive posture control. However, existing datasets and benchmarks offer limited coverage of these coordinated behaviors or narrow task suites, hinderin
+
+[97] 2612.01730 | cs.RO | new | recall=KW
+  T: Xiaomi-Robotics-U1: Controllable Multi-View Generation and Editing for Embodied Intelligence
+  A: Visual diversity is essential for learning robot policies from limited demonstrations, but language-controlled editing must preserve fine details and consistency across robot cameras. We present Xiaomi-Robotics-U1, a 34B-parameter autoregressive model for embodied multi-view editing.
+
+[98] 2612.01738 | cs.RO | new | recall=TITLE_EXTRA:sim-to-real
+  T: Validity Matters: Few-Shot Adaptive Curation of Simulation Trajectories for Sim-to-Real Robot Imitation Learning
+  A: Simulation offers a scalable source of demonstrations for robot imitation learning. However, demonstrations that successfully complete tasks in the source simulator may lead to task failures when replayed in the target environment due to discrepancies in dynamics and control conditions, potentially compromising downstream policy
+
+[99] 2612.01763 | cs.CV | new | recall=KW
+  T: A Multi-Modal Approach to 3D Shape Classification: Fusing PointNet and Multi-View Convolutional Neural Networks
+  A: The classification of 3D objects remains a foundational challenge in computer vision, traditionally approached through single-modality representations such as native point clouds or view-based 2D projections. However, single-modality approaches possess inherent structural limitations.
+
+[100] 2612.01792 | cs.CV | new | recall=TITLE_EXTRA:depth
+  T: TransLayers: Video Layered Depth Recovery in Transparent Scenes
+  A: Transparent-scene geometry requires recovering both transparent interfaces and the structures behind them. Image-based multilayer depth estimation leaves deeper geometry ambiguous and predictions unstable as viewpoints change.
+
+[101] 2612.01853 | cs.RO | cross | recall=KW
+  T: Metrically Biased, Visually Consistent: The Error Structure of Depth-Lifted Dynamic Points in Monocular-Inertial SLAM
+  A: Monocular-inertial SLAM cannot triangulate independently moving points without additional motion or metric constraints, so dynamic points lifted into 3D must obtain their depth from another source. We study the error introduced when learned metric monocular depth is used for this purpose.Across six dynamic-SLAM sequences, pedest
+
+[102] 2612.01857 | eess.IV | cross | recall=TITLE_EXTRA:depth
+  T: Tone transfer, not bit depth, governs the lesion-detectability cost of presentation processing in simulated for-processing mammograms: bit depth is free, the tone curve is not
+  A: Mammography artificial intelligence is almost always trained on FOR PRESENTATION images, because FOR PROCESSING images are rarely retained, and the resulting loss is commonly attributed to reduced dynamic range. We tested that attribution on a 1,200-case simulated for-processing cohort (M-SYNTH) with a frozen 352-case test split
+
+[103] 2612.01882 | cs.RO | new | recall=KW
+  T: Diagnosing and Characterizing Actuator Latency and Estimation Mismatch in Low-Cost Servo-Actuated Quadruped Locomotion
+  A: Moving a simulation-trained quadruped policy onto a low-cost robot exposes timing and estimation mismatches all along the command-to-foot chain. On the Hiwonder ROSpug, an STM32 co-processor serves only one servo read per request (about 20~ms each, 240~ms for 12 joints), so our 20~Hz (50~ms) controller has to walk open-loop on a
+
+[104] 2612.01889 | cs.LG | cross | recall=TITLE_EXTRA:tracking
+  T: Response-aware trigger injection for MLLM copyright tracking
+  A: Multimodal large language models (MLLMs) are increasingly fine-tuned for domain-specific applications, but such customization makes it challenging to trace the origin and verify the ownership of derivative models. Existing copyright tracking methods typically optimize triggers by adversarially updating the entire model, without 
+
+[105] 2612.01915 | cs.CR | cross | recall=TITLE_EXTRA:hand
+  T: Closing the Stage Boundary: Inter-Stage Handoff Repair Reduces Over-Refusal in LLM Intention Analysis
+  A: Collaborative large language model (LLM) workflows use two-stage Intention Analysis (IA) defenses--screening safety intent under a non-answering rule before responding--yet exaggerated refusals stall legitimate tasks. Existing remedies target intent extraction or model alignment, overlooking an inter-stage handoff flaw: leaving 
+
+[106] 2612.02003 | cs.CV | new | recall=KW
+  T: RIVEN: Reaction Intent Vector and Evidence Network for Egocentric Reaction Motion Generation
+  A: Egocentric reaction motion generation requires predicting how a camera wearer may physically respond to an observed event, rather than recognizing the event or synthesizing motion from an explicit action description. We study this task with real first-person videos that end before the reaction begins.
+
+[107] 2612.02015 | cs.CV | new | recall=TITLE_EXTRA:spatial
+  T: Do Large VLMs Understand Spatial Relations? Benchmarking Omni-relation Spatial Understanding
+  A: Robotic interaction involves interpreting descriptions of a target relative to different objects and reference frames, yet recognizing one valid description does not establish complete recognition. We introduce CoSpatial-Bench to evaluate relational completeness in vision-language models (VLMs), requiring them to select all and 
+
+[108] 2612.02040 | cs.CV | new | recall=KW
+  T: Recovering Humans in Context: Joint 4D Scene and Human Body Reconstruction from Monocular Video
+  A: Accurately recovering human motion in the context of a 3D environment is fundamental to creating realistic digital twins, immersive AR/VR experiences, and context-aware robotics. However, humans do not move in isolation; their trajectories and poses are grounded by the physical constraints and geometry of the surrounding world.
+
+[109] 2612.02050 | cs.CV | new | recall=KW
+  T: Revisiting Few-Shot Multimodal Anomaly Detection without Heuristic Pre- and Post-Processing
+  A: Multimodal anomaly detection from spatially aligned RGB and 3D data has progressed rapidly, but leading methods increasingly depend on hand-engineered steps such as background plane removal, generative augmentation, and class-specific smoothing of anomaly maps. Such steps must be adapted for every new product, dataset, or sensor
+
+[110] 2612.02083 | cs.HC | new | recall=TITLE_EXTRA:hand
+  T: High-density, conformable temporary tattoo electrodes enable decoding hand gestures from intrinsic hand muscles
+  A: The coordinated activation of the intrinsic hand muscles enables the precise force control required for fine manipulation. However, recording their electrophysiological activity non-invasively remains challenging because of their small size, anatomical depth, and close spatial arrangement.
+
+[111] 2612.02105 | cs.CV | new | recall=KW
+  T: Benchmarking Corruption Robustness for Feed-forward 3D Reconstruction Models
+  A: Feed-forward 3D reconstruction models have made rapid progress in camera pose estimation, depth prediction, and scene reconstruction, yet their robustness to degradations encountered during real-world capture remains unclear. A key obstacle is that paired clean and degraded views with reliable 3D ground truth are difficult to co
+
+[112] 2612.02196 | cs.CV | new | recall=KW
+  T: FoundationFlow: Simple, Direct, and Zero-Shot Scene Flow Estimation
+  A: Scene flow for embodied systems has to be precise, metric, and generalizable. Currently, no method achieves all three.
+
+[113] 2612.02234 | cs.CV | new | recall=KW
+  T: ENACT: Single-Image Human-Scene Interaction Motion from Language via Foundation-Model Orchestration
+  A: Given a single image of a room and a text prompt, producing a 3D motion sequence of a virtual person performing the described action is out of reach for existing methods. Scene-conditioned methods need hours of paired (scene, motion, language) capture.
+
+[114] 2612.02267 | cs.CV | new | recall=KW
+  T: VersoGS: Editing the Hidden Side of a 3D Gaussian Scene from a Single Image
+  A: 3D Gaussian Splatting (3DGS) scenes render in real time and are now edited as assets, most directly by editing one rendered view in a 2D image editor. However, one edited view shows only part of the edit.
+
+[115] 2612.02311 | cs.RO | new | recall=TITLE_EXTRA:gaussian
+  T: Risk-Aware Off-Road Obstacle Avoidance With Coherent Gaussian-Process Sampling
+  A: Autonomous off-road vehicles must avoid obstacles while maintaining progress despite uncertain terrain-dependent dynamics. Motion prediction errors can accumulate over a maneuver, making accurate uncertainty propagation essential for evaluating collision risk.
+
+[116] 2612.02316 | cs.RO | cross | recall=KW
+  T: Supervise, Intervene, Improve: Interface Design for Human Oversight of Multiple Autonomous Robot Manipulators
+  A: Selective intervention could enable one operator to support multiple autonomous manipulators while collecting demonstrations for policy learning. This requires scene understanding, effective corrections, and timely assistance, yet these requirements are rarely evaluated together.
+
+[117] 2612.02329 | cs.CV | new | recall=TITLE_EXTRA:hand
+  T: PhysGenHOI: Physics-Conditioned Hand--Object Interaction Video Generation
+  A: Video generation models synthesize visually plausible hand--object interactions, yet visual plausibility does not imply physical validity. How an object is manipulated by a hand depends on both the object's physical properties and the way the hand interacts with it.
+
+[118] 2612.02359 | cs.CV | new | recall=KW
+  T: Ocula: Active Sparse Perception Makes Better Visual Encoders
+  A: Human vision builds a rich understanding of the world by gathering detail as we direct our gaze over time. Yet typical visual encoders that process video as uniform dense grids must trade off spatial resolution, sampling frequency, and temporal span.
+
+[119] 2612.02375 | cs.CV | new | recall=TITLE_EXTRA:depth
+  T: $\mathbf{D^4}$: Dense Depth from Differential Defocus
+  A: Depth from differential defocus (DfDD) is a physics-based depth estimation technique featuring high efficiency and simple optics. However, depth from defocus relies on scene texture, and existing DfDD methods produce sparse, noisy metric depth maps that lead to low accuracy when directly combined with existing depth refinement m
+
+[120] 2612.02379 | cs.RO | cross | recall=KW
+  T: Image Robotic Auto-photographing System for Remote Visual Train Bogie Inspection: A Multi-Environment Gaze-Speed and 3D Clustering Approach
+  A: We propose a multi-environment motion-teaching approach for a robotic auto-photographing system designed to replicate an inspector's viewpoint during remote visual inspection of train bogies. The system utilizes a head-mounted device (HMD) to record the inspector's gaze points and head pose, and then determine the robot's camera
+
+[121] 2612.02385 | cs.RO | new | recall=KW
+  T: Can the General Public Teach Robots Using Vision-Language-Action Models? A Study on the Utility of VLAs and Data Collection Interfaces for Diverse User Populations
+  A: Recent vision-language-action (VLA) models have shown promising capabilities for learning general-purpose robotic behaviors from large-scale expert demonstrations and few-shot fine-tuning. However, little is studied about how effectively the general population can control and teach novel skills to robots using these general-purp
+
+[122] 2612.02386 | cs.CV | new | recall=KW
+  T: PelviSDF: Pelvic Bone Signed Distance Fields from CT for Real-Time Haptics and Surgical Planning
+  A: Purpose: Pelvic CT segmentation models output voxel masks, whereas haptic simulation and surgical planning need distance and surface-normal queries at arbitrary points. We present PelviSDF, a network predicting dense signed distance fields (SDFs) for the sacrum and hip bones from pelvic CT.
+
+[123] 2612.02417 | cs.CV | new | recall=KW
+  T: Reason2Relight: Relighting Gaussian Scenes with VLM Priors
+  A: We introduce Reason2Relight, a method that converts any existing 3D Gaussian scene into a relightable representation by inferring materials through vision-language reasoning instead of inverse rendering. Recovering PBR materials from images is highly ambiguous.
+
+[124] 2612.02440 | cs.CV | new | recall=KW
+  T: Unified Multi-view Reconstruction and View Synthesis for Scalable Visual Geometry Learning
+  A: Multi-view visual geometry learning has made rapid progress, but its scalability remains limited by supervision. State-of-the-art reconstruction models typically rely on datasets with geometry and camera annotations, which are costly to obtain, while novel-view generation models similarly require calibrated multi-view data, rest
+
+[125] 2612.02442 | cs.AI | new | recall=TITLE_EXTRA:hand
+  T: Freehand: The Bitter Lesson Comes to Agent Harnesses
+  A: The Bitter Lesson holds that knowledge we build into AI systems helps at first and is eventually outgrown by general methods. We show that this lesson has now come to agent harnesses.
+
+[126] 2612.02447 | cs.CV | new | recall=TITLE_EXTRA:spatial
+  T: SpatialPaw: Delegating Spatial Reasoning for Fast, Lightweight Training-Free Agents
+  A: Multi-step spatial agents achieve strong 3D/4D reasoning by planning and writing tool-calling code across turns, yet this iterative loop incurs heavy multi-turn decoding and tool latency even on large models, and struggles on lightweight vision-language models (VLMs) due to unrecovered code errors, repeated perception calls, and
+
+[127] 2612.02452 | cs.CV | new | recall=TITLE_EXTRA:spatial
+  T: CohereWorld: Reinforcing Spatial and Long-Horizon Consistency in Interactive World Models
+  A: Interactive video world models often struggle to preserve scene identity and geometry across viewpoint changes and extended exploration. We present CohereWorld, a reinforcement learning post-training framework that introduces two complementary rewards for spatial and long-horizon consistency.
+
+[128] 2612.02454 | cs.CV | new | recall=KW
+  T: GaussianDiT: 3D Gaussian Scene Generation with Spatial Latent Diffusion
+  A: Structured latent diffusion can now generate high fidelity single 3D object Gaussians, while practical scene-level counterparts remain limited in scope and fidelity. We present GaussianDiT, a framework for fast generation of indoor 3D Gaussian scenes via diffusion.

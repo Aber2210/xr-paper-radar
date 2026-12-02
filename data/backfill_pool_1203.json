@@ -1,0 +1,56 @@
+{
+ "2606.05124": {
+  "cat": "cs.GR",
+  "title": "Geometry Gaussians: Decoupling Appearance and Geometry in Gaussian Splatting",
+  "abstract": "3D Gaussian Splatting (3DGS) has been a great success for novel view synthesis and surface reconstruction, but current approaches render color and geometry from the same per splat opacity. This assumes that the observed color and foremost surface lie at the same location, which fails on transparent materials, where the color originates from behind the surface. Ray-tracing extensions have modeled the light transport for such cases, but at the cost of efficiency. In this work, we bypass ray-tracing, equip each splat with an additional geometric opacity, and treat the resulting discrepancy between appearance and geometry as a signal rather than an error. We couple the two opacities only where appropriate to restrict multi-view photometric consistency to non-Lambertian regions, and to make geometric priors reliable at scene scale. On both synthetic and real-world benchmarks with challenging materials, our method achieves the best rendering and geometry among rasterization methods and is competitive with ray-tracing approaches while training several times faster.",
+  "announce": "replace",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "神经渲染"
+ },
+ "2608.01726": {
+  "cat": "cs.CV",
+  "title": "G-Skin: Learning to Bind 3D Gaussians with Generative Visual Priors",
+  "abstract": "3D Gaussian Splatting has achieved remarkable success in photorealistic and efficient rendering, leading to a rapid increase in 3D assets represented by 3D Gaussian primitives. Automatically estimating skinning weights for these assets given skeletons with arbitrary topologies is highly desirable. However, training a feed-forward skinning framework is infeasible due to the lack of high-quality 3D Gaussian rigging datasets. An alternative solution is to transfer mesh-based techniques to 3D Gaussian-based representation, but 3D Gaussian primitives are not restricted to the surface and lack explicit topological connectivity. Moreover, this kind of method suffers from poor generalization to unseen data due to its strong dependence on training data, while acquiring high-quality rigging data is prohibitively expensive. To address this challenging problem, we propose G-Skin, a novel generative skinning framework designed for expressive and high-fidelity animation with 3D Gaussian representation. To overcome this 3D data scarcity, we introduce a skeleton-controllable image generation model leveraging 2D vision foundation models to distill powerful motion priors into pseudo-guidance. Guided by these priors, we formulate an optimization pipeline incorporating geometry-aware regularizations, which stabilizes the learning process and ensures smooth, structurally coherent skinning weights. G-Skin also generalizes flexibly to the augmented variants of 3D Gaussian representation designed to mitigate animation-induced rendering artifacts. Extensive experiments validate the effectiveness of our approach, demonstrating clear advantages over state-of-the-art methods. Project page: https://yaoyx689.github.io/GSkin.html.",
+  "announce": "replace",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "化身与人体"
+ },
+ "2605.30215": {
+  "cat": "cs.CV",
+  "title": "D\\'ej\\`a View: Looping Transformers for Multi-View 3D Reconstruction",
+  "abstract": "Recent feed-forward 3D reconstruction transformers have scaled to over a billion parameters, following the broader trend of increasing model capacity in computer vision. Yet emerging evidence suggests that contiguous transformer layers often behave like repeated applications of similar operations, and multi-view reconstruction transformers refine their predictions progressively across decoder depth. We posit that model depth partially buys iteration, paid for inefficiently in unique parameters, and instead make that iteration explicit in architecture. Our model, D\\'ej\\`aView, applies a single looped transformer block recurrently to per-view features for K refinement steps. Trained once, it exposes K as an inference-time compute knob, matching or outperforming substantially larger feed-forward baselines across five reconstruction benchmarks spanning indoor, outdoor, object-centric, and driving scenes, while using a fraction of their parameters and comparable or lower compute. Importantly, the same looped block formulation outperforms an otherwise identical variant with independent per-step parameters under matched training data and compute, suggesting that explicit iteration is not merely a compute-efficient substitute for capacity but a stronger inductive bias for multi-view 3D reconstruction.",
+  "announce": "replace",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "重建与SLAM"
+ },
+ "2611.40722": {
+  "cat": "cs.RO",
+  "title": "FAST-LIVO-RS:Rolling-Shutter Aware LiDAR-Inertial-Visual Odometry",
+  "abstract": "This paper presents FAST-LIVO-RS, a rolling-shutter~(RS) aware direct LiDAR-inertial-visual odometry system that addresses the row-dependent geometric inconsistency arising when RS images are processed under global-shutter~(GS) assumptions. In direct LIVO pipelines, this inconsistency degrades photometric optimization, point-cloud colorization, and robustness under fast motion. To capture intra-frame motion over the RS readout time, FAST-LIVO-RS introduces adaptive state augmentation within a sequential error-state iterated Kalman filter (ESIKF), dynamically inserting clone states during IMU propagation based on estimated angular and linear acceleration to provide a motion-adaptive piecewise-linear trajectory approximation. Building on this representation, a row-consistent direct visual update is formulated through fixed-point row-time projection and Jacobian distribution to clone-segment endpoints, ensuring that each photometric residual is linearized at the correct row-specific camera pose. RS-consistent visual map management keeps patch maintenance and reference-frame updates consistent with row-specific RS geometry rather than single end pose assumptions. We evaluate FAST-LIVO-RS on a self-collected RS dataset and four GrandTour tasks, together with a comparison using synchronized RS and GS cameras and 3D reconstruction. The results show that row-time modeling improves robustness on RS sequences and provides localization and reconstruction quality comparable to FAST-LIVO2 using the synchronized GS camera.",
+  "announce": "replace",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "重建与SLAM"
+ },
+ "2611.39976": {
+  "cat": "cs.RO",
+  "title": "HoloMotion-1.5: Training a 0.4B MoE Transformer for Humanoid Motion Tracking on 10,000+ Hours of Data within 100 GPU-Hours",
+  "abstract": "HoloMotion-1 demonstrated zero-shot humanoid tracking with a 0.4B-parameter sparse MoE Transformer trained on over 2,000 hours of motion. Training required about 9,200 GPU-hours, limiting adaptation to new applications. To make large-scale tracker training more accessible, HoloMotion-1.5 introduces a three-stage framework that separates shared control, residual specialization, and global routing. Groups learn residual specialists in parallel on the same frozen generalist and evaluate only their own experts during imagined rollouts. We fix expert weights and fit a global router and gate that read only the reference. Compact streaming supports roughly five times as much motion data, over 10,000 hours. Training from prepared references is budgeted at 83 active GPU-hours, less than 1% of the previous GPU time. The tracker sets new bests on all three benchmark tracks. It achieves 90.36% success on held-out HumanTracker, highest among compared policies without global pose inputs. Full-motion XY-aligned errors on MotionChallenge are 25.88 mm on LAFAN1 and 17.66 mm on BONES-SEED, 53% and 36% below prior published bests.",
+  "announce": "replace",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "化身与人体"
+ },
+ "2611.15834": {
+  "cat": "cs.CV",
+  "title": "Where to Generate Touch: Do Image Latents Preserve Material Recognition?",
+  "abstract": "Generated touch could extend robot learning beyond recorded contacts. A tactile generator needs a latent space, and we choose one by testing whether a material classifier trained on real GelSight presses still works on encode-decode reconstructions from pretrained image models. On ObjectFolder Real, the classifier loses 6.5 to 9.7 points on reconstructions from three 16x discrete tokenizers and 0.3 points on those from the Stable Diffusion VAE (SD-VAE). The 16x tokenizers again lose far more on Touch and Go and on DIGIT object recognition (YCB-Slide). Retraining the classifier on reconstructions, with no new labels, narrows the discrete gap. SD-VAE reconstructions also keep object identity, with 76.7% object-matching accuracy against 78.9% for real touch and 67.0% for MAGVIT-v2. We therefore select SD-VAE latents and show a photo-to-touch generator trained in them. Code will be released upon acceptance.",
+  "announce": "replace",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "触觉与多模态"
+ }
+}

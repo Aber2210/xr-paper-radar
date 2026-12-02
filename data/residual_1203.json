@@ -1,0 +1,169 @@
+{
+ "mmdd": "1203",
+ "n_scanned": 621,
+ "n_flagged": 19,
+ "rate": 0.0306,
+ "by_track": {
+  "化身与人体": 4,
+  "神经渲染": 4,
+  "系统与平台": 2,
+  "重建与SLAM": 4,
+  "内容生成": 2,
+  "世界模型与仿真": 3
+ },
+ "flagged": [
+  {
+   "id": "2612.00627",
+   "n": 139,
+   "title": "Animatable-PIFu: Large-scale Latent Diffusion for Animatable Reconstruction of Clothed Humans from a Single Image",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "单图可动画穿衣人体重建，直接对应虚拟化身资产"
+  },
+  {
+   "id": "2612.00713",
+   "n": 155,
+   "title": "VLMat: VLM-Guided Multi-View Material Estimation for Complex Scenes",
+   "cat": "cs.CV",
+   "track": "神经渲染",
+   "why": "多视图材质估计用于重光照，属渲染材质基础"
+  },
+  {
+   "id": "2612.00818",
+   "n": 178,
+   "title": "Honey, I Shrunk the Video Model: Ultra-Low-Memory Perception with Tapped Feature Delays",
+   "cat": "cs.AI",
+   "track": "系统与平台",
+   "why": "AI 眼镜端连续多帧视觉的极低显存推理，直指终端部署"
+  },
+  {
+   "id": "2612.00823",
+   "n": 180,
+   "title": "Rev3R: The Geometry of Native Corrections in Frozen Feed-forward 3D Models",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "冻结前馈 3D 模型的一致性校正，涉相机/深度/点图联合"
+  },
+  {
+   "id": "2612.00873",
+   "n": 193,
+   "title": "RECAL-Bench: A Unified Benchmark for REalistic, Context Aware Listener's Reaction Generation",
+   "cat": "cs.HC",
+   "track": "化身与人体",
+   "why": "听者面部反应生成基准，虚拟人非言语行为"
+  },
+  {
+   "id": "2612.00946",
+   "n": 208,
+   "title": "Singular Value Decomposition for Visual Geometry Model Compression",
+   "cat": "cs.CV",
+   "track": "系统与平台",
+   "why": "视觉几何基础模型 SVD 压缩，降低 3D 重建端侧成本"
+  },
+  {
+   "id": "2612.00969",
+   "n": 217,
+   "title": "WorldLifter: Photorealistic, Controllable, and Physics-Grounded Scene Generation from a Single Image",
+   "cat": "cs.RO",
+   "track": "内容生成",
+   "why": "单图物理可交互场景生成，XR 内容生产管线"
+  },
+  {
+   "id": "2612.01144",
+   "n": 276,
+   "title": "FastCWM: Streaming Code World Models That Learn from Their Own Renders",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "代码世界模型流式渲染，支持交互式场景编辑"
+  },
+  {
+   "id": "2612.01161",
+   "n": 287,
+   "title": "Booster++: Structured Context Learning for Local Descriptor Enhancement",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "局部描述子增强，几何视觉匹配基础件"
+  },
+  {
+   "id": "2612.01206",
+   "n": 303,
+   "title": "Video-PiD: One-Step High Resolution Streaming Pixel Diffusion Renderer for Video World Models",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "一步流式像素扩散渲染器，服务交互式世界模型时延"
+  },
+  {
+   "id": "2612.01602",
+   "n": 400,
+   "title": "SteerSlider: Continuous Appearance Editing of 3D Assets",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "3D 资产连续外观编辑（语义滑杆）"
+  },
+  {
+   "id": "2612.01686",
+   "n": 423,
+   "title": "One 4RROW, Every Target: Unified 4D Reconstruction and Recognition",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "统一 4D 重建与识别的前馈网络"
+  },
+  {
+   "id": "2612.01843",
+   "n": 467,
+   "title": "Fire-Bust3r: Learning to Reconstruct and Resimulate Fire from a Single Video",
+   "cat": "cs.CV",
+   "track": "神经渲染",
+   "why": "单视频重建可编辑 3D 火焰并新视角渲染"
+  },
+  {
+   "id": "2612.02038",
+   "n": 524,
+   "title": "ALPS: Annealed Local Penalties for Efficient Sobolev Regularization on Implicit Neural Representations",
+   "cat": "cs.LG",
+   "track": "神经渲染",
+   "why": "隐式神经表示的 Sobolev 正则，去噪拟合"
+  },
+  {
+   "id": "2612.02230",
+   "n": 567,
+   "title": "SAGE: Semantic-Aware Gesture gEneration from Multi-modal Encoders",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "语义手势生成，虚拟人共语手势"
+  },
+  {
+   "id": "2612.02428",
+   "n": 605,
+   "title": "Video Models as Generative Renderers: Foundations, Interfaces, Systems, and Beyond",
+   "cat": "cs.CV",
+   "track": "神经渲染",
+   "why": "视频生成作为渲染器的综述（接口/系统）"
+  },
+  {
+   "id": "2612.02443",
+   "n": 614,
+   "title": "4DAnything: Generalizable Feed-Forward 4D Reconstruction In-The-Wild",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "野外单目视频前馈 4D 重建"
+  },
+  {
+   "id": "2612.02444",
+   "n": 615,
+   "title": "What if ...? Interventional Resimulation of Physical Interactions from Video",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "从视频反事实重仿真物理交互"
+  },
+  {
+   "id": "2612.02450",
+   "n": 618,
+   "title": "RoCoCo: Role-Controllable Co-Generation of Video and 3D Motion for Two-Person Interactions",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "双人交互的视频+3D 动作协同生成"
+  }
+ ],
+ "note": "只报警清单：入馆须另行走全文抓取→评分→产物，本文件不改变 registry"
+}

@@ -1,0 +1,211 @@
+{
+ "2612.00627": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "Animatable-PIFu: Large-scale Latent Diffusion for Animatable Reconstruction of Clothed Humans from a Single Image",
+  "abstract": "In the field of animatable reconstruction of clothed humans from a single image, we seek to predict a 3D model (i.e. shape and geometry) of a clothed human subject that is in a standardized body pose, using only a single input image of that clothed human subject, who is not photographed in the standardized body pose in that input image. Existing methods tackle this task by relying on a transformation function that maps any arbitrary body pose to the standardized body pose. This function, however, is inherently only a rough estimation and often gives inaccurate results. With our Animatable-PIFu, we propose an entirely new approach that by-passes the need for the transformation function. Animatable-PIFu offers a total of three new contributions. The first and primary contribution is the introduction of a re-posing latent diffusion model which, via prior knowledge extracted from billions of images, is capable of re-posing a human subject within a 2D image directly. Secondly, Animatable-PIFu proposes a novel transfer-learning-based mechanism that capitalizes on unconventional data to further enhance the re-posing latent diffusion model. Thirdly, we demonstrate an optional technique to finetune and re-purpose our re-posing latent diffusion model in order to generate UV texture maps for specific body parts. Our experiments show that Animatable-PIFu outperform current SOTA methods in animatable reconstruction of clothed humans from a single image.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "化身与人体",
+  "recall": "RESIDUAL"
+ },
+ "2612.00713": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "VLMat: VLM-Guided Multi-View Material Estimation for Complex Scenes",
+  "abstract": "Material estimation from images is ambiguous: roughness and metallicity are hard to judge where reflections are weak. Inspired by how humans recognize what a surface is made of and move their heads to see its reflections shift, we combine both cues in a feed-forward network for sparse multi-view material estimation. A vision-language model (VLM) assigns each object roughness and metallicity classes, which the network refines into continuous per-pixel estimates through area-weighted cross-attention. Then, a frozen geometry model supplies cross-view correspondence to a trainable material branch, keeping predictions consistent across views. As scene datasets lack roughness and metallicity labels, we re-render them with object-level materials under varied lighting. On synthetic benchmarks, we more than halve roughness and metallicity error against the best prior method and reduce it by a third against methods retrained on our data, with better cross-view consistency.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "神经渲染",
+  "recall": "RESIDUAL"
+ },
+ "2612.00818": {
+  "day": "2026-12-02",
+  "cat": "cs.AI",
+  "title": "Honey, I Shrunk the Video Model: Ultra-Low-Memory Perception with Tapped Feature Delays",
+  "abstract": "Embedded vision systems such as AI glasses and micro-robotics require continuous multi-frame video understanding for robust state estimation and decision making. However, deploying temporal vision models on these devices is bottlenecked by extreme memory, power, and latency constraints. To address the strict memory envelopes (< 0.5MB) of such processing units, we introduce Tapped Feature Delays (TaFeDs), a novel architecture that enables single-frame input streaming models to integrate temporal context without the prohibitive activation memory overhead of standard 3D convolutions. Further, we formulate a theoretically-principled cache allocation algorithm (CAA) that distributes temporal lags and channel capacities across the TaFeDs cache under a fixed byte budget. We also provide an interpretability analysis demonstrating that the cache selectively retains task-critical spatial semantics. Operating under identical memory and compute constraints, TaFeDs outperforms our primary efficiency baseline, the Temporal Shift Module (TSM), by a median of 8.6 points across all benchmarks, while achieving the same performance as the heavier temporal convolutional modules with 9x less memory.",
+  "announce": "cross",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "系统与平台",
+  "recall": "RESIDUAL"
+ },
+ "2612.00823": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "Rev3R: The Geometry of Native Corrections in Frozen Feed-forward 3D Models",
+  "abstract": "Feed-forward 3D models predict cameras, depth maps, and point maps from the same images, yet independently improved outputs can disagree in 3D. We study test-time input corrections to frozen prediction heads: a bounded residual enters before each original head, and every output is evaluated in one world frame. Three matched measurements organize the result. (i) Capacity: on one registered sixteen-frame segment, GT-guided bounded search lowers camera ATE from $0.3022$ to $0.0512$\\,m, while $256$ norm-matched random actions reach at most an $8.33\\%$ ATE reduction. (ii) Objective dependence: under one parent, nine scenes, three seeds, and a hard 260-call ceiling, a native depth-plus-closure objective reduces surface Accuracy/Completion errors by $35.23/36.76\\%$ using 67 head calls, whereas joint physical correction yields $0.23/0.51\\%$. (iii) Non-composition: independently corrected heads raise cross-output 3D consistency error to $2.63\\times$ Raw even as all five task errors improve; the depth--pointmap interaction offsets that cost in $13/13$ ETH3D scenes (sign test, $p=2.4\\times10^{-4}$). A gain-preserving joint update lowers the ratio to $1.74\\times$ while retaining at least $95\\%$ of each single-output gain. We derive an exact finite-box certificate for feasible joint-improvement directions and characterize directions that preserve 3D consistency to first order. try of Native Corrections in Frozen 3D Models",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "重建与SLAM",
+  "recall": "RESIDUAL"
+ },
+ "2612.00873": {
+  "day": "2026-12-02",
+  "cat": "cs.HC",
+  "title": "RECAL-Bench: A Unified Benchmark for REalistic, Context Aware Listener's Reaction Generation",
+  "abstract": "Listener reaction generation aims to synthesize realistic facial behaviours of a listener conditioned on a speaker's audiovisual cues and surrounding communication context, such as the inter-participant relationship and personality traits. Recent benchmarking efforts have advanced this task by incorporating richer contextual signals and exploring diverse 3D facial representations and behaviour analysis pipelines. However, this heterogeneity across annotation schemes, reaction taxonomies, evaluation protocols, and rendering choices significantly impedes fair comparison and reproducibility across datasets. As a result, it remains difficult to disentangle genuine methodological progress from dataset- or protocol-specific effects. In this work, we introduce RECAL-Bench, a unified benchmarking framework for listener head generation and facial gesture modelling, constructed from multiple publicly available corpora using a consistent processing pipeline. RECAL-Bench emphasizes clearly defined speaker-listener roles, high-quality listener segments, and temporally aligned audiovisual streams. We provide unified annotations and features, standardized splits, and comprehensive evaluation protocols that assess reaction appropriateness, realism, and response diversity. Furthermore, we benchmark representative state-of-the-art models to establish strong baselines and expose open challenges. We believe RECAL-Bench will support the development of more natural, context-aware listener reaction generation systems. The project page is available at https://lownish23csz0010.github.io/recal-bench/.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "化身与人体",
+  "recall": "RESIDUAL"
+ },
+ "2612.00946": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "Singular Value Decomposition for Visual Geometry Model Compression",
+  "abstract": "Feed-forward visual geometry models have recently shown remarkable capability in jointly predicting diverse geometric attributes, providing a general geometric foundation for human-centric perception tasks involving people, actions, and their surrounding environments. Yet, this accuracy often comes at a high computational cost, hindering their use in latency-sensitive settings requiring efficient geometric perception of humans and their surrounding scenes. We analyze that linear projections in attention and MLP layers dominate the inference workload, contributing the majority of total FLOPs. In this work, we adapt low-rank weight decomposition to feed-forward visual geometry models using singular value decomposition (SVD), aiming to reduce computational complexity and improve inference efficiency. While SVD offers an effective way to lower both parameter count and FLOPs, we show that fixed-ratio compression is inherently suboptimal, since the importance of singular components varies considerably across input samples. Motivated by this observation, we propose \\textbf{SVD$^3$}, a training-free, data-adaptive compression framework for visual geometry models. SVD$^3$ combines entropy-guided rank allocation with input-adaptive retention mapping: the former determines layer-wise low-rank decompositions under a predefined compute budget, while the latter assigns each input a discrete retention ratio based on statistics estimated from a calibration set. Extensive experiments on VGGT and $\\pi^3$ show that SVD$^3$ reduces inference cost by over 30\\%, with substantially smaller performance degradation than fixed-ratio compression baselines. Source code is included in the supplementary material.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "系统与平台",
+  "recall": "RESIDUAL"
+ },
+ "2612.00969": {
+  "day": "2026-12-02",
+  "cat": "cs.RO",
+  "title": "WorldLifter: Photorealistic, Controllable, and Physics-Grounded Scene Generation from a Single Image",
+  "abstract": "Scaling robot learning requires large amounts of visual experience paired with robot actions, yet collecting such data in the real world is costly and difficult to scale. Physics simulators offer controllable interactions and accurate dynamics, while foundation video models provide powerful priors for photorealistic generation. However, translating simulated interactions into realistic videos remains challenging, as generated appearance can drift from physical states, particularly under object motion, occlusion, and novel viewpoints. We introduce WorldLifter, a physics-grounded video generation framework that transforms a single real-world image into diverse, action-controllable robot interaction videos. An agent-driven pipeline reconstructs task-relevant objects for physical simulation, while a foundation video model renders their interactions without requiring a complete 3D scene. By grounding visual appearance in simulated geometry through 3D anchors, entity-centric scene memory, and cross-view attention, WorldLifter achieves accurate physical control and consistent visual generation across motion and unseen viewpoints. Experiments show that WorldLifter achieves superior physical accuracy and visual consistency over existing video generation methods. More importantly, policies trained from scratch and pretrained agents both benefit from WorldLifter-generated experience, achieving improved real-world performance and substantially outperforming conventional simulation and video generation baselines.",
+  "announce": "cross",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "内容生成",
+  "recall": "RESIDUAL"
+ },
+ "2612.01144": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "FastCWM: Streaming Code World Models That Learn from Their Own Renders",
+  "abstract": "Code world models combine executable scene programs with video diffusion for physically structured simulation, yet existing pipelines compile full scripts before offline rendering. Consequently, mid-stream user edits take minutes and force full prefix recomputation, while open-loop execution prevents the code policy from learning from rendered frames. We introduce FastCWM, a chunk-synchronized code world model that allows users to steer a simulation in seconds without re-rendering prefix history and learns from its own rendered feedback. At each $17$-frame causal chunk, a code agent emits compact state-transition patches $\\Delta c_t$ over explicit $3$D proxies, while a $4$-step streaming renderer synthesizes matching video frames over a sliding key-value cache so edits branch immediately from cached memory. One-to-one chunk alignment further enables render-in-the-loop learning during offline training, where physical and visual verifiers localize errors to individual patches and resample suffixes from cached states before distilling repairs into single-pass inference. Evaluated on our FastCWM-Bench suite across five rigid-body and articulated domains plus a held-out split, FastCWM runs at $0.38\\times$ real-time playback pacing ($1.85$ s per $0.71$ s chunk on five H$100$ GPUs) while keeping interactive edit latency to $3.73$ s ($4.3$ s warm start) and reaching $83.1\\%$ task success. We plan to release the model weights and source code.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "世界模型与仿真",
+  "recall": "RESIDUAL"
+ },
+ "2612.01161": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "Booster++: Structured Context Learning for Local Descriptor Enhancement",
+  "abstract": "Local feature matching is fundamental to geometric vision, yet local descriptors often lose distinctiveness under significant viewpoint and illumination changes or repetitive visual patterns. Stronger feature extractors and sophisticated matching networks can improve robustness, but often incur higher computational costs and integration complexity. Descriptor enhancement offers a lightweight alternative by refining existing descriptors without modifying downstream processing pipelines. However, existing methods rely on simplified context aggregation, limiting access to diverse contextual information for individual descriptors. To address this limitation, we propose Booster++, a lightweight descriptor enhancer based on structured context learning. Our approach organizes local features into a compact set of image-adaptive contextual primitives and models interactions among them. The feature-to-primitive associations further guide selective retrieval of relevant context for each descriptor. Extensive experiments show that Booster++ consistently improves different types of local descriptors. It enables real-time descriptor enhancement on resource-constrained devices while achieving higher accuracy and greater computational efficiency than existing descriptor enhancement methods.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "重建与SLAM",
+  "recall": "RESIDUAL"
+ },
+ "2612.01206": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "Video-PiD: One-Step High Resolution Streaming Pixel Diffusion Renderer for Video World Models",
+  "abstract": "Interactive video world models require high-fidelity, temporally coherent visual feedback under tight latency constraints, yet low-resolution latents and accelerated sampling degrade visual quality. Standard backends decode latents with a native VAE before applying separate video refinement, incurring sequential overhead. We present Video-PiD, a streaming pixel-space diffusion renderer that directly maps generative latents to high-resolution, temporally coherent video in one forward pass per chunk, unifying decoding, upsampling, and detail synthesis. A visual transformer organizes spatiotemporal context while a parallel causal pixel branch synthesizes fine detail, using block-causal attention and bounded state for continuous output. Lightweight conditioning interfaces allow this shared renderer to support diverse upstream generators with different latent representations. To build this rendering prior from scratch without pretrained video backbones, we use a perturbation-conditioned progressive curriculum across spatial, temporal, and multi-resolution stages. We then adapt this prior to generated output distributions using generated inputs paired with enhanced pseudo-HQ targets, mitigating synthesis blur, visual hallucinations, and autoregressive flicker. Finally, spatial and temporal adversarial post-training enables one-step rendering with fine visual detail and temporal coherence. At 2560 x 1440 on GenRender-300, Video-PiD improves all four perceptual quality metrics across five video generators while achieving a 2.06-2.09x speedup and reducing peak GPU memory by 8.1-11.2% over native VAE decoding followed by FlashVSR Plus Turbo.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "世界模型与仿真",
+  "recall": "RESIDUAL"
+ },
+ "2612.01602": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "SteerSlider: Continuous Appearance Editing of 3D Assets",
+  "abstract": "Generative models now produce high-quality 3D assets in seconds, but refining them requires fine control over appearance: making a car slightly more rusted, or turning a statue partway to gold. Semantic sliders provide this control: a text prompt names the attribute, and a single scalar sets how far the result moves from its original appearance toward it. Existing methods provide only part of this: 2D sliders lose 3D consistency when lifted to 3D one strength at a time, 3D editing methods return a single result with no strength control, and 3D morphing requires a target asset instead of a text prompt. Steerable visual representations have shown that a text prompt can select what a frozen vision encoder represents among the content already in an image. We show that text can also transform that content: given an image and an attribute prompt, we train a text-conditioned encoder to output the features of that image as if the attribute had been applied, supervised only by a 2D image editor and without any paired 3D data. Because image-to-3D generators are conditioned on exactly these features, a path between the original and the transformed features becomes a slider inside the generator. The result is SteerSlider, to the best of our knowledge the first semantic slider for 3D assets. It outperforms 2D sliders lifted to 3D on all slider and edit metrics, with 2.2x smoother transitions.",
+  "announce": "cross",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "内容生成",
+  "recall": "RESIDUAL"
+ },
+ "2612.01686": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "One 4RROW, Every Target: Unified 4D Reconstruction and Recognition",
+  "abstract": "Feedforward models have recently advanced 4D geometric reconstruction from dynamic video, while separate lines of work incorporate semantics into static 3D scenes. However, unifying dynamic geometry, tracking, and object recognition in a single feedforward network remains unaddressed. We introduce 4RROW, a unified model that jointly performs 4D reconstruction, 3D point tracking, and video instance segmentation from a single monocular video. By tightly coupling dense point trajectories with sequence-level instance masks across variable frame counts, 4RROW isolates dynamic objects and aggregates their visible observations over time into dense, multi-view 3D reconstructions frozen at any chosen timestamp. On joint geometry and instance recognition, 4RROW establishes a dynamic benchmark on the Waymo Open dataset, more than doubling the performance of a prior joint architecture, while also improving 3D mIoU on static ScanNet++. Furthermore, our single unified model improves upon prior state-of-the-art 3D point tracking (TAPVid-3D) while maintaining competitive 4D reconstruction and rivaling specialized 2D video instance segmentation systems across OVIS and YouTube-VIS.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "重建与SLAM",
+  "recall": "RESIDUAL"
+ },
+ "2612.01843": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "Fire-Bust3r: Learning to Reconstruct and Resimulate Fire from a Single Video",
+  "abstract": "We present Fire-Bust3r, a method that recovers an editable 3D fire from a single video of a real fire. It outputs the fields of a production fire solver (flame, temperature, smoke density, velocity and source region), so the fire can be rendered from novel viewpoints, edited and simulated further. No previous method recovers such a solver state from a single video: single-view methods reconstruct smoke and accurate fire capture so far required several calibrated cameras. Reconstructing fire in 3D is severely underconstrained, because flames are emissive, translucent and turbulent. A single image leaves their depth unobserved. We learn the missing depth from the solver's output fields themselves. We simulated 400 fires (100,000 states) and train a generative model on their compressed fields. Conditioned on image features lifted along the camera rays, it generates the full 3D state of the fire, including the depth that the camera never saw. At test time, a fire-specific differentiable renderer guides the sampler towards the input view while the learned prior fills in the unseen depth. In an inverse simulation step, we drag the flame back along the predicted velocity into the source region to improve the predicted source. We then estimate the solver parameters from the video's motion and shape. Fire-Bust3r outperforms single-view smoke reconstruction and image-to-3D baselines and it resimulates fires from stock footage. The result is either the 3D fields of every frame or a full simulation that is ready to be used and edited.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "神经渲染",
+  "recall": "RESIDUAL"
+ },
+ "2612.02038": {
+  "day": "2026-12-02",
+  "cat": "cs.LG",
+  "title": "ALPS: Annealed Local Penalties for Efficient Sobolev Regularization on Implicit Neural Representations",
+  "abstract": "Implicit neural representations (INRs) fit a signal with a coordinate network that can be evaluated between data points. However, on noisy signals, they eventually fit the noise. Penalizing the network's input gradient via Sobolev regularization prevents this, but computing the penalty by automatic differentiation requires expensive double backpropagation. Noise- and local variance-based approximation methods exist, but static cluster sizes risk over-regularization in early training. To remedy this, we introduce Annealed Local Penalties for Efficient Sobolev Regularization (ALPS), which approximates gradient norms via the variance of the network's output over neighborhoods, and shrinks these neighborhoods during training. We prove that, as the clusters shrink, the penalty converges to the network's Dirichlet energy (weighted by cluster covariance) uniformly over compact sets of anchors and for any cluster law with finite second moment. We test ALPS on noisy image INRs as learned by a SIREN network. Our results show that ALPS strongly mitigates overfitting compared to unregularized networks and achieves similar or stronger performance against standard Sobolev regularization techniques. When early-stopped, it achieves similar performance to early-stopped networks without a Sobolev penalty, avoiding the degraded early-stopping performance of fixed-size neighborhood penalties.",
+  "announce": "cross",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "神经渲染",
+  "recall": "RESIDUAL"
+ },
+ "2612.02230": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "SAGE: Semantic-Aware Gesture gEneration from Multi-modal Encoders",
+  "abstract": "Co-speech gestures are essential for expressive virtual humans, yet generating semantically meaningful gestures, i.e.~the iconic, metaphoric, and deictic movements that convey aspects of spoken content, remains challenging. While recent methods generate convincing beat gestures, semantic gestures are underrepresented in motion-capture corpora and require language understanding that is difficult to learn from only a few dozen hours of paired speech-motion training data. We address semantic gesture generation from a representation-learning perspective. Instead of learning semantic representations solely from limited gesture corpora, we leverage pretrained speech and language foundation models and adaptively fuse prosodic and semantic cues for gesture synthesis. This improves gesture realism by 3.6% (Frechet Gesture Distance 0.55->0.53) over the state-of-the-art EMAGE baseline while preserving speech synchrony. Beyond semantic conditioning, we systematically investigate the role of the underlying discrete motion representation by comparing a learned-codebook tokenizer (VQ-VAE) with parameter-free Finite Scalar Quantization (FSQ). Our results reveal a counterintuitive trade-off: although FSQ reconstructs motion substantially more accurately (up to 43.6\\% lower vertex error), it consistently produces less realistic gestures. This demonstrates that representations optimized for motion reconstruction are not necessarily well suited for generative modeling. Together, our findings identify two distinct bottlenecks in semantic gesture generation: representing semantic meaning and the representation of motion itself. Addressing either representation in isolation is insufficient, highlighting the need to jointly consider semantic and motion representations when designing realistic co-speech gesture generation systems.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "化身与人体",
+  "recall": "RESIDUAL"
+ },
+ "2612.02428": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "Video Models as Generative Renderers: Foundations, Interfaces, Systems, and Beyond",
+  "abstract": "Computer graphics separates building a scene from rendering it into pixels, whereas early text-to-video models folded both tasks into one generator. Recent systems are separating them again: what a video contains and how it unfolds are increasingly specified upstream -- through detailed prompts, reference images and clips, or spatial proxies from artists, programs, game engines, and simulators -- leaving the video model to preserve what is specified and fill in the remaining visual detail. We call video models used this way generative renderers, and argue that video generation is shifting from open-ended content invention toward faithful conditional rendering. We organize external inputs along a specification ladder: text prompts (tier 0), subject references (tier 1), combinations of images, clips, audio, and timed text (tier 2), and externally constructed structure (tier 3), supplied as a fixed clip before generation (3a) or streamed from an evolving state (3b). Synthesizing over 340 works and comparing 72 representative systems across tiers 1-3, we examine why this shift is happening now (physics, memory, iteration cost), why completing coarse proxies generatively remains attractive where rasterization requires finished 3D assets, and what separates 2026 systems from 2023 pipelines: persistent programmatic state, native clay references in commercial models, and real-time streaming. We then review interfaces, proxy interpretation, training, streaming, adherence evaluation, and the conditions under which this separation would fold back toward end-to-end generation.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "神经渲染",
+  "recall": "RESIDUAL"
+ },
+ "2612.02443": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "4DAnything: Generalizable Feed-Forward 4D Reconstruction In-The-Wild",
+  "abstract": "We present 4DAnything, a feed-forward generative model that reconstructs complete 4D object geometry, appearance, deformation, and camera-space transformation from casually captured monocular videos. While optimization-based methods can reconstruct dynamic objects from real-world videos, they require costly per-sequence optimization; conversely, feed-forward alternatives enable efficient inference, but learn only from synthetic 4D assets and do not recover the object's camera-space motion, limiting their robustness on real videos. To bridge this gap, 4DAnything adapts a pretrained single-image 3D generative model to video by introducing cross-frame information sharing during generation and decoding to reason about the complete object and its motion, and extends data-driven training to real-world videos reconstructed offline by test-time optimization. First, we preserve the pretrained 3D prior knowledge and reuse the model's self-attention to attend across frames, so that per-frame shape, appearance, and camera-space transformation stay coherent over time and regions visible in one frame inform those occluded in others. Second, the pretrained decoder is adapted to aggregate per-frame latents into a single set of canonical Gaussians and deformations, producing one consistent object with geometry and appearance correspondence across the video. Finally, to learn from diverse real-world data, we run test-time optimization offline to obtain large scale 4D pseudo-ground truth from videos in-the-wild, and use online direct preference optimization to score 4DAnything's own samples, reducing errors inherited from the pseudo-ground truth. Our method demonstrates state-of-the-art reconstruction performance on diverse sequences with complex motion, occlusions, and scene clutter, outperforming prior work on both synthetic and in-the-wild benchmarks. We will publicly release our code, model and data.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "重建与SLAM",
+  "recall": "RESIDUAL"
+ },
+ "2612.02444": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "What if ...? Interventional Resimulation of Physical Interactions from Video",
+  "abstract": "Humans can mentally rewind a physical scene to envision altered outcomes or new viewpoints. Yet existing controllable video models typically steer motion from a static frame or with 2D cues that leave ongoing momentum ambiguous, while physics-based pipelines rely on test-time 3D reconstruction or external simulators. We study physical scene resimulation from video through an end-to-end approach that generates alternative physical outcomes and novel views directly in the video domain. Since real-world ground truth for alternative futures cannot be recorded, we construct a synthetic dataset of video tetrads pairing each dynamic multi-object scene across four settings: the original rollout, a random-time 3D force perturbation, the prior removal of an interacting object, and synchronized novel viewpoints. With this supervision, we propose a framework that couples observed-clip conditioning with explicit control for 3D force intervention and counterfactual object removal, while encoding relative camera poses to re-render full dynamic scenes from new camera views. Extensive benchmarks and human studies demonstrate clear improvements in physical accuracy, counterfactual consistency, and cross-view dynamics, alongside zero-shot generalization to real-world videos. Together, these capabilities provide a video-based interface for exploring alternative outcomes and views of an observed physical scene.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "世界模型与仿真",
+  "recall": "RESIDUAL"
+ },
+ "2612.02450": {
+  "day": "2026-12-02",
+  "cat": "cs.CV",
+  "title": "RoCoCo: Role-Controllable Co-Generation of Video and 3D Motion for Two-Person Interactions",
+  "abstract": "Animation of human characters and control of humanoid robots both require generative models of interaction. Generated interactions should adhere to input instructions, scene context, social norms and physical plausibility. While recent work has made great progress in human motion generation, generation of interactions remains agnostic to scene context and person-specific instructions. To address this problem, we introduce RoCoCo, a model that jointly generates video and 3D motion for two interacting humans from an image and a caption. Individual prompts specify which human performs each action, while joint processing allows both motions and the video to inform each other. We further improve physical plausibility through post-training based on body contacts and penetration, and reduce motion jitter through smoothing during denoising. Experiments on Inter-X and unseen interactions show improved text alignment and motion quality over motion-only methods and two-stage baselines. Our approach also improves video consistency over the base video model and assigns actions to the intended humans more reliably. We will release code and models.",
+  "announce": "new",
+  "published_rss": "2026-12-02",
+  "in_registry": false,
+  "track": "化身与人体",
+  "recall": "RESIDUAL"
+ }
+}
