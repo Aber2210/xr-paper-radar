@@ -6,15 +6,15 @@
 > 3. 每条必须四要素：现象 / 影响 / 当前处置 / 触发条件或责任。
 > 4. 关闭的事项从 §1 移入 §2，保留编号，不删除（可追溯）。
 
-- **最后更新**：2026-12-02（**12-01 周二公告批次 · 12-02 组未释放 → 单日组**：listing 7 分类 **1,542 槽位 / 1,241 篇唯一**、RSS 7 分类 1,738 条（new 896 / replace 497 / cross 345）、listing 100% 覆盖（缺收 0）→ 免 id_list；KW 136 + 标题扩展词 59 = 195 → 剔 134 → 61，残差复核 1,046 判 35（3.35%）采纳 18 → **主批 79 篇**；backfill-1202 补录 5 篇（59 篇 replace XR 候选中筛）；**门③ 4.08 vs 4.497、margin −0.417 → blockbuster=false，本批无 S**（4.08 亦低于 4.20 分数下限，双重不成立）；门① 0.250、门② 6 赛道未回补；全文 78 L0/FULL + 1 L1/PARTIAL；registry 1399 → **1483**、笔记 1012 → **1084**、daily 88 → **90**）
-- **当前库况**：registry **1483** / notes **1084** / daily **90** ｜ 最新真实批次 2026-12-02（79 篇，A36/B31/C12，门③ margin −0.417、blockbuster=false）｜ 12-02 卡片 count=79 / backfill-1202 卡 count=5 ｜ 门③ 现算基线 **4.497**（窗口 [2026-11-02, 2026-12-02)，682 条入窗；窗口内 4.57 有 4 个（2611.06817 / 2611.11169 / 2611.32198 / 2611.36099）、4.50 有 2 个，基线由 4.432 → 4.459 → 4.465 → 4.497 连续上移）｜ **待处理窗口 = 12-02 公告组（08:00 北京时间后释放），预计 12-03 运行处理；若与 12-03 组合并释放需按合并组口径重算窗口密度**
+- **最后更新**：2026-12-03（**12-02 周二公告批次 · 12-03 组未释放 → 单日组**：listing 7 分类 **895 槽位 / 749 篇唯一**、RSS 7 分类 1,148 条（new 555 / replace 399 / cross 194）、listing 100% 覆盖（缺收 0）→ 免 id_list；KW 90 + 标题扩展词 38 = 128 → 剔 72 → 56，残差复核 621 判 19（3.06%）采纳 19 → **主批 75 篇**；backfill-1203 补录 6 篇（399 篇 replace 中 47 篇 XR 命中里筛）；**门③ 4.43 vs 4.497、margin −0.067 → blockbuster=false，本批无 S**（距线最近的一次未达）；门① 0.167、门② 5 赛道未回补；全文 77 L0/FULL + 4 L1/PARTIAL；registry 1483 → **1564**、笔记 1084 → **1160**、daily 90 → **92**）
+- **当前库况**：registry **1564** / notes **1160** / daily **92** ｜ 最新真实批次 2026-12-03（75 篇，A53/B17/C5，门③ margin −0.067、blockbuster=false）｜ 12-03 卡片 count=75 / backfill-1203 卡 count=6 ｜ 门③ 现算基线 **4.497**（窗口 [2026-11-03, 2026-12-03)，764 条入窗；窗口内 4.57 有 4 个（2611.06817 / 2611.11169 / 2611.32198 / 2611.36099）、4.50 有 2 个，基线维持 4.497 未变）｜ **待处理窗口 = 12-03 公告组（08:00 北京时间后释放），预计 12-04 运行处理；若与 12-04 组合并释放需按合并组口径重算窗口密度**
 - **回滚点**：`v1.0-20261118`（本地 + 远端）
 
 ## 1. 未完成事项（Open）
 
 | ID | 现象 | 影响 | 当前处置 | 触发条件 / 责任 |
 |---|---|---|---|---|
-| O-1 | 渠道① `xr-paper-hub.app.workbuddy.host` 返回 403（3174 bytes） | 双渠道变单渠道 | 不修；报告如实写「渠道①不可用（第 N 批挂账）」，禁止声称已发布 | 托管侧重签后可恢复；累计 **43 批**（2026-10-21 ~ 12-02，按每日运行计含状态日） |
+| O-1 | 渠道① `xr-paper-hub.app.workbuddy.host` 返回 403（3174 bytes） | 双渠道变单渠道 | 不修；报告如实写「渠道①不可用（第 N 批挂账）」，禁止声称已发布 | 托管侧重签后可恢复；累计 **44 批**（2026-10-21 ~ 12-03，按每日运行计含状态日） |
 | O-2 | registry 内 65 行赛道非规范（63 行「—（非 XR）」+ `具身交互` 1 + `空间计算` 1） | 统计口径轻微失真 | **WONTFIX**：前端有 `#8a93a8` 兜底配色，改数据需动 65 行并重建前端 | 若将来做赛道重分类时一并处理 |
 | O-4 | `audit_gap_listing.py` 未并入「目标组 >500 条补页」逻辑 | 极端大日组可能少采 | **WONTFIX**（随 R-03 抽库一并放弃）；每日实例以 `audit_listing_1117.py` 为模板，含补采 | 若某日目标组 >500 且 declared≠got 时报错（守卫会 exit 2） |
 | O-5 | `send_automation_result` 在部分会话不可见 | 收尾汇报可能失败 | 观察项：不可见时改用 present_files + 报告正文 | 连续 2 次不可见则改指令 |
@@ -24,6 +24,7 @@
 | O-10 | `update_moc_<MMDD>.py` 等一次性锚点脚本，重跑即 `ANCHOR NOT FOUND` | 无法幂等重跑 | 已知限制，不修；重跑前用 `git show <批次前commit>` 还原 MOC | 需要重跑时按此办法 |
 | O-11 | Jev API 返回 **451**（法律原因不可用）；AnyJev 需本地 LLM，本机无 GPU | 决策模型路线受阻 | 搁置；已用现有模型做盲评基线（7/7 精确） | 若区域放开或有 GPU 再评估 |
 | O-13 | `deploy-pages.yml` 的 **artifact 可见性竞态**：`Upload artifact` 已 finalize（Artifact ID `15412292649`、5,181,611 bytes），`deploy-pages` 在 **0.4 s 后**查询却 `Found 0 artifact(s)` 并**直接失败**——12-01 连续 3 次复现（run `46491265308` / `46492100269` / `46492258143`），事后查 `actions/runs/<id>/artifacts` 产物已在；且 **`gh run rerun --failed` 会再上传一份同名产物** → `Multiple artifacts named "github-pages" ... count is 2`，比原故障更难恢复 | push / schedule 重部署会随机空跑（内容、权限均无关，纯时序） | **已处置**：workflow 在 Upload 与 Deploy 之间加 `sleep 10`（远端 `b95530c0`），push 触发 run `46492480989` **一次 success**；**遇 `No artifacts` 不要 rerun**，改用 `gh workflow run deploy-pages.yml --ref main` 起全新 run（同 SHA、尝试号 1） | `schedule` 触发（每日 22:00 UTC）待实测确认；若仍失败再评估把 artifact 名带 `run_attempt` 后缀 |
+| O-14 | **Git Data API 推送后 push 事件未生成 workflow run**：12-03 批 `push_to_github.py --incremental` 成功（远端 main `0b74947b`、`pushedAt=19:01:10Z`、`gh api .../git/ref/heads/main` 同 sha），但 `gh api /actions/runs` 无对应 `head_sha` 的 run（前后各批 push 均有 run），改用 `gh workflow run` 后一次 success | 若长期静默，线上会停留在上一版而不报错——「推了但没部署」属静默失败 | **已处置**：每批推送后必须核 `gh run list`/`actions/runs?head_sha`；无 run 则 `gh workflow run deploy-pages.yml --ref main` 兜底，再核线上 md5 | 若连续 2 批复现，把兜底触发写进 `push_to_github.py` 尾部（现为人工步骤） |
 
 ## 2. 已关闭（保留编号，不删）
 
@@ -68,7 +69,8 @@
   3. 残差复核 rate（连续 3 日 >12% 上报）；
   4. 前端冒烟 + 线上 md5 核对。
   历史判决归档，不再重开；若确需 `PASS`，另起独立确认席（约 30 分钟，仅对当批断言复跑）。
-- **最近一批**：`2026-12-02` 判 **PASS**（G1 **1483/1084/90** 三计数一致（DATA 同值）；G2 `gates_1202.json` 四字段齐 + 窗口三项留痕（`window_excludes_today` / `window_excludes_this_run_batches` / `this_run_batches_excluded=[2026-12-02, backfill-1202]`）；G3 本批授予 S=False、backfill 记 S=0、泄漏 0；R 残差 3.35% OK；G4 冒烟 PASS）。记账已写入 `data/verdicts.jsonl`（共 14 批）。上一批 `2026-12-01` 判 PASS（G1 1399/1012/88，门③ +0.105、授 3 S）。**读数提示**：本批 `today_max=4.08` 是 11-17 整改以来单批最高分的最低值之一，与「单日组无积压」结构一致；与合并组（11-30/12-01）的当日最高分**不可直接横比**；同性质单日组的历史当日最高分区间为 **4.15–4.57**（11-03 4.15 / 11-07 4.36 / 11-06·11-11·11-26 均 4.57），本批 4.08 落在该区间**下沿**。
+- **最近一批**：`2026-12-03` 判 **PASS**（G1 **1564/1160/92** 三计数一致（DATA 同值）；G2 `gates_1203.json` 无缺、险过四字段齐 + 窗口三项留痕（`window_excludes_today` / `window_excludes_this_run_batches` / `this_run_batches_excluded=[2026-12-03, backfill-1203]`）；G3 本批授予 S=False、backfill 记 S=0、泄漏 0；R 残差 3.1% OK；G4 冒烟 PASS）。记账已写入 `data/verdicts.jsonl`（共 15 批）。**读数提示**：`today_max=4.43` 与库内 Top10 第 7–9 名（2611.21143 / 2611.26625 / 2611.31822 均 4.43）**同分**，margin 仅 **−0.067**，是 11-17 整改以来**最接近线的一次未达**；同性质单日组历史当日最高分区间 **4.08–4.57**（12-02 批 4.08 为该区间下沿），本批 4.43 落在中上部。另需注意：本批唯一一处 OVERRIDE（2612.00730 IMP 5→4）若不做，value 将为 **4.50 > 4.497（margin +0.003）**，形成「达线但 <0.05 不授 S」的争议篇目——该校准已在报告 §5.5 显式留痕。
+- **上一批**：`2026-12-02` 判 **PASS**（G1 **1483/1084/90** 三计数一致（DATA 同值）；G2 `gates_1202.json` 四字段齐 + 窗口三项留痕（`window_excludes_today` / `window_excludes_this_run_batches` / `this_run_batches_excluded=[2026-12-02, backfill-1202]`）；G3 本批授予 S=False、backfill 记 S=0、泄漏 0；R 残差 3.35% OK；G4 冒烟 PASS）。上一批 `2026-12-01` 判 PASS（G1 1399/1012/88，门③ +0.105、授 3 S）。**读数提示（12-02 批留档）**：该批 `today_max=4.08` 是 11-17 整改以来单批最高分的最低值之一，与「单日组无积压」结构一致；与合并组（11-30/12-01）的当日最高分**不可直接横比**；同性质单日组的历史当日最高分区间为 **4.15–4.57**（11-03 4.15 / 11-07 4.36 / 11-06·11-11·11-26 均 4.57），该批 4.08 落在该区间**下沿之下**。
 - **2026-11-22（周日状态日）**：`check_release.py` → **WARN**（G1 1082/718/**74** PASS、G2 `gates_1122.json` 字段齐 PASS、G3 无泄漏 PASS；R 项因状态日未生成 `residual_1122.json` 报「未执行」）。**WARN 不阻塞发布**，如实登记而非补造残差文件；未 `--record`（状态日无批次，沿用 11-13/11-16 状态日不记账惯例）。
 - **2026-11-23（周一凌晨状态日）**：`check_release.py` → **WARN**（G1 1082/718/**75** PASS、G2 `gates_1123.json` 字段齐 PASS、G3 无泄漏 PASS；R 项「未执行」= 状态日无 `nonxr_1123`，**未补造**）。四源一致：listing 7/7 最新公告日 11-20、缓存穿透与跨学科复验一致、API 前沿 11-19 + 三日区间各 0 篇、RSS `WROTE=0 OK_CATS=7/7`。**下一批（11-24 周二 02:30）才处理周末 11-21/11-22 提交积压**。
 
@@ -106,6 +108,26 @@
   （残差仅 2 个样本点：2.8% / 1.6%）。
 
 ## 5. 每轮自检清单（收尾前逐条打勾）
+
+**2026-12-03（12-02 周二公告批次 · 12-03 组 02:30 未释放 → 单日组 · 主批 75 + backfill 6）**
+
+- [x] `python scripts/check_release.py` → **PASS**（G1 **1564/1160/92** ｜ G2 `gates_1203.json` 无缺、险过四字段齐 ｜ G3 授予S=False、backfill 记S=0、泄漏 0 ｜ R 残差 3.1% OK）；冒烟另跑 `node scripts/smoke_hub.mjs` → **SMOKE: PASS**（`papersEqDisk / notesEqDisk / batchesEqDisk` 全 true，`lastThree=[2026-12-03, 2026-12-02, 2026-12-01]`，`PAGE_ERRORS: none`）；判决已自动记账（`data/verdicts.jsonl` 共 15 批）
+- [x] `python scripts/check_audit_guard.py` → **PASS**（对账脚本 36 份：带守卫 18 / 基线豁免 18 / 违规 0；本日新增 `audit_listing_1203.py` 自带 `ok_cats<7 → exit 2` 且在写 missed 之前）
+- [x] 对账 `audit_listing_1203.py` **7/7 分类 exit 0**：最新公告日**均为 2026-12-02**；12-03 组 `declared=None / got=0`（尚未释放）；12-02 组逐分类 declared=got（CV 332 / GR 7 / HC 29 / MM 4 / RO 150 / AI 355 / IV 18 = **895 槽位 / 749 唯一**，跨列表重复 146）；cs.CV / cs.AI 的 **12-01 组**单页不足，各 `skip=500` 补页（`merged=408 total=576/576` / `merged=455`），12-01 组复采 679 槽位 `declared=got`
+- [x] 无 `[CHECK]` 告警：PREV_DAY=12-01 的各分类 `declared=got`（576/19/51/6/274/…）全部对上，`ok_cats=7/7`，audit exit **0**（非 2，结论有效）
+- [x] 上一组复采：12-01 单日组 **1,241 篇唯一**、registry 已含 79、未入馆 **1,162 篇**，摘要取自**上一批** RSS（`2026-12-02_all.jsonl` + `2026-12-01_all.jsonl`，不取今日文件）覆盖率 **1.0000**；XR 命中 **134 篇全部落在上批处置集合**（`data/missed_xr_1203.json` 内容为 `{}` 即 `leak=0`）→ **0 漏网**。复跑 `missed_xr_1203.py` 复现同值（1162 / 1.0000 / 134 / 0）
+- [x] RSS：`WROTE=1148`、`OK_CATS=7/7` exit 0（唯一可采信口径），公告类型 new 555 / replace 399 / cross 194；条目 `published` 全为 2026-12-02（公告时间戳，**不可当提交日**）；listing 749 篇 **100% 覆盖（缺收 0）**、摘要覆盖 **749/749 = 1.0000** → 免 API `id_list`
+- [x] 召回与甄别 `triage_1203.py`：KW **90** + 标题扩展词 **38** = **128** → 逐篇核摘要剔 **72**（7 条归因：其他 18 / 通用大模型·Agent 18 / 机器人操作·人形运动 16 / 自动驾驶·遥感 7 / 医学影像 7 / 二维视觉 5 / 语音音乐 1）→ **56**（KW 44 + 扩展词 12）；库内既有 0
+- [x] 残差复核：`residual_scan.py dump` **621 条** → 4 批（190/190/190/51）逐批通读 → `verdicts.jsonl` **621 行全覆盖** → 判 **19 条（3.06%）**、采纳 **19**（12-01 批 1.72% → 12-02 批 3.35% → 本批 3.06%，未触发连续 3 日 >12% 上报）；清单**未并入 registry**，19 篇另跑全文与评分 → **捞回当日 Top1（2612.00969 WorldLifter）与 Top5（2612.01686 One 4RROW）**
+- [x] 全文抓取：主批 56 + 残差 19 + backfill 6 = **81 篇**，严格串行 3 s/篇（三批执行）→ **77 L0/FULL + 4 L1/PARTIAL**（2612.01283 4,497 / 2612.01304 4,832 / 2612.01380 5,224 / 2612.00818 4,672；四篇 `arxiv.org/html/<id>v1` 经 curl 复核全 **404**、ar5iv 仅摘要落地页）；FULL 字符 **18,922–363,893**；`title == id` / `len(title)<12` 抽查 0 命中
+- [x] 评分：**10 组**子代理 digest（g1–g3 各 9 篇、g4–g9 各 8 篇 = 75，bf 覆盖 backfill 6）+ 主会话按标准权重复核；**1 处 OVERRIDE**：2612.00730 IMP 5→4（value 4.50→4.30，消除「margin +0.003 达线但 <0.05 不授 S」的争议篇目）；修正 2 处 digest 标题转写（`4RROVV`→`4RROW`、`Hand–Object`→`Hand--Object`，`TITLE_FIX` 固化在 `build_scored_1203.py`）
+- [x] 三关：门① **0.167**（2612.02452 vs 库内 arXiv:2609.19315，Top5 全 ≤0.167）；门② **5 赛道、未回补**；门③ **4.43 vs 4.497、margin −0.067** → `heavy_day_raw=false`、`blockbuster=false` → **不授 S**（本次为近一月最接近线的一次未达）
+- [x] backfill：399 条 replace 中 XR 命中 **47** 篇，按「XR 核心议题 + 未入馆 + 与当日主线不重复」筛 **6 篇**（HoloMotion-1.5 4.30 A / 既视迭代 4.20 A / FAST-LIVO-RS 3.93 A / 几何高斯 3.65 A / G-Skin 3.57 B / 触觉潜空间 3.27 B），单列 `backfill-1203`，不参与重磅日判定、最高只记 A
+- [x] 前端重建 `verified: {papers:1564, notes:1160, batches:92}`；12-03 卡 `count=75`（A53/B17/C5，max 4.43）/ backfill-1203 卡 `count=6`；`BATCH_LABELS` 补 2 条中文标签
+- [x] 总索引刷新：状态注记追加 12-03（单日组口径 / 三关 / 证据等级 / 剔除归因 / 残差捞回 Top1 / cross 9 篇 / 校准披露）、批次表加 2 节、头部累计 **1,564** 与跨度到 **12-03**；行数 1,477 → **1,507**
+- [x] 渠道② 已实推并核验：本地 commit **`a6398cf`** → 增量推送 **148 blob**（未变 2,883 / 删除 0）→ 远端 main **`0b74947b`**；push 事件未自动生成 run（见 §1 O-14）→ `gh workflow run deploy-pages.yml --ref main` run **`46946658793`** success → 线上 **HTTP 200 / 9,428,627 bytes**，LF 归一化 md5 **`a70d4d6f…`** 与本地 `web/xr-paper-hub.html` **逐字节相等**（CRLF↔LF 差 730 字节即 730 行换行符）
+- [x] 渠道① 不可用：本会话 ToolSearch **无** `workbuddy_sites_deploy`，`xr-paper-hub.app.workbuddy.host` 根与 `/index.html` 均 **403 / 3,174 bytes** → 报告 §6.3 写「渠道①不可用（累计第 **44** 批挂账）」，**未声称已发布**
+- [x] 本文件 §1/§4/§5 已按事实更新（O-1 → 44 批；O-14 新增；§4 最近一批改记 12-03 PASS 并保留 12-02 读数提示留档）
 
 **2026-12-02（12-01 周二公告批次 · 12-02 组 02:30 未释放 → 单日组 · 主批 79 + backfill 5）**
 
