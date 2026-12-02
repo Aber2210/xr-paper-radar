@@ -96,6 +96,7 @@ def main():
     gp, gdate = latest_gates(args.batch)
     g3 = {}
     status_day = False
+    warns = []
     if gp is None:
         print("G2 留痕：未找到 data/gates_*.json → FAIL")
         fails.append("G2 缺 gates 文件")
@@ -105,6 +106,14 @@ def main():
         # 状态日（0 新稿）：门③ 无 today_max/margin，四字段天然不存在，不能按缺失判 FAIL
         status_day = (g.get("run_type") == "status_day") or (g3.get("today_max") is None)
         miss = [k for k in GATE3_KEYS if k not in g3]
+        # 字段口径漂移检测（2026-12-02 起 gates 用 base/lib_top10/window_n，top10_mean 被去掉）：
+        # 别名能读出来不代表没问题——静默改名会让台账/下游写出 null，必须显式记一条 WARN。
+        aliases = [("top10_mean", "base"), ("in_window", "window_n"), ("top10_lib", "lib_top10")]
+        drift = ["%s→%s" % (a, b) for a, b in aliases if a not in g3 and b in g3]
+        if drift:
+            print("WARN: gates 字段口径漂移（%s），已按别名读取；建议统一回 top10_mean/in_window/top10_lib"
+                  % "、".join(drift))
+            warns.append("gates 字段口径漂移：%s" % "、".join(drift))
         # 2026-11-18 起引入险过口径，四字段随之一并要求
         has_caliber = all(k in g3 for k in CALIBER_KEYS)
         bad_caliber = [k for k in CALIBER_KEYS if k in g3 and k in ("heavy_day_raw", "blockbuster", "s_awarded")
@@ -150,7 +159,7 @@ def main():
             fails.append("G4 前端冒烟未通过")
 
     # R 残差复核（诊断项：不阻塞发布，超阈值记 WARN）
-    warns, resid_rate = [], None
+    resid_rate = None
     if status_day:
         print("R 残差复核：状态日 0 新稿 → 不适用（无 nonxr 池可扫）")
     elif gdate:
@@ -178,7 +187,9 @@ def main():
     if args.record:
         rec = {"batch": gdate, "verdict": level, "status_day": status_day,
                "counts": {"papers": reg, "notes": notes, "batches": daily},
-               "gate3": {k: g3.get(k) for k in ("top10_mean", "today_max", "margin", "blockbuster", "s_awarded")},
+               "gate3": {"top10_mean": g3.get("top10_mean", g3.get("base")),
+                         "today_max": g3.get("today_max"), "margin": g3.get("margin"),
+                         "blockbuster": g3.get("blockbuster"), "s_awarded": g3.get("s_awarded")},
                "residual_rate": resid_rate, "reasons": fails + warns,
                "at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
         path = "data/verdicts.jsonl"
