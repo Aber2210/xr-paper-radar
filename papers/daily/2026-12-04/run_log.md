@@ -47,6 +47,6 @@
 ## 发布渠道
 
 - **渠道①**（`workbuddy_sites_deploy`）：本会话 ToolSearch **无** 该工具；`xr-paper-hub.app.workbuddy.host` 根与 `/index.html` 均 **403 / 3,174 bytes** → **渠道①不可用（累计第 45 批挂账）**，未声称已发布。
-- **渠道②**（GitHub Pages）：见下方「渠道② 推送结果」。
+- **渠道②**（GitHub Pages）：`git add -A` + commit **`85c4998`**（112 个文件变更）→ `scripts/push_to_github.py --incremental`（**严禁 git push 直推**）→ 增量 **112 blob**（未变 3,025 / 删除 0）→ 远端 main **`d011d388`**。**push 事件正常生成** workflow run **`47180963692`**（O-14 未复现），`gh run watch` 全步骤 success（含 `Wait for artifact visibility`，O-13 的 sleep 补丁生效）。线上核验：`check_pages_1130.py` → **byte-equal(LF)=True**、md5 `997758f2e23629f5981384d2dbc98b9c` 双端一致、`live DATA 1626/1218/94`。
 
 
