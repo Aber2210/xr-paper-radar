@@ -1,0 +1,162 @@
+[
+  {
+    "id": "2612.03882",
+    "title": "Eq-WaLa: Equivariant Augmentation and Regularization for Wavelet Latent Flow Matching",
+    "title_zh": "Eq-WaLa：小波潜空间流匹配的等变增强与正则化",
+    "venue": "arXiv preprint (cs.CV)",
+    "code": "未提供",
+    "problem": "潜空间隐式 3D 生成模型普遍忽略旋转对称性，学到的表示会绑定在任意坐标框架上而非形状的内在结构。在 Thingi10K 这类物体朝向不一致的真实数据上，这一缺陷直接拖累自编码重建与生成质量；而按传统做法预计算并存储 24 个 90° 旋转样本的代价又过高。",
+    "method": "把 TSDF 编码成紧凑小波树体（48³×64，多尺度子带沿通道堆叠），再由卷积自编码器压到 12³×8 的 latent。核心利用小波变换对立方体旋转群 O（24 个 90° 元素）的等变性：在子带层面只需「整体空间旋转 + 特定子带取负 + LH/HL 子带交换（3D 下表现为通道置换与取负）」三个轻量张量操作，即可在线精确合成旋转后的小波体，无需重算小波变换或预存样本。等变正则化对同一形状采样 N=4 个输入旋转，再在 latent 上叠加额外旋转后解码，与真实旋转体做监督，迫使 decoder 在潜空间旋转下保持一致，而不必改用等变网络架构。重建损失由自适应采样小波损失、SDF/Eikonal/法向损失与 KL 组成；latent 上用 3D DiT 的 conditional flow matching 建模。",
+    "key_numbers": [
+      "Thingi10K 自编码：IoU 97.71（WaLa 92.96），CD 1.199×10⁻³（1.220），LFD 897.7（1068.8）",
+      "无条件生成 Large：CD 21.56 / EMD 0.364，WaLa 为 53.15 / 1.883；1-NNA 1.664",
+      "等变正则使 FID=36 所需迭代从 400k 降到 240k，约 1.6× 加速",
+      "小波体 48³×64、latent 12³×8、TSDF 采样 256³、N=4、旋转群 24 个元素"
+    ],
+    "novelty": "首次把「等变潜空间正则」引入 3D 潜生成（此前只在 2D 图像生成中被验证），且不做架构级等变约束、可插拔到现有 backbone。把小波子带的可控性（steerable）具体化为小波树体上的精确离散旋转增强，用三个张量操作替代「预计算+存储」的增强范式。",
+    "limitations": "仅支持 90° 离散旋转，无法处理连续朝向（作者列为未来工作）；分辨率仍限 256³，更高分辨率需分层策略。重建增益主要来自旋转增强，等变正则对重建峰值 IoU 有轻微 trade-off；文本条件生成只与 TRELLIS/XCube 做定性对比，且未开源。",
+    "concl": "用小波域精确旋转增强加潜空间等变正则，在无对齐数据集上同时抬高了潜 3D 生成的重建与生成质量，并显著加快流匹配收敛。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.03913",
+    "title": "DeAl: Dense Multi-Modal Alignment of Frozen Unimodal Encoders",
+    "title_zh": "DeAl：冻结单模态编码器的稠密多模态对齐",
+    "venue": "arXiv preprint (cs.CV)",
+    "code": "项目主页 https://ipsitmantri.github.io/deal（正文未明确给出代码仓库）",
+    "problem": "现有跨模态对齐多在整图/整句层面做对比学习，丢弃了 SSL 空间编码器（DINOv3、Sonata）token 级携带的空间结构。改成稠密对齐又会遇到三重困难：空间标注稀缺、对比学习把语义重叠区域误当负样本、以及查询目标不存在时仍强行给出相似度最高的定位。",
+    "method": "两个编码器全程冻结，各用一条线性投影映射到共享 token 空间，投影由「区域池化 token 的 supervised contrastive（正/负/未标注三态标签）+ Gram anchoring 保结构」训练。steering transformer（encoder-only）把模态 A 的全部 token（加正弦位置编码）、模态 B 的全部 token 与两个 modality token 拼成单条序列做联合自注意力，使每个 token 的表示被另一模态所有 token 及同模态邻居共同「操纵」，避免走单词对齐的捷径。输出经两个 MLP head 分解为 presence logit π 与 overlap logit ω，软分割 ô=σ(π)·σ(ω)，对应 L_cls、L_rank（成对排序，防止仅凭 A 猜存在性）、L_ovl 三项，与 L_align、L_gram 联合优化。把 B 换成图像（Sonata 点云 + DINOv3 帧，按相机位姿与深度算可见性软掩码）即可做 3D 场景中的图像定位，架构与损失不变。",
+    "key_numbers": [
+      "8 个 2D 基准平均 mIoU 49.5（DINOde）→ 54.6",
+      "VOC V21 96.8 / V20 96.8，COCO-Object 65.1，Cityscapes 44.6，ADE20K 23.2",
+      "3D：ScanNet20 mIoU 74.4（Mosaic3D 65.0），ScanNet200 14.7（13.0）",
+      "邻居纯度 NP@10 保持 0.951（steered 特征）/ 0.932（stuff），DINOv3 为 0.952 / 0.932，dino.txt 为 0.941 / 0.914",
+      "去掉 L_align 平均相对下降 13.9%；去掉 L_rank 使 Cityscapes 从 44.6 掉到 39.7"
+    ],
+    "novelty": "把 SAM3 式「存在性 / 定位解耦」搬到「仅作用于冻结编码器输出 token」的层面，因此同一设计可跨文本-图像、文本-3D、图像-3D 复用。相对 dino.txt / Talk2DINO 的「逐 token 独立映射到全局文本嵌入」，改为全体 token 联合建模 + 稠密软分割监督，从监督信号层面消除了 caption 级标注的捷径。",
+    "limitations": "依赖稠密软分割监督（gREFCOCO、SA-Co、Multi3DRefer），远比图文对稀缺（作者自述）；presence head 会整片删除被判为不存在的点，导致 ScanNet200 / Matterport3D 上 f-mIoU 升而 f-mAcc 降；细长物体（杆）与近义标签（seat/chair）在 Cityscapes、ADE20K 上仍明显偏弱；3D 侧仅在 ScanNet 上训练，跨数据集迁移未验证。",
+    "concl": "冻结编码器同样能做稠密跨模态对齐——只要把「是否存在」与「在哪里」分开建模，就能在提升开放词表定位的同时保住 SSL 特征的空间结构。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 5, "PER": 4, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.03965",
+    "title": "Picture over Parallax: A Cue-Conflict Study of Feed-Forward 3D Reconstruction Models",
+    "title_zh": "图像压过视差：前馈 3D 重建模型的线索冲突研究",
+    "venue": "arXiv preprint (cs.CV)",
+    "code": "未提供（作者声明将随论文发布渲染版与打印版考题、刺激生成器与评测代码）",
+    "problem": "VGGT、π³、MapAnything、Depth Anything 3 已成为 3D 视觉的默认前端，但它们是否真的在多视图视差与「画中的深度」冲突时使用视差，无法从自然场景精度判断——两条线索在自然图像中高度一致，精度高并不说明用了哪一条。需要一种两种深度都逐像素已知、可定量回归线索权重的实验范式。",
+    "method": "设计 anamorphic 线索冲突考题：取 DIODE 中已知深度 d_A 的照片，从参考视角逐像素「刷」到一张与 d_A 低相关的无关曲面 B（深度 d_B）上，于是参考视角看到不失真照片，其余视角只看到贴在 B 上的漆，形成「图中深度 vs 真实视差深度」的对立。对每个像素回归 ln d̂ = a + w_m ln d_A + w_p ln d_B，得到 picture weight 与 parallax weight；每个冲突世界配一个「一致世界」（照片刷在自己的深度上）作对照，并用 α 形变连续调节冲突强度。用 hijack index（相对一致世界多出的平移误差角）量化相机被「劫持」的程度，以 plane sweep 与矫正立体网络为参考下界。再把考题打印到弯曲 A4 纸、用手机拍摄做实物复现，最后用「图片-几何去相关」的配方微调 VGGT 做因果干预。",
+    "key_numbers": [
+      "全冲突（Φ=10°，约 1 个 patch 视差）：10 个模型 w_p 仅 0.01–0.16，picture weight 0.47–0.72；plane sweep w_p=0.97",
+      "相机：7 个模型 hijack index 33°–56°，旋转仅恢复真值的 0.25–0.42，基线长度仅 0.27–0.39 倍",
+      "打印考题：w_p −0.01–0.16（plane sweep 0.96），平移误差 60°–80°；给整张照片后 TE 降到 4°–7°、w_p 0.61–1.01",
+      "去相关训练：F-PX 的 w_p 比匹配对照 F-PC 高 0.61 [0.34, 0.92]，4 个 seed 全为正",
+      "一致环绕场景（图片占 1/4 画面）把 hijack index 压到 3°–5°，但图内 w_p 仍只有 0.02–0.07"
+    ],
+    "novelty": "首次把心理物理学的线索冲突/权重回归范式完整移植到多视图前馈 3D 模型，且两种深度逐像素已知，可同时测深度偏差与相机偏差。给出渲染版 + 打印版双通道诊断考题，并用匹配对照的训练数据干预证明「图片与几何的配对方式」足以改写线索权重。",
+    "limitations": "刺激只用 DIODE 照片与较平滑、较平的曲面，结论限于此类冲突（作者自述）；打印实验仅 12 张照片、一部手机、一种弯纸形态，不构成对物理图片的普查；只微调了 VGGT；测的是线索使用而非精度，系统排名不预测真实错觉数据上的表现（两项注册预测均未成立）；注册为内部注册、不可独立核验。",
+    "concl": "当今前馈 3D 重建模型在图片与视差冲突时几乎完全「相信图片」，并把相机一起带偏——只报精度会掩盖这一失效，必须补报线索权重与相机偏差。",
+    "scores": {"IMP": 5, "NOV": 4, "TEC": 5, "EXP": 5, "PER": 3, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.03985",
+    "title": "CCPL: Continuous Causal Predictive Learning for Spatially Queryable Visual Representations",
+    "title_zh": "CCPL：面向空间可查询视觉表示的连续因果预测学习",
+    "venue": "arXiv preprint (cs.CV)",
+    "code": "未提供",
+    "problem": "如何让一个只能通过序列局部 glimpse 观察图像的模型，学到超越自身轨迹、可按任意相对位姿查询的空间表示。MAE 用掩码位置、AIM 用固定扫描顺序、GQN 用查询的全视图位姿来指定预测目标，都不适配连续相对运动下的因果观测历史。",
+    "method": "观察者用 MambaEye 骨干（混合层为 Gated DeltaNet-2），每层维护固定大小矩阵记忆，输出与轨迹长度、图像尺寸都无关的 history feature。glimpse 是 16×16 像素的 ROI，位姿为 (行, 列, 尺度)，move 只含三个实数：相对 pan 两项（以当前 glimpse 宽为单位）与对数 zoom 一项。预测目标为冻结、非量化的 patch VAE 的 128 维连续 latent，预测器用 conditional flow matching，以 SelfHyper 低秩乘性块注入 history feature、move 嵌入与 flow 时间，并按 φ4,256→φ16,1280 做三次函数保持的「生长」。预训练轨迹走随机游走（步长对数均匀、zoom 对数布朗运动），图像边缘用无缝镜像复制而非裁剪，故单一模型可在 256–1024 长边、任意长度上训练。推理时冻结预测器即「空间查询评分器」，其对独立采样查询位姿的 latent MSE 又作为无类别标签奖励，用 REINFORCE 训练一个每 8 步决策一次的 explorer。",
+    "key_numbers": [
+      "CCPL-L 终端空间查询 latent MSE 0.804→0.777，pixel MSE 0.027→0.023（相对匹配随机游走）",
+      "ImageNet 线性探针 top-1 18.3%→19.7%（CCPL-L）、16.5%→17.7%（CCPL-B）",
+      "4096 glimpse（训练长度的 4×）与 2048×2048 图像仍可运行，但 top-1 降到 16.0% / 14.3%",
+      "T=1024 glimpse、latent 128 维、glimpse 16×16、训练长边 256–1024",
+      "多 walk 特征平均 k=8 时随机游走反超 explorer 2.3 个点；格点 Shuffled grid 的平均特征 top-1 达 29.2%"
+    ],
+    "novelty": "用「连续相对 move」作为查询接口，把 GQN 式可查询表示搬到因果 glimpse 历史上，使同一 history feature 无需更新观察者即可回答多个未观测位姿/尺度的查询。把冻结的下一 glimpse 预测器直接当作无标签奖励来训练采集策略，并明确指出「空间预测质量」与「识别价值」是两条应当分开评价的轴。",
+    "limitations": "识别性能本身很弱：ImageNet 线性探针约 19% top-1，远低于常规 SSL，作者也承认 final feature 的类别信息不足。直接查询诊断只覆盖一种 CCPL 配置，缺跨目标函数比较与受控预训练消融（作者自述）；explorer 训练是「有特权」的（奖励需整图、checkpoint 用 dev 标签选）；策略每 8 步决策使单步耗时约为随机游走的 9–11 倍；无真机或真实主动感知验证。",
+    "concl": "以连续相对运动为条件的因果预测能产生可空间查询的冻结表示，但「预测得准」并不等于「识别得好」，采集策略必须按两条轴分别评价。",
+    "scores": {"IMP": 3, "NOV": 4, "TEC": 4, "EXP": 3, "PER": 2, "TRL": 2, "REP": 3}
+  },
+  {
+    "id": "2612.04049",
+    "title": "PhysVerse: Deformable Simulation-Ready 4D World Modeling from Monocular Videos",
+    "title_zh": "PhysVerse：从单目视频构建可直接形变仿真的 4D 世界模型",
+    "venue": "arXiv preprint (cs.CV)",
+    "code": "匿名 demo https://anonymous.4open.science/w/doaneqzp-0DBD/",
+    "problem": "现有世界模型只保留几何、外观与视觉动态，缺少软体仿真器所需的空间变化材料参数（杨氏模量、泊松比、密度），因此「保留下来的场景状态」无法直接交给形变仿真推进。手术与刚软物体操作场景对这一点的需求最迫切，因为接触如何展开取决于刚度与密度的空间分布。",
+    "method": "以冻结的 HunyuanWorld-Mirror 为重建骨干，外挂一个可训练的 Physics DPT head，单次前向同时输出深度、相机、动态 3D Gaussian 基元与 H×W×3 的稠密材料图（归一化到 [0,1]），构成统一场景状态。材料图随重建几何反投影到 3D 并赋给 MPM 粒子，与 Gaussian 一起既支持神经渲染、又可直接跑 Material Point Method 形变仿真。生成侧冻结 Wan2.2-TI2V-5B 的 DiT，用一个轻量 control branch 把深度 latent 与材料 latent 编码后以残差注入，两路残差用可学习 sigmoid 门融合。生成帧可再次送入同一重建器恢复几何与材料图，形成「重建→生成→再重建」闭环，用于检验生成结果是否仍携带可用的物理状态。",
+    "key_numbers": [
+      "材料图仿真（Cholec80-5k）：稠密图 vs 全局中值赋值，nRMSE 1.199→0.260（−78.3%），EPE 17.5→12.7（−27.4%）；ALDE_E 0.1056（Grok4.6 为 1.3676）",
+      "视频生成 Cholec80-5k：FVD 55.09（Cosmos-H-Surgical 63.13，−12.7%）、FID 66.89（69.93）、LPIPS 0.348（0.372）",
+      "VLA-OS：FVD 32.31（Wan2.2 117.68）、FID 34.95、LPIPS 0.189",
+      "消融：无条件 FVD 61.04 → 仅深度 58.55 → 仅材料 56.74 → 深度+材料 55.09",
+      "仅训练 10,000（材料头）/ 5,000（control）步，单张 A6000；输出 49 帧 384×640"
+    ],
+    "novelty": "首次把「稠密材料场」作为世界模型的显式状态，使同一状态既条件化未来视频生成、又初始化 MPM 形变仿真，把此前分离的「重建 / 生成 / 物理仿真」三条线用共享状态串起来。在冻结重建骨干上挂轻量物理头，避免逐场景优化即可拿到仿真可用的材料参数。",
+    "limitations": "材料监督是类别级（每类一个 (E,ν,ρ) 三元组），无法表达同一材质内部的涨落，未见材质无法泛化（作者自述）；多帧生成与多轮「生成→再重建→再生成」的误差累积只做了单次反馈的定性展示；无真机接触实验，仿真参考本身来自用标注材料图跑的 MPM rollout，属自洽验证而非物理真值。",
+    "concl": "把稠密材料场纳入世界模型状态，可从单目视频一次性得到「既能生成、也能被软体仿真器推进」的 4D 场景，但材料监督的类别粒度仍是主要瓶颈。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 3, "EXP": 4, "PER": 4, "TRL": 2, "REP": 3}
+  },
+  {
+    "id": "2612.04098",
+    "title": "U-MVP: Encode Locally, Decode Globally for Feed-Forward 3D Gaussian Splatting",
+    "title_zh": "U-MVP：先局部编码、再全局解码的前馈 3D 高斯泼溅",
+    "venue": "arXiv preprint (cs.CV)",
+    "code": "项目主页 https://yang-gwon2.github.io/UMVP/（正文未给出代码仓库）",
+    "problem": "多视图 Transformer 必须同时完成「逐视图精确提特征」与「跨视图几何推理」两件事，而现有架构把跨视图注意力均匀铺在所有层、所有分辨率上，不区分各层的实际角色，让每层都兼顾两个目标。同时 MVP 里逐帧运行的 PFA 聚合模块吃掉了一半以上算力（稀疏视图下达 66%），真正做跨视图推理的注意力反而只占小头。",
+    "method": "先做层级探针：往输入里塞一个错误相机位姿，用线性头检测哪一视图被污染，发现早期层接近噪声地板、约第 5 层起骤升；再统计每个 query 的注意力落点与极线的距离，深层的注意力明显收敛到极线上。据此把 MVP 的双层注意力重排成 U 形：编码器三级全部用 frame-wise 自注意力以保细节，解码器从最粗分辨率开始引入跨视图注意力（前 3 层为分组注意力，并用「视图交换置换」把相邻组的边界视图互换以打通组间信息流，后 2 层为全局注意力）。跳连接以 RCU 非线性残差融合把编码器多尺度特征并回解码器，替换掉昂贵的 PFA。最终由线性头做像素对齐 3D Gaussian 预测，Plücker 射线加 PRoPE 注入相机位姿，并采用视角相关 SH 不透明度。",
+    "key_numbers": [
+      "DL3DV 256 视图 PSNR 30.46 / SSIM 0.925 / LPIPS 0.117，MVP 29.67，优化式 3DGS 30.39",
+      "16 视图 23.91（MVP 23.76）、64 视图 28.12（27.73）、128 视图 29.62（29.02）",
+      "PFA 占 MVP 总时延 >50%，稀疏视图下达 66%",
+      "torch.compile 下比 MVP 快 1.13×（16 视图）至 1.64×（640 视图）；eager 下 192 视图起反超、640 视图 1.28×",
+      "去掉视角相关不透明度 PSNR −2.07 dB、LPIPS 0.191→0.283，为最大单项退化"
+    ],
+    "novelty": "用可解释的层级探针（位姿不一致检测 + 极线对齐率）为「跨视图推理发生在深层」提供直接证据，并据此做架构级的职责分离，而不只是压缩注意力。bottleneck 的 view-swap 分组注意力在保持跨组信息流的同时把代价从二次降为线性。",
+    "limitations": "像素对齐使 Gaussian 数量与「视图数×分辨率」绑定，无纹理区产生冗余基元、无法自适应分配容量（作者自述）；稀疏视图（16–64）仍逊于 geometry-free 的 LaCT；只在 DL3DV 单数据集训练、假设静态场景、依赖外部位姿估计，离几何基础模型所需的跨数据集泛化还有距离。",
+    "concl": "把「逐视图提特征」与「跨视图推理」在 U 形网络中显式分开，可在 16–256 视图上稳定超过前馈 3DGS 基线，并以更低时延逼近优化式 3DGS。",
+    "scores": {"IMP": 4, "NOV": 3, "TEC": 4, "EXP": 4, "PER": 3, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.04116",
+    "title": "JudgeJEPA: Outcome-Aware Latent World Modeling via Group-Relative Feedback",
+    "title_zh": "JudgeJEPA：基于组相对反馈的结果感知潜空间世界建模",
+    "venue": "arXiv preprint (cs.CV)",
+    "code": "未提供",
+    "problem": "潜空间世界模型（JEPA 系）依赖逐点回归匹配未来表示，对所有 patch、时间步、特征维一视同仁，把学习信号稀释在任务无关的变化上，却低估了决定具身结果的关键接触与交互——作者称之为 uniform supervision problem。降低潜空间预测误差与保住决定任务成败的交互，是相关但不同的两个目标。",
+    "method": "JEPA 预测器先给出未来视觉 token，用以条件化一个 conditional flow-matching 轨迹解码器；不同噪声种子产生 K 条动作轨迹假设，每条渲染/rollout 成可观察结果。多模态大模型（DeepSeek-V4.1-Flash）评审物理合理性与任务相关性，几何反馈度量结果一致性，二者按 0.25 / 0.75 融合为组内相对质量权重（group-softmax，τ=0.25）。JudgeGRFO 用这些权重做 reward-weighted flow matching；由于解码器以 JEPA token 为条件，梯度回流会继续塑造潜预测通路，同时保留原有 latent 监督。另有「选择性接纳」机制：组内比较无区分度、或与几何证据冲突的组不产生更新。推理阶段不需要 MLLM。",
+    "key_numbers": [
+      "EgoDex：ADE 0.0719→0.0553 m，FDE 0.1013→0.0801 m，joint Acc 38.24%→59.75%（比 ThinkJEPA 的 ADE 0.0610 再低 9.3%）",
+      "Physion：接触分类 73.92%→79.67%（+5.75 pt），ROC-AUC 0.818→0.866",
+      "Maze：成功率 84%→100%（+16 pt），终点距离 0.405→0.373；MazeR：84%→96%（+12 pt），0.727→0.461",
+      "消融（EgoDex ADE）：仅语义 0.0590 / 仅几何 0.0601 / 无选择性接纳 0.0610 / 仅更新 flow 0.0589 → 全模型 0.0553",
+      "K=4（Maze/MazeR），单张 H200，反馈微调 5.1 h（Maze）、6.2 h（MazeR）"
+    ],
+    "novelty": "把「预测结果的后果」而非「特征一致性」作为监督信号，并用组内相对比较把可能有偏、跨场景不可比的 MLLM 绝对评分转成可优化的权重。相对 SDE/ratio 式 GRPO，直接把结果级反馈写成 flow matching 的加权速度场目标，避免把信用摊薄到随机转移上。",
+    "limitations": "未开源代码与数据，复现门槛高；训练依赖 MLLM API 评审，评审成本、延迟与评审偏差均未量化，因此只能退化为组相对比较；四个 benchmark 规模偏小且无真机闭环，Maze 系列本身较接近玩具环境；选择性接纳的阈值是启发式，缺少对「拒纳率 vs 收益」的系统分析；论文未单列 limitations 章节。",
+    "concl": "让世界模型「先想象多条未来、再让多模态评审比较其后果」，能把结果级反馈回灌进潜空间预测，在轨迹、物理事件与视觉规划上同时超过纯特征匹配的基线。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 3, "PER": 4, "TRL": 2, "REP": 2}
+  },
+  {
+    "id": "2612.04142",
+    "title": "VIStream: Visual-Inertial Fusion with Streaming 3D Model for Robust Tracking and Dense Reconstruction",
+    "title_zh": "VIStream：融合流式 3D 模型的视觉-惯性鲁棒跟踪与稠密重建",
+    "venue": "arXiv preprint (cs.RO)，按 IEEE 期刊格式排版",
+    "code": "项目主页 https://rcl-robotics.github.io/VIStream/（代码声明将随项目页发布）",
+    "problem": "流式 3D 基础模型能在线稠密重建，却存在累积位姿漂移与尺度不一致；视觉-惯性系统能提供度量运动，但在低纹理、运动模糊、光照突变下容易失效。关键问题是如何把二者紧耦合，使预测几何支撑鲁棒位姿估计、度量位姿反过来约束稠密重建的一致性与尺度。",
+    "method": "前端由流式模型给出上尺度几何、跟踪稀疏特征并预积分 IMU。初始化采用无特征视觉-惯性方法：直接用预测几何构造源像素重投影约束，为 3D 场景引入尺度变量（含分区尺度），线性求解度量尺度、重力方向与初始速度（并给出秩与可辨识性分析），再做非线性精化，全程不需要显式特征跟踪或独立地标估计。流式估计阶段引入模型适配参数——一个共享几何对齐吸收累积参考系漂移，一组逐帧深度尺度以跟踪地标为度量锚修正预测深度；并构造三类 model-derived factors（重投影、深度、相对位移）与 IMU、视觉因子在同一因子图中联合优化。混合关键帧架构配合异步 CPU/GPU 执行，让估计与模型推理以不同频率并行。",
+    "key_numbers": [
+      "初始化：TUM-VI 成功率 94.7%（比第二名高 14.5 pt），平均 1.1 s 感知数据、0.28 s/次；EuRoC 重力方向误差最低",
+      "Oxford Spires：位置 ATE 0.75 m / 姿态 0.6°（独立 HorizonStream 为 9.68 m / 15.6°）",
+      "KITTI-360：平均相对平移误差 1.23%（比 sqrtVINS 低 32%），旋转 0.20°/100 m；Sim(3) 尺度偏差仅 0.8%",
+      "UMA-VI：30 个 session 成功 29 个（低纹理与过曝组全通过），端点漂移 1.20 m / 3.6°",
+      "重建：Oxford Spires 10 cm 处 F1 0.45（ScaRF-SLAM 0.16、HorizonStream 0.14）",
+      "异步执行把实时因子从 2.13 降到 0.89；Jetson AGX Thor 上模型推理 303 ms（3.2 Hz）、图优化 9.9 Hz"
+    ],
+    "novelty": "把流式前馈模型当作「几何传感器」接进 VINS 因子图，并用共享对齐 + 逐帧深度尺度显式建模模型预测的两类系统误差（参考系漂移与深度尺度漂移），而不是简单地把点图当观测。配套的无特征视觉-惯性初始化让系统在几乎无法稳定跟踪特征的退化场景下仍能启动。",
+    "limitations": "依赖有信息量的运动与可靠的几何预测，模型适配假设滑窗内预测几何局部一致（作者自述），开阔天空序列初始化失败；逐帧深度尺度会略微增加完整度误差；未与回环检测整合成完整 SLAM，长距离仍靠模型适配吸收漂移；代码仅承诺随项目页发布，当前不可复现。",
+    "concl": "将流式 3D 模型的预测几何以因子形式紧耦合进视觉-惯性估计，并用两级模型适配吸收漂移与尺度误差，可在机器人上实时产出度量尺度的高质量稠密地图。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 5, "EXP": 5, "PER": 4, "TRL": 4, "REP": 3}
+  }
+]

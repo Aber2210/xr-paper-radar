@@ -1,0 +1,169 @@
+[
+  {
+    "id": "2612.02776",
+    "title": "HoliLight: Holistic Lighting Understanding, Estimation, and Editing",
+    "title_zh": "HoliLight：光照理解、估计与编辑的一体化框架",
+    "venue": "arXiv preprint (cs.CV, 2612.02776v1)",
+    "code": "未提供（项目页 https://lvsn.github.io/HoliLight）",
+    "problem": "光照理解、HDR 环境图估计与图像重打光长期被作为三个独立任务研究，各自拥有专属的光照表示、训练数据与网络结构，导致表示互不兼容。这种割裂使可见光源与屏幕外（off-screen）光源被区别对待，重打光也缺少可供人编辑的显式光照接口。作者希望用一套统一表示同时支撑理解、估计与编辑三类任务。",
+    "method": "核心做法是把任意透视图像视作 360° equirectangular 全景的 center-crop，使图像与全景处于同一球面坐标系，并用 SpheRoPE 方向位置编码把每个 patch 映射到场景 3D 方向，从而让模型原生支持任意 FoV 的输入与输出（VAE 解码器配合 circular padding 消除接缝）。理解模型以 DINOv2-Large 初始化，在图像 patch 上拼接 16 个 learnable queries，用 null query 的存在概率与 Hungarian matching 做一对一监督，由 MLP 解码为 anisotropic spherical Gaussian（ASG）的方向、角展宽、朝向与 HDR 颜色；损失含色度/方向 cosine、log 强度 L2、log-Cholesky 形状 L2、128×64 网格密度损失与 BCE。生成模型由 FLUX.2 Klein 4B 图像编辑 DiT 初始化，以 flow-matching 为主损失，并额外加入端到端 rendering loss：每 8 步做 4 步去噪推理，把输出与 9 个漫反射球的光传输矩阵相乘后与 GT 渲染求 RMSE，从而修正扩散损失偏重细节、忽略整体强度与色彩的问题。HDR 数据统一用平滑版 PU21 编码，推理时同一模型可执行 img→img（重打光）与 img→env（环境图估计/编辑）。训练数据混合 LuxRemix 的 OLAT 合成渲染与 5,938 张真实 HDR 全景（ASG 伪标签由 SAM3 分割加拟合得到）。",
+    "key_numbers": [
+      "光照理解 Recall@30 达 0.462，UniLight(SH) 为 0.187、EverLight(SG) 为 0.172；方向误差降至 25.53°（基线约 48–50°）",
+      "环境图估计 Laval Indoor 上 DreamSim 从最强基线 0.326 降至 0.208，Poly Haven Outdoor 从 0.286 降至 0.201",
+      "重打光 in-frame 目标 PSNR 21.93 dB，SyncLight 16.20 dB、Qwen-Image-Edit-2511 13.74 dB",
+      "重打光 out-of-frame 目标 PSNR 17.99 dB，SyncLight 14.53 dB、FLUX.2 Klein 9B 10.05 dB",
+      "真实训练数据 5,938 张 HDR 360° 全景，每张切 9 个 40° 间隔 crop；基准全景统一 512×1024",
+      "消融：去掉 lobe guidance 后 Log-I 由 2.467 升至 3.365，去掉 render loss 后 Shape IoU 由 0.617 降至 0.589"
+    ],
+    "novelty": "首个把光照理解、HDR 环境图估计与重打光统一进单一系统的框架，用「图像=全景裁剪」消解了可见光与屏幕外光的边界。以 ASG 作为可编辑、可解释的中间接口，使同一组参数既能驱动环境图生成也能驱动重打光，并支持在全景原生域内编辑单个光源。相较 UniLight 的共享嵌入或 EverLight 的各向同性 SG，表示更紧凑且能刻画窗、灯带等非各向同性光源形状。",
+    "limitations": "作者自述三点：表示不具备空间变化性，只描述到达相机位置的光照而不含光源 3D 位置；真实数据依赖 SAM3 分割生成的 ASG 伪 GT，可能漏掉小型或异常灯具；系统只能改变光照效果，不能移动或新建灯具。此外，重打光评测基于自建的 40 个 Blender 合成场景，缺少真实拍摄的 in/out-of-frame 配对 GT，泛化到真实复杂室内仍待验证；生成端依赖 4B DiT，推理成本较高。",
+    "concl": "用统一球面坐标加可编辑 ASG 接口，把光照理解、环境图估计与重打光串成一条流水线，并在估计精度与屏幕外光源重打光上超过专用方法。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 5, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.02807",
+    "title": "RACE: Real-Time Adaptive Camera Calibration via Control Theory",
+    "title_zh": "RACE：基于控制理论的实时自适应相机标定",
+    "venue": "arXiv preprint (cs.RO, 2612.02807v1)",
+    "code": "未提供",
+    "problem": "现有感知系统普遍依赖离线的静态标定并假设内参恒定，但热漂移、机械振动、变焦/对焦与出厂误差都会让内参在运行中偏移，进而污染深度、建图与定位。批量优化、自标定与学习式方法要么需要离线大数据与 GPU，要么缺少收敛性与稳定性保证，难以支撑长时自治。",
+    "method": "把内参标定重写为自适应估计问题：将 θ=[fx,fy,cx,cy] 视为动态状态，利用针孔模型中 p=Φθ 对内参线性的性质，由重投影误差构造 Lyapunov 自适应更新律 θ̇=−ΓΦᵀe，并证明无噪声、持续激励（PE）条件下误差全局指数收敛（Theorem 1），有界测量噪声与内参漂移下为全局一致最终有界 GUUB（Theorem 2）。方法扩展到径向-切向畸变参数，并加入 persistent-excitation gating 在激励不足时抑制更新；离散实现只需单 CPU 核，无需训练、BA 或 GPU。进一步把 RACE 与 ORB-SLAM3 组成反馈互联，用隐函数定理给出后端求解器无关的敏感度界，再以 small-gain 条件证明闭环输入-输出稳定（Theorem 3），并给出增益取值范围建议。",
+    "key_numbers": [
+      "EuRoC：重投影误差降到初值 5% 的中位耗时 8.4 s（168 帧），到 1% 用 12.7 s（253 帧），Global-Avg 0.42 px、Global-Min 0.01 px",
+      "运行开销 7.8 ms/帧（正文他处称 8.53 ms）单 CPU 核，TUM RGB-D 为 10.78 ms/帧，10 条/8 条序列均无发散",
+      "对比 DroidCalib：EuRoC Global-Min 0.01 px vs 0.16 px（降 94%）；TUM RGB-D Global-Med 0.44 px vs 3.09 px（降 86%）、Global-Min 0.08 px vs 1.50 px（降 95%）",
+      "EuRoC 耦合系统数据集级中位 ATE 最多降 23.58%（初始扰动）与 47.18%（飞行中扰动）",
+      "鲁棒性：初始偏移 200% 时最困难序列仍在 27 s 内到 1% 阈值；70% 特征丢失时 65 s 内收敛；单组固定对应重复 25,000 次使 RMS RE 从 28.87 px 降至 0.01 px 以下",
+      "评测规模：EuRoC 7 条序列×3 次运行共 252（初始）/210（中途）次，TUM-VI 20 条序列共 720/600 次"
+    ],
+    "novelty": "首次把在线内参标定严格表述为带 Lyapunov 证明的自适应估计问题，并给出噪声与漂移下的显式误差界，而非启发式滤波或无保证的联合优化。进一步把「标定—VSLAM」反馈环作为两个 I/O 子系统，用 small-gain 定理给出闭环条件稳定性的形式化保证，这在已有在线标定工作中基本缺失。方法无需训练数据、BA 与 GPU，可与现有 VSLAM 直接耦合。",
+    "limitations": "作者未单列 limitations，但实验设定暴露了约束：standalone RACE 假设相机位姿与 2D-3D 对应已知，与 COLMAP/DroidCalib 等 target-free 方法并非同等条件比较；耦合版本依赖 ORB-SLAM3 提供结构，稳定性结论是条件性局部结果，需要 small-gain 与 VSLAM 正则性假设成立。加入畸变后收敛慢 2.4 倍（8.4 s→19.8 s），Global-Min 从 0.01 px 退化到 0.29 px，提示高阶畸变未建模的残差；TUM-VI 上 ATE 改善有限，说明收益强依赖下游对初始误差的敏感度。",
+    "concl": "以 Lyapunov 自适应律实现免训练、单核毫秒级的在线内参标定，并首次为标定与 VSLAM 的闭环给出稳定性证明与可测的轨迹收益。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 5, "EXP": 4, "PER": 4, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.02942",
+    "title": "UnboundRun: Real-Time Endless Parkour Worlds with 3D Visibility-Guided Memory",
+    "title_zh": "UnboundRun：面向无尽跑酷世界的实时生成与 3D 可见性引导记忆",
+    "venue": "arXiv preprint (cs.CV, 2612.02942v1)",
+    "code": "https://github.com/YeyingLab/UnboundRun",
+    "problem": "可交互生成式世界要求在长时探索后重返旧地点时仍保持表面外观一致（作者称为 interactive appearance persistence），而滚动 KV cache 早已把旧观测逐出。现有被动视频基准、短 rollout 或缓慢相机运动无法同时覆盖快速视角变化、遮挡与长间隔重访，难以暴露该缺陷。",
+    "method": "系统由「引擎—渲染器—记忆」三部分组成：引擎维护世界状态与运动学，Qwen3-VL-8B-Instruct agent 把自然语言指令编译为有界参数的跑酷原语序列（助跑距离、跳跃间隙、转向角），并做几何可行性、屋顶支撑与时空连续性校验，失败可修正一次，规划与渲染异步。渲染器在 Wan2.2-TI2V-5B 基础上改造为两步因果 DiT，按 4 帧 block 生成：RGB latent 与 whitebox latent 通道拼接，whitebox 投影零初始化，单张 style frame 作为 sink latent 与常驻 reference KV；训练沿用 Causal Forcing++ 流水线。记忆模块是 training-free 的 3D visibility-guided memory：利用引擎给出的精确 depth/normal/semantic/camera 几何，计算历史 KV 中每个 token 对应的静态表面在当前 block 是否可见，按可见 token 占比检索最多 15 个旧 latent（设 5% 下限），并在被检索条目内部用同一可见性掩码屏蔽不可见 token，denoise 与 clean commit 使用同一掩码。作者同时构建 Parkour-Revisit 基准（90 条 30–56 s 路线，70 条重访+20 条前进对照）与 UnboundRun-Pairs 像素对齐 whitebox–RGB 数据集。",
+    "key_numbers": [
+      "Parkour-Revisit 70 条重访路线 aligned LPIPS 0.314，FIFO-19 为 0.380、Closing the Loop 复现为 0.329；剔除调参用的 12 条后 58 条上为 0.314 vs 0.329（Δ=−0.015）",
+      "20 条前进对照路线 LPIPS 0.353，与 FIFO-19 的 0.349 接近，说明增益来自重访而非全局画质",
+      "完整流水线浏览器部署 40 FPS @832×480（三卡）；单卡两步渲染 45 FPS（FIFO-19 同注意力长度）",
+      "消融：随机检索同槽位 LPIPS 恶化到 0.349；clean commit 不加掩码恶化到 0.341；仅 frustum 可见性为 0.320",
+      "课程控制：90 条中文请求中 85 条满足全部约束，首次校验通过 89 条（1 条 schema 错误二次修正）",
+      "基准规模：Parkour-Revisit 90 条路线（70 重访/20 前进），路线时长 30–56 s"
+    ],
+    "novelty": "把「表面可见性」而非相机位姿邻近性作为历史检索与 token 访问的统一信号，且完全依赖引擎精确几何，无需训练即可插入现有 KV-cache 视频生成器。相对 WorldKV 的相机/动作对应检索与 Closing the Loop 的深度重投影注意力偏置，本方法在遮挡下能同时决定「取哪段历史」和「取其中哪些 token」。配套的 Parkour-Revisit 用几何对齐的共视静态区域度量长时重访一致性，是该任务首个可控可复现的评测设定。",
+    "limitations": "作者自述：记忆仅支持静态表面，历史存储随 rollout 长度线性增长。此外基准完全建立在自建程序化跑酷场景与合成风格上，缺少真实拍摄或开放域世界的验证；渲染质量方面 SolarRenderer 在 warping error 与 depth fidelity 上更优，说明几何跟随并非全面领先。40 FPS 需三张 GPU，离消费级单卡实时仍有距离，且评测以 LPIPS/PSNR 等像素指标为主，缺少人类对「同一屋顶是否还是同一屋顶」的知觉实验。",
+    "concl": "用引擎几何驱动的可见性同时约束历史检索与 token 注意力，在不重训的前提下把长时重访的外观漂移压到 FIFO 缓存之下，并保持 40 FPS 的可玩帧率。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 3, "TRL": 4, "REP": 4}
+  },
+  {
+    "id": "2612.02955",
+    "title": "AGPO: Anchor-Guided Progressive Optimization for Enhancing 3D Gaussian Representations",
+    "title_zh": "AGPO：锚点引导渐进优化以增强 3D 高斯表示",
+    "venue": "arXiv preprint (cs.CV, 2612.02955v1；标注 Journal: Pattern Recognition)",
+    "code": "未提供（项目页 https://cola012.github.io/AGPO/）",
+    "problem": "文本/多视图生成与稀疏视图重建得到的 3DGS 初值常带有细节退化、几何伪影与跨视角外观不稳，尤其在观测约束不足的视角。现有后优化方法（如 DIFIX3D+）需额外引入扩散增强器生成伪观测，或把各视角监督当作彼此独立的约束，未能利用视角间几何依赖把可靠信息传播到欠约束区域。",
+    "method": "AGPO 是一个 training-free 的 3DGS 后优化框架，输入为已初始化的 Gaussian、相机位姿与多视图观测。方法把直接观测视角当作 anchor，按视角距离把视角空间划分为局部区域，用 deterministic wavefront propagation 从 anchor 向外逐层推进：传播距离 k 的所有分支共享一次 Gaussian 参数更新，推进前先从当前表示重渲染源视角并 detach RGB/深度作为本轮固定监督。视角间对应关系由 depth-guided reprojection 建立（K、R、T 与渲染深度 D_r 的投影公式），把结构/appearance 约束从 anchor 传到邻近视角；同时施加 anchor retention 约束（前景掩码重建 + VGG-LPIPS）防止在传播中丢失直接观测处的保真度。Uncertainty-Aware Reweighting（UAR）用深度残差 δ_d 构造像素级可靠性权重 w=exp(−δ_d/τ)，抑制遮挡与深度不连续处的错误对应，并与光度、Sobel 边缘、LPIPS、深度一致性项加权组成多视图目标。全流程不训练新网络、不修改底层生成/重建模型。",
+    "key_numbers": [
+      "T3Bench Single Object：Overall 由初始 LGM 的 46.84 提升到 52.68（对比 SuperGaussian 49.36、3DEnhancer 46.27），MV-SSIM 0.9079→0.9235",
+      "重投影 MSE 由 0.929×10⁻³ 降至 0.736×10⁻³；MV-LPIPS 0.0216→0.0193",
+      "FreeSplatter 初始化的稀疏视图重建：PSNR 26.36→29.18 dB，SSIM 0.8821→0.9064，LPIPS 0.1427→0.1283",
+      "配对 Wilcoxon 检验：Overall 平均差 +5.84（p=0.0002），MV-SSIM +0.0156（p=0.0001），重投影 MSE −0.193×10⁻³（p<0.001）",
+      "消融：去掉 anchor 保留/传播项使 Overall 相对完整模型下降 12.47%、MV-SSIM 下降 1.72%；传播深度增至更深时 Overall 由 52.21 升到 52.68",
+      "用户研究使用 T3Bench 中 50 个对象做主观偏好比较"
+    ],
+    "novelty": "把「由已观测视角向外波前式传播监督」作为 3DGS 后优化的组织方式，用视角图结构替代逐视角独立监督，且不需要任何额外生成模型或重训。UAR 以深度一致性作为对应可靠性的代理，在不引入外部几何先验的前提下抑制遮挡区伪监督。相较 DIFIX3D+ 的扩散增强伪观测路线，本方法完全复用已有观测与初值，plug-and-play 且成本低。",
+    "limitations": "作者自述：性能强依赖初值质量与多视图观测可靠性，严重几何错误或缺失结构会产生不准确深度与对应，并在优化中被进一步传播；缺少外部几何先验或独立校验机制时无法恢复大幅错误。框架面向 object-centric 且要求较准位姿、足够视角重叠，扩展到城市场景会因视角覆盖不均、深度跨度大、遮挡严重与传播路径变长而误差累积。此外增益主要体现在相对「初始表示」的提升，相对 SuperGaussian 等同类后优化方法的领先幅度仅约 6.7%，且 T3Bench 指标对感知质量不够敏感。",
+    "concl": "以锚点监督加波前传播和深度一致性重加权，在不重训的前提下把 3DGS 初值的外观保真与跨视角一致性稳定提升一档。",
+    "scores": {"IMP": 3, "NOV": 3, "TEC": 3, "EXP": 4, "PER": 3, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.02976",
+    "title": "Large, Protruding 3D Image Presentation Using Multiple Non-Aligned Monitors With Perceptual Transparency Yielding Mixed Reality Presence",
+    "title_zh": "用多台非对齐显示器与知觉透明呈现大型突出式 3D 影像并获得混合现实临场感",
+    "venue": "arXiv preprint (cs.GR, 2612.02976v1；IEEE 期刊排版格式)",
+    "code": "未提供",
+    "problem": "用多显示器拼接呈现大尺寸 3D 影像时，传统做法要求同型号显示器严格对齐，且边框（bezel）与缝隙提供遮挡线索，与立体视差冲突，使 3D 影像只能被感知为位于屏幕之后。作者希望用异型号、非对齐的廉价显示器阵列，仍让影像被知觉为从屏幕中「突出」到真实空间，并产生 MR 物体临场感。",
+    "method": "系统 BrickDisplay 由六台异构 LCD 组成，先用 ChArUco 做逐屏位姿标定、用相机与 Spyder X2 做色域/亮度线性化标定，再用统一投影矩阵 P·V·M 把同一 3D 顶点渲染到各屏，并以红/青 anaglyph 合成（左眼取 R 通道、右眼取 G/B）配合低串扰滤光片眼镜实现立体。关键在于诱发 perceptual transparency（PT）/modal completion：让目标亮度落在物理缝隙亮度与屏幕背景亮度之间，从而在视觉上「透过」边框与缝隙继续存在。为此提出三种强度缩放策略：Original-White/Original-Black 通过选背景色满足 PT，Global Scaling 把整幅目标重映射到 0.5≤I≤1 保证亮于缝隙，Local Scaling 则只在靠近屏幕边缘区域按标定滤波器局部抬亮、向中心平滑淡出，以保住对比度。随后用两轮被试实验检验突出/补全效果与 MR 临场感。",
+    "key_numbers": [
+      "被试 20 人（20–38 岁，M=25.63，SD=5.84，10 女），1 人无法感知突出被剔除，最终 19 人",
+      "系统为 6 台异构 LCD，均 1920×1080@30 fps，观看距离 3.8 m；平均亮度范围 0.283±0.195–117.1±73.6 cd/m²",
+      "anaglyph 串扰均值 1.245±0.327%（青滤光片）与 6.514±1.365%（红滤光片）",
+      "突出/补全方差分析（df₂=3870）：Scaling 对突出 F=110.4、ηp²=0.125；对补全 F=102.4、ηp²=0.117，均 p<0.001",
+      "MR 临场感（df₂=630）：视差 ηp²=0.207（F=164.9）最大，目标类型 0.086，缝隙宽度 0.028，缩放方式 0.011；问卷 Cronbach α=0.965",
+      "后验：1° 突出视差下 OW 显著优于 OB（t(630)=−3.937，p<0.001），−0.5° 凹陷时无显著差异"
+    ],
+    "novelty": "首次系统论证异构、非对齐多显示器也能通过 PT 让 3D 影像跨越边框与缝隙呈现突出与补全，而不必同型号严格拼接。给出「目标—背景—缝隙」亮度关系这一可操作设计准则，并证明严格满足 PT 条件的复杂强度调整（LS/GS）在实践中往往不必要——背景色选择即可。把廉价 anaglyph 眼镜的大屏 3D 与 MR 物体临场感量化关联，是该形态显示器的少见实证。",
+    "limitations": "作者自述局限包括 anaglyph 的串扰（尤其红片 6.5%）与灰度化限制、异屏色域不匹配、缝隙宽度尚未优化、边框本身的视觉影响。此外显示器实际上被尽量摆成共面，非共面/不规则排布只作为未来工作，因此「非对齐」的自由度尚未真正兑现；亮度标定依赖单次相机测量与固定观看条件，被试仅 19 人且为便利抽样，主观量表只有 3 题，结论的统计效力与外推性有限。",
+    "concl": "通过让目标亮度落在缝隙与背景之间诱发知觉透明，异型非对齐多屏也能呈现大尺寸突出式 3D 影像，并在有利条件下用廉价红青眼镜唤起接近 HoloLens 2 的 MR 临场感。",
+    "scores": {"IMP": 3, "NOV": 4, "TEC": 3, "EXP": 4, "PER": 3, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.02982",
+    "title": "Fingertip Contact Locations during Pickup of Spheres with Different Diameters",
+    "title_zh": "不同直径球体抓取时指尖接触位置的研究",
+    "venue": "arXiv preprint (cs.HC, 2612.02982v1)",
+    "code": "未提供",
+    "problem": "人类指尖的触觉敏锐度（tactile acuity）沿指尖曲面分布不均，一般由近端指腹向远端指尖递增。但这种感觉组织是否对应到实际抓取物体时的接触位置，此前并不清楚。作者希望检验抓取不同尺寸球体时指尖接触点分布是否与触觉敏锐度分布存在空间对应关系。",
+    "method": "（摘要仅述）被试从平面上拾取不同直径的不锈钢球；接触位置通过在指尖曲面贴合橡皮筋参考标记记录，并归一化为表面坐标以跨被试比较。实验分析接触点在近端—远端方向上的系统性偏移，以及包括拇指在内的横向不对称性。作者将观测到的分布与既有触觉敏锐度文献做定性对照，并据此给出触觉界面覆盖范围的设计建议。",
+    "key_numbers": [
+      "（摘要仅述）球体直径设置为多个不同取值（摘要未给出具体数值与数量）",
+      "（摘要仅述）小球时接触点系统性偏向远端指尖（distal tip），大球时偏向近端指腹（proximal finger pad）",
+      "（摘要仅述）观察到横向不对称：拇指相对操作局部参考中心存在一致的外侧（outer side）偏置",
+      "（摘要仅述）接触位置分布与既有 tactile acuity 空间分布呈定性一致，未报告定量相关系数",
+      "（摘要仅述）被试人数、试次数量与统计检验结果在摘要中均未给出"
+    ],
+    "novelty": "把「触觉感受野分布」与「自然抓取动作中的实际接触位置」直接对照，提供了接触行为与指尖感觉组织存在定性空间对应的证据。相较以往只在受控刺激下测两点阈的工作，该研究在真实拾取任务中测量接触坐标，并给出针对不同尺寸物体的触觉反馈分区设计建议（小球优先远端、大球延伸至近端、覆盖拇指外侧）。",
+    "limitations": "证据仅到摘要级（ar5iv 仅落地摘要页），方法细节、被试规模、球体直径梯度与统计结果均不可核验，无法判断效应量大小与显著性。橡皮筋参考标记依赖人工读数与归一化，精度与重复性存疑；仅用不锈钢球这一高度理想化形状，未涉及日常物体的摩擦、柔软度与抓取策略差异。所谓与触觉敏锐度「一致」只是定性对照，未做同一被试的感觉阈值测量，属相关性推断而非因果机制。",
+    "concl": "抓取球体时指尖接触位置随球径系统性移动（小球偏指尖、大球偏指腹），定性上呼应指尖触觉敏锐度的空间梯度，可为触觉界面覆盖范围提供任务导向的设计依据。",
+    "scores": {"IMP": 2, "NOV": 2, "TEC": 2, "EXP": 2, "PER": 2, "TRL": 2, "REP": 3}
+  },
+  {
+    "id": "2612.02984",
+    "title": "EnterCity: Observation-Grounded Generation of Enterable Cities with Shared BIM Interfaces",
+    "title_zh": "EnterCity：基于共享 BIM 接口、由观测锚定的可进入城市生成",
+    "venue": "arXiv preprint (cs.CV, 2612.02984v1)",
+    "code": "未提供（声明代码与几何校验后的 textured BIM 资产将公开）",
+    "problem": "现有 3D 城市生成器多输出封闭外壳（门窗只是贴图），室内方法则生成孤立房间或依赖场景切换，两侧没有共同的门窗位置与楼层标高。结果是无法支撑跨室内外边界的连续导航，也无法正确模拟跨边界的日光与无线电传播，室内外几何与物理一致性普遍失败。",
+    "method": "EnterCity 从稀疏标定航拍视图出发，把每栋建筑表示为可编译的程序化 BIM 模型：语义标注的水密实体加真实穿透开口构成「双向共享结构接口」，对外定义立面几何与材质边界，对内约束室内生成。外壳由 HostBIM 生成——VLM 在宿主表面坐标系中书写带类型宿主依赖、共享形状参数与宿主局部实例布局的 DSL 程序，经精确布尔运算编译，并做几何/可通行性反馈校验（失败回灌错误让 VLM 重写），保证部件不互相穿插且开口真穿透。外观由 PartTex 解耦合成：分别按视觉区域、材质类别与窗实例的共享粒度生成 base color（region atlas）、reflectance（material prior）与逐窗细节（window projection），绑定到固定子网格上，避免把阴影烘焙进贴图。室内由外向内生长：大堂对齐已验证入口，楼板置于窗排之间，楼层经共享楼梯连通。最后做城市级装配与跨边界适配，直接导出到 Habitat-Sim、Sionna RT 与 Radiance。",
+    "key_numbers": [
+      "城市级视觉指标在 CS-Aerial 与真实 UrbanScene3D 上七项指标全部第一：CS-Aerial PSNR 较最强基线 +3.89 dB，FID 降 41.0%、KID 降 60.3%",
+      "真实 UrbanScene3D Qingdao 上 PSNR 领先 +1.50 dB，盲测 VLM 成对偏好胜率超过 99%",
+      "室内外一致性通过率 95.0%，未对齐/后拼接基线为 0%–3%；可通行入口 99.0%，切窗率仅 0.4%",
+      "HostBIM 消融（100 栋）：完整版 100/100 有效交付、水密 1.000、穿插面积 0.003、可通行入口 99/100；去编译反馈交付跌至 51/100，去建筑先验楼层合理数 95→31、入口 99→29",
+      "PartTex 消融：去 region atlas 使跨朝向明暗差 2.36→6.21、色差 8.79→11.28；去 material prior 使非金属玻璃比例 100%→19%",
+      "闭环 VLA 导航（24 条三层路线）：入口 87.5%、到达目标楼层 79.2%、街道到二层成功率 62.5%、总成功率 66.7%、SPL 0.408，三类对照基线总成功率均为 0%"
+    ],
+    "novelty": "首个以「可物理进入」为目标的城市生成框架，把可编译程序化 BIM 引入城市级生成，用一套共享结构接口同时约束外观与室内，从构造上消除室内外错位。HostBIM 用带宿主依赖的 DSL 加编译器反馈，把 VLM 的自由脚本变成满足穿插/穿透/可通行约束的水密实体；PartTex 按不同共享粒度解耦 base color、反射率与窗细节，避免整体贴图把光照烘死。相较 TRELLIS.2 的封闭外壳与 HoloWorld 的孤立室内，产出的资产可直接进仿真器做跨边界导航与传播仿真。",
+    "limitations": "作者自述：室内生成优先结构连贯与可导航性，牺牲居住合理性与视觉多样性；被遮挡立面与房间布局只是与现有观测和结构约束一致的补全，观测本身无法唯一确定，可能与真值不同。此外流程依赖 VLM 写 DSL 与多次编译校验，构建成本与失败模式受 VLM 能力限制；评测以航拍视角的视觉指标和自建结构检查为主，缺少街景/室内真值影像与人类感知评估；代码与资产尚未发布，复现性待定。",
+    "concl": "用共享 BIM 接口把「由观测还原的外壳」与「由开口和楼层向内生长的室内」锁在同一坐标系，首次让生成的城市可被真正走进去并直接用于跨边界导航与物理仿真。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.03061",
+    "title": "GRACE: Generalizable Reconstruction Across Cameras and Environments",
+    "title_zh": "GRACE：跨相机与跨环境的可泛化重建",
+    "venue": "arXiv preprint (cs.CV, 2612.03061v1)",
+    "code": "未提供（项目页 https://antigravity-tech.github.io/GRACE/）",
+    "problem": "针孔前馈重建模型（DUSt3R/VGGT/Pi3 系）在观测覆盖不足的复杂环境中会失效；换成鱼眼/ERP 广角相机虽能扩大覆盖，却要求模型在跨环境时仍保持可靠的相机几何。作者将其归因为三个耦合问题：相机与场景几何误差相互吸收、广角下几何可观测性分布漂移、训练相机配置覆盖不足。",
+    "method": "GRACE 把相机几何从「隐式数据相关」变为「显式可控条件」。重建端在 decoder 之前注入 ray embeddings（由预测或标定光线得到）引导跨视图注意力，并用同一组光线经 skip connection 由预测的径向距离构造 local point maps，使解码器按指定投影组织场景几何、而不是用投影去补偿场景误差；标定光线可用时直接消除点图方向偏置。训练端提出 OACS（Observability-Aware Covisibility Sampling）：离线建可共视图，在图中生成连通候选视图集，再用 overlap、parallax、connectivity 与采样树深度等可解释目标挑选，降低特定相机对某些几何模式的欠采样。此外用 footprint（源观测保留区域）作为跨相机变换的统一表示，以成对兼容矩阵判断是否保住足够共视，再用动态规划沿采样树联合选候选，实现 covisibility-preserving 的跨投影/FoV 增强。骨干为 Pi3X 的 DINOv2 ViT-L/14，Angular 模块由 UniK3D 初始化。",
+    "key_numbers": [
+      "未见过的 Holo360D 上相对 WiD3R：ATE 降 39%–87%，深度 AbsRel 降 14%–50%（跨相机模型与环境）",
+      "鱼眼输入：室内/室外 ray-angle 误差降 59.4%/81.3%，ATE 降 65.7%/84.4%",
+      "ERP 输入相对全景专用 PanoVGGT：室内/室外 ATE 降 31.1%/36.0%；逐帧内参针孔相对 Pi3X 降 56.3%/73.3%",
+      "针孔基准 image-only：点云 Acc./Comp. 误差最多降 59.8%/60.5%，ScanNet/Sintel/TUM 上 ATE 降 51.9%–71.1%",
+      "标定光线输入：DTU 精度误差 5.067 mm→1.603 mm，六种方法/输入组合中综合排名第一",
+      "消融（60k 步）：早期 ray conditioning 相比输出侧条件化使针孔/鱼眼 ATE 再降 13.1%/5.3%；OACS 相比均匀采样使针孔 ATE 与 RPE-R 降 18.6%/13.6%；去掉共视保持增强后鱼眼 ray 误差与 ATE 恶化 90.7%/90.9%"
+    ],
+    "novelty": "把「光线」同时用作输入端几何条件与输出端点图构造依据，从机制上切断内参与场景几何误差互相吸收的通道，这是在 UniK3D/WiD3R/PanoVGGT 等仅做输入条件化或联合预测之外的显著不同。OACS 用可解释的 overlap/parallax/connectivity 目标显式控制训练样本的几何可观测性，而非沿用统一采样规则。共视保持的跨相机增强用 footprint 兼容矩阵加动态规划，解决了逐帧独立增强会破坏共视的固有问题。",
+    "limitations": "作者自述：相机几何的显式化仍不完整——给定光线只决定局部点方向，深度与位姿只是软引导；无标定时 ray-guided 推断依赖逐图光线估计精度；共享图像编码器未显式补偿相机相关畸变。此外 Holo360D 的广角评测由 ERP 重投影合成，并非真实鱼眼/全景采集，真实极端场景仅作定性展示；训练需混合针孔/鱼眼/ERP 大数据并从 Pi3X、UniK3D 初始化，复现成本高，代码尚未发布。",
+    "concl": "通过光线条件化重建、可观测性感知采样与保共视跨相机增强，把前馈重建的相机泛化从数据相关性转为可控几何条件，在未见环境的鱼眼/ERP 上大幅超越专用模型。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 5, "TRL": 3, "REP": 3}
+  }
+]

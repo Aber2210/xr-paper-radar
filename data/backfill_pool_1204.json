@@ -1,0 +1,56 @@
+{
+ "2505.07373": {
+  "cat": "cs.CV",
+  "title": "Geometric Prior-Guided Neural Implicit Surface Reconstruction in the Wild",
+  "abstract": "Neural implicit surface reconstruction using volume rendering techniques has recently achieved significant advancements in creating high-fidelity surfaces from multiple 2D images. However, current methods primarily target scenes with consistent illumination and struggle to accurately reconstruct 3D geometry in uncontrolled environments with transient occlusions or varying appearances. While some neural radiance field (NeRF)-based variants can better manage photometric variations and transient objects in complex scenes, they are designed for novel view synthesis and lack the surface constraints needed for precise surface reconstruction. To overcome this limitation, we introduce a novel approach that applies multiple geometric constraints to the implicit surface optimization process, enabling more accurate reconstructions from unconstrained image collections. First, we utilize sparse 3D points from structure-from-motion (SfM) to refine the signed distance function estimation for the reconstructed surface, with a displacement compensation to accommodate noise in the sparse points. Additionally, we employ robust normal priors derived from a normal predictor, filtered using edge detection and a reprojection consistency check, to improve alignment with the actual surface geometry. Experiments show that our method achieves the best average performance among the compared methods on the Heritage-Recon benchmark of internet photo collections and performs comparably to the strongest baselines on two standard multi-view datasets. Our approach enables high-quality 3D reconstruction of landmarks and objects, making it applicable to diverse scenarios such as digital preservation of cultural heritage sites and 3D object modeling.",
+  "announce": "replace",
+  "published_rss": "2026-12-03",
+  "in_registry": false,
+  "track": "重建与SLAM"
+ },
+ "2605.10705": {
+  "cat": "cs.CV",
+  "title": "TransmissiveGS: Residual-Guided Disentangled Gaussian Splatting for Transmissive Scene Reconstruction and Rendering",
+  "abstract": "Transmissive scenes are ubiquitous in daily life, yet reconstructing and rendering them remains highly challenging due to the inherent entanglement between near-field reflections from the surrounding environment on the transmissive surface, and the transmitted content of the scene behind it. This coupling gives rise to dual surface geometries and dual radiance components within each observation, posing ambiguities for standard methods. We present TransmissiveGS, a novel framework for disentangled reconstruction and rendering of transmissive scenes. Specifically, we model the scene with a dual-Gaussian representation and introduce a deferred shading function to jointly render the two Gaussian components. To separate reflection and transmission, we exploit the inherent multi-view inconsistency of reflections and leverage the residuals from reconstructing multi-view consistent content as cues for disentangled geometry and appearance modeling. We further propose a reflection light field that enables high-fidelity estimation of near-field reflections. During training, we introduce a high-frequency regularization to preserve fine details. We also contribute a new synthetic dataset for evaluating transmissive surface reconstruction. Experiments on both synthetic and real-world scenes demonstrate that TransmissiveGS consistently outperforms prior Gaussian Splatting-based methods in both reconstruction and rendering quality for transmissive scenes.",
+  "announce": "replace",
+  "published_rss": "2026-12-03",
+  "in_registry": false,
+  "track": "神经渲染"
+ },
+ "2605.15477": {
+  "cat": "cs.CV",
+  "title": "EgoExo-WM: Unlocking Exo Video for Ego World Models",
+  "abstract": "Egocentric world models present a promising direction for enabling agents to predict and plan, but their performance is constrained by the limited availability of egocentric data and its inherent partial observability of humans' physical actions. In contrast, exocentric video is abundant and reveals body poses well, but lacks direct alignment with an agent's action space---and is not egocentric. We propose a method to bridge this gap by extracting structured body pose from exocentric video as a representation of action and transforming the exocentric video to egocentric video, informed by 3D human motion. This process unlocks the integration of in-the-wild exocentric data for egocentric world model training. We show that training whole-body action-conditioned egocentric world models with our converted data significantly improves both prediction quality and downstream planning performance, where we infer the sequence of body poses needed to achieve a visual goal state. Our approach paves the way to enlist arbitrary in-the-wild videos for building powerful egocentric world models, furthering applications in robot planning and augmented-reality guidance.",
+  "announce": "replace",
+  "published_rss": "2026-12-03",
+  "in_registry": false,
+  "track": "世界模型与仿真"
+ },
+ "2608.05704": {
+  "cat": "cs.CV",
+  "title": "GARD-GS: Geometry-Guided Anchor-Regularized Distillation from Point Clouds to Gaussian Splatting",
+  "abstract": "Laser scanning captures city-scale scenes as dense point clouds with centimeter-level accuracy, yet the visual quality of these point clouds rarely matches it. 3D Gaussian Splatting (3DGS) renders in real time with high visual quality but fails to recover accurate geometry, learning it from images through a photometric loss alone. Existing methods use downsampled point clouds only to initialize or supervise this learning. This leaves much of the full density and accuracy unused. In this paper, we present GARD-GS, a method that converts a dense point cloud into a 3DGS model without training or per-scene optimization: each point receives a Gaussian whose covariance comes from the local neighborhood, so the model keeps the measured geometry. Since a single city block already yields $6.6\\times10^7$ Gaussians, GARD-GS simplifies first and optimizes once: merging over many rounds, without any training, reduces the number of Gaussians to 1%. A single distillation then recovers the appearance from captured images or, without them, from renderings of the converted 3DGS model, taken at the camera poses of the data or, without poses, at views generated from the point cloud. The simplified model keeps this geometry: without any captured image, it has less than half the depth error of CityGaussianV2 on both benchmarks and, with captured images, a $4.5\\times$ lower depth error on MatrixCity with $5.8\\times$ fewer Gaussians.",
+  "announce": "replace",
+  "published_rss": "2026-12-03",
+  "in_registry": false,
+  "track": "神经渲染"
+ },
+ "2610.22311": {
+  "cat": "cs.CV",
+  "title": "Velox: Spatial Memory Makes World Models Efficient",
+  "abstract": "Video world models turn actions and camera motion into long visual rollouts, making video a natural interface for interactive simulation. Such interaction requires responsive generation, yet coherent rollouts must retain visual memory of what has already been generated. Chunked video diffusion models usually keep this context in growing KV caches, so later chunks become progressively slower. To address this bottleneck, we introduce Velox, a training-free attention router for region-level context selection using frustum slab correspondences from streaming geometry. Velox represents historical blocks as camera frustum slabs with depth intervals and obtains current-block depth through recency-priority multiwarp. For well-covered regions, frustum slab overlap softly modulates each layer's model-derived block importance. Uncovered regions retain the model-derived route without geometric bias. The fixed token-block granularity matches FlashAttention-style tiled execution and reduces the attention term that grows with rollout length. Frustum slab construction runs asynchronously with denoising on the same H200. At chunk 48, Velox accelerates attention by $4.36\\times$ and denoising by $2.43\\times$. On the full 158-case WBench navigation split, it remains within 0.15 API-free average points of dense LingBot-Fast-Cam. Please see our project page at https://velox-world.com/velox/ for more details.",
+  "announce": "replace",
+  "published_rss": "2026-12-03",
+  "in_registry": false,
+  "track": "世界模型与仿真"
+ },
+ "2612.01342": {
+  "cat": "cs.RO",
+  "title": "GSWAM: A Unified Gaussian World Action Model for Robotic Manipulation",
+  "abstract": "arXiv:2612.01342v2 Announce Type: replace-cross Abstract: World action models (WAMs) provide a promising learning paradigm for robotic manipulation by jointly modeling future observations and robot actions. However, most existing methods operate in 2D image spaces, making it difficult to explicitly capture spatial scene dynamics, maintain cross-view geometric consistency, and effectively align visual observations with robot actions. To address this, we propose GSWAM, a world action model based on 3D Gaussian Splatting (3DGS), which jointly models scene dynamics and robot actions in a unified 3D space. We first compress 3DGS scenes into geometrically consistent latent representations using a Gaussian variational autoencoder (GSVAE). Furthermore, we align scenes and actions within a shared 3D-anchored space, enabling GSWAM to explicitly model the joint distribution between 3D scene dynamics and robot actions. Based on this representation, we design a 3D-anchor-based spatial diffusion transformer to model spatial interactions between scenes and actions. To accommodate their different generative characteristics, we further employ decoupled flow timesteps for the two modalities, allowing the model to jointly learn scene-action generation and action-conditioned future scene prediction. Experiments on both simulated and real-world robotic manipulation tasks demonstrate that GSWAM outperforms representative existing methods in both action generation and future scene prediction.",
+  "announce": "replace",
+  "published_rss": "2026-12-03",
+  "in_registry": false,
+  "track": "世界模型与仿真"
+ }
+}

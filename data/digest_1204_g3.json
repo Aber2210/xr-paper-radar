@@ -1,0 +1,162 @@
+[
+  {
+    "id": "2612.03230",
+    "title": "STLoD-GS: Spatio-Temporal Level-of-Detail 4D Gaussian Splatting via On-Demand Test-Time Densification",
+    "title_zh": "STLoD-GS：按需测试时致密化的时空细节层次 4D 高斯泼溅",
+    "venue": "arXiv preprint (arXiv:2612.03230v1, cs.CV)",
+    "code": "https://cmlab-korea.github.io/STLoD-GS/（项目页，未给代码仓库）",
+    "problem": "4DGS 能实时合成动态新视角，但其渲染的细节层次（LoD）被训练视频的时空分辨率锁死：相机拉近时高斯投影足迹变大导致边缘模糊、细结构丢失，慢放时运动模型虽能对齐观测帧却在中间时刻放错位置并产生 ghosting。已有 LoD 可控 GS 只处理静态场景的空间轴，store-and-select 需预存多级导致存储膨胀与层间跳变，render-then-enhance 则破坏多视几何一致性且无法实时。",
+    "method": "以隐式 anchor 高斯（静态区）与显式 4D 高斯（动态区）构成混合 base 并冻结，作为可空间/时间外扩的两部分。空间轴：用投影放大率 m_G=f/z_view 相对训练参考尺度判定放大区域，轻量 MLP child generator 依据父高斯属性、anchor feature 与邻域描述预测 split 概率、父保留权重 β 与两个子高斯属性，递归到 level 2，并按 w_ℓ(m) 权重混合父子不透明度以实现连续 zoom 不闪烁。时间轴：用 lifetime、temporal opacity 与投影位移筛出消失/出现的动态高斯，temporal relocator MLP 在 dense correspondence 监督下预测区间位移，做前后双向 relocation 并以 h_ab(t) 做 opacity hand-over。两模块作用于不相交高斯子集、可任意顺序执行，测试时按需触发并在一次 rasterization 中与 base 合成，因此存储仅增加小 MLP。",
+    "key_numbers": [
+      "5 个多视角视频数据集（SelfCap 4 / DyNeRF 6 / NVIDIA 8 / VRU 2 / Custom 4）共 24 个场景",
+      "s:1/4→1, t:1/2→1 下 24 场景平均 PSNR 25.74 dB、LPIPS 0.268，最强基线 FreeTimeGS 为 25.25 / 0.298",
+      "平均存储 53.7 MB，低于 FreeTimeGS 的 60.8 MB；Store-and-Select 中 CLoD-GS 需 1793.5 MB（约 26×）",
+      "仅时间 LoD（t:1/2→1, NVIDIA）：PSNR 28.28 vs 27.46，tOF 由 .176 降至 .132",
+      "消融：去 spatial TTD 时 LPIPS .266→.271；单向 relocation tOF 2.998 vs 双向 2.923"
+    ],
+    "novelty": "首次把 LoD 从静态空间轴扩展到 4DGS 的时空两轴，并提出 Test-Time Densification 范式：细节在测试时按需生成而非预存多级。用“静态隐式 anchor 分裂 + 动态显式高斯重定位”的分治设计，使空间与时间放大互不干扰且几乎不增存储，规避了 store-and-select 的存储/跳变与 render-then-enhance 的几何不一致。",
+    "limitations": "空间 TTD 只作用于静态 anchor 高斯，放大运动物体时（如 Baseball 中挥动的球棒）细节仍与 w/o TTD 相同，作者将其列为未来工作；需按场景训练 G 与 R 并依赖区域划分与 densification label 迁移，预处理链条较重；仅在多视角视频数据集上做指标评测，无用户研究或下游 XR 应用验证。",
+    "concl": "用测试时致密化替代预存多级细节，使单个 4DGS 在几乎不增存储的前提下首次支持时空连续 LoD 与超训练分辨率渲染。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 3, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.03233",
+    "title": "Articulating Static Splats: Skill-Evolving Agents for Parameterized 3DGS via Replay-based Policy Improvement",
+    "title_zh": "让静态 Splat 可动：基于回放策略改进的技能进化智能体用于参数化 3DGS",
+    "venue": "arXiv preprint (arXiv:2612.03233v1, cs.CV)",
+    "code": "engineeringai-lab.github.io/arise-gs（项目页，未给代码仓库）",
+    "problem": "把静态 3DGS 资产转成可交互的 Parameterized 3DGS（part–joint–motion），需要同时恢复部件归属、关节连接与运动参数，但 3DGS 没有显式表面与拓扑，视觉上合理的 LLM 编辑可能产生结构不一致的铰接；且每次试错的修复经验无法沉淀为可复用、可跨物体迁移的技能。",
+    "method": "提出 ARISE-GS：以 𝒢_param=(𝒢_0,p,𝒯) 表示固定高斯原语上的部件归属图 p 与运动学树 𝒯，正向运动学由关节位移 q 合成各部件刚体变换。Native-3D Structural Evaluator 用稀疏体素表做占据/邻近查询，结合间隙、颜色不连续、接触布局与铰链对齐约束，并在双向多位移下探测 revolute/prismatic 候选，输出诊断 D_t。Skill-Augmented LLM Agent 以 Plan–Curator–Executor–Receipt 闭环把诊断转成可执行编辑，Receipt 记录尝试、诊断与保留决策。Replay-Validated Skill Evolution 对候选技能做同状态 A/B 回放与跨物体回归回放，仅当 ABPass∧RegPass 才入库。Description-Conditioned DQN Curator 用 LoRA 适配 Qwen3.5-0.8B 作候选表示，再训练动作价值头，用轨迹 TD、same-state action fork 的观测回报、保守项与排序项联合优化。",
+    "key_numbers": [
+      "ARISE-GS-500：500 个物体、108 个合并类别、2,401 个计分可动部件（450 个多关节物体）",
+      "Part mIoU 0.627、Joint Acc. 0.564、全开 gIoU 0.470；对比 Particulate（原始 mesh）0.508 / 0.392 / 0.346",
+      "相对 Particulate：part mIoU +23.4%、joint accuracy +43.9%、正确关节数 2.52×",
+      "相比 free-form Opus：mIoU 0.446→0.636、joint acc 0.357→0.591，LLM 调用 -78.9%、成本 -52.7%、耗时 -58.9%",
+      "去掉 native-3D 证据后正确关节从 344 降至 245（-99）；Round 0→5 技能进化 +65 个正确关节"
+    ],
+    "novelty": "把“技能库进化 + 回放验证 + 学习型技能选择”组合进 3DGS 铰接恢复，用 matched replay 与跨物体回归门控来解决技能可迁移性，这是以往 Reflexion/Voyager 式智能体未处理的验证缺口。DQN Curator 以 same-state action fork 提供反事实监督，使技能选择依据下游恢复收益与执行成本而非语义相关性。",
+    "limitations": "作者承认单状态铰接在遮挡、部件相互接触与竞争性关节假设下仍存在歧义，闭合状态输入使部件内部不可观测；方法只处理刚体运动学，开发期还用标注型 reward（part mIoU/joint 匹配）训练 Curator，推理期虽不需要但依赖开发集标注；实验集中在自建 ARISE-GS-500 与 100 物体子集，无真实机器人抓取或 XR 交互验证。",
+    "concl": "通过原生 3D 结构反馈、回放验证的技能进化与描述条件 DQN 选择，把静态 3DGS 稳定地转成可复用、低成本构建的参数化铰接资产。",
+    "scores": {"IMP": 3, "NOV": 3, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.03309",
+    "title": "Geometry Between Frames: Arbitrary-Time 3D Geometry via Token-Space Interpolation",
+    "title_zh": "帧间几何：基于 Token 空间插值的任意时刻三维几何",
+    "venue": "arXiv preprint (arXiv:2612.03309v1, cs.CV)",
+    "code": "未提供",
+    "problem": "前馈几何模型（VGGT、Pi3X 等）只在观测帧恢复几何，而真实动态场景在中间时刻的相机与物体运动会使空间布局、投影关系与可见性显著改变。视频插帧/Gaussian 渲染以表观为目标，不保证中间几何精度；显式几何插值又受源覆盖与跨视对应限制，在可见性变化下出现空洞与结构错位。",
+    "method": "提出 GBF：不改动 backbone 权重，而是在 token 提取与几何读出之间插入目标时刻 token 预测。先由 backbone 恢复观测帧 depth 与 camera，拟合插值得到目标相机先验 C̄_j；geometry-guided token reorganization 在每个 patch 内 4×4 采样 16 点读深度，按深度重投影到 4H_p×4W_p 细网格，以置信度与投影深度加权聚合、两级 patch merging 与 depth-gated CNN 细化，把各观测帧 token 重排到共同先验视角，从而在 token 层解耦相机运动与物体运动。随后 target-time-conditioned Transformer（8 个 observation-reading block + 2 个 joint refinement block，含 spatiotemporal RoPE 与 AdaLN 时间调制）以可学习目标 token 为 query 交叉注意重排后的观测 token，预测完整目标 token，再拼回原序列走 backbone 原生 decoder 解出稠密 depth/point cloud；训练用 feature MSE + attention consistency（KL）监督，backbone 冻结。",
+    "key_numbers": [
+      "8 个数据集（ETH3D/NRGBD/ScanNet++/BONN-D/TUM-D/Sintel/StaDy4D-D/DyCheck）× 5 个 backbone（Pi3X/VGGT-Ω/DA3/4RC/Point4D）",
+      "BONN 动态场景：AbsRel 0.081→0.067（-17.3%）、CD 0.048→0.042（-12.5%）",
+      "Sintel 上 DA3 AbsRel 0.706→0.458（-35.1%）；StaDy4D 上 4RC PE 16.171→13.908（-14.0%）",
+      "48 个 backbone×dataset 比较中 δ1.25 全部提升、AbsRel 47/48 降低；相对线性 token 插值 46/48 CD、45/48 PE 更优",
+      "消融 NRGBD（Pi3X）：AbsRel 0.037→0.026（-29.7%）、PE 0.127→0.095（-25.2%）"
+    ],
+    "novelty": "把“帧间几何”从 RGB 合成或显式点插值改写为几何模型内部 token 的预测问题，直接复用 backbone 已组织的 3D 信息与原生 decoder，因而输出稠密、无网格空洞且天然带相机条件。geometry-guided token reorganization 用相机先验在 token 层解耦相机/物体运动，并顺带获得指定视角控制能力，这一机制在以往 4D 前馈模型中没有对应设计。",
+    "limitations": "目标相机靠拟合插值观测轨迹得到，先验偏离真实相机时误差会传入 token 重排与重建，大平移/大旋转下质量下降（作者自述）；训练用 backbone 估计的目标相机作 prior，与推理时的插值 prior 存在训练-测试差异；每个 backbone 需单独训练 predictor，且未开源代码与权重，复现成本较高。",
+    "concl": "在几何模型的内部 token 空间做目标时刻预测，可在无目标 RGB 的情况下稠密重建帧间任意时刻几何，并在多种前馈 backbone 上稳定优于显式插值基线。",
+    "scores": {"IMP": 3, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.03356",
+    "title": "GeoDYN: 4D Geometry-Grounded Video Diffusion for Dynamic View Synthesis",
+    "title_zh": "GeoDYN：面向动态视角合成的 4D 几何接地视频扩散",
+    "venue": "arXiv preprint (arXiv:2612.03356v1, cs.CV)",
+    "code": "未提供（正文仅提及 project page，无仓库链接）",
+    "problem": "动态新视角合成既要与观测视频几何一致，又要生成未观测区域。现有 geometry-conditioned 生成方法把 4D 先验渲染到目标视角再编码为条件，渲染图的空洞与伪影会直接扩散进视频扩散 backbone 的 latent，表现为遮挡区 ghosting、未见区 color bleeding 以及继承自先验的几何畸变，而这些缺陷以往只能靠加大 backbone 规模掩盖。",
+    "method": "GeoDYN 主张“如何传递先验”与 backbone 规模同等重要：不渲染先验外观，而是用 4D Gaussian 作为载体搬运源视频特征。控制分支的每个 GeoDYN block 先把 control feature Z^i 经 projector 预测每 token r² 个特征并 pixel-shuffle 到 r 倍高分辨率，避免高维 DiT token 直接上采样带来的显存开销；再以 alpha 合成权重 W_pj 做渲染加权平均，把 2D 特征 uplift 到各时刻的 Gaussian slice。轻量 4D sparse-conv 网络 A_θ 联合修正特征与不透明度（α̃=α(1+tanh Δα)），降低低置信几何的权重以抑制 ghosting；随后在目标相机/时刻渲染并按 Gaussian-indexed correspondence 映射回 token 网格，经 gated cross-attention 自适应融合进冻结 DiT 的对应 block。融合权重随先验覆盖度增长，因此 weak-prior 区域几乎不受错误颜色污染。",
+    "key_numbers": [
+      "Cam×Time 上 1.3B 匹配对比（同 backbone/prior/数据/迭代）：LPIPS -34%、FID -48%",
+      "weak-prior 区域 PSNR +2.7 dB，strong-prior 仅 +1.2 dB；NeoVerse(1.3B) 在 weak-prior 比 14B 低 2.6 dB",
+      "GeoDYN(1.3B) 在目标视角重建上追平 10× 大的 NeoVerse(14B)，strong-prior 区域反超",
+      "GeoDYN(14B) 训练数据仅为 NeoVerse(14B) 的 1/3.4，仍在两个单目 benchmark 取得最低 FID",
+      "相比 Vista4D 生成一帧约快 70×；每步去噪成本高 39%"
+    ],
+    "novelty": "把几何先验的注入方式本身当作研究对象，用“特征运输”替代“像素渲染”，从机制上切断渲染空洞/错误颜色进入 latent 的通道；并提出 BlenderObj benchmark，对相机路径与场景时间的所有组合提供精确 GT，使空间与时间控制可同时评估。对 weak-prior 区域的鲁棒性来自设计而非容量，因此小模型也能追平大模型的重建保真度。",
+    "limitations": "作者承认特征本身依赖视角与上下文，在遮挡边界会混合不同表面；源视频完全未观测的表面仍由扩散先验合成而非运输得到；融合权重跟随先验覆盖度而非正确性，先验“自信但错误”时仍会继承误差（扰动深度后融合权重变化 <2%）；SpatialVID 上相机精度仅接近重建先验，弱于部分几何条件方法。",
+    "concl": "以 4D Gaussian 运输源视频特征而非渲染先验外观，在不增大 backbone 的前提下显著提升动态新视角合成的保真度与对不完整几何的鲁棒性。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 5, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.03433",
+    "title": "SplatAtlas: A Reusable State-Level Benchmark for Gaussian Splatting",
+    "title_zh": "SplatAtlas：可复用的状态级高斯泼溅基准",
+    "venue": "arXiv preprint (arXiv:2612.03433v1, cs.CV；正文自述为会议投稿、按评审要求隐去链接)",
+    "code": "已在 GitHub 与 Hugging Face 发布（正文按会议要求隐去直链）",
+    "problem": "不同高斯泼溅方法在统一评测下往往取得相近的 NVS 质量，但其训练出的高斯表示在数量、不透明度、形状与空间分配上差异巨大；领域缺少一个把“可比图像分数”与“产生该分数的可复用训练状态”绑定的资源，导致逐篇论文的相对优势无法转化为可比较的整体进步判断。",
+    "method": "构建 SplatAtlas：用各方法官方实现与规定配置，在 Mip-NeRF 360(9)、Tanks & Temples(12)、NeRF-Synthetic(8)、Deep Blending(2) 共 31 个场景上训练 30 个方法，得到 930 个 method–scene 状态，并保留训练轨迹、中间 checkpoint、最终 native 表示、渲染条件与测量表。提供 registry 式 wrapper 框架，暴露训练、checkpoint、状态恢复、渲染、批量执行与状态查询的统一入口，新方法注册 wrapper 即可进入同一流水线。分析层面：分解属性矩阵为 method/scene/residual 项，做留一场景属性预测；用 native adapter 计算 projected support 与 visible contribution；在固定状态下做随机/区域删除并测量 RGB 响应，检验历史响应能否跨场景预测新场景的删除后果。",
+    "key_numbers": [
+      "30 个方法 × 31 个场景 × 4 个数据集 = 930 个训练状态；43,560 次 method–view 评测、1,452 个留出视角",
+      "场景内跨方法 PSNR IQR 中位数仅 0.575 dB，31 个场景中 28 个低于 1 dB",
+      "method 项解释 83.46% 的 mean-opacity 变异与 87.77% 的 log mean-axis-ratio 变异，而 PSNR 变异由 scene 项主导",
+      "留一场景预测中位相对误差：count 14.01%、opacity 8.58%、scale 9.68%、axis ratio 68.52%（排名相关 0.948）",
+      "9,779 个方法对中，区域计数序相反的样本在投影后序一致 87.23%、可见贡献序一致 92.48%（净增 5.25 pp）"
+    ],
+    "novelty": "首次把 Gaussian Splatting 的评测从“图像分数”推进到“状态级”：同一 method–scene 矩阵下同时可比图像质量、原生属性、渲染贡献与固定状态编辑响应，并把这些记录与可恢复的 checkpoint 绑定为可复用资产。由此给出可证伪的领域结论——统一评测下 PSNR 随发表年份无明显上升，方法差异主要沉淀在不透明度/形状等表示配置而非图像分数。",
+    "limitations": "作为基准/分析型工作，不提出新重建方法，因此不带来直接的性能提升；覆盖受限于 4 个主流数据集与 30 个方法，动态高斯、压缩与生成式方法基本缺席；删除响应实验仅用随机删除与固定状态扰动，未覆盖语义/结构化编辑，且开发与评审链接暂未公开，短期可复现性受限。",
+    "concl": "SplatAtlas 用可复用的状态级资源揭示“图像分数趋同、表示与渲染行为分化”的规律，把高斯泼溅的方法比较从分数扩展到表示组织与行为。",
+    "scores": {"IMP": 4, "NOV": 3, "TEC": 4, "EXP": 5, "PER": 2, "TRL": 4, "REP": 4}
+  },
+  {
+    "id": "2612.03438",
+    "title": "VoxelAtlas: Reconstructing Real-World Scenes as Parametric Surfaces",
+    "title_zh": "VoxelAtlas：将真实场景重建为参数曲面",
+    "venue": "arXiv preprint (arXiv:2612.03438v1, cs.CV)",
+    "code": "未提供",
+    "problem": "参数曲面能提供连续几何与局部坐标，支持直接求值、微分查询与任意离散化，但从真实图像重建场景级参数曲面很难：既要处理复杂大场景，又要保证整体曲面是嵌入的、分片正则的二维流形网络；已有参数化方法多面向单体形状，而从 MVS 点云直接建模又受局部散乱、缺失与空间相关偏移影响。",
+    "method": "VoxelAtlas 采用“先布局、后几何”的两阶段策略。先测量 MVS 误差结构：局部散乱（sheet thickness）与空间相干法向偏移（offset）具有不同空间相关性，据此决定衰减方式。阶段一在稀疏体素格上，用四单元环生成四边形候选，以真实单元覆盖增益为优先级，在边入射（每边至多两面、方向相反）与朝向约束下贪心选择，并对单元内不连通的面扇分裂出独立顶点身份，得到带边界的可定向组合二维流形域 Q_0 及其共享边/顶点身份。阶段二在固定布局上为每面放置双二次 Bézier 片：沿法向 fiber 取观测坐标下中位数放置角点以抑制散乱，固定四角后用薄板正则拟合四条边控制点与面心控制点；每条共享边只保留一个公共控制点，相邻面以反向参数序引用同三控制点，从而获得精确 C^0 连续。最后做整片正则性/单射性与允许接触认证，对不能整片保留的区域用矩形参数窗与精确 Bézier 限制恢复，得到嵌入、分片正则的 (Q_safe, S_safe)；支持分块执行与 Bézier/B-spline/Hermite 等价表示切换。",
+    "key_numbers": [
+      "TNT 7 场景 F-score 56.00%，比同 MVS 输入最强 backend UNDC(44.99%) 高 11.01 个百分点",
+      "DTU 15 扫描平均双向距离 0.328 mm，比最强 backend NKSR(0.564 mm) 降低 0.236 mm（41.8%）",
+      "输入 MVS 点云本身 TNT F-score 57.50%，VoxelAtlas 连续曲面为 56.00%",
+      "layout×geometry 交叉实验：VoxelAtlas layout 60.03%，最强替代 layout UNDC-edge 53.59%，其余 39.34%–59.25%",
+      "16 个 MVS 源、80 个 TNT method–scene case；76 个可测固定距离偏移相关全为正，中位 0.938"
+    ],
+    "novelty": "把参数曲面的“连通性恢复”与“局部几何拟合”显式解耦：布局直接从无组织观测的组合约束中恢复，不依赖任何中间曲面估计，因此中间曲面的几何误差不会污染拓扑；共享边控制点使 C^0 连续成为构造性质而非软约束结果。方法同时给出场景级有效性认证（正则、单射、无意外相交），这是以往单体参数化工作难以提供的。",
+    "limitations": "方法依赖 MVS 稠密点云质量，观测缺失区域仍留空洞（与 GS 类方法相比洞更明显）；认证会丢弃未能通过检查的整片而改用限制窗口，可能损失覆盖率；格距需依据输入统计设定（0.8H0/1.2H0 时 F-score 60.18%/59.59%，存在敏感性）；无开源代码，且缺少与物理测量或下游 CAD 工作流的端到端验证。",
+    "concl": "以观测驱动的布局优先策略，VoxelAtlas 从真实 MVS 点云直接构建高精度、拓扑显式且经认证的场景级参数曲面网络，并支持原生几何查询与 CAD 操作。",
+    "scores": {"IMP": 3, "NOV": 4, "TEC": 5, "EXP": 4, "PER": 4, "TRL": 3, "REP": 3}
+  },
+  {
+    "id": "2612.03463",
+    "title": "A dataset of hand and head kinematics, eye-tracking, and task progress during tea preparation in VR",
+    "title_zh": "VR 泡茶任务中手部与头部运动学、眼动与任务进度的数据集",
+    "venue": "arXiv preprint (arXiv:2612.03463v1, cs.HC)",
+    "code": "https://doi.org/10.5281/zenodo.24713845（数据 + 预处理/示例代码，CC-BY 4.0）",
+    "problem": "理解头、手、注视与场景之间的耦合对意图检测、运动规划与 HCI 很关键，但现有多模态数据集往往只覆盖单一模态，或缺少受控环境与任务进度标注，难以支撑对结构化但顺序可变的 ADL（如泡茶）中多级意图的建模。",
+    "method": "发布 TEAPOT：45 名被试在 HTC Vive Pro Eye 上完成虚拟泡茶任务，双臂控制器与头显均 6-DoF 追踪，眼动由双红外相机以最高 120 Hz 采集（精度 0.5°–1.1°）。设计 S1/S2/C1/C2 四个场景，通过物体可达性、遮挡与是否强制加糖调节难度，S2/C2 含两只不同颜色杯子以诱发决策；每场景重复 5 次，另有熟悉化与 4 次“不合理指令”作为负样本。数据以 100 Hz 记录 70 维字段，含头/双手位置与四元数、薄射线与 7 cm 半径“粗射线”两种注视命中、被注视/被抓取物体、任务状态机变量；配套 CSV/XLSX/MAT、问卷、屏幕录像与预处理脚本（去重、四元数转欧拉角、重建）。技术验证用速度/角速度分布、位移上限与眼动 gap 统计检查数据合理性，并用随机森林做 gaze-to-grasp 意图预测示范。",
+    "key_numbers": [
+      "45 名被试（26 男/19 女，27.3±2.9 岁）、958 次 trial（874 次完成泡茶）、每场景 21 trial/人",
+      "6,708,413 条样本 @100 Hz；去熟悉化后 5,775,617，再去 error level 后 4,360,718",
+      "674 个 trial 含眼动数据、284 个不含（仅 Heidelberg 站点采集眼动）；每样本 70 个字段",
+      "随机森林 grasp 意图预测：Full F1 0.7208 vs Full without eye data 0.5681（Δ=0.1527）",
+      "加任务状态相对 Object only：F1 0.4741→0.5354（Δ=0.0613）；多数类基线 accuracy 0.8583 但 F1=0"
+    ],
+    "novelty": "在公开数据集中少见地把头/双手运动学、眼动、被注视与被抓取物体、以及任务状态机进度在同一 100 Hz 时基上同步，并用 VR 精确追踪替代人工视频标注，使 object–hand 与 object–gaze 交互可自动打标。半结构化泡茶任务同时提供必要/可选动作与错误示范，可直接支撑 D/P/M 三级意图与序列决策研究。",
+    "limitations": "作者自述：眼动仅覆盖约半数被试且上限 120 Hz，限制扫视等高频研究；VR 缺触觉/重力/热反馈，且加热与浸泡被压缩为 10 s，真实感下降（可能出现穿物、直接抓热锅）；被试身高未记录，桌面高度相对世界而非头部固定；两站点硬件不同（16 GB vs 32 GB、不同 CPU），存在采集条件不一致。",
+    "concl": "TEAPOT 以 45 人、670 万条样本的 VR 多模态同步数据，为 gaze–hand–head–task 耦合与意图预测提供了可公开复用的基准资源。",
+    "scores": {"IMP": 3, "NOV": 3, "TEC": 3, "EXP": 4, "PER": 3, "TRL": 4, "REP": 5}
+  },
+  {
+    "id": "2612.03496",
+    "title": "EPGS-World: Contactable Physical Gaussian Worlds for Real-Time Simulation of Robot Interaction with Elastoplastic Environments",
+    "title_zh": "EPGS-World：面向机器人-弹塑性环境实时交互的可接触物理高斯世界",
+    "venue": "arXiv preprint (arXiv:2612.03496v1, cs.CV)",
+    "code": "未提供",
+    "problem": "物理增强的 Gaussian Splatting 可把真实环境变成具身智能训练用的数字孪生，但扩展到可变形地形有两难：Gaussian 通常只作视觉层，接触作用在与渲染不同的代理几何上（视觉与触觉不一致）；而 MPM 等精确弹塑性求解器成本随场景尺度与分辨率快速上升，已有实时/多 GPU MPM 依赖 NVLink/P2P，消费级 GPU 难以实时。",
+    "method": "EPGS-World 让同一图元同时承担渲染与接触：每个可接触高斯粒子有中心、质量、参考半径与保向形状映射 A_p，渲染协方差 Σ=r²AAᵀ 与接触域 ℰ 共用同一演化协方差（what you see is what you touch），法向与摩擦冲量直接作用在可见椭球上。Elastic Fabric (EF) 定律按 F=F_E F_P 分解，仅用弹性部分与各向同性体积因子重塑核，避免大塑性剪切下核退化成针状/扁盘。Windowed multiresolution simulation 按规划运动预判接触区保留细粒子、其余合并为粗父粒子，并只积分跟随机器人的移动 active window，窗口离开后保留永久压痕。Cooperative multi-GPU solver 用 Contact-Anticipating Bottleneck Partition (CABP) 把耦合接触聚成簇并均衡负载，通过 mapped host memory 由 GPU 主动发起交换，使 CPU 退出 substep 循环，从而无需 P2P。",
+    "key_numbers": [
+      "5 个重建场景（Moon/Mud/Snow/Dune/Farm），消费级 4×RTX 4090，10 mm 分辨率",
+      "RTF 1.04–1.18 全场景实时；同分辨率下 baseline 仅 0.02–0.29，推荐设置下最高 0.82",
+      "接触偏差中位 |d| 0.00–0.54 mm，baseline 为 1.68–38.3 mm（GaussGym Farm 38.3 mm）",
+      "形变退化率（aspect ratio>10）：总变形梯度 20.8%–54.2%，EF law 降至 0.0%–6.4%（Farm 6.4%）",
+      "精度：45 个误差中 41 个 <5%，全部满足轨迹 <2%、接触力/压痕深度 <8% 的容差"
+    ],
+    "novelty": "把“渲染协方差即接触域”提升为构造性原则，从根上消除视觉/物理几何错位，并用 EF 定律保证大塑性流动下图元良态，这是一体化设计而非把渲染与物理拼接。系统侧的三项加速（接触预判多分辨率、移动 active window、CABP + host-memory 交换）共同把场景级弹塑性 MPM 推到消费级多 GPU 实时，绕开了 NVLink 依赖。",
+    "limitations": "作者自述：多分辨率布局与接触预判依赖短时域规划运动，高度无序或未脚本化的闭环策略可能需要在线动态分裂；精度只对高分辨率连续介质参考解与 Newton 求解器交叉验证，尚未对真实土壤测量或闭环 sim-to-real 策略迁移做验证。此外窗口外粒子被合并会损失细节，CABP 主要贡献是可行分区而非提速（Dune 上 1.034 vs 固定条带 1.060），且无开源代码。",
+    "concl": "EPGS-World 以共享协方差的可接触高斯基元和 EF 定律，加上窗口化多分辨率与消费级多 GPU 协同求解，首次在全部测试场景实现弹塑性地形上的实时机器人交互仿真。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 5, "EXP": 4, "PER": 5, "TRL": 3, "REP": 3}
+  }
+]
