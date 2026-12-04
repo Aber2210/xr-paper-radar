@@ -511,7 +511,7 @@
 | 9a 前端构建 | `verified: {papers: 1700, notes: 1287, batches: 96}`，与磁盘三计数一致；`web/xr-paper-hub.html` 10,146.6 KB；本批两个新区块已补中文标签 |
 | 发布前门禁 | `check_release.py` **PASS**（G1 计数 / G2 留痕四字段 / G3 档位自洽 / R 残差 5.1%）；记账 → `data/verdicts.jsonl`（17 批） |
 | 冒烟 | `smoke_hub.mjs` **PASS**（含 hasData / papersEqDisk / notesEqDisk / batchesEqDisk / uiSorts / uiHide / uiPop），页面零报错 |
-| 渠道② GitHub Pages | **✅ 已实推并核验**：commit `6602bb2` → 增量推送（129 变更 / 0 删除 / 3,131 未变）→ main `bce4c85a` → deploy `47406123935` **success** → 线上 **200 / 10,389,341 bytes**、含 `const DATA`、按换行归一后与本地 **byte-equal** |
+| 渠道② GitHub Pages | **✅ 已实推并核验（两次推送）**：批次 commit `6602bb2` → 增量推送（129 变更 / 0 删除 / 3,131 未变）→ main `bce4c85a` → deploy `47406123935` **success** → 线上 **200 / 10,389,341 bytes**、含 `const DATA`、按换行归一后与本地 **byte-equal**；文档回填二次推送（6 blob）→ main `67448a32` → deploy `47407018179` success，页面字节与 md5 不变（`web/` 未改，属正常） |
 | 渠道① WorkBuddy 站点 | **不可用（累计第 46 批挂账）**：无 `workbuddy_sites_deploy`，站点 403；**未声称已发布**，恢复后需一次性回放积压批次 |
 
 ---

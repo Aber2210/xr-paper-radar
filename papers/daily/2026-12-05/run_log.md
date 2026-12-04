@@ -65,3 +65,4 @@
   已由 `scripts/fix_evidence_1205.py` 从 `.txt` 头注释回填（scored 55 行 + registry 55 行）；
   ② backfill 的「首发日」原按 RSS `published` 取，实为 replacement 公告日，已改为按 arXiv id 前缀推首发月份。
   两次修补均为「把既成事实写对」，**不改变任何分数与档位**。
+- **文档回填二次推送**：commit 加上 run_log / 报告 §6.4 / `STATUS.md` §1§4§5 / 自动化记忆的收尾改动 → 增量 **6 blob**（未变 3,256）→ main **67448a32**；deploy **47407018179** **success**；`web/` 未变，线上仍 **200 / 10,389,341 bytes**、md5 **12391245…** 与首次一致（**二次推送不改页面字节属正常**，判据是线上与本地 LF 归一后相等）。

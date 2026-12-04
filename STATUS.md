@@ -129,7 +129,7 @@
 - [x] backfill：**257 条 replace** 中 XR 命中 28 篇，二筛取 **6 篇**（Stipple 4.15 A / Mesh BDF 3.85 A / SplatFlux 3.85 A / Any3DAvatar 3.65 A / BAT-WAM 3.45 B / SpatialProbe 3.35 B），单列 `backfill-1205`，不参与重磅日判定；最高 4.15 不改变当日结论
 - [x] 前端重建 `verified: {papers:1700, notes:1287, batches:96}`；12-05 卡 `count=68`（A36/B27/C5，max 4.50）/ backfill-1205 卡 `count=6`；`BATCH_LABELS` 补 2 条中文标签（首轮构建缺标签显示裸日期，补后重建）
 - [x] 总索引刷新：文献库计数 1,626 → **1,700**、跨度 → 2026-12-05、批次表尾追加 1 行、新增状态注记（2026-12-05）+ 速查入口 3 处 + 明细段 ×2；行数 1,545 → **1,578**
-- [x] 渠道② 已实推并核验：本地 commit **`6602bb2`** → 增量推送 **129 blob**（未变 3,131 / 删除 0 / 远端 3,137 文件）→ 远端 main **`bce4c85a`**；`deploy-pages.yml` run **`47406123935`** 全步骤 **success**（headSha = bce4c85a）；线上 **200 / 10,389,341 bytes**、含 `const DATA`、按换行归一（本地 CRLF 730 行 / 线上 LF）后 `byte-equal=True`（md5 `12391245b73af6a6be51b475ba75cdd8`）
+- [x] 渠道② 已实推并核验（**两次推送**）：批次 commit **`6602bb2`** → 增量推送 **129 blob**（未变 3,131 / 删除 0 / 远端 3,137 文件）→ 远端 main **`bce4c85a`**；`deploy-pages.yml` run **`47406123935`** 全步骤 **success**（headSha = bce4c85a）；线上 **200 / 10,389,341 bytes**、含 `const DATA`、按换行归一（本地 CRLF 730 行 / 线上 LF）后 `byte-equal=True`（md5 `12391245b73af6a6be51b475ba75cdd8`）。**文档回填二次推送**：增量 6 blob → main **`67448a32`** → deploy **`47407018179`** success；`web/` 未变，线上字节与 md5 **完全相同**（二次推送不改页面字节属正常）
 - [x] 渠道① 不可用：本会话 ToolSearch **无** `workbuddy_sites_deploy`，`xr-paper-hub.app.workbuddy.host` 根与 `/index.html` 均 **403 / 3,174 bytes** → 报告与 run_log 均写「渠道①不可用（累计第 **46** 批挂账）」，**未声称已发布**
 - [x] 踩坑留痕：向 run_log 追加含反引号的段落时，用 `python -c "…"` 双引号内联导致 shell 执行反引号内容（曾在仓库根误建 7 个 0 字节文件 `主批/全文证据/公告日/批次/拉取日/旧稿/档位`，已删除并用 `scripts/append_runlog_1205.py` 重写）。**结论：含反引号的文本一律写成脚本文件再执行，不要走 shell 内联**
 
