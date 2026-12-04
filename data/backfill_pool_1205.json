@@ -1,0 +1,56 @@
+{
+ "2604.13856": {
+  "cat": "cs.CV",
+  "title": "Any3DAvatar: Fast and High-Quality Full-Head 3D Avatar Reconstruction from Single Portrait Image",
+  "abstract": "Reconstructing a complete 3D head from a single portrait remains challenging because existing methods still face a sharp quality-speed trade-off: high-fidelity pipelines often rely on multi-stage processing and per-subject optimization, while fast feed-forward models struggle with complete geometry and fine appearance details. To bridge this gap, we propose Any3DAvatar, a fast and high-quality method for single-image 3D Gaussian head avatar generation, whose fastest setting reconstructs a full head in under one second while preserving high-fidelity geometry and texture. First, we build AnyHead, a unified data suite that combines identity diversity, dense multi-view supervision, and realistic accessories, filling the main gaps of existing head data in coverage, full-head geometry, and complex appearance. Second, rather than sampling unstructured noise, we initialize from a Pl\\\"ucker-aware structured 3D Gaussian scaffold and perform one-step conditional denoising, formulating full-head reconstruction into a single forward pass while retaining high fidelity. Third, we introduce auxiliary view-conditioned appearance supervision on the same latent tokens alongside 3D Gaussian reconstruction, improving novel-view texture details at zero extra inference cost. Experiments show that Any3DAvatar outperforms prior single-image full-head reconstruction methods in rendering fidelity while remaining substantially faster.",
+  "announce": "replace",
+  "published_rss": "2026-12-04",
+  "in_registry": false,
+  "track": "化身与人体"
+ },
+ "2606.31777": {
+  "cat": "cs.CV",
+  "title": "Mesh BDF: Barycentric Dominance Field for 3D Native Mesh Generation",
+  "abstract": "Autoregressive (AR) modeling has recently achieved remarkable progress in native 3D mesh generation, largely due to its natural ability to handle variable-length, discrete data structures. However, the inherent constraints of the AR paradigm severely restrict the generated meshes, leading to limited face counts, bounded vertex resolutions, and difficulties in supporting textures. To overcome these bottlenecks, we propose the Barycentric Dominance Field (BDF), a continuous representation defined on triangular mesh surfaces that elegantly encodes vertex topological connectivity. BDF bridges the fundamental gap between discrete mesh topology and continuous diffusion-based generative modeling by transforming connectivity into a continuous surface signal. As an intrinsic mesh property, BDF shares strong similarities with texture maps, enabling its seamless integration into existing 3D diffusion pipelines without requiring architectural modifications. Extensive experiments demonstrate that BDF empowers diffusion models to generate native meshes with significantly higher quality, greater scalability, and stronger robustness compared to state-of-the-art autoregressive methods.",
+  "announce": "replace",
+  "published_rss": "2026-12-04",
+  "in_registry": false,
+  "track": "内容生成"
+ },
+ "2608.00931": {
+  "cat": "cs.RO",
+  "title": "Stipple: Real-Time Photometric 3DGS with Visual-Inertial SLAM",
+  "abstract": "arXiv:2608.00931v2 Announce Type: replace-cross Abstract: 3D Gaussian Splatting (3DGS) offers explicit 3D primitives and fast rendering, yet its offline preprocessing and global optimization prevent on-the-fly reconstruction for embodied agents in robotics and XR. These agents already carry VI-SLAM tracking rigs, but existing real-time 3DGS methods ignore tracker signals or assume pinhole, photometrically consistent images, which fisheye lenses, auto-exposure, and vignetting violate. We present Stipple, which drives incremental 3DGS with the keyframes, landmark covisibility, and loop closures of a VI-SLAM system. New views enter through training bursts seeded by dense stereo depth, and we train on raw fisheye images with online vignette and exposure calibration. This sensor-aware optimization alone also improves offline 3DGS training by an average of 3.05 dB PSNR. Stipple improves, on average, over prior real-time methods by 7.20 dB PSNR and, on EuRoC, by 54% in mesh accuracy, and matches or exceeds offline baselines.",
+  "announce": "replace",
+  "published_rss": "2026-12-04",
+  "in_registry": false,
+  "track": "重建与SLAM"
+ },
+ "2610.28257": {
+  "cat": "cs.CV",
+  "title": "SplatFlux: Feed-Forward 4D Gaussian Reconstruction and Generation from Shared Video Latents",
+  "abstract": "This work presents SplatFlux, a feed-forward latent-to-4DGS framework for both video-based 4D reconstruction and conditional 4D generation. Our key observation is that observed videos and conditionally generated content can be represented in the same pretrained video latent space, allowing both tasks to be formulated as latent-to-4DGS decoding. To construct compact and temporally coherent 4D scenes, SplatFlux introduces a static-dynamic decoupled 4D Gaussian representation that explicitly predicts dynamic probabilities for Gaussian primitives. This representation separates static scene structures from moving regions, enabling complete 4D scene construction in a feed-forward manner through static aggregation and dynamic motion interpolation. To learn static-dynamic decomposition and dynamic Gaussian motion without costly annotations, we further develop an auxiliary distillation strategy that provides pseudo dynamic masks and optical-flow cues. Extensive experiments across 3D and 4D reconstruction and generation demonstrate that SplatFlux achieves state-of-the-art performance, producing high-quality dynamic scenes through a unified latent-to-4DGS framework.",
+  "announce": "replace",
+  "published_rss": "2026-12-04",
+  "in_registry": false,
+  "track": "神经渲染"
+ },
+ "2611.10967": {
+  "cat": "cs.RO",
+  "title": "BAT-WAM: Bridging Action and Touch in World-Action Models for Dexterous Hands",
+  "abstract": "Dexterous manipulation with world action models (WAMs) relies on hand configuration and contact information, yet joint-state and whole-hand tactile observations may be partially or entirely missing. RGB images provide scene context and hand-object geometry but are insufficient to reliably recover these missing modalities. We further observe a correlation between hand state and tactile information. Motivated by this observation, we introduce BAT-WAM, a framework that bridges visual, joint-state, and tactile representations for WAMs. BAT-WAM learns separate codebooks and decoders for the tactile and action streams. An RGB-conditioned continuous latent bridge connects the two streams for bidirectional learning, while visual information serves as continuous context. Under the HTBench evaluation protocol, BAT-WAM reduces the root mean squared error (RMSE) of tactile reconstruction by 34.39% under fully masked conditions and 38.84% under partially masked conditions, relative to an image-conditioned HandTouch checkpoint. For future tactile prediction conditioned on target-time RGB and historical actions, it reduces mean RMSE by 25.59% relative to OpenWAM with HandTouch. Real-robot experiments further show that BAT-WAM consistently outperforms related WAM baselines in dexterous manipulation. Generalization experiments on unseen objects and scenes also demonstrate substantial improvements over baseline models. These findings support joint modeling of visual context, hand state, and touch as a representation approach for multimodal WAMs.",
+  "announce": "replace",
+  "published_rss": "2026-12-04",
+  "in_registry": false,
+  "track": "触觉与多模态"
+ },
+ "2611.39740": {
+  "cat": "cs.CV",
+  "title": "SpatialProbe: Diagnosing Internal 3D Representations of Vision-Language Models for Fine-Grained Spatial Reasoning",
+  "abstract": "Current vision-language models (VLMs) achieve strong spatial understanding of what they see, yet fall far behind humans in fine-grained spatial reasoning, which requires imagining beyond what is seen. Inspired by the cognitive reasoning chain in which humans mentally construct a 3D representation of the scene, operate on it, and reason from it for further action, we ask whether VLMs construct, operate on, and use internal 3D representations. Existing benchmarks score only the final outcome, while representation-level diagnostic studies mainly probe object positions in static scenes, leaving open whether these representations are operable at a fine granularity. To this end, we propose SpatialProbe, a representation-level diagnostic framework that follows this cognitive reasoning chain to probe a VLM's hidden states in three dimensions (construction, operation, and use) at increasing granularity from position to orientation and geometry. We further build SpatialProbe-Bench, which pairs a diagnostic set that directly evaluates a specific property for fine-grained spatial reasoning in the internal representations with a closed-loop planning set that requires the same reasoning property for success. Our experiments test and analyze a diverse set of VLMs. We find that the finer the 3D property, the earlier the internal 3D representations of VLMs break, both at an earlier step of this cognitive reasoning chain and at an earlier representation along inference from the input to the answer. These findings highlight the importance of operable internal 3D representations for fine-grained spatial reasoning.",
+  "announce": "replace",
+  "published_rss": "2026-12-04",
+  "in_registry": false,
+  "track": "感知与认知"
+ }
+}

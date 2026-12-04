@@ -1,0 +1,226 @@
+{
+ "mmdd": "1205",
+ "n_scanned": 511,
+ "n_flagged": 26,
+ "rate": 0.0509,
+ "by_track": {
+  "重建与SLAM": 3,
+  "世界模型与仿真": 10,
+  "感知与认知": 3,
+  "内容生成": 5,
+  "化身与人体": 3,
+  "系统与平台": 1,
+  "空间计算与UI": 1
+ },
+ "flagged": [
+  {
+   "id": "2612.04715",
+   "n": 78,
+   "title": "4Sight: Feed-Forward 4D Reconstruction in the Dark",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "前馈 4D 重建，低光条件下恢复相机位姿与 3D 轨迹，属沉浸式重建核心"
+  },
+  {
+   "id": "2612.04777",
+   "n": 87,
+   "title": "WorldPrism: 3D Consistency for Video World Models via Bidirectional Cross-Space Verification",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "视频世界模型的后训练 3D 一致性校正，直接针对空间漂移/形变"
+  },
+  {
+   "id": "2612.04828",
+   "n": 102,
+   "title": "Your 3D Tracker Can Do Better Without Retraining",
+   "cat": "cs.CV",
+   "track": "感知与认知",
+   "why": "免重训的 3D 点跟踪改进，空间感知"
+  },
+  {
+   "id": "2612.04855",
+   "n": 111,
+   "title": "BLIP-3D: Fully Open Recipe and Data for Unified Text-to-3D and Image-to-3D Generation",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "统一 text-to-3D / image-to-3D 开源配方，3D 资产管线"
+  },
+  {
+   "id": "2612.04937",
+   "n": 133,
+   "title": "ArticuLatent: Grounding Articulation in Generative Latent Space",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "关节化 3D 资产生成，XR 内容制作直接可用"
+  },
+  {
+   "id": "2612.04994",
+   "n": 154,
+   "title": "In4Graph: Incremental Global-Temporal 4D Scene Graph Generation for Dynamic Human Environments",
+   "cat": "cs.CV",
+   "track": "感知与认知",
+   "why": "增量式 4D 场景图，面向具身智能体的持久场景记忆"
+  },
+  {
+   "id": "2612.05063",
+   "n": 173,
+   "title": "Distributional Estimation of 3D Object Orientation",
+   "cat": "cs.CV",
+   "track": "感知与认知",
+   "why": "3D 物体朝向分布估计，属 AR 位姿/朝向核心问题"
+  },
+  {
+   "id": "2612.05086",
+   "n": 186,
+   "title": "Seoul World Model 2: Agentic Simulation of a Real City from Ground to Sky",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "城市级世界模型智能体仿真，交互式世界模型赛道"
+  },
+  {
+   "id": "2612.05175",
+   "n": 212,
+   "title": "AwakenWM: Scaling Video World Models by Eliciting Broad Visual Dynamics",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "可交互视频世界模型扩展，动作条件化"
+  },
+  {
+   "id": "2612.05183",
+   "n": 213,
+   "title": "Lip Readers Are Good Teachers but Blind Critics: Lip-Reading-Supervised Latent Diffusion for a Photoreal Digital Human",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "MetaHuman 口型可读性微调，虚拟人面部"
+  },
+  {
+   "id": "2612.05223",
+   "n": 228,
+   "title": "Reflex: Serving Interactive World Models in Real Time",
+   "cat": "cs.DC",
+   "track": "系统与平台",
+   "why": "交互式世界模型的实时服务系统（会话启动/延迟）"
+  },
+  {
+   "id": "2612.05421",
+   "n": 290,
+   "title": "Iterative Pose Computation from Line Correspondences",
+   "cat": "cs.CV",
+   "track": "空间计算与UI",
+   "why": "基于线对应的位姿迭代求解，属 AR 模型跟踪"
+  },
+  {
+   "id": "2612.05511",
+   "n": 317,
+   "title": "ContiStyle3D: Continuous Reference-Guided 3D Stylization with Texture-Color Control",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "3D 风格化（纹理-颜色解耦）"
+  },
+  {
+   "id": "2612.05553",
+   "n": 331,
+   "title": "World as Interface: Unlocking Frontier Agents for Embodied Navigation through Interactive 3D Worlds",
+   "cat": "cs.RO",
+   "track": "世界模型与仿真",
+   "why": "把重建 3D 世界作为智能体可检视接口"
+  },
+  {
+   "id": "2612.05581",
+   "n": 345,
+   "title": "EditableWorlds: Editing Infinite Diffusion Worlds Without Retraining",
+   "cat": "cs.GR",
+   "track": "世界模型与仿真",
+   "why": "扩散生成世界的局部持久编辑"
+  },
+  {
+   "id": "2612.05606",
+   "n": 351,
+   "title": "TopoRefine: Geometry-Guided Topology Refinement for Native 3D Generation",
+   "cat": "cs.GR",
+   "track": "内容生成",
+   "why": "原生 3D 生成网格拓扑细化"
+  },
+  {
+   "id": "2612.05638",
+   "n": 356,
+   "title": "One Memory, Three Interfaces: Aligned Latent Codes for Shared World Memory and the Capacity-Interference Limit",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "世界模型共享潜记忆三接口，几何一致"
+  },
+  {
+   "id": "2612.05689",
+   "n": 373,
+   "title": "Long-Form Joint Speech and Gesture Synthesis from Text with Diffusion Forcing",
+   "cat": "cs.SD",
+   "track": "化身与人体",
+   "why": "长时语音+3D 手势联合合成，虚拟人驱动"
+  },
+  {
+   "id": "2612.05940",
+   "n": 423,
+   "title": "MosaicAttention: Dual-Pooled Sparse Attention for Accelerating Multi-View 3D Geometry Transformers",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "多视图几何 Transformer 的稀疏注意力加速"
+  },
+  {
+   "id": "2612.05986",
+   "n": 431,
+   "title": "ABot-World-0.5: Reliable Physical Intelligence via Scaling",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "交互式世界模型的物理因果一致性"
+  },
+  {
+   "id": "2612.06101",
+   "n": 459,
+   "title": "Decodable, Not Transferable: Latent Actions Across Worlds",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "跨世界潜动作可迁移性诊断"
+  },
+  {
+   "id": "2612.06111",
+   "n": 461,
+   "title": "StyleWarp: Phase-Aligned Gait Models for Stylized, Velocity-Controllable Robot Locomotion",
+   "cat": "cs.RO",
+   "track": "化身与人体",
+   "why": "风格化步态模型，角色动画"
+  },
+  {
+   "id": "2612.06124",
+   "n": 462,
+   "title": "PlanSimArt: Image-Grounded Structural Planning with a Multimodal Large Language Model for Simulation-Ready Articulated Asset Generation",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "仿真可用关节化资产的结构规划与生成"
+  },
+  {
+   "id": "2612.06233",
+   "n": 488,
+   "title": "CADRoom3D: One Image, Shared Geometry, Structured Rooms",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "单图前馈恢复 CAD 物体与房间结构"
+  },
+  {
+   "id": "2612.06280",
+   "n": 497,
+   "title": "IPE: Inverse Physics Engine for Video",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "逆物理引擎：从视频恢复物理属性场"
+  },
+  {
+   "id": "2612.06312",
+   "n": 507,
+   "title": "Training Expressive Video Diffusion World Models from Scratch in Under 50 GPU Hours",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "低成本从头训练视频扩散世界模型"
+  }
+ ],
+ "note": "只报警清单：入馆须另行走全文抓取→评分→产物，本文件不改变 registry"
+}
