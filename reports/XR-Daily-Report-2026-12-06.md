@@ -229,7 +229,14 @@ arXiv 的 `skipDays` 含周六、周日，**周末不产生公告日组**。周�
 | 门③ 留痕 | `data/gates_1206.json` |
 | 多源互证 | `scripts/probe_1206.py` → `data/probe_1206.json` |
 
-### 7.4 诚实口径汇总
+### 7.4 发布记录（双渠道）
+
+| 渠道 | 状态 | 证据 |
+|---|---|---|
+| ① WorkBuddy 托管 | **不可用（累计第 47 批挂账）** | 本会话 ToolSearch 无 `workbuddy_sites_deploy`；`xr-paper-hub.app.workbuddy.host` 根与 `/index.html` 均 **403 / 3,174 bytes** → **未声称已发布** |
+| ② GitHub Pages | **已实推并核验** | 本地 commit **`8d4ab00`** → 增量推送 **24 blob**（未变 3,257 / 删除 0 / 远端 3,262 文件）→ 远端 main **`92d91ddc`**；push 事件**自动生成** `deploy-pages.yml` run **`47555264673`** → **success**（38 s）；线上 **200 / 10,415,673 bytes**、含 `const DATA`、LF 归一化后 **byte-equal = True**（md5 `f6af22b30…` 与本地同值）；线上 DATA **1700 / 1287 / 97**、12-06 卡 `count=0` + `refPapers=74` |
+
+### 7.5 诚实口径汇总
 
 1. 本日**无公告日可对**，不产生批次号，不评新稿。
 2. 前沿参考 74 篇**均为 12-05 运行已评分内容**，非本日新拉取。
