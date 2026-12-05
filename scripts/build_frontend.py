@@ -107,7 +107,8 @@ BATCH_LABELS = {"2026-09-20": "2026-09-20 · 基线建库",
                 "2026-12-04": "2026-12-04 · 12-03 周四公告批次（12-04 组 02:30 未释放 → 单日组，687 槽位 / 551 篇唯一，不含积压；公告日≠拉取日；非重磅无 S——门③ 4.30 vs 4.500、margin −0.200、blockbuster=false，4.30 PVGT 与 4.22 SimSure 达 4.20 线仍记 A；listing 7/7 declared=got + RSS 859 条 100% 覆盖（缺收 0）→ 免 id_list；KW 76 + 标题补扫 27 = 103 → 剔 57 → 46 + 残差采纳 10 = 56 篇（A42/B10/C4）；门② 5 赛道临界通过、未回补；全文 61 L0/FULL + 1 L1/PARTIAL；交互与输入、空间计算与UI 缺席）",
                 "backfill-1204": "backfill · 12-03 公告 RSS 混入旧稿 replace 再公告（308 条 replace 中 XR 未入馆 6 篇：GARD-GS 4.00 A / GSWAM 4.00 A / TransmissiveGS 3.85 A / EgoExo-WM 3.85 A / Velox 3.70 A / 野外隐式表面 3.30 B）",
                 "2026-12-05": "2026-12-05 · 12-04 周五公告批次（12-05 组 02:30 未释放 → 单日组，762 槽位 / 608 篇唯一，不含积压；公告日≠拉取日；非重磅无 S——门③ 4.50 vs 4.500、margin +0.000、heavy_day_raw=true 但 blockbuster=false，4.50 SLAM3R-V2 与 4.20 WorldPrism 达 4.20 线仍记 A†；listing 7/7 declared=got + RSS 865 条 100% 覆盖（缺收 0）→ 免 id_list；KW 68 + 标题补扫 29 = 97 → 剔 42 → 55 + 残差采纳 13 = 68 篇（A36/B27/C5）；门① 0.273、门② 6 赛道未回补；全文 72 FULL（L0 71 + L1 1）+ 2 PARTIAL；Top10 中 2 篇由残差复核捞回）",
-                "backfill-1205": "backfill · 12-04 公告 RSS 混入旧稿 replace 再公告（257 条 replace 中 XR 未入馆 6 篇：Stipple 4.15 A / Mesh BDF 3.85 A / SplatFlux 3.85 A / Any3DAvatar 3.65 A / BAT-WAM 3.45 B / SpatialProbe 3.35 B；首发月 2026-04~11，RSS published 为 replacement 公告日）"}
+                "backfill-1205": "backfill · 12-04 公告 RSS 混入旧稿 replace 再公告（257 条 replace 中 XR 未入馆 6 篇：Stipple 4.15 A / Mesh BDF 3.85 A / SplatFlux 3.85 A / Any3DAvatar 3.65 A / BAT-WAM 3.45 B / SpatialProbe 3.35 B；首发月 2026-04~11，RSS published 为 replacement 公告日）",
+                "2026-12-06": "2026-12-06 · 无新稿（周日 skipDays 无 12-05/12-06 公告组；listing 7/7 最新公告日 12-04，缓存穿透/pastweek/跨学科复验一致；API 双主机 200、前沿 12-03、区间逐日 0 篇；RSS 7 分类空源；abs 抽检 3/3 200；12-04 组 762 槽位 / 608 唯一，未入馆 540 篇摘要 540/540 覆盖、命中 42 篇全在 12-05 处置集合 → 0 漏网；门③ 现算 4.507、904 条入窗）"}
 
 
 def read_text(p):
