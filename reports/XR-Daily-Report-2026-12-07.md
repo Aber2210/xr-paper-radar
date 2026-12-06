@@ -232,7 +232,7 @@
 
 | 渠道 | 状态 | 证据 |
 |---|---|---|
-| 渠道② GitHub Pages | **✅ 已实推并核验（单次推送）** | 本地 commit `220fbe5` → `scripts/push_to_github.py --incremental`（Git Data API，走 `api.github.com`，**未使用 git push 协议**）：变更/新增 **27** blob、删除 0、未变 3,276（远端 3,281 文件）→ 远端 main **`f4c51924`**（`pushedAt` 2026-12-06T18:39:50Z）；push 事件**自动生成** `deploy-pages.yml` run **`47686641640`**（未复现 O-14）→ **success**（首次即成功）；线上 `https://aber2210.github.io/xr-paper-radar/` **HTTP 200 / 10,442,201 bytes**、含 `const DATA`、按换行归一后与本地 `web/xr-paper-hub.html` **逐字节相等**（md5 `bf37e877445ccc0db50c9e9160e60fba`）；线上 DATA **1700 / 1287 / 98**、`2026-12-07` 卡 `count=0` + `refPapers=74` |
+| 渠道② GitHub Pages | **✅ 已实推并核验（单次推送）** | 本地 commit `220fbe5` → `scripts/push_to_github.py --incremental`（Git Data API，走 `api.github.com`，**未使用 git push 协议**）：变更/新增 **27** blob、删除 0、未变 3,276（远端 3,281 文件）→ 远端 main **`f4c51924`**（`pushedAt` 2026-12-06T18:39:50Z）；push 事件**自动生成** `deploy-pages.yml` run **`47686641640`**（未复现 O-14）→ **success**（首次即成功）；线上 `https://aber2210.github.io/xr-paper-radar/` **HTTP 200 / 10,442,201 bytes**、含 `const DATA`、按换行归一后与本地 `web/xr-paper-hub.html` **逐字节相等**（md5 `bf37e877445ccc0db50c9e9160e60fba`）；线上 DATA **1700 / 1287 / 98**、`2026-12-07` 卡 `count=0` + `refPapers=74`；**文档回填二次推送**：commit `d73dc61` → 6 blob → main `5e3abc8a` → deploy `47686816730` success，线上字节与 md5 **完全相同**（`web/` 未改，二次推送不改页面字节属正常） |
 | 渠道① WorkBuddy 托管 | **⚠️ 不可用（累计第 48 批挂账）** | 本会话 ToolSearch **无** `workbuddy_sites_deploy` 工具；`https://xr-paper-hub.app.workbuddy.host/` 与 `/index.html` 均 **403 / 3,174 bytes** → 按整改口径 **不声称已发布**；恢复后首次运行须先补部署再报成功，且分享链接**不再视为恒定** |
 
 ### 7.5 诚实口径汇总
