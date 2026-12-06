@@ -228,9 +228,17 @@
 | 门③ 留痕 | `data/gates_1207.json` |
 | 多源互证 | `scripts/probe_1207.py` → `data/probe_1207.json`；`scripts/probe_listing_1207.py` → `data/probe_listing_1207.json` |
 
-### 7.4 诚实口径汇总
+### 7.4 发布记录（双渠道）
+
+| 渠道 | 状态 | 证据 |
+|---|---|---|
+| 渠道② GitHub Pages | **✅ 已实推并核验（单次推送）** | 本地 commit `220fbe5` → `scripts/push_to_github.py --incremental`（Git Data API，走 `api.github.com`，**未使用 git push 协议**）：变更/新增 **27** blob、删除 0、未变 3,276（远端 3,281 文件）→ 远端 main **`f4c51924`**（`pushedAt` 2026-12-06T18:39:50Z）；push 事件**自动生成** `deploy-pages.yml` run **`47686641640`**（未复现 O-14）→ **success**（首次即成功）；线上 `https://aber2210.github.io/xr-paper-radar/` **HTTP 200 / 10,442,201 bytes**、含 `const DATA`、按换行归一后与本地 `web/xr-paper-hub.html` **逐字节相等**（md5 `bf37e877445ccc0db50c9e9160e60fba`）；线上 DATA **1700 / 1287 / 98**、`2026-12-07` 卡 `count=0` + `refPapers=74` |
+| 渠道① WorkBuddy 托管 | **⚠️ 不可用（累计第 48 批挂账）** | 本会话 ToolSearch **无** `workbuddy_sites_deploy` 工具；`https://xr-paper-hub.app.workbuddy.host/` 与 `/index.html` 均 **403 / 3,174 bytes** → 按整改口径 **不声称已发布**；恢复后首次运行须先补部署再报成功，且分享链接**不再视为恒定** |
+
+### 7.5 诚实口径汇总
 
 1. 本日**没有可处理的公告日**，不产生批次号，不评新稿。
 2. 前沿参考 74 篇**均为 12-05 运行已评分内容**，非本日新拉取；证据等级与档位沿用该批，未重新判定。
 3. 门③ **4.493** 为基线值，仅用于下一批校准，不构成任何「重磅日」判断。
 4. 无 S 级、无 Top10 更新、无 registry 变更、无新笔记。
+5. 渠道② 已实推并逐字节核验；渠道① 连续第 48 批不可用，**未声称已发布**。

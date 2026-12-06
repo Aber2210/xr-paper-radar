@@ -55,3 +55,5 @@
 | API 双主机 | 200 |
 | 全文抓取 | 未执行（0 候选） |
 | 总索引维护 | 五处齐（文献库行 / 最后更新行 / 速查入口 / 批次表行 / 状态注记），另加 12-07 状态行 |
+| 发布 渠道② | **✅ commit `220fbe5` → 增量 27 blob → main `f4c51924` → deploy `47686641640` success（首发即成功）→ 线上 200 / 10,442,201 bytes / LF 归一化 md5 `bf37e877…` byte-equal / DATA 1700-1287-98 / 12-07 卡 count=0 + refPapers=74** |
+| 发布 渠道① | **⚠️ 不可用（累计第 48 批挂账）**：ToolSearch 无 `workbuddy_sites_deploy`，站点根与 `/index.html` 均 403 / 3,174 bytes，**未声称已发布** |
