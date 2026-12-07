@@ -1,0 +1,14 @@
+### 2612.07585  [L0/FULL]  81644 chars
+章节: Skip to main content | Report GitHub Issue | Title: | Description: | Submit without GitHub | Submit in GitHub | Report Issue | Back to Abstract | Download PDF | Contents | Reading mode | Colour theme | Abstract | 1 Introduction
+结果句:
+  - 1UniGaussianGPT recognizes scene content as it generates it autoregressively.
+  - Left In a generated house-scale scene, predicted categories provide direct access to explicit 3D content, such as selecting Gaussians labeled sofa.
+  - 1: UniGaussianGPT recognizes scene content as it generates it autoregressively.
+  - On 3D-FRONT, UniGaussianGPT achieves state-of-the-art semantic segmentation, visual fidelity, and layout coherence, surpassing dedicated 3D and multi-view segmenters.
+  - Most recent generators use diffusion or flow matching to refine whole scenes jointly through iterative latent denoising [ 2 , 3 , 4 , 5 ] .
+  - While a separate semantic predictor [ 7 , 8 , 9 , 10 ] can label the final output, it leaves the generative state unaware of the objects being constructed.
+  - Moving beyond view-only surface soups to decomposable scenes of complete 3D components therefore requires both semantic identity in the generative state and preserved hidden geometry.
+  - Where prior work serializes each occupied grid cell into a position token and a feature token for generation alone, we predict one of 20 indoor categories right after each realized feature token.
+  - We instead assemble each scene from its parts by converting complete furniture meshes [ 11 ] in isolation and placing them in separately fitted empty rooms.
+  - This design yields state-of-the-art semantic segmentation, visual fidelity, and layout coherence on 3D-FRONT [ 12 ] and outperforms dedicated 3D and multi-view segmenters.
+结论/局限: References A Data construction B Implementation details C Evaluation protocol D Component decomposition License: arXiv.org perpetual non-exclusive license arXiv:2612.07585v1 [cs.CV] 04 Dec 2026 UniGaussianGPT: Unified Autoregressive Understanding and Generation of Composable 3D Gaussian Scenes Yuchen Xie 1,∗ Weijie Wang 2,∗ Zihui Gao 1 Qihang Cao 1 Jinghao Guo 1 Donny Y. Chen 3 Jia-Wang Bian 1,† 1 Nanyang Technological University 2 Zhejiang University 3 Monash University Abstract. Correspondence: jiawang.bian@ntu.edu.sg Project Page: https://aresxie.top/unigaussiangpt/ 1 1 footnotetext: Equal contribution. † Corresponding author. RGB Semantics RGB Semantics RGB Semantics Fig. 1: UniGaussianGPT recognizes scene content as it generates it autoregressively. Left In a generated house-scale sce

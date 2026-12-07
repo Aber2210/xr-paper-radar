@@ -78,7 +78,10 @@ def ingest(mmdd, verdict_path):
         print("缺少 %s，先跑 dump" % idx_p)
         return 2
     index = {e["n"]: e["id"] for e in json.load(io.open(idx_p, encoding="utf-8"))}
-    flagged, n = [], 0
+    # n_scanned 用 nonxr 全量（分母），n_verdicts 另记实际写出的判定行数。
+    # 2026-12-08 修正：旧版把判定行数当分母，只写 verdict=1 的行会把 rate 抬到 100%（假警率）。
+    flagged, n = [], len(d)
+    n_verdicts = 0
     for ln in io.open(verdict_path, encoding="utf-8"):
         ln = ln.strip()
         if not ln:
@@ -87,7 +90,7 @@ def ingest(mmdd, verdict_path):
             v = json.loads(ln)
         except ValueError:
             continue
-        n += 1
+        n_verdicts += 1
         if int(v.get("verdict", 0)) != 1:
             continue
         pid = index.get(int(v.get("n", 0)))
@@ -100,7 +103,7 @@ def ingest(mmdd, verdict_path):
     by_track = {}
     for f in flagged:
         by_track[f["track"] or "未标"] = by_track.get(f["track"] or "未标", 0) + 1
-    out = {"mmdd": mmdd, "n_scanned": n, "n_flagged": len(flagged),
+    out = {"mmdd": mmdd, "n_scanned": n, "n_verdicts": n_verdicts, "n_flagged": len(flagged),
            "rate": round(len(flagged) / n, 4) if n else None,
            "by_track": by_track, "flagged": flagged,
            "note": "只报警清单：入馆须另行走全文抓取→评分→产物，本文件不改变 registry"}

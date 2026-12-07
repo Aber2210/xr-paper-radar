@@ -1,0 +1,14 @@
+### 2612.07098  [L0/FULL]  154334 chars
+章节: Skip to main content | Report GitHub Issue | Title: | Description: | Submit without GitHub | Submit in GitHub | Report Issue | Back to Abstract | Download PDF | Contents | Reading mode | Colour theme | Abstract | 1 Introduction
+结果句:
+  - 5.4.2 Trajectory quality and control rate 5.5 End-to-end chess demonstration 5.6 Model finetuning elasticity Training implementations.
+  - Increasing general video from 1,000 to one million hours at a fixed 80 : 30 : 30 80{:}30{:}30 ratio of general, egocentric, and UMI video moves the within-grid teleoperation crossing for a well-calibrated offline action-loss threshold from 5,884 hours to 28, a 210.3 × \times reduction.
+  - We extend zero-compute null-expert routing ( Kilian et al., 2026 ) through the shared backbone that serves perception, embodied reasoning, and control, so the text, image, state, and action tokens of one embodied sequence draw different amounts of routed work.
+  - Within the measured range, scaling the fixed-ratio general, egocentric, and UMI video mixture reduces the teleoperation required to reach a well-calibrated offline action-loss threshold ( τ = 2.50 \tau=2.50 ) by a factor of 210.3 × \times , with an endpoint bracket of 83 × \times to 300 × \times .
+  - Section 4 later isolates one controlled tradeoff within this recipe by varying the linked general, egocentric, and UMI video mixture against teleoperation.
+  - Both components update the shared training system described in Section 3 .
+  - Video understanding accounts for 30.0% of scheduler mass across 135 streams, nearly matching the 30.3% assigned to 56 robotics and control streams.
+  - Visual question answering and reasoning form the next largest category at 23.7% across 199 streams.
+  - Pointing and spatial grounding contribute 7.0% across 76 streams; OCR and structured documents contribute 6.7% across 32; captioning and description contribute 1.9% across 20; and the remaining 11 instruction streams account for 0.3%.
+  - We generate these annotations with our proprietary Perceptron Mk1 model.
+结论/局限: References A Elasticity definitions for other capability measures A.1 Grounded-scaling diagnostics A.2 Model finetuning elasticity hyperparameters B Sequence-packing guarantees B.1 Packing invariance under null-expert sparse execution B.2 Conditional independence and the metadata reduction B.3 What the skip threshold does and does not prove B.4 Padding bound C Robot support matrix D Null-routing trace and intervention protocol License: CC BY 4.0 arXiv:2612.07098v1 [cs.CV] 03 Dec 2026 Isaac 0.5: Percepts Scale Control Abstract We introduce Isaac 0.5, a 36B-parameter open-weight embodied foundation model that unifies video perception, embodied visual reasoning, and robot control in one sparse backbone. Every output reads from one shared representation: the model emits language and grounding 

@@ -1,0 +1,14 @@
+### 2612.07343  [L0/FULL]  195652 chars
+章节: Skip to main content | Report GitHub Issue | Title: | Description: | Submit without GitHub | Submit in GitHub | Report Issue | Back to Abstract | Download PDF | Contents | Reading mode | Colour theme | Abstract | 1 Introduction
+结果句:
+  - 2 Related work Physical control of video models and in-context calibration.
+  - 6 Study B: reading, composing and acting in a latent world model Acting: a field-map predictor.
+  - 8.3 The fixed law extrapolates; learned compositions do not 8.4 Reading under sparse probes What the maps look like.
+  - (2) A masked-probe reader, trained without field labels, completes the unobserved lattice sites, and a spline turns each species’ lattice into an acceleration map.
+  - (3) The exact law composes the two maps for the query object’s coupling, here η = − 1 \eta=-1 , which no probe demonstrates.
+  - The end-to-end baseline bypasses steps 2 and 3.
+  - An object with η = − 1 \eta=-1 accelerates as 2 ​ g − ( g + E ) 2g-(g+E) , a motion that neither probe demonstrates, so copying the nearest probe gives the wrong acceleration.
+  - Study B is the system: FieldProbe’s read–compose–act pipeline in a latent world model ( Sections 6 and 8 ), a pre-registered evaluation of its main claims ( Section 7 ), and its extension to scenes with several objects in two object-centric world models ( Section 9.5 ).
+  - In Study B the predictor is a latent world model: it forecasts the future features of a frozen V-JEPA 2.1 video encoder ( Mur-Labadia et al., 2026 ) rather than pixels, and a frozen position head decodes the features into trajectories for evaluation.
+  - A first baseline conditions the predictor end to end on the probe features by cross-attention, as in-context physics calibration of world models does ( Luo et al., 2026 ) .
+结论/局限: . Use of AI tools. References A Study A: details Fields, episodes and pools. Readers. Visual states. Calibration hold-out. Pre-registered tests. The magnetic instance. Component diagnostics and language-vision models. A.1 Further results of Study A The design factor describes the reference, less so the learner. The learned reader responds to interventions differently. Seeds differ in how they depend on the evidence, and mismatch sensitivity predicts how. A prescription and a boundary. B Study B: implementation Data. Probes and tracking. Predictor. Masked-probe reader. Classical readers and the gate. End-to-end baselines. Metrics. Local interventions. Multi-object groups. B.1 True maps as the oracle reference Proposition. C Additional development results End-to-end baselines in more detail.

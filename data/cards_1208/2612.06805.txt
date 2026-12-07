@@ -1,0 +1,14 @@
+### 2612.06805  [L0/FULL]  67151 chars
+章节: Skip to main content | Report GitHub Issue | Title: | Description: | Submit without GitHub | Submit in GitHub | Report Issue | Back to Abstract | Download PDF | Contents | Reading mode | Colour theme | Abstract | 1 Introduction
+结果句:
+  - 3.2 Dense motion captioning TiMo Improves Every Captioning Metric.
+  - Localization Improves Most in F1.
+  - 3.3 Timeline-conditioned generation The Timeline Reaches the Generated Motion.
+  - 3.4 Ablations Joint Training Accounts for Most of the Gain.
+  - 4 Related Work Text-to-Motion Generation and Temporal Control.
+  - On CompMo dense motion captioning, TiMo improves over DEMO by 98% in SODA, 133% in CIDEr and 46% in localization F1, and an ablation attributes most of this margin to joint training.
+  - MotionGPT ( Jiang et al., 2023 ) and MG-MotionLLM ( Wu et al., 2025 ) predict discrete VQ tokens, MotionGPT3 ( Zhu et al., 2026 ) compresses the whole motion into a single latent vector, and LLaMo ( Li et al., 2026 ) predicts continuous latents one at a time and decides when to stop with a learned exit head.
+  - Other unified motion models also give each modality its own weights ( Zhu et al., 2026 ; Li et al., 2026 ) ; what sets TiMo apart is how it generates motion.
+  - • On CompMo, TiMo improves dense motion captioning over DEMO by 98% in SODA, 133% in CIDEr, and 46% in localization F1, using a 3B base model where DEMO uses an 8B one, and it improves every captioning metric on H3D ∩ \cap BABEL as well.
+  - (b) Generation: the number of slots follows from the duration, each slot receives its segment condition, and the flow head predicts velocities for all slots, integrated over 25 Euler steps before the VAE decoder produces T T frames.
+结论/局限: and Conclusion Limitations. Conclusion. 6 Implementation details Motion VAE. 7 Prompts Understanding. Generation. References License: arXiv.org perpetual non-exclusive license arXiv:2612.06805v1 [cs.CV] 04 Dec 2026 Timeline as Interface: Unified Text–Motion Generation and Understanding with Temporal Precision Rong Ou Affiliation: The Hong Kong University of Science and Technology (Guangzhou) Affiliation: Noitom Robotics Baoze Du Affiliation: Noitom Robotics Ye Tian Affiliation: Noitom Robotics Ruoli Dai Affiliation: Noitom Robotics Lei Han Affiliation: Noitom Robotics Renjing Xu Affiliation: The Hong Kong University of Science and Technology (Guangzhou) Affiliation: Noitom Robotics Abstract We introduce TiMo, a unified text–motion model that uses a textual timeline, an ordered list of time

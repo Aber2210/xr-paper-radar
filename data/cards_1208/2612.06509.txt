@@ -1,0 +1,14 @@
+### 2612.06509  [L0/FULL]  53866 chars
+章节: OmniSVIn: Omnidirectional Underwater Visual-Inertial SLAM | Skip to main content | Report GitHub Issue | Title: | Description: | Submit without GitHub | Submit in GitHub | Report Issue | Back to Abstract | Download PDF | Contents | Reading mode | Colour theme | Abstract
+结果句:
+  - I INTRODUCTION Underwater localization and mapping supports infrastructure inspection, marine archaeology, environmental monitoring, and the exploration of caves and other confined environments [ 43 , 31 , 42 ] .
+  - incorporate acoustic odometry as a motion prior for visual SLAM [ 41 ] .
+  - Related systems extend visual–inertial estimates to real-time dense reconstruction [ 42 ] , or combine Doppler Velocity Log (DVL)–inertial–depth localization with stereo mapping in low-texture scenes [ 38 ] .
+  - At the opposite extreme, a single inexpensive action camera can support underwater visual–inertial mapping [ 19 ] , but its directional view may miss reliable texture elsewhere around the platform.
+  - Large-FoV cameras increase inter-frame overlap and improve motion observability [ 49 , 33 , 6 ] .
+  - Fisheye and omnidirectional systems have consequently explored native fisheye projection, wide-baseline rigs, and multi-fisheye sensing [ 24 , 36 , 44 , 48 , 13 ] .
+  - Moreover, at equal image resolution, fisheye cameras trade longer feature tracks for lower angular sampling density and greater depth uncertainty [ 49 ] .
+  - To this end, we propose OmniSVIn, the first fully omnidirectional underwater VI-SLAM system, by augmenting the state-of-the-art underwater multi-sensor SLAM system SVIn2 [ 32 ] .
+  - Across these sequences, OmniSVIn maintains uninterrupted tracking and produces globally consistent trajectory estimates and landmark maps using the data from a single compact action camera (Figure 1 ).
+  - Experimental results in over 5.4 km of underwater trajectories demonstrate the robustness of the proposed framework.
+结论/局限: S References License: arXiv.org perpetual non-exclusive license arXiv:2612.06509v1 [cs.RO] 03 Dec 2026 OmniSVIn: Omnidirectional Underwater Visual-Inertial SLAM Jinyuan Guo Affiliation: Autonomous Field Robotics Lab, Department of Mechanical Engineering, University of Delaware, Newark, DE 19716, USA {alexguo, yiannisr}@udel.edu Ioannis Rekleitis Affiliation: Autonomous Field Robotics Lab, Department of Mechanical Engineering, University of Delaware, Newark, DE 19716, USA {alexguo, yiannisr}@udel.edu Abstract Underwater visual–inertial SLAM (VI-SLAM) is challenged by low visibility, turbidity, color distortion, dynamic illumination, and insufficient texture. We present OmniSVIn, to our knowledge the first fully omnidirectional underwater VI-SLAM system. It processes raw images from a dual-o

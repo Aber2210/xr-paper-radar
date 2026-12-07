@@ -1,0 +1,14 @@
+### 2612.06591  [L0/FULL]  52245 chars
+章节: Skip to main content | Report GitHub Issue | Title: | Description: | Submit without GitHub | Submit in GitHub | Report Issue | Back to Abstract | Download PDF | Contents | Reading mode | Colour theme | Abstract | Introduction
+结果句:
+  - Robust3R remains competitive with clean inputs while exhibiting only 6% Chamfer degradation under strong joint corruption of depth and camera priors on NeuralRGBD, compared with 326% and 815% for MapAnything and Pow3R, respectively.
+  - During sustained RGB dropout on ScanNet, Robust3R achieves up to 90% lower Chamfer distance than competing methods.
+  - Beyond synthetic corruptions, Robust3R effectively integrates estimated geometric priors, reducing the input depth estimation error by up to 67%.
+  - 2024b ) and MASt3R ( Leroy, Cabon, and Revaud 2024 ) operate on image pairs, VGGT ( Wang et al.
+  - 2025b ) enables causal reconstruction through a persistent scene state.
+  - 2026 ) accepts flexible observation types and avoids a separate alignment procedure, although its global multi-view attention has quadratic complexity in the input token count.
+  - To accommodate changing modality availability, Robust3R allows depth to serve either as auxiliary geometric guidance or as the primary observation when RGB is unavailable.
+  - To evaluate the resulting robustness, we introduce a benchmark on 7Scenes ( Shotton et al.
+  - It covers 25–500-frame sequences and separates clean modality combinations from missing RGB, corrupted priors, and priors taken from incorrect observations.
+  - Across these settings, Robust3R combines competitive clean-input accuracy with resilience to corrupted priors and RGB outages, while maintaining nearly constant inference memory through 500 frames.
+结论/局限: Conclusion References A Training and Implementation Details Datasets. Data preparation. B Robustness Benchmark Protocol Benchmark overview Prior corruption levels. C Additional Quantitative Results Camera Pose Estimation Camera pose refinement. Inference Efficiency Incorrectly Associated Priors Depth Observation Encoder Ablation License: CC BY 4.0 arXiv:2612.06591v1 [cs.CV] 03 Dec 2026 Robust3R: Feed-Forward 3D Reconstruction from Unreliable Multimodal Data Ramil Khafizov Artem Komarichev Ruslan Rakhimov Matvey Zaitsev Peter Wonka Evgeny Burnaev Abstract Feed-forward 3D reconstruction increasingly exploits depth and camera information, yet real-world sensor streams often contain missing observations, noisy measurements, and inconsistent geometric priors. We introduce Robust3R, a recurrent 

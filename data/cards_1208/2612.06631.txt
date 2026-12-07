@@ -1,0 +1,14 @@
+### 2612.06631  [L0/FULL]  53770 chars
+章节: Ithaca: Geometry-Aware 3D Memoryfor Revisiting Generated Worlds | Skip to main content | Report GitHub Issue | Title: | Description: | Submit without GitHub | Submit in GitHub | Report Issue | Back to Abstract | Download PDF | Contents | Reading mode | Colour theme | Abstract
+结果句:
+  - Ithaca: Geometry-Aware 3D Memoryfor Revisiting Generated Worlds Skip to main content Report GitHub Issue × Title: Content selection saved.
+  - Ithaca maintains a growing 3D representation of everything it has observed or generated.
+  - On RealEstate10K, Ithaca outperforms four of five baselines in image fidelity on every protocol they run, and it ranks first among video models on R2M-Bench and second on WorldMemBench.
+  - On Journey, Ithaca revisits generated content with 32% lower error than the closest prior 3D-memory model and returns home 5.1 dB closer to the ground truth.
+  - input + camera path generated video , frame bars match the color along the path R2M R2M WMB Journey 3D memory grown from one image splatted to the camera (frame 280) RGB features input from the input image generated, written back (58%) Figure 1 : Revisiting a generated world.
+  - From one image and a camera path, Ithaca generates long videos and records what it generates in a geometry-aware 3D memory.
+  - Left: the memory before the loop closes, drawn as Gaussians; generated keyframes written back (blue-violet) make up 58% of its points.
+  - (Best viewed in color) 1 Introduction A world model is built to be explored: a user steers the camera, and the model generates what the camera sees.
+  - GEN3C keeps the source frame and only the latest generated frame [ 24 ] , so earlier generations are no longer in its memory when the camera returns.
+  - Spatia rebuilds its whole cache from the generated frames at every update [ 48 ] , yet the stored geometry of a region can change between two visits, and on long paths that return through generated regions it may again reinvent the scene ( Sec.
+结论/局限: . The current design does not model dynamics of stored memory points: every point of the memory stays where it was first observed. Maintaining a dynamic field, such as 4D Gaussians [ 36 ] , is future work. Due to limited compute resources, Ithaca is also trained only on RealEstate10K at 480p and inherits the depth error of a frozen VGGT- Ω \Omega . Further engineering effort can be done to explore a larger backbone and higher-resolution training to improve camera control precision and per-frame image quality. LLM Usage Statement We used Claude (Anthropic), a large language model, through a coding-assistant interface, in two parts of this work. Engineering. It wrote and modified code under our direction: data preprocessing, training and inference scripts, wrappers that run the public baseli

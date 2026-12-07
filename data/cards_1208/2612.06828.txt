@@ -1,0 +1,14 @@
+### 2612.06828  [L0/FULL]  61144 chars
+章节: Skip to main content | Report GitHub Issue | Title: | Description: | Submit without GitHub | Submit in GitHub | Report Issue | Back to Abstract | Download PDF | Contents | Reading mode | Colour theme | Abstract | Introduction
+结果句:
+  - To address the aforementioned limitations, we propose the Minding360 ∘ framework, integrating panoramic 3D spatial modeling with target-oriented latent prediction.
+  - Notably, on PanoSpace-Bench, Minding360 ∘ yields a gain of 10.1 points over the baseline in average score.
+  - 1 Shenzhen International Graduate School, Tsinghua University 2 AMAP, Alibaba Group 3 The Chinese University of Hong Kong 1 1 footnotetext: Work done during an internship at AMAP, Alibaba Group.
+  - Figure 1: (a) illustrates that MLLMs struggle with spatial distortion and distraction from context-irrelevant elements in omni-scenes.
+  - (b) presents the Minding360 ∘ framework integrating panoramic 3D modeling with target-oriented latent prediction to enhance panoramic spatial understanding.
+  - While Multimodal Large Language Models (MLLMs) have demonstrated remarkable capabilities in achieving alignment between visual perception and natural language comprehension ( Qwen Team 2026b ; Singh et al.
+  - This framework integrates panoramic 3D spatial modeling with target-oriented latent prediction to facilitate the holistic spatial understanding of omni-scenes.
+  - Specifically, to overcome the spatial distortions inherent in ERP panoramas, we incorporate 3D priors provided by the panoramic geometry foundation model PanoVGGT ( Guo et al.
+  - Subsequently, by adaptively fusing 2D semantic and 3D spatial features, this architecture effectively facilitates the spatial perception of omni-scenes for MLLMs.
+  - To facilitate this predictive paradigm, we further develop a target-driven data construction strategy to identify task-relevant regions in the panorama, subsequently extracting spatial features via the 3D foundation model and semantic features via the MLLM’s visual encoder.
+结论/局限: , we propose the Minding360 ∘ framework, integrating panoramic 3D spatial modeling with target-oriented latent prediction. First, to overcome the spatial distortions in panoramas, we design a dual-encoder architecture comprising a 3D and a 2D encoder to jointly model panoramic spatial and semantic representations. Second, to mitigate the distraction of context-irrelevant elements, we introduce a dual-stream latent predictive paradigm, leveraging spatial and semantic latent tokens to guide the model to focus on the target. Furthermore, to facilitate this predictive paradigm, we design a target-driven data construction strategy to extract target features, supervising the latent representations. Experiments show that our approach achieves state-of-the-art performance across multiple benchmark

@@ -1,0 +1,14 @@
+### 2612.06735  [L0/FULL]  58241 chars
+章节: World Model Predictive Safety Filtering | Skip to main content | Report GitHub Issue | Title: | Description: | Submit without GitHub | Submit in GitHub | Report Issue | Back to Abstract | Download PDF | Contents | Reading mode | Colour theme | Abstract
+结果句:
+  - We evaluate WMPSF on a simulated planar car and a 7-DoF robotic manipulator performing a bottle-disposal task under a semantic safety specification.
+  - In simulation, relative to the unfiltered nominal policy, WMPSF reduces collisions by approximately 56% and increases task success by over 80%.
+  - On hardware, it halves the failure rate and increases success by over 60%.
+  - 2026 ) have leveraged learned world models to perform reachability-based safety analysis and synthesize value-based safety filters over learned latent representations.
+  - 2017 ) , and control barrier functions, whose synthesis relies on structural assumptions on the dynamics as well as, in most cases, access to a closed-form dynamical model ( Ames et al.
+  - Action-Conditioned World Models for Robotics A world model (WM) learns an internal representation of an environment’s dynamics from data, enabling prediction of future latents without directly interacting with the environment ( Ha and Schmidhuber 2018 ) .
+  - 2026 ) uses predicted latents from an action-conditioned world model to capture failure cues over long horizons.
+  - 2026 ) performs value-based safety filtering in language-model latent space.
+  - LatentSafe ( Nakamura, Peters, and Bajcsy 2025 ) applies the same safety filtering framework using the latent dynamics of an action-conditioned world model.
+  - The system’s knowledge of the current state is entirely determined by its action–observation history, formally, an information state η t = ( o 0 : t , a 0 : t − 1 ) {\eta}_{t}=(o_{0:t},a_{0:t-1}) containing all observations received and actions executed up to time t t .
+结论/局限: of the fallback library rather than prediction error. In particular, the stopping maneuvers can preserve safety without necessarily restoring progress toward the goal. Outcome (%) Intervention (%) Time Velocity Approach Success ↑ \uparrow Collision ↓ \downarrow Timeout ↓ \downarrow Ticks ↓ \downarrow Trajectories ↓ \downarrow (s) ↓ \downarrow (u/s) ↑ \uparrow WMPSF-H 27.6 36.3 36.1 51.7 83.5 5.90 0.315 WMPSF-L 26.6 37.5 35.9 52.7 83.3 5.87 0.313 Value 10.3 41.9 47.8 71.1 82.2 5.52 0.271 Unfiltered 14.4 85.6 0.0 – – 5.46 0.481 MPSF (oracle) 56.5 0.0 43.5 51.3 85.7 5.62 0.295 Table 1: Closed-loop filter performance in simulation over 1,000 held-out scenarios. Success, collision, and timeout report episode outcomes. Intervention rate is reported as the fraction of decision ticks with an inter
