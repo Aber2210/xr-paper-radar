@@ -515,3 +515,10 @@ Top10 赛道覆盖 **6 个**：触觉与多模态 ×2、世界模型与仿真 ×
 - 渠道①（WorkBuddy 托管）本会话仍无 `workbuddy_sites_deploy`，**累计第 49 批挂账**，不得声称已发布。
 - 硬件显示侧本批有两篇正向破冰：`2612.06718`（相位感知风险约束渲染，裸眼立体显示）、`2612.06758`（SSIM 常数即显示对比阈值）。这是继 CVQPG/HoOPOE 之后显示器件侧最实质的一次补位，建议后续关注「显示端指标口径」这一子方向。
 - 世界模型类表述连续两批成为残差最大来源，下批若再现应评估关键词表调整（而非继续容忍 4–5% 漏检）。
+
+### 6.6 发布核验（收尾实测）
+
+- **发布门**：`python scripts/check_release.py` → **PASS**（G1 计数 1758/1342/99 与 DATA 一致；G2 gates 四字段 + 窗口三项齐；G3 授予 S=False、backfill 记 S=0、泄漏 0；R 残差 4.8% OK）。首判为 **WARN**（`gates_1208.json` 字段口径漂移 `lib_top10` → `top10_lib`），统一字段名后重判 PASS。记账写入 `data/verdicts.jsonl` 共 **20 批**。
+- **前端冒烟**：`node scripts/smoke_hub.mjs` → **SMOKE: PASS**（三计数等于磁盘、99 卡、`lastThree` 含 2026-12-08、7 档排序单调、隐藏与弹层恢复、`PAGE_ERRORS: none`）。
+- **渠道② GitHub Pages**：commit `27ea44b` → 增量推送 **167 blob**（未变 3,301、删除 0）→ main `3ad9f2c7`；push 事件自动生成 run `47896337588` → **success**；线上 **HTTP 200 / 10,822,277 bytes**、含 `const DATA`、LF 归一化 md5 与本地 **byte-equal**；线上 DATA **1758/1342/99**，12-08 卡 `count=58` / Top10 标记 **10** / `avg=3.706` / `max=4.39`。
+- **渠道① WorkBuddy 托管**：本会话无 `workbuddy_sites_deploy`，**未发布、不声称已发布**，累计第 49 批挂账。
