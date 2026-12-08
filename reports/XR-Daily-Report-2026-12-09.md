@@ -666,3 +666,13 @@ Top10 赛道覆盖 **5 个**：重建与SLAM ×4、内容生成 ×2、感知与�
 3. **摘录器硬换行坑（本批已修）**：`make_excerpt_1209.py` 首版按空行切段，而 arXiv HTML 拼出的全文本为硬换行（每行约 30 字符）、无空行边界，导致 `[numbers]` 段全空、三个分组的首轮评分缺实验证据。已改为「折行合一 → 分句 → 5 句滑窗 → 数字密度 Top4」，并对 g00/g01/g02 各跑一轮复核（共调 9 篇，均为 PER/TEC 上调 1 分）。**下批务必先抽检 `[numbers]` 段非空再分发评分**。
 4. **基准口径风险提示**：本批 `2612.10626` 证明离线 4D 基准可被稀疏插值刷分，`2612.10095` 证明前馈重建的自洽性检查可被 bas-relief ambiguity 骗过。**库内既有笔记中凡引用这两类指标的结论，下批起应标注「基准有效性存疑」**，避免把饱和分数当进步。
 5. **渠道①（WorkBuddy 托管）**：本会话仍无 `workbuddy_sites_deploy` 工具，按整改口径记「渠道①不可用（累计第 50 批挂账）」，**不得声称已发布**。
+
+### 6.6 发布核验（收尾实测）
+
+- **发布门**：`python scripts/check_release.py` → **VERDICT: PASS**。G1 计数 registry 1,861 / notes 1,432 / daily 100 与 DATA 三计数一致；G2 留痕 `gates_1209.json` 缺项「无」、险过四字段（`heavy_day_raw`/`margin`/`blockbuster`/`s_awarded`）齐；G3 档位：近年批 1,861 行、本批授予 S=True、backfill 记 S=0、本批泄漏 S=0。记账写入 `data/verdicts.jsonl`，累计 **21 批**。
+- **前端冒烟**：`node scripts/smoke_hub.mjs` → **SMOKE: PASS**。`papers 1861 / notes 1432 / batches 100` 与磁盘一致；`lastThree` = 2026-12-09 / 2026-12-08 / 2026-12-07 齐；100 张卡全部有标题；七档排序单调（dateAsc/Desc、countAsc/Desc、avgAsc/Desc、maxDesc）；隐藏 + 弹层恢复均正常；`PAGE_ERRORS: none`；`bodyLen 23,341,565`。
+- **前端构建**：`python scripts/build_frontend.py` → `verified: {'papers': 1861, 'notes': 1432, 'batches': 100}`；`BATCH_LABELS` 已补 `2026-12-09` 中文标签（含槽位/口径/三关/S 授予/registry 全链路）。
+- **渠道② GitHub Pages**：本地 commit `0db8ac8`（144 个变更：报告、MOC-2026-12-09、总索引五处刷新、registry、daily 三件套、90 篇笔记、web 汇总页）→ `push_to_github.py --incremental` 增量推送 **167 blob**（未变 3,463、删除 0）→ main **`b77c2fd2`**；push 事件自动生成 run **`48146546491`**（Deploy Pages）→ **success**。
+- **线上实测**：`https://aber2210.github.io/xr-paper-radar/` → **HTTP 200 / 11,692,080 bytes**、含 `const DATA`、LF 归一化 **md5 与本地 byte-equal**（`6fd689569532a5fce2337e44b5ca0f66`）。线上 DATA 解析：**papers 1,861 / notes 1,432 / batches 100**；12-09 卡 `count=103` / `avg=3.529` / `max=4.57` / Top10 标记 **10** / 档位 S2·A48·B40·C13。
+- **渠道① WorkBuddy 托管**：本会话无 `workbuddy_sites_deploy` 工具，**未发布、不声称已发布**，累计第 **50** 批挂账。
+
