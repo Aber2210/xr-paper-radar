@@ -1,0 +1,622 @@
+{
+ "mmdd": "1209",
+ "n_scanned": 1019,
+ "n_verdicts": 1019,
+ "n_flagged": 75,
+ "rate": 0.0736,
+ "by_track": {
+  "内容生成": 17,
+  "世界模型与仿真": 10,
+  "重建与SLAM": 21,
+  "交互与输入": 1,
+  "化身与人体": 14,
+  "感知与认知": 4,
+  "渲染与显示": 1,
+  "评估与数据集": 3,
+  "神经渲染": 3,
+  "触觉与多模态": 1
+ },
+ "flagged": [
+  {
+   "id": "2612.08009",
+   "n": 4,
+   "title": "CamLoop4D: Controllable 4D Scene Generation by Closing the Camera Loop between Generation and Reconstruction",
+   "cat": "cs.GR",
+   "track": "内容生成",
+   "why": "4D场景生成与相机轨迹闭环"
+  },
+  {
+   "id": "2612.08018",
+   "n": 8,
+   "title": "Beyond the Visible: Learning Dense 4D Motion in Contact-Rich Deformable Worlds",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "可变形体4D稠密动力学预测基准"
+  },
+  {
+   "id": "2612.08074",
+   "n": 27,
+   "title": "Higher-Order Uncertainty Propagation for Correlated Poses on Matrix Lie Groups",
+   "cat": "stat.ME",
+   "track": "重建与SLAM",
+   "why": "Lie群位姿不确定度传播"
+  },
+  {
+   "id": "2612.08128",
+   "n": 41,
+   "title": "Lost in Rotation: Video World Models Cannot Track SO(3) State",
+   "cat": "cs.LG",
+   "track": "世界模型与仿真",
+   "why": "视频世界模型SO(3)状态跟踪失效"
+  },
+  {
+   "id": "2612.08181",
+   "n": 73,
+   "title": "Rigid 3D Object Alignment: Optimization vs. Feed-Forward Prediction",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "3D资产刚性对齐放置"
+  },
+  {
+   "id": "2612.08285",
+   "n": 102,
+   "title": "Multi-modal LLMs for Nuanced Analysis of Human Behavior in Virtual Environments",
+   "cat": "cs.AI",
+   "track": "交互与输入",
+   "why": "虚拟环境人类行为多模态分析"
+  },
+  {
+   "id": "2612.08348",
+   "n": 119,
+   "title": "RoomActor: Metric Human Motion from a Single Photograph and a Sentence",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "单图加文本生成度量级人体动作"
+  },
+  {
+   "id": "2612.08389",
+   "n": 134,
+   "title": "BeyondContact: Function-Aware Retargeting of Human-Object Interactions to Humanoids and New Objects",
+   "cat": "cs.RO",
+   "track": "化身与人体",
+   "why": "人物交互动作重定向至人形"
+  },
+  {
+   "id": "2612.08437",
+   "n": 150,
+   "title": "GEC: Graph-Guided Evidence Chain for Zero-Shot 3D Understanding",
+   "cat": "cs.CV",
+   "track": "感知与认知",
+   "why": "零样本3D属性与空间关系理解"
+  },
+  {
+   "id": "2612.08479",
+   "n": 169,
+   "title": "World-P$^3$: Plan, Place, and Prompt for Entity-Consistent World Video Generation",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "实体一致的3D世界视频生成"
+  },
+  {
+   "id": "2612.08494",
+   "n": 175,
+   "title": "Small Lifters Suffice: Virtual Cameras and Online Learning for Cross-Dataset 3D Human Pose Lifting",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "跨数据集3D人体姿态提升"
+  },
+  {
+   "id": "2612.08518",
+   "n": 179,
+   "title": "EverWorld: Explore, Interact, and Revisit a Persistent World in Long-Horizon Video Generation",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "可探索可重访持久世界生成"
+  },
+  {
+   "id": "2612.08539",
+   "n": 186,
+   "title": "GameRecon: Benchmarking and Advancing Interactive World Reconstruction through Recursive Self-Improvement",
+   "cat": "cs.AI",
+   "track": "重建与SLAM",
+   "why": "交互式3D世界重建基准"
+  },
+  {
+   "id": "2612.08573",
+   "n": 196,
+   "title": "PhySpark: Physics-Aligned Post-Training for Video World Models",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "视频世界模型物理对齐后训练"
+  },
+  {
+   "id": "2612.08583",
+   "n": 199,
+   "title": "Who Moved the Robot? Humanoid Datasets Remember Their Operators",
+   "cat": "cs.RO",
+   "track": "化身与人体",
+   "why": "人转人形重定向泄露操作者"
+  },
+  {
+   "id": "2612.08657",
+   "n": 224,
+   "title": "OVGGT++: Stable KV-Cache Retention for Constant-Cost Streaming Visual Geometry",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "流式视频3D几何重建缓存"
+  },
+  {
+   "id": "2612.08678",
+   "n": 227,
+   "title": "Harness4D: Closed-Loop 4D Perception, Physical Verification, and Interaction-Specific Refinement for Agentic Monocular Real2Sim",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "单目视频4D多物体交互重建"
+  },
+  {
+   "id": "2612.08693",
+   "n": 232,
+   "title": "Rigging Verified Rigid Units via Latent Motion-Grounded Kinematics for Single-Image Articulated Object Generation",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "单图生成可动3D铰接物体"
+  },
+  {
+   "id": "2612.08696",
+   "n": 234,
+   "title": "D-CMEG: Learning Deformable Cross-Modal Emotion Graphs for Talking Head Emotion Editing",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "说话头表情情感编辑"
+  },
+  {
+   "id": "2612.08726",
+   "n": 246,
+   "title": "AIR: Agentic Inverse Rendering of Indoor Lighting and Materials",
+   "cat": "cs.GR",
+   "track": "渲染与显示",
+   "why": "室内光照材质逆渲染重打光"
+  },
+  {
+   "id": "2612.08793",
+   "n": 256,
+   "title": "LIVIO: A High-Precision Lidar-Visual-Inertial Odometry via Filtering and Optimization",
+   "cat": "cs.RO",
+   "track": "重建与SLAM",
+   "why": "激光视觉惯性里程计融合"
+  },
+  {
+   "id": "2612.08809",
+   "n": 260,
+   "title": "PanoPact: Grounding Video World Models with Panoramic Memory",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "全景记忆增强世界模型一致"
+  },
+  {
+   "id": "2612.08816",
+   "n": 262,
+   "title": "Motion Streaming Needs Less History: A Future-Driven Model for Real-Time Responsive Human Motion and Interaction Generation",
+   "cat": "cs.AI",
+   "track": "化身与人体",
+   "why": "实时人体动作流式生成"
+  },
+  {
+   "id": "2612.08818",
+   "n": 263,
+   "title": "Interpretable Multi-Modal 3D CAD Retrieval with Symmetric Chamfer Contour Reranking",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "CAD三维模型检索与轮廓重排"
+  },
+  {
+   "id": "2612.08822",
+   "n": 265,
+   "title": "Recovering Body-Specific Motion in Visual World Models of Cartoon Characters",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "世界模型中角色身体运动"
+  },
+  {
+   "id": "2612.08901",
+   "n": 293,
+   "title": "Pair2Scene: Training-Free Composition of Diffusion Priors for Multi-Person Motion Synthesis",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "多人交互动作合成"
+  },
+  {
+   "id": "2612.08992",
+   "n": 314,
+   "title": "What Downstream Scores Miss in Point-Cloud Self-Supervised Learning",
+   "cat": "cs.CV",
+   "track": "评估与数据集",
+   "why": "点云自监督评估机制分析"
+  },
+  {
+   "id": "2612.09051",
+   "n": 335,
+   "title": "WoodCrafter: Functional Design of Wooden Assemblies through Joinery and Physical Reasoning",
+   "cat": "cs.GR",
+   "track": "内容生成",
+   "why": "功能化木质3D装配体设计"
+  },
+  {
+   "id": "2612.09069",
+   "n": 340,
+   "title": "HeteroPhys: Heterogeneous Physical Property Identification from Videos",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "多视角视频物性场重建"
+  },
+  {
+   "id": "2612.09289",
+   "n": 392,
+   "title": "Eikonal Splines: Efficient Inverse Rendering of Time-Varying Refractive Media",
+   "cat": "cs.CV",
+   "track": "神经渲染",
+   "why": "时变折射介质逆渲染神经场"
+  },
+  {
+   "id": "2612.09564",
+   "n": 462,
+   "title": "RoomSFX: Compositional Video-to-Audio Generation with Vision-Grounded Room Impulse Responses and Editable Stems",
+   "cat": "eess.AS",
+   "track": "触觉与多模态",
+   "why": "视觉引导房间冲激响应音频合成"
+  },
+  {
+   "id": "2612.09618",
+   "n": 474,
+   "title": "Worlds at Anchor: Consistent Multi-Agent World Generation with 3D Anchors",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "3D锚点保证多智能体场景一致"
+  },
+  {
+   "id": "2612.09722",
+   "n": 500,
+   "title": "Moving Without Meaning: Benchmarking Semantic Expressiveness in Co-Speech Gesture Generation",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "语音驱动3D手势动作生成评估"
+  },
+  {
+   "id": "2612.09978",
+   "n": 543,
+   "title": "GenComplete: Scan Completion with Generative Shape Priors",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "室内扫描生成式形状补全"
+  },
+  {
+   "id": "2612.10264",
+   "n": 612,
+   "title": "Keep the Geometry, Update the Certificate: Recoverable Free-Space Mapping under Relative Pose Uncertainty",
+   "cat": "cs.RO",
+   "track": "重建与SLAM",
+   "why": "位姿不确定下可恢复占据地图维护"
+  },
+  {
+   "id": "2612.10289",
+   "n": 616,
+   "title": "Plan, Then Dance: Editable Energy Allocation for Music-Driven Dance Generation",
+   "cat": "cs.GR",
+   "track": "化身与人体",
+   "why": "能量可控的音乐驱动3D舞蹈生成"
+  },
+  {
+   "id": "2612.10305",
+   "n": 623,
+   "title": "CrossSeg3D: Segment 3D Instances Online across Embodiments via Nonlinear Spatiotemporal State Estimation",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "跨具身在线3D点云实例分割"
+  },
+  {
+   "id": "2612.10313",
+   "n": 626,
+   "title": "PAGen: Policy-Aware Agentic 3D Scene Generation for Embodied Navigation",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "面向导航策略的3D场景生成"
+  },
+  {
+   "id": "2612.10353",
+   "n": 639,
+   "title": "Position Matters in the Overlap: Analyzing Chunk Alignment for Long RGB Sequences",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "长序列稠密几何与相机位姿估计"
+  },
+  {
+   "id": "2612.10391",
+   "n": 653,
+   "title": "FlashVoro: Fast and Memory-Efficient Training and Inference for Power Foam",
+   "cat": "cs.CV",
+   "track": "神经渲染",
+   "why": "Power Foam场景表示与渲染加速"
+  },
+  {
+   "id": "2612.10398",
+   "n": 655,
+   "title": "VSurf: Feed-forward Visual Surface Learning with Structured Scene States",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "多视图前馈3D曲面重建"
+  },
+  {
+   "id": "2612.10420",
+   "n": 663,
+   "title": "AmodalMate: Amodal 3D Completion for Assembly via Mating-Guided Interface Repair",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "遮挡件3D补全与配合面修复"
+  },
+  {
+   "id": "2612.10465",
+   "n": 678,
+   "title": "3D Human Motion Differencing",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "3D人体动作差异文本描述"
+  },
+  {
+   "id": "2612.10470",
+   "n": 679,
+   "title": "RoboCodeVerse: Scaling Sim-Verified Articulated Assets as Code for Robot Manipulation",
+   "cat": "cs.RO",
+   "track": "内容生成",
+   "why": "3D编码生成仿真关节资产"
+  },
+  {
+   "id": "2612.10499",
+   "n": 689,
+   "title": "MechCraft: Towards Physics-Aware CAD Generation for Functional Mechanical Assemblies",
+   "cat": "cs.GR",
+   "track": "内容生成",
+   "why": "物理感知的功能件CAD三维生成"
+  },
+  {
+   "id": "2612.10527",
+   "n": 700,
+   "title": "PatchLocks: Strand-Based Animal Fur Reconstruction with a Geometry-Conditioned Patch Diffusion Prior",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "多视图动物毛发三维重建"
+  },
+  {
+   "id": "2612.10540",
+   "n": 706,
+   "title": "X-MOS: A Heterogeneous Cross-LiDAR Generalization Framework for Moving Object Segmentation",
+   "cat": "cs.RO",
+   "track": "重建与SLAM",
+   "why": "跨LiDAR点云运动目标分割泛化"
+  },
+  {
+   "id": "2612.10577",
+   "n": 717,
+   "title": "StructRecon: Robust Prior-Guided Neural Mapping under Trajectory-Constrained Degraded Geometry",
+   "cat": "cs.RO",
+   "track": "重建与SLAM",
+   "why": "RGB-D轨迹退化下的神经建图"
+  },
+  {
+   "id": "2612.10693",
+   "n": 742,
+   "title": "When Patch Grids Agree on the Wrong Point",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "位姿RGB-D地图3D点检索定位风险"
+  },
+  {
+   "id": "2612.10699",
+   "n": 746,
+   "title": "TanField: Local Geometric Reference Fields for Training-Free 3D Anomaly Detection",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "免训练3D几何异常检测"
+  },
+  {
+   "id": "2612.10754",
+   "n": 760,
+   "title": "CADeau: Multimodal Generation of CAD Models from Text and Images",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "文本与多视图生成CAD三维模型"
+  },
+  {
+   "id": "2612.10776",
+   "n": 765,
+   "title": "VidCADeau: Operation-Grounded Video-to-CAD Generation with Human-Derived Camera Motion",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "视频重建可编辑CAD三维模型"
+  },
+  {
+   "id": "2612.10783",
+   "n": 768,
+   "title": "D2-OGM: Dual-Domain Occupancy Grid Mapping",
+   "cat": "cs.RO",
+   "track": "重建与SLAM",
+   "why": "激光雷达占据栅格三维建图"
+  },
+  {
+   "id": "2612.10796",
+   "n": 773,
+   "title": "UniScene: A Unified Generative Scene Model for Jointly Predicting Appearance, Geometry, and Semantics from Sparse Views",
+   "cat": "cs.CV",
+   "track": "神经渲染",
+   "why": "稀疏RGB联合生成外观几何与语义"
+  },
+  {
+   "id": "2612.10836",
+   "n": 782,
+   "title": "AffordArt: Generating Interaction-Ready Articulated 3D Assets for Robotic Manipulation",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "生成带关节仿射的三维资产"
+  },
+  {
+   "id": "2612.10841",
+   "n": 783,
+   "title": "A2CFlow: Range-Aware Rectified Flow for Efficient Adverse-Weather LiDAR Restoration",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "恶劣天气激光点云几何修复"
+  },
+  {
+   "id": "2612.10865",
+   "n": 788,
+   "title": "Structure-from-Motion by Looping a Feedforward Transformer",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "前馈Transformer循环迭代SfM"
+  },
+  {
+   "id": "2612.10935",
+   "n": 804,
+   "title": "ManyUp: Multi-View Any Feature Upsampling",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "多视图特征上采样至三维几何"
+  },
+  {
+   "id": "2612.10959",
+   "n": 808,
+   "title": "3DE-Agent: Toward Universal Instruction-Driven Agentic 3D Editing",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "智能体驱动通用三维编辑"
+  },
+  {
+   "id": "2612.10992",
+   "n": 818,
+   "title": "PhysTune: Closed-Loop Physical Alignment of Autoregressive Motion Diffusion",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "人体运动扩散物理闭环对齐"
+  },
+  {
+   "id": "2612.11000",
+   "n": 821,
+   "title": "MIRROR: Motion-Internalized Reasoning with Reciprocal On-Policy Reinforcement for Unified Motion Generation and Understanding",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "统一人体运动生成与理解"
+  },
+  {
+   "id": "2612.11060",
+   "n": 844,
+   "title": "Learning to Match Latent Features for Object-Level Scanpath Prediction",
+   "cat": "cs.CV",
+   "track": "感知与认知",
+   "why": "物体级注视扫描路径预测"
+  },
+  {
+   "id": "2612.11115",
+   "n": 859,
+   "title": "SceneFabric: Compiling Language into Executable Dynamic Scenes",
+   "cat": "cs.AI",
+   "track": "世界模型与仿真",
+   "why": "语言编译为可执行动态三维场景"
+  },
+  {
+   "id": "2612.11164",
+   "n": 872,
+   "title": "TaskPart: Downstream-Oriented Part Decomposition of 3D Assets",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "三维资产面向下游任务部件分解"
+  },
+  {
+   "id": "2612.11238",
+   "n": 889,
+   "title": "SignFML: Gloss-Free Sign Language Production via Multi-Scale Latent Flow Matching",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "手语姿态序列运动生成"
+  },
+  {
+   "id": "2612.11273",
+   "n": 897,
+   "title": "MVC-EM: Adapting Semantic Segmentation for Multi-View Consistency via LiDAR Geometry and Cross-View Self-Training",
+   "cat": "cs.CV",
+   "track": "感知与认知",
+   "why": "LiDAR几何约束多视一致分割"
+  },
+  {
+   "id": "2612.11310",
+   "n": 909,
+   "title": "Decompile to Learn: Self-Improving 3D Agents via Skill Distillation from Long-Horizon Trajectories",
+   "cat": "cs.AI",
+   "track": "内容生成",
+   "why": "智能体自进化三维建模程序"
+  },
+  {
+   "id": "2612.11495",
+   "n": 953,
+   "title": "Decomposing Language Priors and Visual Contributions in 3DQA: Where Do Answers Come From?",
+   "cat": "cs.CV",
+   "track": "评估与数据集",
+   "why": "三维问答中语言与视觉证据分解"
+  },
+  {
+   "id": "2612.11499",
+   "n": 955,
+   "title": "HoloCode: A Code-Centric Multi-Agent Framework for Image-to-3D Scene Generation",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "图像到三维场景多智能体生成"
+  },
+  {
+   "id": "2612.11570",
+   "n": 972,
+   "title": "PartBloom: Structure First, Detail Blooms",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "单图生成带部件结构三维资产"
+  },
+  {
+   "id": "2612.11686",
+   "n": 1006,
+   "title": "WorldBind: Explicit Correspondence Makes 4D Composition Easy",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "4D场景主体组合与相机控制"
+  },
+  {
+   "id": "2612.11702",
+   "n": 1012,
+   "title": "WorldRender: A Multi-Modal and Multi-Fidelity Dataset for Proxy-Conditioned World Modeling",
+   "cat": "cs.CV",
+   "track": "评估与数据集",
+   "why": "代理条件世界模型多保真数据集"
+  },
+  {
+   "id": "2612.11709",
+   "n": 1015,
+   "title": "WorldGround3D: Any-Prompt Monocular 3D Grounding in the Wild",
+   "cat": "cs.CV",
+   "track": "感知与认知",
+   "why": "单目任意提示三维目标定位"
+  },
+  {
+   "id": "2612.11712",
+   "n": 1017,
+   "title": "Code Any Shape: Feedforward 3D Program Generation from a Single Image",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "单图前馈生成三维程序形状"
+  },
+  {
+   "id": "2612.11716",
+   "n": 1019,
+   "title": "EVATalk: Accurate and Diverse Speech-driven 3D Facial Animation Synthesis with Empirical Variational Autoencoders",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "语音驱动三维面部动画"
+  }
+ ],
+ "note": "只报警清单：入馆须另行走全文抓取→评分→产物，本文件不改变 registry"
+}
