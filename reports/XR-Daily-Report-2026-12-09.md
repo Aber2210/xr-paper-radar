@@ -675,4 +675,5 @@ Top10 赛道覆盖 **5 个**：重建与SLAM ×4、内容生成 ×2、感知与�
 - **渠道② GitHub Pages**：本地 commit `0db8ac8`（144 个变更：报告、MOC-2026-12-09、总索引五处刷新、registry、daily 三件套、90 篇笔记、web 汇总页）→ `push_to_github.py --incremental` 增量推送 **167 blob**（未变 3,463、删除 0）→ main **`b77c2fd2`**；push 事件自动生成 run **`48146546491`**（Deploy Pages）→ **success**。
 - **线上实测**：`https://aber2210.github.io/xr-paper-radar/` → **HTTP 200 / 11,692,080 bytes**、含 `const DATA`、LF 归一化 **md5 与本地 byte-equal**（`6fd689569532a5fce2337e44b5ca0f66`）。线上 DATA 解析：**papers 1,861 / notes 1,432 / batches 100**；12-09 卡 `count=103` / `avg=3.529` / `max=4.57` / Top10 标记 **10** / 档位 S2·A48·B40·C13。
 - **渠道① WorkBuddy 托管**：本会话无 `workbuddy_sites_deploy` 工具，**未发布、不声称已发布**，累计第 **50** 批挂账。
+- **文档回填推送**：报告 §6.6 与 `STATUS.md` 收尾内容 commit `e609acd` → 增量推送 **5 blob** → main **`2906d5e6`** → run **`48147148048`** success；线上仍 **11,692,080 bytes**、md5 `6fd68956…` **未变**（页面内容不含报告与 STATUS，属预期）。
 
