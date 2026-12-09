@@ -599,5 +599,13 @@ HS-CVR 把「用世界模型做测试时扩展」从暴力多视角改成两步�
 
 ### 6.6 发布核验（收尾实测）
 
-_待发布后回填。_
+- **发布门**：`python scripts/check_release.py` → **VERDICT: PASS**。G1 计数 registry 1,928 / notes 1,493 / daily 101 与 DATA 三计数一致；G2 留痕 `gates_1210.json` 缺项「无」、险过四字段（`heavy_day_raw` / `margin` / `blockbuster` / `s_awarded`）齐；G3 档位：近年批 1,928 行、本批授予 S=True、backfill 记 S=0、本批泄漏 S=0。R 残差复核 481 扫描 / 20 疑似（4.2%）。记账写入 `data/verdicts.jsonl`，累计 **22 批**。
+- **对账守卫**：`python scripts/check_audit_guard.py` → **PASS**（对账脚本 43 份：带守卫 25 / 基线豁免 18 / 违规 0；基线未过期）。本批新增 `audit_listing_1210.py` 自带 `ok_cats < len(CATS) → exit 2` 且在任何 `json.dump(...missed...)` 之前。
+- **前端构建**：`python scripts/build_frontend.py` → `verified: {'papers': 1928, 'notes': 1493, 'batches': 101}`，与磁盘逐一相符；`BATCH_LABELS` 已补 `2026-12-10` 中文标签（槽位 / 口径 / 三关 / 双 S 与替代读数 / COOCC 通道 / 全文证据 / 零漏网 / registry 全链路）。
+- **语法检查**：抽出两个 `<script>` 块（7,794,359 + 33,328 bytes）分别 `node --check` → **SYNTAX_OK**。
+- **前端冒烟**：`node scripts/smoke_hub.mjs` → **SMOKE: PASS**。`papers 1928 / notes 1493 / batches 101` 与磁盘一致；`lastThree` = 2026-12-10 / 2026-12-09 / 2026-12-08 齐；101 张卡全部有标题；七档排序单调（dateAsc/Desc、countAsc/Desc、avgAsc/Desc、maxDesc）；隐藏 + 弹层恢复均正常；`PAGE_ERRORS: none`；`bodyLen 24,465,795`。
+- **渠道② GitHub Pages**：本地 commit `684b6fe`（**152 个变更**：报告、`MOC-2026-12-10`、总索引六处刷新、registry、daily 三件套、61 篇笔记、web 汇总页、33 个本批脚本与 data 中间件）→ `push_to_github.py --incremental` 增量推送 **152 blob**（未变 3,627、删除 0）→ main **`cbfb2f83`**；push 事件自动生成 run **`48385873375`**（Deploy Pages）→ **success**（1m0s，「推了但没部署」未复现）。
+- **线上实测**：`https://aber2210.github.io/xr-paper-radar/` → **HTTP 200 / 12,357,229 bytes**、含 `const DATA`，md5 **`5914a268af25691bc50bd577d8b20b2d`** 与 **git blob 逐字节相等**。工作区文件 12,357,959 bytes 差 730 字节，全部来自 `core.autocrlf` 的 730 处 CRLF（`git show HEAD:web/xr-paper-hub.html` 的 blob 为 0 个 CRLF，md5 与线上一致）——**非内容差异**。
+- **线上 DATA 解析**（直接对线上字节 `json.loads` DATA 段）：**papers 1,928 / notes 1,493 / batches 101**；12-10 卡 `count=67` / `avg=3.566` / `max=4.65` / Top10 标记 **10** / 档位 **S2·A35·B24·C6**；卡内 `window` 已写明「`new` 60 / `cross` 7；C 级 6 篇仅入馆不解读；PARTIAL 3 篇按摘要级评估」。
+- **渠道① WorkBuddy 托管**：本会话 ToolSearch 无 `workbuddy_sites_deploy` 工具（检索「sites deploy / 发布站点」均无命中），**未发布、不声称已发布**，累计第 **51** 批挂账。
 
