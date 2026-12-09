@@ -1,0 +1,180 @@
+{
+ "mmdd": "1210",
+ "n_scanned": 481,
+ "n_verdicts": 481,
+ "n_flagged": 20,
+ "rate": 0.0416,
+ "by_track": {
+  "化身与人体": 6,
+  "神经渲染": 1,
+  "重建与SLAM": 5,
+  "内容生成": 4,
+  "渲染与显示": 1,
+  "系统与平台": 1,
+  "触觉与多模态": 1,
+  "世界模型与仿真": 1
+ },
+ "flagged": [
+  {
+   "id": "2612.11832",
+   "n": 43,
+   "title": "BaReFit: Fast Garment Refitting via Body-Aware Transfer and Learned Refinement",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "BaReFit 服装重拟合到新体型/姿态（虚拟试穿基础能力）"
+  },
+  {
+   "id": "2612.11880",
+   "n": 59,
+   "title": "EdenLive: Real-Time Generative Rendering from Any Visual Reference",
+   "cat": "cs.CV",
+   "track": "神经渲染",
+   "why": "EdenLive 实时生成式渲染：游戏引擎代理视频→增强/风格化输出"
+  },
+  {
+   "id": "2612.12264",
+   "n": 132,
+   "title": "RfM: Zero-Shot Rigging from Video Diffusion Models",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "RfM 用视频扩散先验零样本为静态网格绑定骨骼并生成自由视角动画"
+  },
+  {
+   "id": "2612.12298",
+   "n": 140,
+   "title": "UpBeat: Learning to Move Without Looking Ahead for Streaming Co-Speech Motion Generation",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "UpBeat 流式共语动作生成，面向具身/虚拟人实时驱动"
+  },
+  {
+   "id": "2612.12324",
+   "n": 149,
+   "title": "Seen2Map: Generative 3D Scene Priors for Active Mapping",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "Seen2Map 生成式 3D 场景先验用于主动建图"
+  },
+  {
+   "id": "2612.12408",
+   "n": 173,
+   "title": "IB-Mixer: Information Bottleneck Guided Model Composition for Text-Driven Human Interaction Motion Generation",
+   "cat": "cs.AI",
+   "track": "化身与人体",
+   "why": "IB-Mixer 文本驱动双人交互动作生成"
+  },
+  {
+   "id": "2612.12430",
+   "n": 178,
+   "title": "Hybrid3D-RL: Hybrid-Space Reinforcement Learning for High-Fidelity 3D Generation",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "Hybrid3D-RL 混合空间强化学习做高保真 3D 生成"
+  },
+  {
+   "id": "2612.12494",
+   "n": 203,
+   "title": "Looped Foundation Transformer for Video Geometry",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "循环基础 Transformer 做视频几何/3D 重建"
+  },
+  {
+   "id": "2612.12511",
+   "n": 209,
+   "title": "AutoLight: Automating Scene Lighting from a Single Target Image",
+   "cat": "cs.GR",
+   "track": "渲染与显示",
+   "why": "AutoLight 由单张目标图反解 3D 场景光照"
+  },
+  {
+   "id": "2612.12536",
+   "n": 221,
+   "title": "CLORB: Augmenting ORB with Self-Generated Global Context",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "CLORB 以自生成全局上下文增强 ORB 匹配（SLAM/SfM 前端）"
+  },
+  {
+   "id": "2612.12666",
+   "n": 265,
+   "title": "Compressing the Compression: Byte-Compressible Feature Grids for Neural Texture Compression",
+   "cat": "cs.GR",
+   "track": "系统与平台",
+   "why": "可字节压缩特征网格的神经纹理压缩，面向游戏引擎资产"
+  },
+  {
+   "id": "2612.12671",
+   "n": 267,
+   "title": "A Lightweight, Low-power-cost Rotary Electroadhesive Clutch for Wearable Devices",
+   "cat": "cs.RO",
+   "track": "触觉与多模态",
+   "why": "低功耗旋转电粘附离合器，面向可穿戴触觉器件"
+  },
+  {
+   "id": "2612.12697",
+   "n": 276,
+   "title": "Loxi-Edit: Real-Time Reference-Guided Character Replacement for Live Video Streams",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "Loxi-Edit 实时参考引导角色替换（直播/虚拟制作）"
+  },
+  {
+   "id": "2612.12698",
+   "n": 277,
+   "title": "OctGrow: Efficient 3D Generation via Sparse Octree Growth",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "OctGrow 稀疏八叉树增长的高效高分辨率 3D 生成"
+  },
+  {
+   "id": "2612.12912",
+   "n": 328,
+   "title": "VGGT-$\\Delta$: 3D Change Detection Made Easy",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "VGGT-Δ 无位姿双图 3D 变化检测"
+  },
+  {
+   "id": "2612.13320",
+   "n": 423,
+   "title": "TAG-Edit3D: Learning Transferable Edit Directions with Adaptive Geometric Guidance for 3D Scene Editing",
+   "cat": "cs.CV",
+   "track": "内容生成",
+   "why": "TAG-Edit3D 单参考图文本引导 3D 场景编辑"
+  },
+  {
+   "id": "2612.13372",
+   "n": 434,
+   "title": "MotionMontage: Towards Controllable Cinematic Human-Camera Motion Generation",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "MotionMontage 人物动作与相机运镜联合生成（电影级 3D 表演）"
+  },
+  {
+   "id": "2612.13468",
+   "n": 447,
+   "title": "Robust, Then Precise: Making Video Models Great Point Trackers",
+   "cat": "cs.CV",
+   "track": "重建与SLAM",
+   "why": "让视频生成模型成为强点跟踪器（动态场景追踪）"
+  },
+  {
+   "id": "2612.13621",
+   "n": 472,
+   "title": "SimNet++: From Real Captures to Physically Interactive Worlds",
+   "cat": "cs.CV",
+   "track": "世界模型与仿真",
+   "why": "SimNet++ 由真实采集重建可物理交互世界"
+  },
+  {
+   "id": "2612.13700",
+   "n": 481,
+   "title": "WearAct: Streaming, High-Quality and Interactive Video Virtual Try-On",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "WearAct 流式高保真可交互虚拟试穿"
+  }
+ ],
+ "note": "只报警清单：入馆须另行走全文抓取→评分→产物，本文件不改变 registry"
+}
