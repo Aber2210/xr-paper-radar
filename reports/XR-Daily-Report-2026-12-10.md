@@ -608,4 +608,5 @@ HS-CVR 把「用世界模型做测试时扩展」从暴力多视角改成两步�
 - **线上实测**：`https://aber2210.github.io/xr-paper-radar/` → **HTTP 200 / 12,357,229 bytes**、含 `const DATA`，md5 **`5914a268af25691bc50bd577d8b20b2d`** 与 **git blob 逐字节相等**。工作区文件 12,357,959 bytes 差 730 字节，全部来自 `core.autocrlf` 的 730 处 CRLF（`git show HEAD:web/xr-paper-hub.html` 的 blob 为 0 个 CRLF，md5 与线上一致）——**非内容差异**。
 - **线上 DATA 解析**（直接对线上字节 `json.loads` DATA 段）：**papers 1,928 / notes 1,493 / batches 101**；12-10 卡 `count=67` / `avg=3.566` / `max=4.65` / Top10 标记 **10** / 档位 **S2·A35·B24·C6**；卡内 `window` 已写明「`new` 60 / `cross` 7；C 级 6 篇仅入馆不解读；PARTIAL 3 篇按摘要级评估」。
 - **渠道① WorkBuddy 托管**：本会话 ToolSearch 无 `workbuddy_sites_deploy` 工具（检索「sites deploy / 发布站点」均无命中），**未发布、不声称已发布**，累计第 **51** 批挂账。
+- **文档回填推送**：报告 §6.6 与 `STATUS.md` 收尾内容 commit `6c1847d` → 增量推送 **2 blob** → main **`022a9a05`** → run **`48386766871`** success（54s）；线上仍 **12,357,229 bytes**、md5 `5914a268…` **未变化**（页面内容不含报告与 STATUS，属预期）。
 

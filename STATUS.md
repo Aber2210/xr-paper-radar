@@ -132,6 +132,7 @@
 - [x] 知识库产物：报告 `reports/XR-Daily-Report-2026-12-10.md`（81,673 字符：10 章精读 + 67 行 7 维表 + 69 条剔除明细 + 6.6 发布核验）；笔记 **61 篇**（C 级 6 篇仅入馆）；`MOC-2026-12-10`（67 行 + 67 条要点）；`MOC-总索引` **六处**刷新（备份 `.bak-20261210`）；registry **1,861 → 1,928（added 67 / skipped 0）**
 - [x] 前端与双渠道：`build_frontend.py` → `verified: {'papers': 1928, 'notes': 1493, 'batches': 101}`，`BATCH_LABELS` 补 12-10 标签；**渠道②** commit `684b6fe` → 增量推送 **152 blob**（未变 3,627、删除 0）→ main **`cbfb2f83`** → run `48385873375` **success**（1m0s）→ 线上 **HTTP 200 / 12,357,229 bytes / 含 `const DATA`**，md5 `5914a268…` 与 **git blob byte-equal**（工作区差 730 字节全为 `core.autocrlf` 的 CRLF，非内容差异）；线上 DATA 解析 **1928/1493/101**、12-10 卡 count=67 / avg 3.566 / max 4.65 / Top10 标记 10 / S2·A35·B24·C6；**渠道①不可用（累计第 51 批挂账）**，未发布、不声称已发布
 - [x] 交付前抽查：`_ids_1210_clean.txt` 67 个 ID 全部通过正则 `\d{4}\.\d{4,5}`；`scores_1210` 67/67 覆盖、无 missing/extra、分值全 1–5 整数；`notes_digest_1210` 61 条 12 键齐全、method 285–499 字
+- [x] 文档回填推送：报告 §6.6 + 本文件收尾 commit `6c1847d` → 增量 **2 blob** → main **`022a9a05`** → run `48386766871` success；线上 12,357,229 bytes / md5 `5914a268…` **未变**（页面不含报告与 STATUS，属预期）
 
 **2026-12-09（真实运行 · 12-08 周二公告批次 · 入馆 103 篇 · 重磅日 2 S）**
 
