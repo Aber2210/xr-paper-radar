@@ -1,0 +1,240 @@
+{
+  "2612.14255": {
+    "zh": "LCQRemesh：面向动画的环约束四边形重网格化",
+    "slug": "loop-constrained-quad-remeshing",
+    "one": "在101个艺术家网格上复现36.0%的ground-truth edge loops，比最强基线AutoRemesher（26.0%）高10个百分点，同时取得最高网格质量（SJ 0.969 vs 0.942）。",
+    "problem": "3D生成模型可在数秒内产出细节丰富的形状，但输出是密集无序的三角网格，无法直接用于角色动画与动作重定向。把它变成可动画的四边形网格（retopology）目前需艺术家逐资产花数小时，形成瓶颈，抵消了生成速度的优势。经典remeshing只优化曲率对齐、等距性等低层几何目标，无法推断眼睛、嘴、关节这类语义区域的edge loops。基于VLM的CrossLift虽在图像空间画出拓扑，但多视不一致与参数化舍入误差使loop在最终3D网格中很少闭合。若把候选loop当作严格位置约束，MIQ会出现破洞、QuadWild会产生退化重叠四边形。",
+    "method": "流程分三段，且与引导场的来源无关。引导场：从6个视角渲染输入网格，用VLM（Nano-Banana 2）在渲染图上画四边形拓扑，按CrossLift投影合并为3D cross field，并给每面一个多视一致置信度。场处理：把置信度最低25%的面的方向替换为主曲率方向；在眼、嘴、颈等开放边界与细长凸起处加k圈等距collar，把邻近奇异点推出去；消除间距小于2个边长的反号奇异点对，并把离边界过近的奇异点移开k个边长，对k∈{0,4,8,12}各跑一遍，按闭环加权计数（前5圈权重1、其后0.1）选最优。Loop提取：以约1.5边长间隔撒种子，沿场线追踪，行程≥8边长且回到2.5边长内、方向差<25°即视为闭合，余隙用最短路补齐；按环内奇异点集合与边界集合把平行loop归为family，每family保留一个代表。约束：把一圈的侧移T(γ)=Σ_i a_i^T(m_i^out−m_i^in)（单位：网格行）作为硬线性方程T(γ)=0加入MIQ参数化，QEx提四边形。该约束只保证γ旁的网格线闭合成环，不钉住loop位置，因此求解器仍可优化数量与摆放。对称性：若网格有镜像面，则镜像场并在两侧联合参数化，约束镜像点uv互为镜像，得到几何与拓扑严格对称的结果。",
+    "results": [
+      "静态101网格：Loops 36.0% vs AutoRemesher 26.0%、CrossLift 11.8%；SJ 0.969、Edge dir. 10.7°、CD 2.16×10⁻³、单网格89.8s（AutoRemesher 8.4s）",
+      "动画10个带production face rig角色（245个表情控制）：Normal err. 4.0° vs AutoRemesher 7.8°、CrossLift 5.1°，在61%的控制上取得最低误差",
+      "消融：直接meshing引导场仅复现15.2%；加field processing+loop constraints升至30.0%（SJ 0.954→0.966，CD 2.74→2.00）；再加对称性33.0%（Mirror 0.000 h）",
+      "换用AutoRemesher自产cross field时仍复现34.5%的loop，说明约束段独立于VLM场",
+      "数据集：Mixamo 80、Blender Studio 18、Sketchfab 3，共101个艺术家网格，统一转20k顶点三角网格输入"
+    ],
+    "contrib": [
+      "轻量线性约束：每个loop family一个T(γ)=0硬约束即可闭合，不固定loop位置，避免过约束破面",
+      "VLM引导场+经典场参数化的完整pipeline，产出可直接绑定与动画的拓扑",
+      "自建101个艺术家四边形网格基准，并给出loop召回、SJ、CD与绑定后法线误差的评测协议"
+    ],
+    "limits": "仍依赖VLM多视绘制质量与CrossLift提升，场噪声需靠主曲率替换、奇异点对消除等启发式修补。k值靠四档搜索加经验加权计数选择，超参敏感。评测只覆盖角色/动物类有机资产，硬表面与机械拓扑未验证。",
+    "relation": "新增，库内未见同题；主题属内容生成中的网格/拓扑后处理一支，可与生成资产可用性议题并列。",
+    "repro": "文中未声明代码与自建基准公开；输入统一20k顶点三角网格，baseline用AutoRemesher默认配置、CrossLift同源VLM图；VLM为Nano-Banana 2。",
+    "action": "可作为「生成资产→可动画拓扑」的候选后处理模块；先复现T(γ)约束在自建角色上的loop召回与SJ。",
+    "tags": ["quad-remeshing", "edge-loops", "VLM", "cross-field", "animation-topology"]
+  },
+  "2612.14271": {
+    "zh": "FreeGround：用高斯混合模型统一3D自由空间与物体Grounding",
+    "slug": "freeground-gmm-3d-grounding",
+    "one": "在FreeGroundQA-test上以JSD≤0.6的65.9%超过最强agentic基线GPT-6 Astra+tools的43.7%达22个点，并在ScanRefer无object proposal下取得63.5 Acc@0.25。",
+    "problem": "把自然语言落到3D空间是具身智能与AR的基础能力，但现有3D grounding几乎只针对物体。搜索、清洁、放置等任务真正需要的是自由空间与表面（如「沙发后面的空间」），这类区域既非物体也无固定形状。少数free-space方法只在单张图上预测点，无法推理遮挡之外的空间，也无法描述自由体积。现有box生成或proposal选择范式在构造上无法表示空腔与密度，坐标自回归解码又慢且受离散化限制。缺少一种同时覆盖自由空间、表面与物体、并能表达不确定性的统一表示。",
+    "method": "把grounding表述为条件密度回归：给定多视图图像E与查询Q（含可选的observer视角F），学习p̂_θ(x|E,Q)=Σ_c ω_c N(x;μ_c,Σ_c)，用GMM同时表达体积、表面与多模歧义。骨干为Qwen3-VL-2B/4B：语义编码器把2×2 patch特征压成superpatch token，DeepStack把中间层特征注入前几层，视觉token间用双向注意力，文本保持因果；冻结几何基础模型（Pi3X）的特征经零初始化逐通道门控α^l加性注入每个视觉通路，使训练从原MLLM出发。解码器不逐参数自回归：读grounding token G、K个learned proposals与视觉/查询token，经L层two-way attention互refine，再由proposal加权softmax选出superpatch；每个superpatch内每个patch沿中心偏移Δp_i的射线投B=4个深度bin（边界0.25/0.85/1/1.2/2.5×d_i），bin内再预测深度偏移、逐轴尺度与四元数旋转，协方差按Σ=R diag(σ)²Rᵀ、σ=s·Pz/f缩放，每superpatch出16个高斯；权重ω_c为superpatch×patch×bin三级概率之积。损失L=L_text+β_3D L_3D+β_2D L_2D+β_1D L_1D：L_3D是KL退化后的负对数似然，L_2D把GT样本投到各视图、用EWA splatting比2D GMM，L_1D沿patch射线比1D密度，二者在相机局部坐标下计算故不受位姿估计误差影响。数据由FreeGroundKit在ScanNet/GraspNet上按认知科学关系模型生成：projective关系用140°锥内的方向项与相对锚点尺寸的距离项相乘，between取两投影区交集并改距中点为最优，near只保留距离项。",
+    "results": [
+      "3D free-space grounding（32视图，JSD≤0.6）：FreeGround-5B 65.9 vs GPT-6 Astra+tools 43.7、Claude Opus 5.5+tools 62.2、FreeGroundKit Pipeline 45.4、GAP-MLLM重训40.3",
+      "ScanRefer无proposal（Pi3X估计几何）：FreeGround-5B 63.5 Acc@0.25 / 40.4 Acc@0.5；Qwen3D-7B 51.4/28.7、UniVLG 53.5/33.4",
+      "损失消融（FreeGround-3B，5K步）：仅context时free-space 15.8@0.6；三项损失齐全时47.0@0.6、11.3@0.33，2D pointing达73.9",
+      "数据规模：1,182个室内+130个桌面场景生成3.2M question-density对；测试集1K题/135场景，人工评级90%为noisy或更好",
+      "训练开销：64×H200、25K步、LoRA r32/α64、lr 1e-4、约1800 H200 GPU小时"
+    ],
+    "contrib": [
+      "首次把自由空间、表面与物体的3D grounding统一为GMM密度预测，可表达多模歧义与不确定性",
+      "FreeGroundKit数据生成管线与认知科学驱动的自由空间标注规则，产出3.2M question-density数据集及人工校验测试集",
+      "三级权重GMM解码器配合3D/2D/1D联合损失，使2D标注可直接监督3D密度"
+    ],
+    "limits": "依赖冻结GFM的深度与位姿，估计失败会传导；object-frame与surface类问题仍弱（surface在JSD≤0.33接近0）。GMM组件数与bins固定带来近似误差，不同2D/3D分辨率下需重新标定。训练需64卡与大量合成标注，机器人闭环未验证。",
+    "relation": "新增，库内未见同题；属空间理解/3D grounding一支，与自由空间建模议题邻近。",
+    "repro": "数据生成与测试集构建在正文与附录给出，训练超参完整；未见权重与代码公开声明。",
+    "action": "可作为AR/机器人空间指代的密度化grounding基线；先用其JSD两档阈值在自建场景复核free-space精度。",
+    "tags": ["3D-grounding", "free-space", "gaussian-mixture", "MLLM", "dataset"]
+  },
+  "2612.14294": {
+    "zh": "无穿戴人体Real2Sim2Real：人机交互物理智能的缺失数据",
+    "slug": "wearable-free-human-real2sim2real",
+    "one": "仅用8台房间相机即可连续录制13.8小时并重建物理孪生，在真实相机帧上以43.9%选对四个真实物体之一，高于房间相机自录视频训练的39.2%（随机25%）。",
+    "problem": "与人交互的机器人需要记录交互双方及其背后动作的自然数据，而这类数据稀缺。遥操作、头戴相机、手持夹爪与手套虽能记录动作，但会改变人的行为、需要装配充电打断长时段采集，且每台设备只记录佩戴者本人。房间级多相机系统能拍到多人，却只给外部视角或单个人体运动，缺少每个人自己的第一人称示范和对方那一侧的信息。生成式视频数据大多不含动作标签，机器人只能用逆动力学反推。结果是：交互物理智能缺一份「双方都在、动作都在、视角任意」的数据。",
+    "method": "硬件为8台全局快门相机，30fps硬件同步并汇入一台录制机，ChArUco标定；每人只录约25秒注册片段来确定avatar尺寸，因此无需任何可穿戴设备。人体：YOLOX-m检测+RTMPose-m出17个关键点，跨视角三角化、逐人跟踪并用时序与骨长约束精化；avatar用MakeHuman按骨长缩放，逐帧IK驱动，衣物发型固定。物体与接触：RTMW出每手21关键点并拟合手骨架，SAM 2掩码逐帧拟合物体6D位姿；手面与物面相交处做摩擦力限内的力求解，得到支撑物体运动所需的力与力矩。房间孪生由手工建模后经GPT-6 Astra代理依平面图与照片细化，单一刚体变换把相机、人、物放到同一米制坐标。任意视角：以avatar头部位姿T^W_{H,t}乘头到眼变换T^H_E得眼相机，T^W_{E,t}=T^W_{H,t}T^H_E，视图Ĩ=R(S_t,T^W_{E,t},K_E)，由MuJoCo渲染；换成机器人高度或绕物相机即得从未记录的视角，且可放入其他录像的物体。动作标签直接从3D人体运动读（取放点），交互标签取对方实际响应。伙伴回放：把被记录者做成运动学碰撞体，机器人可触碰但推不动；控制器由Claude Opus 5.5编码代理按π_{k+1}=A(g,π_k,C(Sim(π_k,P)))迭代改写，每run上限400个仿真episode，通过固定checker的四道门（选对箱、举起、呈递、不跌落）。",
+    "results": [
+      "采集成本：单人准备1分钟（头戴360为5分钟）；单场13.8小时、有效13.7小时无丢帧；180段单人pick-and-place、357段双人、4人4.6分钟对话",
+      "孪生精度（未训练基准）：CMU Panoptic 99.7% recall@500mm、25.4mm MPJPE（RPT在线为30.6mm）；Shelf 96.8% PCP；第一人称相机中位偏差5.4°、95.4%在15°内",
+      "物理一致性：12,318个持物帧中70.1%（95%CI 65.4–74.8）在手部穿透≤2倍重建误差下满足摩擦约束，固定grip 25.1%、时移0.5s仅1.7%",
+      "渲染→真实：1,152张真实房间相机帧上43.9%选对（同学习器用房间视频训练39.2%，Qwen2.5-VL-7B 31.2%，chance 25%）",
+      "双人交互：发起者3D手臂预测对方实际取走的物体57.7% vs 仅用物体32.7%（+25.0点）；偏离计划的32段中15 vs 4（p=0.019）",
+      "代理写控制器：8个控制器选对箱子45.8%（chance 25%），对真人写的举起26.0%（对脚本partner 13.6%）；实体Unitree G1新楼问好5/5、取物2/5"
+    ],
+    "contrib": [
+      "无穿戴多相机采集到物理孪生的完整real2sim2real数据管线，一次录制即可渲染任意视角并自带动作标签",
+      "双方同录的交互数据，以及把被记录者作为可训练/可测试partner的协议与checker",
+      "在未训练公开基准与物理摩擦一致性上验证孪生，并证明仅用渲染数据训练的learner可迁移到真实相机帧"
+    ],
+    "limits": "机器人评测只在一个房间、5名知情被试，partner不回反应；实体人形仅10次试验、一栋楼。房间孪生与逐人注册仍有人工环节，遮挡与多物体接触下力求解有误差。作者自述需更多家庭、更多人与无脚本交互来检验趋势。",
+    "relation": "新增，库内未见同题；属人体重建/数字人与机器人示教数据交叉一支，与real2sim2real议题邻近。",
+    "repro": "明确承诺公开去脸录像、孪生、带3D人体与手轨迹的渲染示范、代码、prompt、控制器与checker；采集需consent，细节在附录。",
+    "action": "值得作为「真实交互数据引擎」深入调研；先小规模复现8相机采集→孪生→渲染迁移这一段链路。",
+    "tags": ["real2sim2real", "humanoid", "multi-camera-capture", "interaction-data", "physics-twin"]
+  },
+  "2612.14370": {
+    "zh": "LongTermSeg3D：带长时地图更新的在线零样本3D实例分割",
+    "slug": "long-term-online-3d-segmentation",
+    "one": "在ScanNet200上AP 20.1高于OnlineAnySeg的18.7，并在3RScan长时更新中取得9.28 DQ与30.00%删除精度（OnlineAnySeg未报告DQ）。",
+    "problem": "在线零样本3D实例分割借2D视觉基础模型的先验已取得不错结果，但这类方法默认场景不变。长期运行中物体被移动或拿走，地图里会残留过期实例与旧几何，与新观测并存。检测这种变化很难：遮挡与不完整观测让人分不清「消失了」还是「没看到」，而在线合并又不断改变实例身份，使跨帧核验失去稳定对应。若只在被反驳的点上局部删除，物体会留下未被反驳的残壳。因此需要一套既能在线分割、又能判定并退役过期实例的框架。",
+    "method": "沿用OnlineAnySeg的体素哈希全局TSDF，用CropFormer产生2D实例掩码并反投影，构建instance submap 𝒬_i^t=(V_i,O_i,f_i,g_i,L_i)：关联的TSDF节点、源帧与mask ID、语义特征、几何特征、以及记录代表ID与已合并ID的身份历史，从而把「实例」与其待更新的几何绑定。关联用可见性加权重叠o_ij=|V_i∩V_j|/|Vis(V_j,F_i)|，候选需双向重叠、语义几何相似与第三视角支持。Disjoint merging按p_ij=o_ij+o_ji排序贪心选集合M_t，|M_t|≤256且每个实例每步最多参与一对，避免一条错误关联把多个物体链式并成一个。变化核验：先把已有地图从当前视角渲染并与RGB-D比对，深度残差δ^D=d^meas−d^proj分support/contradiction/occlusion三类，颜色残差r^C在Lab空间比较且在深度一致处补充证据；被判为矛盾只激活候选而非直接删除。激活后保留源帧与mask记录，跟踪该实例在合并中的最新submap，逐次观测对其最新表面累计覆盖率ρ^obs、ρ^con，要求至少两次计数观测、且观测间有最小时间差与视角差，双阈值同时满足才确认；若连续两次观测在深度与颜色上都支持该表面，则撤销候选。退役：只清除独占节点E=V_tar∖V_other，重置其TSDF值、融合权重与颜色，保留与其他有效实例共享的节点。导出时ObsRefine用历史2D掩码与深度投票（至少3帧支持且无反对票）增删标签，不改几何。",
+    "results": [
+      "ScanNet200全序列：AP 20.1 / AP50 37.9 / AP25 56.3 vs OnlineAnySeg 18.7/36.1/53.5",
+      "SceneNN：AP 19.3 / AP50 37.9 / AP25 62.1 vs OnlineAnySeg 17.8/35.3/59.7",
+      "3RScan长时：AP 7.08 vs OnlineAnySeg 6.58，DQ 9.28，删除精度30.00%、删除召回18.09%",
+      "Flat：AP 36.05，DQ 75.67，P_del 98.18%，R_del 76.75%",
+      "消融：去掉multi-frame confirmation后3RScan AP 6.23、Flat DQ 69.62；去掉full instance retirement后DQ仅5.81"
+    ],
+    "contrib": [
+      "instance-submap表示与disjoint merging，抑制错误链式合并并让实例在地图更新中可追踪",
+      "多观测RGB-D变化核验与只删独占体素的实例退役，避免残壳与误删邻居",
+      "面向长时地图更新的删除质量指标（DQ、P_del、R_del），填补只看分割AP的评测空白"
+    ],
+    "limits": "深度与位姿质量直接决定核验可靠度，文中要主动丢弃大视差帧；评测限于静态相机序列，快速运动平台未覆盖。变化确认需等待多帧观测，时效性受限；代码与数据公开情况文中未声明。",
+    "relation": "新增，库内未见同题；属在线3D分割与长期建图交叉一支，与地图维护议题邻近。",
+    "repro": "使用公开数据集ScanNet200/SceneNN/3RScan/Flat与公开CropFormer、OnlineAnySeg设定；关键阈值（τ_obs、τ_con、k=256、3帧投票）在正文给出；未声明代码开源。",
+    "action": "可作为长期AR/机器人地图维护模块的对照方案；先在3RScan复现DQ与P_del。",
+    "tags": ["online-3d-segmentation", "long-term-mapping", "TSDF", "change-detection", "zero-shot"]
+  },
+  "2612.14445": {
+    "zh": "Artisan3D：用代理消歧几何、材质与光照的室内场景重建",
+    "slug": "artisan3d-agentic-inverse-rendering",
+    "one": "10个场景的用户研究中75.3%的答案首选其重渲染（IRIS 14.7%、LiteReality-Agent 3.2%、Claude+BlenderMCP 7.1%），歧义案例全解率80%（最佳基线65%）。",
+    "problem": "从稀疏视图重建可编辑的室内场景本身是病态的：几何、材质、光照三者共同解释同一像素，明暗梯度可能来自albedo也可能来自光照，暗线可能是凹槽也可能是涂料。逆渲染方法把先验写进正则项或训练分布，于是在「外观相似但成因不同」的区域必然选错，且一旦编辑就会暴露（被当成涂料的阴影在灯移动后仍留在墙上）。近期VLM代理系统要么嵌在固定阶段workflow里，只能处理设计时预设的问题；要么只配了几何工具，材质与光照数值靠代理自己写。仅有代理性并不够：缺工具、技能与独立校验，代理只能对每个观测试错。",
+    "method": "输出为完全分解的前景/背景网格、空间变化PBR UV贴图、室内光源（UV emission）与室外光照（HDRI+太阳）。预处理用VGGT-Ω出逐视深度与相机、MoGe-2定米制尺度、MVInverse出albedo/roughness/metallic初值。系统有五个stage agent：Object-3D（判定物体并用SAM 3D或Blender直接建规范空间网格）、Background（Blender中建带厚度的封闭墙地顶）、Transformation（规范到世界，匹配视图或深度点并解互穿与支撑）、Texture（UV albedo/roughness/metallic/透明与法线，配image-to-UV warping与拟合）、Lighting（太阳、UV emission、HDRI）。planner在五者之上按verification报告决定下一个调度谁，可反复回到同一stage。知识以26个case skill承载：每份文本含symptom、readings（互斥的物理成因及指向证据）、diagnostic test（结果能区分成因的操作）、fix与check，并声明不适用情形与相邻skill。工具分四类：region tools把视图中选定的区域经可见表面映射到UV或emission贴图；fitting tools在其他部分固定下优化材质（可微渲染）、光强（基图像权重）与环境图（受渲染损失引导的扩散先验采样）；measuring tools从日晒斑推太阳方向与透光开口；generation tools产出网格或贴图初版。verification作为代码在代理之外运行：几何阶段完成后比对深度与法线，纹理光照完成后逐视图渲染算PSNR/SSIM/LPIPS并返回每视图误差图与均值，另由无本次运行上下文的VLM judge并排看图并用文字描述差异区域。",
+    "results": [
+      "用户研究（10场景；17人20视图、15人30次编辑）：overall 75.3% vs IRIS 14.7%、IIF 1.2%、LR-Agent 3.2%、BMCP 7.1%；材质编辑73.5%、光照编辑65.3%",
+      "歧义消解（Table 2）：all 80% vs IRIS 44%、IIF 65%、LR-Agent 59%、BMCP 47%；matched 54% vs 50/36/22/33",
+      "场景设置：5个合成（Hypersim 3 + Bitterli 2，各10训练视图，测试10或90视图）+ 5个手机实拍（iPhone 15 Pro/12、OnePlus 13R）",
+      "消融（Table 6，2合成+2真实）：分别去掉adaptive planning、tools、skills、verification，重建质量均下降"
+    ],
+    "contrib": [
+      "用代理自行决定workflow的分析-合成闭环，取代固定阶段与固定先验",
+      "面向材质与光照的工具/技能库（26个case skill）与独立于代理的verification（度量+VLM judge）",
+      "四类歧义（patch、edge、bright spot、material）分类学，标出固定先验与固定workflow各自失效的位置"
+    ],
+    "limits": "技能与工具由人手工编写（通过追踪评估集外场景得到），扩展依赖人工，作者提出未来用自演化模块缓解。依赖VGGT深度与MoGe尺度，深度/法线本身也受同一歧义影响。只在10个室内静态场景验证，规模有限；代码承诺发布但尚未提供。",
+    "relation": "新增，库内未见同题；属逆渲染与可编辑场景重建一支，与代理式3D创作议题邻近。",
+    "repro": "代码承诺发布于 https://fyrichie.github.io/Artisan3D/ ；全部代理方法用Claude Opus 5.5 + Claude Code，judge为Claude Sonnet 5.5；实拍曝光与白平衡按BilaRF双边网格校正。",
+    "action": "可作为可编辑场景重建的上界参考与工具设计范本；优先复用其verification与fitting tools。",
+    "tags": ["inverse-rendering", "agentic-reconstruction", "materials", "lighting", "indoor-scene"]
+  },
+  "2612.14551": {
+    "zh": "Rig Attention：免训练的多相机视频生成",
+    "slug": "rig-attention-multicam-video",
+    "one": "在nuScenes上跨视角误差MEt3R 0.306为所测汽车多视角生成器最低，并在无共享像素的rig上取得0.824接缝相关性（SyncTweedies 0.237）。",
+    "problem": "文生视频扩散模型没有多相机rig的概念，同一prompt分别采样得到的是互不相关的场景。免训练方案各有代价：全景类方法把所有视角拼到一张画布上，单视角质量被拉低；overlap-editing只在相机共享的像素上对齐，无重叠就无从约束。跨相机共享注意力本是最直接的免训练替代，但在基于RoPE的视频Transformer上会失效：各相机使用相同位置，邻居token正好叠在attend者自己的帧上，于是视角互相复制。结果是：要么一致但糊，要么清晰但各拍各的。",
+    "method": "每个相机运行一份冻结模型的副本，各自初始化噪声、作为独立样本去噪，因此每视角保留全分辨率与自己的prompt/条件。只改self-attention：reader的Q、K按自身位置旋转，邻居的K被重标记到「放置位置」P̂_N后与自身K拼接，在同一个softmax里共同attend，O_r=softmax(Q̃_r[K̃_r;K̂_N]ᵀ/√d)[V_r;V_N]；两次flash-attention用log-sum-exp精确合并，不引入任何可学习参数、门控或温度；文本cross-attention与FFN不动。放置由标定算出：邻居token j的射线d_{n,j}按π_r投到reader网格，落在reader视野内（含2 token margin）者直接用投影坐标，视野外则保留其相对最近锚点m的偏移，使邻居网格越过reader边界刚性延续；完全无重叠时整体取中位偏移，把邻居排在reader画面之外，偏移量由两视角夹角决定。前提是相机近似共光心，此时像素内容只由射线方向决定，放置只依赖相对旋转。同一机制可退化到图像（去掉时间轴）与音频（时间轴为恒等放置）。",
+    "results": [
+      "无重叠ring rig（60个VBench prompt）：接缝相关性0.824 vs SyncTweedies 0.237、LanPaint 0.266、SynCamMaster 0.152；单视角质量接近Stock上界",
+      "nuScenes：MEt3R 0.306，低于所有在该数据集上训练过的被测汽车生成器，保真度competitive",
+      "用户研究（20名人类评审+Claude Opus 5.5/GPT-6.1两个AI评审）：一致性与质量综合排名第一；对比组SpheRoPE一致性3.01、SphereDiff 1.87、CubeComposer 2.61",
+      "音频迁移：两路LTX-2.3流响度相关由0.125升至0.47、0.115升至0.61，68/80与37/40对更高，波形相关仍约0.1（不互相复制）",
+      "骨干泛化：同一放置、无逐骨干调参，跑通Wan2.2-T2V-A14B、LTX-2.3 22B、LongCat-Video 13.6B"
+    ],
+    "contrib": [
+      "把相机标定变成生成输入：邻居KV按reader坐标重标记的免训练注意力改造，零新增参数",
+      "视野外刚性延拓的token放置策略，使完全没有共享像素的相机也能被耦合",
+      "跨模态（视频/图像/音频）与跨骨干的可移植性验证"
+    ],
+    "limits": "放置假设相机共光心，相机分散时token位置还应依赖深度，作者在局限中明示。无重叠情形整体只用一个平移近似，大基线或强畸变下会失准。实验以相邻ring拓扑为主，任意rig覆盖有限；效果依赖第三方开源骨干权重。",
+    "relation": "新增，库内未见同题；属多视角/全景生成与视频扩散可控性一支。",
+    "repro": "论文称代码、视频与demo在项目页；骨干为公开Wan2.2/LTX-2.3/LongCat，同一放置不逐backbone调参。",
+    "action": "可直接用于XR多相机采集预览与rig一致化生成；先复现无重叠ring的接缝相关与MEt3R。",
+    "tags": ["multi-camera", "video-diffusion", "training-free", "RoPE", "3D-consistency"]
+  },
+  "2612.14568": {
+    "zh": "Mono4D：把单图3D高斯重建提升为单目视频的一致4D场景",
+    "slug": "mono4d-monocular-4d-gaussians",
+    "one": "在Neural-3D-Video上PSNR 21.30、LPIPS 0.143，优于Instant4D的19.86/0.315；StereoDataset上PSNR 23.68 vs Instant4D 20.97，且无需4D训练或逐场景优化。",
+    "problem": "单目4D重建是沉浸式应用的关键，但现有路线各有硬约束。优化式方法需要多视同步输入并做昂贵的逐场景优化；相机可控的视频生成缺显式3D表示，换一条相机轨迹就要重复推理，且帧间不一致。近期前馈3D重建在静态场景表现好，可单图直接出3DGS，但把它逐帧套到动态视频上会出现尺度不一致、重复结构、静动混淆，直接聚合得到的是漂浮物与时间伪影，而不是连贯4D场景。问题于是变成：能否在不额外训练、不逐场景优化的前提下，把单图前馈3DGS「抬」成单目视频的4D表示。",
+    "method": "用VGGT-Ω估计相机内外参，用Sharp（单图前馈3DGS）逐帧预测高斯。几何对齐把对齐建模为Sim(3)，实践中退化为全局尺度校正：s取逐像素深度比的中位数，闭式求解、无需初始化与稀疏对应，R_sim=I、t_sim=0；中心按p^w=sR_simR_cam p^c+t_cam映射，协方差按Σ^w=s²R_simR_camΣ^cR_camᵀR_simᵀ变换。跨帧对应用LoMa取稠密匹配，把静态区高斯的投影中心与最近匹配点关联，再反投影到世界坐标建立空间关联。静动分离：GMOS出运动掩码，VideoMaMa做视频matting细化，按τ_m=0.5划分静态/动态；再用高斯投影footprint与膨胀后动态掩码的覆盖比w_i判定边界归属，并剔除距动态边界小于δ_b=5像素的静态高斯，防止前景污染背景。静态融合：按δ_v=0.05m体素做VoxelFusion，位置/颜色/不透明度按不透明度加权、尺度取最大、旋转取最不透明者，并要求体素至少有2帧支持、聚合不透明度>0.1、尺度<1.0m。动态压缩：按η_i=α_i·s̄_i剪枝、保留比例r=0.6；以第0帧为canonical帧做K-means得K=64簇，用LoMa匹配在簇级解加权Procrustes得刚体T_k^t，位置由p_i^t=R_k^t p_i^0+t_k^t+δ_i^t重建，δ为逐高斯残差；渲染时按帧激活解压，避免一次性载入整段动态数据。",
+    "results": [
+      "Neural-3D-Video：PSNR 21.30 / SSIM 0.719 / LPIPS 0.143 / T-LPIPS 0.068 / DISTS 0.051 vs Instant4D 19.86/0.684/0.315/0.196/0.246、MoVieS 16.55",
+      "NVIDIA-Dynamic-Scene：PSNR 20.19 / SSIM 0.697 / LPIPS 0.068 / T-LPIPS 0.051，时序指标优于Instant4D的0.128/0.159（PSNR略低于20.28）",
+      "StereoDataset：PSNR 23.68 / SSIM 0.735 / LPIPS 0.059 vs Instant4D 20.97/0.720/0.240、MoVieS 18.74",
+      "压缩消融：r=0.6时存储降至60%、LPIPS 0.143；K=64时4D场景152MB、LPIPS 0.143，K=256为230MB/0.141",
+      "骨干替换：换InfiniSplat仍可工作（Neural-3D-Video PSNR 20.15）"
+    ],
+    "contrib": [
+      "免训练、免逐场景优化的几何对齐时序高斯整合范式，可套用任意前馈单图3DGS骨干",
+      "边界感知高斯归属与体素静态融合，抑制漂浮物、重复表面与接缝伪影",
+      "运动感知时空编码（剪枝+簇级刚体+残差+按帧解压）得到紧凑可流式渲染的4D表示"
+    ],
+    "limits": "高度依赖预训练深度/位姿与分割matting模型，任一环节失败都会传导到最终质量。只验证了近邻新视角，大基线外推未覆盖；canonical帧固定取0帧会增加残差。代码仅给出项目主页，是否开源文中未声明。",
+    "relation": "新增，库内未见同题；属3DGS与动态场景重建交叉一支，与前馈重建议题邻近。",
+    "repro": "项目主页 https://muses0229.github.io/mono4d ；使用公开数据与公开骨干（Sharp、VGGT-Ω、LoMa、GMOS、VideoMaMa、InfiniSplat），关键阈值 τ_m=0.5、δ_b=5px、δ_v=0.05m、r=0.6、K=64 均给出；代码开源未声明。",
+    "action": "可作为单目视频→4D高斯资产的高性价比基线；先复现Neural-3D-Video与StereoDataset两表。",
+    "tags": ["4d-reconstruction", "gaussian-splatting", "monocular-video", "feedforward", "compression"]
+  },
+  "2612.14623": {
+    "zh": "DexCoRe：基于离线手-物交互的纯手部灵巧重定向",
+    "slug": "dexcore-hand-only-retargeting",
+    "one": "三个真实任务平均成功率88.3%，高于DexPilot的50.0%与GeoRT的48.3%，CPU单帧延迟0.99ms。",
+    "problem": "灵巧手遥操作必须跨越人手机械形态差异，而两者之间没有规范对应。纯手部重定向器易部署，但不保证交互几何，抓取时接触点会漂移；object-aware方法把接触锚在物体上，代价是运行时必须有物体感知，带来延迟、遮挡与泛化问题。核心疑问是：在指尖精确抓取场景下，用离线生成的接触一致人-机配对去监督一个运行时不需要物体的预测器，能否在未见物体上既超过现有纯手部基线，又把与object-aware的差距收窄到可接受，并仍支持实时遥操作。",
+    "method": "离线数据：用Manus手套的21关键点在MuJoCo里驱动虚拟手，对9个不同形状尺寸的物体做指尖精确抓取（四组拇指-手指捏、多指握、指间滑动过渡），记录𝒮=(𝒢,{P_t^H,T_t})。参考生成：按TopoRetarget构建人手-物与机器人-物交互图，边权w_ij∝e^{−κ‖v_i^H−v_j^H‖}，以Laplacian坐标差最小化E_IM=1/|V|Σ‖Δ_i^R(q^R)−Δ_i^H‖²，加骨向与姿态正则E_reg，受关节限位与穿透约束求解；接触记忆在指尖到物面距离<d_c时存锚点c̄_m与创建时刻，FIFO保留至多K个、过近则丢弃，按a_{m,t}淡入（T_r步）淡出（[d_c,d_out]）加软项E_m，序列最小化λ_IM E_IM+w_aΣE_m+E_reg得参考q_t^{R*}。在线预测：把P^H按腕与指根刚性对齐到机器人掌，五个手指网络各自输出x̂_f^R=A_f x_f^H+c_f+Δx_f(x_f^H)（A_f块对角、最小二乘初始化、残差MLP末层置零）并直接预测DIP角θ̂_f；另设pinch网络直接回归拇指到各指的向量r̂_k^R，避免独立预测指尖相减的误差累积；只在训练时对接触指与激活捏合向量加权，运行时无需物体输入。解码：每步解约束QP，跟踪ŷ、θ̂、r̂_k并加关节位置与二阶差分平滑，γ_{k,t}随拇指-指距连续升权，硬约束为关节限位与每步|q^R−q_{t−1}^R|≤δ；按Kilohertz-Safe方式在当前状态迭代线性化，转化为关节增量QP实时求解。",
+    "results": [
+      "真实遥操作（每任务每方法20次）：旋瓶盖100%（DexPilot 80%、GeoRT 90%）、套杯分离90%（65%/20%）、笔在手中重抓75%（5%/35%）；三任务均值88.3% vs 50.0%/48.3%，完成时间亦更短",
+      "未见物体仿真（held-out纸杯981接触帧）：E_prec 12.0mm、Bone 7.4°、CC@5 45.9%、Pen. 27.4%、Jit. 0.6、Coup. 0.050、Lat. 0.99ms；DexPilot为9.5/21.7/36.4/63.4/0.8/0.117/1.4",
+      "接近object-aware参考TopoRetarget+CM：CC@5 59.2% vs 45.9%、E_prec 11.9 vs 12.0，但延迟13.2ms vs 0.99ms",
+      "训练数据：57,427左帧与63,648右帧模拟精确抓取，9个训练物体，单一操作者；实时硬件为Manus手套+20-DoF Wuji手"
+    ],
+    "contrib": [
+      "用离线接触一致配对监督纯手部重定向，使运行时彻底不需要物体输入",
+      "带接触记忆的交互图参考生成 + 仿射+残差MLP结构化预测器 + 约束QP解码的分层设计",
+      "0.99ms CPU实时与三个精细操作任务的真实闭环验证"
+    ],
+    "limits": "仅一个操作者、9个训练物体，作者自称Stage 1初步评估，完整验证（8-10个物体、更多基线）尚在计划中。QP的时序平滑牺牲了指尖定位精度（E_prec 12.0 vs DexPilot 9.5），以换取接触与穿透表现。未见物体的细表面接触仍落后object-aware；代码与数据公开情况文中未声明。",
+    "relation": "新增，库内未见同题；属灵巧手遥操作/重定向一支，与接触建模议题邻近。",
+    "repro": "硬件为Manus手套与20-DoF Wuji手，数据在MuJoCo仿真采集；网络结构、损失与QP约束在正文给出；未声明代码与数据开源。",
+    "action": "适合作为低成本纯手部重定向的对照方案；先复现未见物体E_prec/CC@5与0.99ms延迟。",
+    "tags": ["dexterous-manipulation", "retargeting", "teleoperation", "contact-memory", "QP"]
+  },
+  "2612.15125": {
+    "zh": "UniIO：自监督运动表示学习的统一跨平台惯性里程计",
+    "slug": "unio-cross-platform-inertial-odometry",
+    "one": "单一统一模型在五个公开数据集上把平均速度误差AVE与绝对轨迹误差ATE分别较最强数据集专用基线降低41.5%与31.4%（MIPO AVE 0.047、TLIO ATE 1.239）。",
+    "problem": "学习式惯性里程计能利用IMU运动先验，但依赖昂贵的运动标签或外部传感器监督。不同平台（人、车、狗、无人机、人形）的运动动力学与IMU噪声特性差异大，导致跨平台泛化差，通常要为每个平台训一套模型。已有的跨平台方案仍需平台专用回归头或专家网络，等于在推理时要求平台身份。此外，同一区间会被多个重叠IMU窗口覆盖，简单平均融合忽略预测误差间的相关性，估计不可靠。",
+    "method": "两阶段。自监督预训练：把IMU窗口W_j按每p个采样打成一个patch，得N=T/p个非重叠patch；同时施加随机token掩码与连续span掩码（掩码集合M=M_r∪M_s，0<|M|<N），被掩码token换成可学习mask embedding，所有token加位置编码保留时序；Transformer编码器在相邻层间共享成对参数以省参数，输出上下文表示后由MLP重建头还原原始patch，最小化L_mask=Σ_{t∈M}‖p̂_t−p_t‖²/Σdim(p_t)；预训练跨多平台无标签数据完成后丢弃重建头。微调：保留编码器F1，接Transformer decoder D（同样成对共享参数）出区间级运动特征，统一速度回归头用两条独立MLP分支分别输出体坐标速度v̂_{i,j}^b与逐轴log标准差ℓ_{i,j}，损失为L_vel（速度L2）加不确定度项，不含任何平台专用头或专家网络。推理：对覆盖同一区间i的窗口集J_i，把各窗口的(v̂,Σ̂)按时间顺序用协方差交集递推融合，得ṽ_i^b与Σ̃_i；协方差交集不要求已知误差相关性，因此无需假设各窗口独立。",
+    "results": [
+      "五数据集单一模型：MIPO AVE 0.047 / ATE 0.246；GrandTour 0.057 / 1.494；TLIO 0.059 / 1.239；Humanoid 0.050 / 0.957",
+      "TartanIMU四个平台：Car 0.137/2.476、Dog 0.097/3.710、Drone 0.297/1.672、Human 0.069/2.379",
+      "相对最强数据集专用基线：AVE平均降41.5%、ATE平均降31.4%；逐项最高降幅69.3%（TartanIMU某平台AVE）",
+      "对照：TartanIMU用平台专用头、X-IONet用专家网络，UniIO无平台识别即完成全部平台"
+    ],
+    "contrib": [
+      "跨平台统一IO：自监督掩码重建的IMU运动表示 + 单一概率速度回归头，去掉平台专用组件",
+      "协方差交集的历史滤波融合，可融合重叠窗口且不假设误差独立",
+      "五个公开数据集上单一模型的SOTA，并逐项报告相对误差下降"
+    ],
+    "limits": "仅用IMU，未与视觉或激光做紧耦合，长时漂移仍受纯惯性限制。跨平台增益主要在数据集内评测，真机长期运行未展示；不确定度是否良好标定未单独评估。代码与权重公开情况文中未声明。",
+    "relation": "新增，库内未见同题；属SLAM/惯性里程计一支，与跨平台泛化议题邻近。",
+    "repro": "五个公开数据集可复现；网络结构、掩码策略与损失在正文给出；代码/权重是否开源未声明。",
+    "action": "可作为XR头显或机器人低成本纯IMU里程计的候选；先用MIPO与TLIO复核AVE/ATE。",
+    "tags": ["inertial-odometry", "self-supervised", "cross-platform", "uncertainty", "sensor-fusion"]
+  },
+  "2612.15337": {
+    "zh": "VolGauss：面向交互式体可视化的紧凑高斯表示学习",
+    "slug": "volgauss-volume-gaussians",
+    "one": "8,192个高斯下科学体数据PSNR 33.51 dB、医学CT 34.61 dB，单例生成+渲染约52ms（Densified 3DGS需34.12s）。",
+    "problem": "交互式体可视化有两个硬需求：相机漫游时渲染要快，传递函数（TF）改动后外观要立刻跟上。现有高斯路线各有代价：逐体拟合无法泛化到新体；依赖参考图像的方法在推理时还要多视输入；按预测网格分配输出的做法把图元数量绑在采样分辨率上，冗余高、显存与渲染开销大。而直接体渲染每次换TF都要重采样整条光线。此外TF编辑会让原先透明的结构变为可见，外观专用代理必须能表达这些新出现的结构，否则编辑后画面失真。",
+    "method": "输入标量体V与TF τ，前馈直接输出固定数量的高斯槽N=BK（B=8³=512个空间块、K=16槽/块，共8192），无需逐体优化或参考图。SAQA（Spatially Anchored Query Aggregation）：每块内用局部3D编码器把标量与TF响应当编码成token memory T_b，K个可学习query按请求的TF与物理尺度条件化，经L=3层cross-attention（T_b作K/V）+query self-attention+FFN聚合，center head预测块内中心μ_i，从而把输出数量与体素分辨率解耦。FGRR（Field-Guided Relational Refinement）：在每个粗中心周围用4³ stencil（按体素间距与块尺度缩放）重采样原场与TF响应并编码成局部KV memory，query再attend一次以找回被块特征抹掉的细节；随后在相邻块槽之间做2轮graph message passing，交换几何感知消息，中心残差有界以留在本块内。外观：在μ_i周围8个固定偏移（按最大轴尺度缩放）采样，按α加权求颜色c_i=Σα_jC_j/max(Σα_j,ε)，并用平均消光ē_i=−1/8Σlog(1−min(α_j,1−ε))结合解码的密度因子与支撑长度、由存在因子η_i门控得到不透明度。训练为纯渲染监督L=L_RGB+0.2(1−SSIM)+1·L_α+0.5·L_grad，跨体与TF共享参数；相机漫游复用同一表示，每次TF编辑只触发一次重生成。",
+    "results": [
+      "科学体（20测试体，2 TF×4相机=160图）：PSNR 33.514 / SSIM 0.9337 / LPIPS 0.1422 / 50.25ms / 8,192高斯；VVGT 21.314（48,792高斯）、iVR-GS 37.323（14.61min、193,887高斯）",
+      "医学CT（20测试体）：PSNR 34.612 / SSIM 0.9354 / LPIPS 0.2206 / 14.67ms / 8,192高斯；iVR-GS 31.002（637s、191,475高斯）",
+      "输出预算诊断（10k步）：8,192高斯23.607dB/45.94ms/0.438MiB，32,768高斯22.301dB/435.51ms，说明固定预算内继续加槽收益递减",
+      "交互成本：单例生成+渲染约52ms；用固定checkpoint做TF插值即可改变外观与可见性，无需逐TF拟合",
+      "训练数据：科学407训/189验（The Well、yt、JHTDB、Open SciVis），医学891训/145验（TotalSegmentator v2.0.1）"
+    ],
+    "contrib": [
+      "TF条件化的前馈体→高斯框架，免逐体优化、免参考图像，输出预算可指定",
+      "SAQA把输出数量与体素分辨率解耦；FGRR以局部场重读+邻块关系精化补细节与消接缝",
+      "显式TF评估装配颜色与不透明度，使TF编辑只需一次重生成"
+    ],
+    "limits": "峰值质量不及逐场景优化的Densified 3DGS（科学体40.336dB），优势在速度与固定预算。不同N必须分别训练，不能推理时任意改预算；与Densified 3DGS、iVR-GS的输入设定不同（它们需多视参考图），比较并非完全同条件。代码仅承诺接收后公开。",
+    "relation": "新增，库内未见同题；属体渲染与高斯表示交叉一支，与医学可视化议题邻近。",
+    "repro": "摘要称代码接收后公开；数据用公开The Well/yt/JHTDB/Open SciVis与TotalSegmentator v2.0.1；单例计时在RTX 4090D测得，超参与结构（B=8³、K=16、M=64、L=3）给出。",
+    "action": "适合作为医学/科学体数据交互式查看的替代方案；先复现8,192预算下的PSNR与约50ms延迟。",
+    "tags": ["volume-visualization", "gaussian-splatting", "transfer-function", "feedforward", "medical-ct"]
+  }
+}

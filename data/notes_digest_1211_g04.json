@@ -1,0 +1,309 @@
+{
+  "2612.14084": {
+    "zh": "Dr.Agent：可微渲染驱动的智能体式场景重建",
+    "slug": "dr-agent-differentiable-reconstruction",
+    "one": "让 VLM 智能体写场景程序、可微路径追踪只拟合连续参数，ScanNet++ 五场景平均 Chamfer 距离 3.19（3DGS 5.28、PGSR 7.32）、F@10 0.922，且重建可直接再编辑重打光。",
+    "problem": "仿真、AR 与 3D 生成模型训练都需要可编辑、可重渲染的真实场景重建。这类重建包含两类决策：离散结构选择（每个对象用什么表示、哪种材质模型）与连续参数（物体位姿、材质参数）。视觉语言智能体擅长做结构选择，但只能靠反复看渲染图去调连续参数，效率很低；可微渲染能精确拟合连续参数却改不了结构，还依赖精心挑选的初始化与超参。已有方法没有把两者按明确分工组合起来。",
+    "method": "核心是明确分工：智能体（coordinator + subagents 工作流，给定时间预算）编写并修订由 shapes、materials、lights、cameras 组成的 scene program，可微路径追踪器只负责拟合该程序的连续参数，并把「哪里还需要改」的反馈回传给智能体。智能体同时决定每次拟合的初始化与优化设置，取代逐场景人工调参。拟合按几何、光照与相机、材质三个子系统分阶段进行（Sec. 4.1–4.3）。场景以参数化物体 + shape program 表示，材质统一用 OpenPBR（厨房场景中 22 项改用 falcor2 标准材质），几何主要来自 shape program，少量布料/玩偶用 SAM 3D 网格。拟合完成后无需重拟合即可做材质替换、重打光与编辑，渲染为完整路径追踪。该分工使「结构」由语言模型负责、「精度」由可微渲染负责，二者通过渲染残差闭环交换信息。",
+    "results": [
+      "ScanNet++ 五场景平均：PSNR 21.36、LPIPS 0.236、CD 3.19、F@10 0.922、NC 0.848；3DGS CD 5.28、PGSR 7.32、FIRE3D 5.52",
+      "在存在激光扫描的场景上 Chamfer 距离最低（3.19 对 3DGS 5.28、PGSR 7.32、GenRecon 6.05）",
+      "PSNR 低于纯重建方法（21.36 对 3DGS 24.60、PGSR 24.30），但输出是可编辑场景表示而非辐射场",
+      "成本：单场景 8–12 小时、约 3 亿 input tokens，Fable 5.2 约 $315–562/场景，Opus 5.5 约 $140–201/场景",
+      "材质编辑示例：ScanNet++ 办公室白板后墙改鼠尾草绿（仅改 OpenPBR base color），在重建灯具下重路径追踪"
+    ],
+    "contrib": [
+      "提出智能体与可微渲染器的显式分工框架：agent 管结构与超参，可微路径追踪管连续参数",
+      "用渲染反馈驱动场景程序的迭代修订，实现无需重拟合的编辑与重打光",
+      "在手机视频室内巡游与公开 DSLR 采集上，可编辑场景类别中 held-out 照片匹配最好、有激光扫描时 Chamfer 最低"
+    ],
+    "limits": "成本高：单场景 8–12 小时、约 3 亿 input tokens，且严重依赖 prompt cache 才把费用压到几百美元。智能体写出的 shape program 往往粗糙，受基础模型能力限制；由图像到 3D 生成的几何（如 SAM 3D 网格）难以编辑、也难以赋予可编辑材质，从而拉低资产质量。作者指出需要更好的网格生成器、更便宜的机会或微调的专家模型。",
+    "relation": "库内已有 LEGO-Anything（arXiv:2609.36380，用 coding agent 做 3D 场景重建），同属「agent 写程序」路线；但本文把 agent 与可微路径追踪按结构/连续参数分工，并给出编辑与重打光闭环，同题未见。",
+    "repro": "论文未声明代码或数据发布（摘录未见链接）。依赖 falcor2 路径追踪器与闭源 VLM（Fable 5.2、Opus 5.5），成本以 token 列表价给出；形状/材质资产与场景清单在附录统计。",
+    "action": "低成本跟进可先在一个 ScanNet++ 场景上用开源 VLM 替代闭源模型、配轻量可微渲染器验证「结构-参数分工」是否仍成立；重点是复用其 agent 与拟合器之间的反馈接口设计，而非追逐 PSNR。",
+    "tags": [
+      "agentic-reconstruction",
+      "differentiable-rendering",
+      "inverse-rendering",
+      "editable-scene",
+      "path-tracing"
+    ]
+  },
+  "2612.14252": {
+    "zh": "BEEP：以实体信念表达具身空间感知",
+    "slug": "beep-entity-belief-spatial-perception",
+    "one": "单一模型从 RGB 直接输出场景实体的 3D 属性分布作为冻结 VLM 的唯一接口，13 个基准中 12 项领先，BEEP-Bench 相关性 63.9 比前最佳 39.0 高 24.9 点。",
+    "problem": "具身智能体需要在部分可观测下推断实体的度量 3D 状态，包括只被部分看到、甚至完全没被看到的实体。VLM 的 token 似然与口头置信度校准很差，语义熵要多采样才可用，而这些分数恰好决定机器人何时提问、何时停止、何时再看。现有 agentic 方案把冻結 VLM 配外部检测/跟踪/建图工具，误差不可量化，也没有「看到什么程度可以停」的依据。",
+    "method": "把场景状态表述为对实体的 belief：给定规格 s=(w,K)，模型输出实体计数分布 p(N;η) 与 K 个实体 belief，每个含名称 ŷ、属性分布参数 φ 与对其它实体的关系概率 ρ。骨干为 Qwen3.5-4B：冻结视觉编码器提取 patch 特征，有相机位姿时加 Plücker ray embedding，并仿 SpatialStack 在前 3 层注意力注入 VGGT-Omega 冻结特征。视图只编码一次得到 image-token 与每视图一个 latent，query 与 K 个实体 token 追加后经注意力得到实体 latent z_k。解码端用轻量头：<seg> latent 与各 image token 内积得 mask affinity，回归头给出属性分布（异方差）、周期角分布与关系概率，另有观测概率与计数头。3D box 通过 image token 反投影成 3D 点、carve 观测自由空间、再做 MAP box 优化（Eq. 3）精修。训练只最大化真值 3D 标注的似然（同名 Hungarian 匹配 + 计数/属性/相机/掩码/关系/对比 key 各项损失），不使用任何 QA 对。推理时冻结 VLM（Qwen3.8-27B，开启 thinking）以 tool call 查询 BEEP，K 取计数分布第 50 百分位，分布宽度直接当作不确定性来指导「去哪看、何时停」。",
+    "results": [
+      "BEEP-Bench（1,101 题）：相关性 63.9 对 Pred-EQA 39.0（+24.9），平均用帧 14.8 对 27.6",
+      "ReVSI-Active（932 题）：相关性 67.4 对 Pred-EQA 45.5，用帧 10.6 对 23.0",
+      "被动 ReVSI（6,158 题、32 无位姿视图）：平均 82.6 对 SpatialClaw 74.5，其中 room size 89.5 对 83.9",
+      "GOAT-Bench：成功率 70.3、SPL 54.0 对 3D-Mem 52.5/37.4，帧数 4.0 对 20.9",
+      "摘要汇总：13 个基准中 12 项第一，ReVSI +8.1 点、Multi3DRefer +5.5 点"
+    ],
+    "contrib": [
+      "把具身空间感知重述为实体级 belief 估计，一次前向同时给出名称、属性分布与关系",
+      "仅用 3D 标注训练，与任务无关，可直接配冻结 VLM，避免任务过拟合与遗忘",
+      "用分布宽度代替校准很差的 VLM 置信度，作为主动探索的停止准则",
+      "提出 BEEP-Bench 覆盖主动/被动空间问答与目标导航"
+    ],
+    "limits": "所有能力都压在冻结 VLM 的 tool-call 与读数能力上，实体数 K 与计数分布的取法带来精度-成本取舍。完全未被任何视角覆盖的实体只能给出更宽的分布，属于外推。摘录未见专门的失败模式分析，也未声明代码与权重。",
+    "relation": "库内已有若干 VLM 空间推理与结构化记忆工作（如 Seeing Is Not Measuring、GeoLift、SpatialMem），多依赖外部工具链或显式 3D 地图；以单一模型的实体 belief 分布作为唯一接口，同题未见。",
+    "repro": "骨干为公开的 Qwen3.5-4B，agent 为 Qwen3.8-27B；训练数据在附录 B 列出来源与划分（摘录未给完整清单）。代码、权重与 BEEP-Bench 是否开放未声明。",
+    "action": "优先复现「belief 作为 VLM 唯一接口」这一接口协议，并注意 K 与计数百分位的设置；若要落地机器人，需要自己补一套 stop 准则的阈值标定实验。",
+    "tags": [
+      "embodied-perception",
+      "spatial-reasoning",
+      "belief-estimation",
+      "active-exploration",
+      "vlm-agent"
+    ]
+  },
+  "2612.14391": {
+    "zh": "ASAP-3R：面向几何基础模型的无训练极端稀疏注意力",
+    "slug": "asap-3r-sparse-attention",
+    "one": "按 query 聚类选每簇 top keys 加共享覆盖 keys，训练-free 地让每个 query 只看 5% 的 keys，512 视角下最高 7.0× 加速、比最快同类稀疏法再快 1.6×。",
+    "problem": "几何基础模型可从数百视角预测相机与稠密几何，但其 global attention 随视角数二次增长，成为长序列瓶颈。已有 training-free 稀疏方法用固定结构选 keys（网格、窗口、块合并、离线校准的 per-head 模式），同一 head 的所有 query 看同一批 keys。作者分析发现 GFM 的注意力是 query-specific 的：每个 query 只关注自己少数 top keys，固定结构会系统性错过它们。",
+    "method": "先做四个 GFM 的 global attention 分析：query 的 top 25% keys 平均持有 73–98% 注意力质量，而 AVGGT 同预算只保留 23–27%；top keys 分散在多视图而非块内；不同 head 选不同 top keys；相似 query 共享大部分 top keys（示例共享 72% 的 top-5% keys）。ASAP-3R 在每个 global layer 对所有 head 拼接后的 query 跑 2 次 k-means 迭代，聚成 G=128 簇，用簇质心（成员 query 的均值）给所有 key 打分，取预算的 f=50% 作为该簇的 top keys，其余预算做成所有 query 共享、每视图均匀间隔的 coverage keys。为使 coverage keys 能估计被丢弃 tail 的质量，在其 softmax 分数上加 log β，β=(N−fbN)/((1−f)bN) 即每个 coverage key 代表的非 top key 数。每个 query 用自己的 q 向量对被选 keys 与 coverage keys 做两次 attention，再用 log-sum-exp 精确合并。frame-wise attention、权重与预测头保持不变，因此可免训练、免校准地替换 DA3 与 VGGT-Omega 的 global attention。选择只保存每簇一行分数，不构造 N×N 矩阵。",
+    "results": [
+      "512 视角、5% 预算：最高 7.0× 端到端加速（含聚类与选择耗时），比最快 prior 稀疏法再快 1.6×",
+      "DA3 10% 预算对比改进的 clustered attention：Co3D-v2 AUC@30 91.03 对 90.43、AUC@3 52.67 对 47.73；HiRoom 95.59 对 95.37；DTU 99.31 对 99.03",
+      "HiRoom 消融：移除每个 query 的 top 1% keys 后 AUC@3 从 80.20 崩到 0.00；随机移除 1% 仍 80.07，说明 top keys 的作用不止于质量占比",
+      "峰值显存（512 视角单次前向）：DA3 68.0–68.2 GB、VGGT-Omega 48.2 GB，与 dense 相差 ≤0.2 GB，且低于 SAF3R 的 76.2/52.5 GB",
+      "定性：Tanks and Temples Church 上 5% 预算与 dense DA3 视觉上不可区分，而 FastDA3 出现多余拱墙、多视图误配"
+    ],
+    "contrib": [
+      "揭示 GFM 多视图注意力中 top keys 的重要性、跨 head 差异与跨相似 query 的共享性",
+      "提出 training-free、可插拔的稀疏 global attention，按簇选个体 key 而非按块/网格",
+      "加权 coverage keys 用少量样本估计非 top keys 的 tail 贡献",
+      "在 DA3 与 VGGT-Omega 上把准确率-速度推到新 Pareto 前沿"
+    ],
+    "limits": "本质仍是近似：tail 由 coverage keys 估计，correspondence 与 anchor 类 head 对移除 top keys 极敏感，需保证这些 head 的保留质量。聚类与打分带来额外开销，且显存未下降（只降计算）。验证限于 DA3 与 VGGT-Omega 两个骨干。",
+    "relation": "库内已有 VGGT-Long++（arXiv:2611.41137）等长序列 GFM 加速与一致性工作，但针对 global attention 的 query-specific 稀疏算子在此题上未见。",
+    "repro": "论文未声明代码（摘录未见）。骨干为公开的 Depth Anything 3 与 VGGT-Omega，评测集含 Co3D-v2、HiRoom、DTU、ETH3D、7-Scenes、Tanks and Temples、TUM-dynamics；未给出实验 GPU 型号，仅报 GB 与加速比。",
+    "action": "可作为现有 GFM 推理栈的 drop-in 优化：先在自有关键帧序列上接入 25%/10% 预算验证精度回落，再压到 5%；同时监控 correspondence head 的 key 保留率。",
+    "tags": [
+      "sparse-attention",
+      "3d-foundation-model",
+      "training-free",
+      "long-context",
+      "efficiency"
+    ]
+  },
+  "2612.14392": {
+    "zh": "SCALE：以污染不可知回环在几何基础模型 SLAM 中校正尺度漂移",
+    "slug": "scale-contamination-agnostic-loop-closure",
+    "one": "利用「假回环错位姿但不错尺度」的不对称性，先在全部候选上闭式修尺度再门控位姿图，77 条序列平均 ATE 降到 5.38 m（native 11.6 m、DCS 23.2 m），且是唯一跑完全部序列的系统。",
+    "problem": "基于几何基础模型的 SLAM 按固定帧数把视频切成 chunk，再用 Sim(3) 对齐相邻 chunk，尺度漂移是主要轨迹误差来源。回环可以修漂移，但现有系统会拒绝任何不可信回环，在结构重复的大场景里假回环大量出现，导致可用回环稀少。经典做法是把回环当位姿约束，假回环会直接破坏位姿图；作者发现尺度与位姿误差行为完全不同，因此可以不用「先筛后解」。",
+    "method": "前端：GFM 逐 chunk 重建并以 Sim(3) 链式对齐；回环候选用训练-free 的 128 维描述子检索——取 GFM 的 DINO 特征按点几何软分箱到 6×6×6 体素网格再降维，按余弦相似度排序，帧距小于一个 chunk（60 帧）的对跳过，≤300 帧用 VGGT-Long 的 0.85 阈值，更长的只按 rank 保留（因为长间隔处朝向变化会让真回环得分低于混叠的假对）。后端两段：尺度段把每个候选写成一个 log 尺度方程 σ_i+…+σ_{j−1}≈m_ij，加一条「保持当前尺度」的链先验 σ_k≈0，对含污染的全候选集做 1-DOF 线性最小二乘，得到闭式解，Proposition 1 证明污染偏差有界；随后按解修正每条 chunk 链接的尺度。位姿段用输入一致性 gate（残差小于 κ=3 倍中位数）筛候选进 Sim(3) pose graph，再用输出 divergence check（τ_div=0.15，位姿图相对尺度修正链的中位位移归一化）判断，超出则回退到尺度修正链 C。全程 training-free，跨 Pi3/VGGT/VGGT-Omega 三个骨干无需重训。",
+    "results": [
+      "7 个基准 77 条序列：平均 ATE 5.38 m，native 链 11.6 m、无核 PGO 33.0 m、Huber 27.1 m、Cauchy 25.4 m、DCS 23.2 m",
+      "分基准平均 ATE：OpenLORIS 1.46、ScaRF 0.30（打平）、EuRoC 1.50、TUM 0.18、KITTI 25.2、M2DGR 5.31、Spires 3.84",
+      "唯一完成全部 77 条序列的系统，含一条 18,265 帧的长序列（所有对比基线在该序列失败）；6 个基准取得最低平均误差",
+      "不对称性证据（OpenLORIS 1,581 个候选）：真→假候选平移误差中位数 0.03 m→9.1 m，尺度误差仅 1.4%→2.9%",
+      "骨干迁移：Pi3 OpenLORIS 6.65→1.32、KITTI 18.91→7.30；VGGT-Omega KITTI 47.87→2.67；无 gate 与 divergence check 时同一 pose graph 达 33.0 m，反而差于 native"
+    ],
+    "contrib": [
+      "识别并量化 chunk 式 GFM SLAM 的 scale–pose 不对称性",
+      "在含假回环的全候选集上给出有界污染偏差的闭式尺度修正",
+      "门控 Sim(3) 位姿图 + 发散检查回退，使后端不依赖真值参考",
+      "training-free 的 128 维回环描述子，跨三个 GFM 骨干即插即用"
+    ],
+    "limits": "gate 在几乎没有假回环时会误丢少量真回环；尺度段修正量正比于测得的闭合差，漂移小时修正主要来自测量噪声。divergence check 只看位姿图把 chunk 位置挪了多远、并不判断误差是否下降，小幅偏移可能通过却让结果变差。常数（κ=3、τ_div=0.15）在单条 Bonn 序列上标定后固定。",
+    "relation": "库内 VGGT-Long++（arXiv:2611.41137）同属长序列 GFM SLAM 的一致性后端，但本文聚焦假回环污染下的尺度-位姿解耦，同题未见。",
+    "repro": "方法 training-free、无训练数据需求；骨干用公开 Pi3/VGGT/VGGT-Omega，评测覆盖 OpenLORIS、ScaRF、EuRoC、TUM、KITTI、M2DGR、Spires 七个公开基准。代码未声明（摘录未见）。",
+    "action": "若已有 chunk 式 GFM SLAM，可先只接入尺度段（闭式解 + 链先验）观察 ATE 变化，再加 gate 与 divergence check；务必同时报告「无 gate」对照，避免把收益误归给位姿图。",
+    "tags": [
+      "gfm-slam",
+      "loop-closure",
+      "scale-drift",
+      "pose-graph",
+      "training-free"
+    ]
+  },
+  "2612.14469": {
+    "zh": "NaviCraft：在原生 3D 隐空间做可泛化 3D 场景编辑",
+    "slug": "navicraft-native-3d-latent-editing",
+    "one": "NaviVAE 把无位姿多视图压成可直接解码为 3DGS 的原生 3D latent，再用 DiT + flow matching 直接编辑，NaviEdit-Bench 上 IF 7.40 / VS 6.30（最强基线 5.94/5.50），PRL 0.124 降 49.2%。",
+    "problem": "文本引导的 3D 场景编辑既要忠实执行指令，又要保住底层几何与跨视角一致。早期 2D-3D 迭代优化（SDS、迭代数据集更新）开销大、难扩展；object-centric 的 3D latent 编辑只适用于单体资产。近期场景级方法在图像或视频空间编辑，或做多视图 latent 编辑，其 token 仍带视角相关信息，需在各视图间协调改动，跨视角一致性不足。",
+    "method": "NaviVAE（native 3D latent）：预训练视觉编码器（对齐 VGGT，d_in=1024）提取多视图 token，N=2048 个带位置嵌入的可学习 query token 经 cross-attention（对图像 token）、self-attention 与 token-wise MLP 聚合，线性层把维度从 1024 压到 32，输出均值与 log 方差并用重参数化采样得 latent z；ViT 解码器把 z 升维到 N×(M×14)，每个 token 生成 M=64 个 3D Gaussian（μ、α、旋转四元数、各向异性缩放、SH 颜色），共 2048×64 个 primitive。辅助 feature decoder 由解码器隐状态预测每 Gaussian 的低维语义特征，用冻结 DINOv2 做特征渲染余弦监督。总损失 = MSE + 0.05·LPIPS + 1e-4·KL + 1e-2·语义。NaviCraft（编辑模型）：以 FLUX.2-Klein 9B DiT 为骨架，Qwen3 文本编码器 + Text Mapper（继承自 FLUX.2）给条件，Gaussian Mapper（从零初始化）把源 latent 与加噪目标 latent 投到 DiT 空间，flow matching 回归速度场 u_t=z_tgt−ε；推理时从噪声积分得目标 latent，直接由 NaviVAE 解码成 3DGS，不经过图像或视频中间模态。四阶段训练：1) 冻结 DiT/文本侧/VAE 只训 Gaussian Mapper（10K 步，文本-3D 对齐数据）；2) 解冻 DiT 与 Text Mapper 在 text-to-3D 上做模态对齐（30K）；3) 混入 NaviEdit-1M 的编辑对联合训练生成与编辑（30K）；4) 用 EditScore 作每视图奖励求平均、Flow-GRPO 做在线 RL（2K 步，8 rollouts/指令）。数据 NaviEdit-1M：1M 多视图一致编辑样本（约 9M 视角）+200K 单视图 Global 样本，由 Qwen3.5-122B 生成指令、Qwen-Image-Edit/FLUX.1 Kontext 改锚视图、Grounded-SAM 分割、AnySplat 重建场景 + SAM 3D 重建物体后 3D 合成重渲，构成 Addition/Removal/Change/Global 四类。",
+    "results": [
+      "NaviEdit-Bench 平均：IF 7.40、VS 6.30、PRL 0.124、人评 9.3；比 Omni-3DEdit-FT 高 1.46 / 0.80，PRL 相对最佳基线 0.244 降 49.2%",
+      "分任务 IF/VS：Addition 7.03/6.13、Removal 7.90/6.90、Change 7.65/6.58、Global 6.75/5.30",
+      "换 3D 表征对比（同一 NaviCraft）：NaviVAE 7.40/6.30/0.124，3DRAE 5.79/5.14/0.195，3D-URAE 6.22/5.78/0.337，GAE 6.15/5.52/0.324",
+      "消融：多视图 VAE latent 6.24/5.28/0.325 → NaviVAE 去掉语义监督 6.92/6.11/0.142 → 完整 7.40/6.30/0.124",
+      "规模：NaviVAE 训练 2×100K 步（224² 然后 448²）、16×A100；NaviCraft 64 GPU、batch 128，四阶段 10K/30K/30K/2K 步"
+    ],
+    "contrib": [
+      "提出在原生 3D latent 空间直接做文本引导场景编辑的范式，绕开图像/视频/多视图中间表示",
+      "NaviVAE：把任意无位姿视图聚成紧凑 latent 并直接解码为 3DGS，用 DINOv2 特征渲染做语义蒸馏",
+      "适配预训练 DiT（文本/高斯 Mapper + flow matching）的四阶段渐进训练，末段用 RL 提升指令遵循",
+      "构建 NaviEdit-1M（百万级、约 10× 于既有 3D 编辑数据）与 NaviEdit-Bench（200 个不重叠场景 + GPT-6 评测协议）"
+    ],
+    "limits": "训练成本高：主模型 64 GPU、VAE 16×A100，总计数十万步。训练数据由 2D 编辑模型改单视图 + 重建拼装合成，其几何与光照误差会被继承；Global 编辑仅用单视图监督，靠共享 latent 泛化到多视图。latent 固定为 2048 token、32 维、每 token 64 个 Gaussian，超大场景的容量上限文中未讨论。摘录未见系统性的失败案例分析。",
+    "relation": "库内 Edit2MeshGS（arXiv:2611.36186）也做 3D 场景编辑但基于 2D Gaussian Splatting 与网格化重建；本文在统一原生 3D latent 上直接编辑并有百万级配对数据，同题未见。",
+    "repro": "代码与权重未声明；项目页 yecongwan.github.io/NaviCraft 在摘要中给出。数据来自 DL3DV 与 RealEstate10K，NaviEdit-1M/Bench 是否开放摘录未写明。硬件：VAE 16×A100，主模型 64 GPU，AdamW lr 1e-4（RL 阶段 1e-6）。",
+    "action": "若要跟进，先只复现 NaviVAE（latent→3DGS 解码 + DINOv2 语义监督）并验证「多视图 VAE latent」退化现象；编辑部分可先用小规模 DiT 验证 flow matching 在 latent 上的收敛，再考虑 RL。",
+    "tags": [
+      "3d-scene-editing",
+      "3d-latent",
+      "flow-matching",
+      "3dgs",
+      "diffusion-transformer"
+    ]
+  },
+  "2612.14693": {
+    "zh": "含遮挡全局光照的 N log²N 辐射度方法：负光遮挡的可证明收敛",
+    "slug": "antiradiosity-nlog2n-global-illumination",
+    "one": "用「负光」把遮挡拆成独立第二遍并复用无遮挡 pass 的交互结构，得到 O(N^{3/2}log²N) 与带确定性误差界的 O(N log²N) 两种确定性求解器，在 116→1,638,400 三角面的解析场景上按最优阶收敛。",
+    "problem": "辐射度方程描述封闭场景中各漫反射面之间的辐射能量平衡，用于可视化与辐射传热。难点在于可见性（遮挡）：阴影边界使传输矩阵不连续，直接做低秩压缩会破坏结构，已有快速方法在含遮挡时要么失去误差界、要么复杂度退化，缺少「误差可调 + 复杂度接近最优 + 有确定性误差界」的确定性方案。",
+    "method": "核心是把遮挡改写为「负光」（antiradiosity）：把解写成 B = 无遮挡解 − 遮挡补偿，遮挡作为显式几何表示独立成第二遍求解，从而让第一遍（无遮挡）因更光滑而获得更高压缩率，第二遍只复用第一遍的交互结构补上阴影误差。无遮挡 pass 用定制的 FMM 处理 1/r⁴ 核（径向部分做多极/局部展开，角向部分做伴随变换），配法向相关的 admissibility 条件（证明见附录 B）与 ACA 处理正反面混合（back-face culling）的交互。初始方法：从无遮挡 pass 提取低秩稀疏模式，再自顶向下遍历 FMM 八叉树寻找与之匹配的低秩阴影区域，复杂度 O(N^{3/2}log²N)，接近理论最优 O(N^{3/2})。改进方法：对从 admissible source 到 target 的负光输运做 QMC 积分，证明其确定性定量误差界（附录 D.3），进而得到网格一致（mesh-uniform）逐点收敛（在网格与几何合理正则的假设下），复杂度降到 O(N log²N)，比初始方法快 N^{1/2}。迭代用反辐射度迭代（Neumann 级数形式），收敛速度由反射率谱范数 ‖ρ‖∞ 决定；实现上含 shadow-driven refinement 的自适应细分、face adjacency 的 frustum 合并与 Morton 序点排序。",
+    "results": [
+      "解析测试场景（平面几何 + 遮挡板，单次反弹有闭式解）：相对 L² 误差随网格细化按最优阶收敛（x 方向三角面数 116→1,638,400），遮挡参数收紧可降低误差地板",
+      "运行时-精度（2×48 核 Intel Xeon Sapphire Rapids 2.1 GHz、1 TB RAM）：每个 frustum 版运行都有一个更快且至少同样精确的 QMC 版匹配，与 O(N^{3/2}log²N) vs O(N log²N) 的预测一致",
+      "复杂曲面/复杂阴影场景的第二遍 work count 与 runtime 分量随网格按预期标度增长（frustum 版约 O(N^{3/2}log N) 的 work count 标度）",
+      "实现设置：ACA 容差 2×10⁻³，迭代终止相对阈值 10⁻⁹；对近似场景几何的误差也做了量化"
+    ],
+    "contrib": [
+      "给出负光/反辐射度的显式几何表述，把遮挡从主求解中分离为可误差调节的第二遍",
+      "两遍复用同一交互结构，使无遮挡 pass 获得更高压缩",
+      "对 QMC 负光输运给出确定性定量误差界，从而获得 mesh-uniform 逐点收敛",
+      "复杂度从 O(N^{3/2}log²N) 降到 O(N log²N)，并在解析解场景与复杂场景上验证预测"
+    ],
+    "limits": "误差界依赖网格与几何的「合理正则」假设（真实场景不全局 Lipschitz 时界会退化），且仅适用漫反射的封闭场景。实现链路长（八叉树 FMM + 多极展开 + ACA + QMC + 自适应细分），常数与工程量都大。第二遍精度由遮挡参数与 QMC 样本数控制，需要人工调；论文未给代码。",
+    "relation": "库内与全局光照相关的是 LiveRelight（arXiv:2611.34226，亚秒级 GI 编辑），属渲染层编辑而非辐射度方程求解器；确定性抗遮挡辐射度求解在此题上未见。",
+    "repro": "代码未声明。数值实验在单台 2×48 核 Xeon + 1 TB RAM 的 Marvin 节点上完成；解析参考解（含遮挡可见集推导）在正文与附录给出，可按公式复现。",
+    "action": "可作为离线高质量 GI/热辐射求解的参考实现：先在小规模解析场景上复现误差收敛曲线与 work count 标度，再评估自身场景的网格正则性是否满足误差界前提。",
+    "tags": [
+      "radiosity",
+      "global-illumination",
+      "fast-multipole",
+      "occlusion",
+      "quasi-monte-carlo"
+    ]
+  },
+  "2612.14862": {
+    "zh": "π²：把 2D-3D 配准化简为相机中心坐标回归",
+    "slug": "pi2-image-to-pointcloud-registration",
+    "one": "直接回归采样 LiDAR 点在目标相机系的坐标、再用闭式 SVD 求位姿，KITTI 成功率 99.96%、nuScenes 97.66%（比 ICL 高 2.47/6.72 点），约 25 FPS、比 ICL 快约 6×。",
+    "problem": "图像到点云（I2P）6-DoF 配准通常要先得到中间目标：2D-3D 对应、匹配置信度、可见性 mask、重叠区域或位姿代理量，再交给 PnP/RANSAC 或可微求解器。多级中间表示带来误差累积与工程复杂度，在大视角变化、室外点云稀疏且部分重叠时尤其脆弱。",
+    "method": "把 I2P 重写为逐点（point-wise）的相机中心坐标回归：给定目标图像与未对齐 LiDAR 点云，先对点云做最远点采样得 M 个点；图像分支与点云分支各产生 geometry-aware token，用 alternating-attention Transformer 融合（帧内与跨模态交替）；融合后的点 token 回归每个点在目标相机坐标系中的 3D 坐标 q̂_i，预测与源点保持一一对应。位姿由一个 Procrustes/Kabsch 问题闭式 SVD 求解，把原始采样点与预测点对齐得 R,t，不需要迭代位姿优化，也不需要学习位姿回归头。为编码相机视角布局，图像 token 附带 ray direction 编码（K⁻¹ 乘像素齐次坐标），token 分辨率低于图像时把稠密 ray map 缩放到 token 网格。训练损失 = 坐标回归 L_geo + λ·L_ray；后者只在训练时用：按真值位姿把点投影到图像、筛出 token 对齐且在阈值内的有效点-射线对 𝒱，最小化 1−cos(q̂_i, r_i)，从而把可见性约束注入监督，不必额外训练可见性/重叠检测网络。",
+    "results": [
+      "KITTI 配准成功率 99.96%（ICL +2.47 点）、nuScenes 97.66%（ICL +6.72 点）",
+      "效率：0.04 s/图像-点云对（约 25 FPS），ICL 0.24 s，约 6× 加速；模型 276.36 MB（ICL 45.21 MB）",
+      "7-Scenes 室内配准平均 recall 82.4%，2D3D-MATR 75.8%；Chess 83.3 vs 96.9、Heads 95.5 vs 52.1",
+      "消融（nuScenes/KITTI Acc）：去 L_ray 75.16/85.78 → 学习位姿头 89.85/94.11 → RANSAC-SVD 97.48/99.79 → 全模型 97.66/99.96",
+      "采样点数 M=500→1000→1500 时 nuScenes 97.65→98.94→99.96%，耗时 31→36→42 ms"
+    ],
+    "contrib": [
+      "提出相机中心坐标回归 + 闭式 SVD 的极简 I2P 接口，去掉对应、可见性、重叠区域与位姿代理等中间量",
+      "训练期 ray-consistency 正则提供可见性感知监督，不需要额外检测网络",
+      "实时性：约 25 FPS，比 ICL 快约 6×，同时成功率更高",
+      "对较大初始位姿误差与室内外场景均给出鲁棒性验证"
+    ],
+    "limits": "模型体积 276 MB 明显大于 ICL 的 45 MB，部署到端侧不友好；真值位姿仅用于训练监督，测试仍需图像与点云大致同场景同步。完整 6-DoF 扰动（三轴平移 + 无约束 roll/pitch/yaw）需在 KITTI 上重训后再评，说明分布外泛化有限。精度依赖采样点数，M=1500 才达 99.96%。",
+    "relation": "库内 LiDAR 相关工作多为 LiDAR(-惯性) 里程计与点云配准（如 FMCW-LIO、Unsigned Distance Maps on 2D Point Cloud Registration），图像到点云的 6-DoF 配准在此题上未见。",
+    "repro": "代码：摘要给出项目页 https://github.com/DengH293/P2I。数据：KITTI、nuScenes、7-Scenes；效率对比在 RTX 3090 上重测；训练细节（如 M、λ）在正文与附录。",
+    "action": "优先验证「坐标回归 + SVD」在自有相机-LiDAR 标定任务上的成功率与耗时，并注意 M 与图像分辨率的取舍（168×518、M=1500 已接近饱和）；若追求端侧部署需先解决 276 MB 模型体积。",
+    "tags": [
+      "image-to-pointcloud",
+      "registration",
+      "6-dof-pose",
+      "autonomous-driving",
+      "real-time"
+    ]
+  },
+  "2612.14932": {
+    "zh": "CIRCA：面向长时程人物-物体-场景交互的场景落地运动智能体",
+    "slug": "circa-closed-loop-motion-agent",
+    "one": "闭环子任务规划 + 点云 MotionLM + rollout correction 的层级系统在 Test-120 把整段成功率做到 86.7%（TRUMANS 81.7%）、碰撞率 10.5%（18.0%），且每段更长时程仍保持累积成功。",
+    "problem": "给定「在家过个放松的周末」这类高层请求，虚拟人必须自行选择并执行活动，交互对象与顺序在执行过程中才确定。规划器能决定做什么、去哪，但运动模型必须理解局部 3D 几何，并从自己生成、已偏离训练记录的状态继续动作。单次规划 + 开环生成在长时程会累积漂移、穿模，也无法在座位被占、抽屉里没有目标物时改计划。",
+    "method": "1) 闭环子任务规划：VLM 规划器（gpt-6-astra）只看俯视与自视角渲染 + 人体位置朝向，不使用检测/分割/框/语义清单；它维护粗活动计划 P_k 与交互历史 H_k，每步输出 (P_{k+1}, τ_k)。俯视图用固定像素-米比例的正交相机把 waypoint 映到水平坐标，自视角选交互像素后沿相机射线与 mesh 求交得 3D 目标。子任务完成或超时后，outcome 与更新的身体/场景/物体状态写回历史，供重试或改计划。2) 条件化 motion tokenizer：motion VQ-VAE 把 H 帧运动压成离散码，encoder 与 decoder 都以骨盆 route、手腕目标（含可用性与接触相位）、前段 body history、body shape 为条件，通过每层的 feature-wise scaling/shifting 注入；用「固定码、改条件」的反事实训练（改 route 速度/转弯或平移腕目标）迫使解码器跟随条件，并加姿态与脚接触约束抑制滑步；窗口对重叠处加边界损失并逐步用已解码历史替代记录历史。3) MotionLM：以带点云编码器的预训练语言骨干（Sonata 点云编码器）为基础，词表扩展运动码；输入为以身体为中心的局部点云 token（每步按更新后的场景重算，含关节部件状态）、body history、任务文本（含 route 采样、经过时间、手持物状态），自回归预测下一段码，用 token 交叉熵训练，冻结点云编码器与 tokenizer。4) 闭环执行：每步刷新 prompt/点云/history，生成段只执行前一部分；手部抓取在腕与身体固定后由 VLM 依据多视角手-物渲染与接触/穿模/关节限位反馈迭代精修，再在 hand VAE 隐空间插值平滑过渡。5) rollout correction：仿 DAgger，用当前 MotionLM 在训练任务序列上收集自生成状态，冻结 tokenizer 编码参考续段，只训 MotionLM，使其学会从自己的漂移状态继续。",
+    "results": [
+      "Test-120（标注目标）：整段成功率 86.7%、子任务 92.6%、碰撞 10.5%；TRUMANS 81.7/88.5/18.0、SceMoS 41.0/59.5/8.22 量级",
+      "Transfer-237（VLM 规划目标，跨数据集）：整段成功率 96.2% vs TRUMANS 73.0%、LINGO 22.4%",
+      "rollout correction 消融：Test-120 整段 58.3%→85.0%，Transfer-237 75.1%→94.1%；walk-to-sit 42.5%→84.9%",
+      "目标精度（Test-120）：place 手腕-物体 4.3 cm（TRUMANS 7.5）、articulated part 6.7 cm（7.9），head 朝向 25.9° 优于 TRUMANS 28.9°",
+      "手部精修：接触距离 12.91 mm→2.09 mm、穿模 6.86 mm→1.78 mm（相对单次预测）；座位被占时 GPT-6 Astra 12/12 换座、11/12 坐对、7/12 完成整段"
+    ],
+    "contrib": [
+      "层级闭环系统：VLM 子任务规划与运动执行互为反馈，执行结果实时改写计划",
+      "条件化运动 tokenizer 把 route/腕目标直接注入编解码每层，使离散码可被空间目标控制",
+      "rollout correction 让 MotionLM 从自生成状态继续，解决长时程状态漂移",
+      "在未见场景上用统一协议评测长时程任务，兼顾子任务精度与穿模"
+    ],
+    "limits": "规划与手部精修依赖闭源 VLM（gpt-6-astra / Qwen3.8-27B），成本与可复现性受外部服务约束。训练仅用 TRUMANS 的 620 段记录，跨数据集靠 Transfer-237 验证。碰撞按「超过容差」统计并允许坐姿与手部接触，物理是运动学驱动（手-物附着、手驱动关节），不是全身动力学仿真。摘录未见大规模失败案例分析。",
+    "relation": "库内有人体运动与场景相关工作（如 PASSAGE 的场景对齐运动学习、HAP 的自我中心头动预测），但以层级闭环 VLM 规划 + 点云运动语言模型 + rollout correction 覆盖长时程 HOI 的整链系统在此题上未见。",
+    "repro": "训练数据 TRUMANS（620 段），评测 Test-120（held-out TRUMANS 场景）与 Transfer-237（LINGO 19 个场景）；MotionLM 骨干为预训练 Sonata 点云编码器。代码与权重未声明，需自备 GPT-6 Astra 与 Qwen3.8 接口；手部精修与重规划细节在附录 S1–S2。",
+    "action": "若要低成本复现，可先只做「MotionLM + 条件 tokenizer + rollout correction」并固定标注目标，验证 58.3%→85.0% 的增益是否可迁移；规划部分可用开源 VLM 替换并单独报告重规划成功率。",
+    "tags": [
+      "human-object-scene-interaction",
+      "motion-generation",
+      "vlm-planning",
+      "embodied-agent",
+      "long-horizon"
+    ]
+  },
+  "2612.15307": {
+    "zh": "WorldScape 3.0：面向开放式交互的现实落地智能体世界模型",
+    "slug": "worldscape-3-agentic-world-model",
+    "one": "以可执行、版本化的白盒 Scene IR 统一「世界是什么/怎么动/怎么显示」，几何条件渲染经蒸馏后超过 30 FPS，并支持单图/单目视频构建、实时编辑与多智能体共享。",
+    "problem": "把一次真实观察或一句用户指令变成持久可交互的世界，必须同时统一空间结构、物理因果、持续编辑与实时照片级合成。纯合成引擎缺真实世界的外观多样性，原始真实视频又缺精确 3D 代理几何、干净运动连续性与动作落地字幕；用户还希望在物理与神经视频流不中断的前提下改几何、开关门窗、操控角色；多视角若共享原始 KV cache 会与相机位姿、遮挡序纠缠，产生 ghosting 与身份漂移。",
+    "method": "核心是一个可执行、版本化、可扩展的白盒 Scene IR（P_v），把「世界是什么、如何物理演化」与「看起来怎样」彻底分开。1) Agentic 世界构建：用 Depth Anything 3 从输入图像估米制深度与相机，多模态 LLM 在空间区域上规划并搭建场景；LLM 只提议布局与语义，实体身份、资产绑定与视觉记忆由独立的结构化记忆层维护，防止语言幻觉污染长期一致性；草稿场景再由 LLM 驱动的验证 harness 迭代修正（对照原图/深度查缺件与错位，推断可动/可开/可交互方式与支撑、容纳、可通行等关系，并跑轻量物理检查）。2) 数据引擎：UE 自动采集（数十个环境、数千万帧，按帧号/仿真时间/快照 ID 同步 RGB、相机轴深度、法向、实例、控制输入与接触）+ 单目视频转白盒（Pi3X 估内参与位姿、插值相机、拟合静态布局与运动主体，导出与源帧一一配对的渲染）+ 开放域视频（估深度法向）+ 多模态过滤 + 证据落地 recaption。3) Render World Model：canonical depth–normal 编码、gated latent fusion、多分支 modality dropout，文本经 cross-attention 注入，用 flow matching（σ=5u/(1+4u) 偏移调度，目标为 ε−z₀）训练双向教师，再蒸馏成 few-step 因果流式渲染器，配自适应 rolling 与 camera-turn-aware KV cache 管理。4) 多智能体：单一权威 CPU 物理仿真 + 每视角并行神经渲染 + 非阻塞快照交接，用四层由粗到细的 JSON 结构化记忆（宏观场景上下文 → 可复用多视角资产参考 → 空间落地的实体身份/掩码/点框锚 → 视角条件的瞬时动态）替代跨视角共享原始 KV，做到共享检索、视角特定组装。",
+    "results": [
+      "实时性：蒸馏后的 few-step 因果流式渲染在端到端交互运行时超过 30 FPS",
+      "数据规模：UE 自动采集覆盖数十个环境、数千万帧；真实视频转 3D 贡献十万级语料；白盒重建已完成片段中原始片段占 75.1%、编辑版本占 24.9%",
+      "Table 1 与代表性交互/可执行世界模型逐项对比：真实世界域、实时流式、进程内实时编辑、无界时程、在线空间扩展、显式记忆、多智能体共享等维度，本文原生支持（✓）",
+      "定性验证：单图交互世界、长时程无界多参考 rollout、实时编辑会话均可运行；摘录未给出 PSNR/LPIPS/FID 类定量指标"
+    ],
+    "contrib": [
+      "白盒 Scene IR 分离「世界是什么/物理如何演化」与「视觉如何呈现」，使编辑不打断仿真",
+      "Agentic 构建：多模态 LLM + 几何感知 + 确定性验证工具，从单图/视频/语言持续搭建与修复世界",
+      "多源数据引擎 + 几何条件渲染蒸馏，实现 >30 FPS 因果流式合成",
+      "四层结构化记忆 + 单一权威仿真，支撑多智能体跨视角外观一致"
+    ],
+    "limits": "白盒物理主要覆盖刚体、地形高度场与关节多体，布料、植被、颗粒、流体等连续介质尚不支持。运行时信息流是刻意不对称的：几何严格约束像素，视觉观察只回写语义描述而不反写精细 3D 拓扑，未形成闭环几何精修。多参与者渲染的摊销与在仿真世界内直接训练具身策略仍是后续工作；摘录中也未见像素级定量指标。",
+    "relation": "库内交互式世界模型密度较高（Astronex-World 1.0、GSExplorer、PlayRender、CohereWorld 等），本文以可执行版本化 Scene IR + 四层结构化多智能体记忆为差异点，同题组合未见。",
+    "repro": "代码与数据未声明（摘录未见）。依赖 UE、Depth Anything 3、Pi3X、SAM 2.1、Set-of-Mark、QD-3DT 等；>30 FPS 未给出硬件型号；数据引擎为内部管线，难以直接复现采集规模。",
+    "action": "可作为「世界模型 = 白盒状态 + 神经渲染」架构的参考：优先复现 Scene IR 与结构记忆接口，用现成重建与视频生成模型替换内部渲染器，再评估编辑不中断这一关键约束是否成立。",
+    "tags": [
+      "world-model",
+      "scene-ir",
+      "agentic-construction",
+      "real-time-rendering",
+      "multi-agent"
+    ]
+  },
+  "2612.15485": {
+    "zh": "DiFF3R：用跨视角特征补全实现无干扰物的前馈 3D 重建",
+    "slug": "diff3r-distractor-free-feedforward",
+    "one": "在 DA3 特征空间用 flow matching 把被干扰物污染的 token 迁移到干净版本，RealX3D 深度 AbsRel 0.026（DA3 0.049），三个真实基准轨迹误差最低，token-wise 自适应推理再省 3.7×。",
+    "problem": "随手拍摄的图像里常有行人、车辆等瞬态物体（distractor），它们遮挡静态场景。per-scene 优化把 distractor 当 outlier 处理需要密集采集与长时间优化；前馈 3D 基础模型把低置信区域当 distractor 过滤。两类做法都只「去掉」干扰物，不恢复被它们遮住的静态内容，重建因此留洞，位姿也受污染。",
+    "method": "把 distractor-free 重建重述为表征空间的补全任务：源图像经 DA3 编码器得到多尺度 token 序列（每视图含 patch token 与 camera token）。由于 DA3 的全局注意力让特征编码跨视图共享的几何，与共享几何不一致的 token（distractor）会获得可区分嵌入，因而既能被识别、也能从其他视图取回被遮内容。训练一个 flow-matching 速度场 v_θ（DiT-DH 架构，构建于 DDT：条件编码器 + 宽速度解码器，连续块在 frame-wise 与 global self-attention 间交替，前者建模视图内结构、后者跨视图交换信息以完成检索）。起点不是高斯噪声而是源特征 z̃_K（干扰物只遮一部分视图，多数 token 已接近干净版本，路径近直线），按 rectified flow 构造 z_K(t)=(1−t)z̃_K+t·z_K^clean，网络回归 v*=z_K^clean−z̃_K；source token 每步加观测条件 [z_K^src;0]，target token 以目标位姿的 Plücker ray 为条件。训练用像素对齐的干净-含干扰物对监督，并加两支辅助：novel-view synthesis 分支（目标视图无观测，特征只能靠跨视图补全，强化同一检索能力）与 distractor-aware supervised contrastive loss（用 patch 级干扰物掩码，只聚合跨视图一致的内容）。推理时用 token-wise 自适应推理：按收敛判据给静态 token 更少积分步、distractor token 保留到后期（阈值 η=0.155，保证 <1% 的 distractor token 提前停止），无需任何掩码。数据 Distract3D：在 Hypersim 室内场景中插入 3D 物体渲染，353 场景、约 20K 四视图组、80K 干净-含干扰物对、141.1K 图；另设「静态物体」变体，迫使模型靠跨视图一致性而非「新增物体即干扰物」来判别。",
+    "results": [
+      "RealX3D 深度（20/40/60% 干扰比例）：Avg AbsRel 0.026、δ1 97.6；DA3 0.049/93.6、VGGT 0.050/93.8、VGTW 0.249/75.7",
+      "轨迹误差：RealX3D ATE 0.482（DA3 0.499）、NeRF On-the-go 0.921（0.994）、RobustNeRF 0.713（0.852），三基准均为最低",
+      "仅用合成 Distract3D（346 场景训练、7 场景验证）训练，即可在三个真实基准上取得最佳重建质量与最低轨迹误差",
+      "token-wise 自适应推理：总运行 87.65→23.42 s（3.7×），采样 85.87→21.66 s（4.0×），同时 Overall 几何误差 3.28→2.98 cm",
+      "训练配置：4×NVIDIA H100，20 epochs，global batch 16，AdamW（β1=0.9, β2=0.95）"
+    ],
+    "contrib": [
+      "把 distractor-free 重建重述为 3D 基础模型表征空间中的跨视图特征补全，而非过滤",
+      "flow matching 从源特征出发 + novel-view synthesis 分支 + distractor-aware 监督对比损失，共同约束只取跨视图一致内容",
+      "token-wise 自适应推理：无掩码地给静态 token 少步、干扰 token 多步，同时提速与提质",
+      "构建 Distract3D：带配对监督、逐像素干扰掩码与完整几何，并含必须保留的「静态物体」样本"
+    ],
+    "limits": "所有视角都被遮挡的区域仍无法恢复，作者明确留作后续工作。方法实现在 DA3 表征上，其他 GFM 未验证。训练只依赖合成 Distract3D，真实数据与合成之间存在分布差，靠三个真实基准迁移验证。推理仍需多步 ODE 积分（自适应后约 23 s），距离实时较远。",
+    "relation": "库内 Reconstruct What You Can（arXiv:2611.16259）做 distractor-free 4D Gaussian Splatting，属 per-scene 优化路线；本文是前馈特征补全路线，同题不同解，未见重复。",
+    "repro": "训练数据 Distract3D 基于 Hypersim 合成（353 场景、80K 对、141.1K 图），是否公开摘录未写明；硬件 4×H100、20 epochs；代码未声明；阈值 η=0.155 在 Distract3D 校验集标定后直接迁移。",
+    "action": "若关注随手拍重建的鲁棒性，可先复现 Distract3D 评测协议（20/40/60% 干扰 + 三真实基准）再替换骨干；接入自有管线时注意其收益依赖「至少一个视角可见被遮区域」这一前提。",
+    "tags": [
+      "feed-forward-reconstruction",
+      "distractor-free",
+      "flow-matching",
+      "3d-foundation-model",
+      "feature-completion"
+    ]
+  }
+}

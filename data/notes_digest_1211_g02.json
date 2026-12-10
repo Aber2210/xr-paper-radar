@@ -1,0 +1,288 @@
+{
+  "2612.13905": {
+    "zh": "PartKey：用注意力探针从冻结结构化隐变量生成器解锁部件级 3D 生成",
+    "slug": "partkey-part-level-3d",
+    "one": "在 PartVerse-XL（100 物体）上把部件 Chamfer distance 从最强基线 OmniPart 的 77.0 降到 56.0（相对降 27.3%）、surface IoU 从 0.467 升到 0.556，而全程不使用任何 3D 部件标注。",
+    "problem": "结构化隐变量（structured-latent）的单图 3D 生成器能合成细节丰富的物体，但只输出一整块 monolithic mesh，没有部件结构，下游无法分件编辑、动画或物理仿真。现有部件级方法依赖 3D 部件标注，标注稀缺、规模化成本高，且把模型锁死在固定的分割粒度与连接约定上。另一方面，2D 部件掩码（分割模型或交互标注）几乎随手可得。于是核心问题变成：冻结的物体级生成器内部是否已经“懂部件”，能否只靠 2D 掩码把部件结构“解锁”出来，而不训练任何 3D 部件数据？",
+    "method": "①关键观察：在 TRELLIS.2 这类结构化隐变量生成器的 cross-attention 中，3D cell 天然按部件聚集，可见表面与相机遮挡的内部 cell 都指向同一部件掩码，遮挡 cell 的 top-attention 集中在部件轮廓（边界仅占约 10% 图像 patch，却吸引遮挡 cell 55% 的注意力）。②训练无关读出（training-free readout）：把 cell v 对部件 k 的注意力按掩码覆盖率聚合为 a_k(v)=Σ c_k(p)A_{v,p}/√s_k，取 argmax 即得零参数 3D 部件分割；在 3000 组程序化装配上，shape stage 第 11 层可正确标注 92.0% 可见 cell 与 69.1% 遮挡 cell。③部件选择性集中在 shape/texture 中间层，且在第一步去噪（t=1，latent 为纯噪声）就已出现，说明结构来自 3D 位置几何 query 2D token，而非解码出的几何；因此方法全流程只取 t=1 的注意力。④Attention probe（112K 参数，占 backbone 0.004%）：对每个 cell 聚合四类 cue——18 层多层注意力、注意力中心与掩码质心的 2D 偏移、DINOv3 与 3D decoder 特征余弦相似、以及与最相似竞争部件的 look-alike 对比，再用稀疏 3D 膨胀卷积 + softmax（含 none 类）预测部件概率，权重在部件间共享因而对 K 置换等变。⑤Upsampling probe（51K 参数）：沿四个八叉树 decoder 层级逐级细化，子 cell 在父 cell 的 3^3 邻域做局部 cross-attention，融合 decoder 特征、几何/颜色统计与父级部件均值嵌入，把 64^3 标签升到 1024^3，避免 16 voxel 阶梯伪影；父邻域同属单部件的子 cell 直接继承以省算力。⑥两探针只用 3000 组合成基元装配（随机形变、接触、对称、材质）训练，零真实 3D 部件标注，分别 30 / 15 分钟单卡训完。⑦In-place part completion：把每个已分割部件放进自身归一化包围盒，用 SDEdit 前噪到 t_m=0.85 后去噪合成内部；同时同 batch 重采样整物体作为 object reference，通过 context-aware reference self-attention 把该部件对应 cell 的 K/V 拼进部件注意力（K̃=[K_k;K^obj_{S_k}]），使各部件在全局坐标下同时“长全”且对齐。⑧已知表面作为硬约束：每步把已知 cell 的 latent 重置为 (1−t)z_k+tε，粗 pass 后放开。⑨控制：任意 2D 掩码集合直接映射到 3D（粗到细粒度、功能分组、纹理切分无需重训）；用指令编辑过的部件 2D 图可指定隐藏接口几何（平盖、空腔、螺纹）。",
+    "results": [
+      "- PartVerse-XL（100 物体）：部件 CD 56.0 vs OmniPart 77.0、Surface IoU 0.556 vs 0.467、LPIPS 0.245；整物体 CD 30.9、F 0.941、CLIP 0.902",
+      "- PartObjaverse-Tiny（200 物体）：部件 CD 77.8 vs OmniPart 82.4、Surface IoU 0.498 vs 0.433、F 0.739；整物体 CD 34.8、F 0.932",
+      "- 八个基线全部带 3D 部件监督（PartCrafter/PartPacker/X-Part/HoloPart/SegviGen/AutoPartGen/OmniPart+FullPart/OmniPart），PartKey 是唯一“✗ 无 3D 部件标注”却每项指标最优的方法",
+      "- 消融（PartVerse-XL）：仅 training-free readout 已达 CD 60.4，仍优于所有监督基线的 77.0；+attention probe 56.5；+upsampling probe 55.8；+completion 56.0（几何指标因 GT 本身不完整而略退，但 GPTEval3D 从 1032 升到 1114）",
+      "- 15 个 in-the-wild 物体的 GPTEval3D：completion 是单点增益最大的组件"
+    ],
+    "contrib": [
+      "- 首次证明冻结的物体级 3D 生成器在 cross-attention 中已编码部件结构，且能泛化到完全遮挡的内部区域，提供零参数的 3D 部件读出",
+      "- 用 0.004% backbone 参数的两个轻量探针（仅程序化基元训练）实现 1024^3 全分辨率部件分割，彻底摆脱 3D 部件标注",
+      "- in-place part completion 复用同一冻结生成器补全内部，保持全局对齐，且能用 2D 图像编辑指定隐藏接口",
+      "- 部件粒度与连接完全由 2D 先验控制，保留 backbone 的开放世界泛化能力"
+    ],
+    "limits": "能力上限被冻结 backbone 锁住，基模型的几何与纹理伪影会直接继承下来（作者建议未来换更强 backbone 后重训探针）。在输入视角被完全遮挡的部件没有 2D 掩码线索，必须靠多视角或交互式图像编辑补充。部件补全产生的是“看似合理”的内部结构，与单一 GT mesh 不一定一致，参考指标（CD/IoU）因此无法反映补全质量，只能靠 GPTEval3D 这类感知评分。方法目前只做单物体，尚未扩展到组合式 3D 场景。",
+    "relation": "本批（2026-12-11 g02，cs.CV，new）新增，库内未见同题。与 1210 批 OctGrow（稀疏八叉树生长的高效 3D 生成）同属生成式 3D 资产结构化，但 OctGrow 攻生成效率与表示，PartKey 攻“已有生成器里的部件语义”与标注自由；可作为 3D 资产生成 → 部件级编辑/仿真管线的中间环节。",
+    "repro": "文中未声明代码或数据发布。探针训练数据为 3000 组程序化基元装配（自建、非公开数据集）；训练与推理均在单张 NVIDIA RTX 6000 Ada（48 GB）上完成，AdamW + soft cross-entropy，两探针分别约 30 / 15 分钟。评测用 PartVerse-XL 测试集（100 物体）与 PartObjaverse-Tiny（200 物体）的公开 GT 部件分解。",
+    "action": "先看 Table 1 的“✗ 标注”行与 3.1 节的 92.0%/69.1% 读出准确率，判断冻结 backbone 能否复用到自己的生成器；若要在生产中做分件资产，优先验证 attention probe 在你自家模型层上的部件选择性峰值层。",
+    "tags": [
+      "3D generation",
+      "part segmentation",
+      "cross-attention",
+      "training-free",
+      "TRELLIS",
+      "structured latent"
+    ]
+  },
+  "2612.14184": {
+    "zh": "PUG：用形变场几何先验引导 3D Gaussian 人体化身的姿态相关各向异性",
+    "slug": "pug-prior-guided-anisotropy",
+    "one": "在 ActorsHQ、THUman4.0、AvatarReX 三个多视角数据集上 H-PSNR 达 25.16 / 25.58 / 27.87，ActorsHQ 上比 Animatable Gaussians 的 22.78 高 2.38 dB，FID 38.47 对 44.66。",
+    "problem": "可动人体化身在大幅关节运动下很难同时保真与可动画：只靠光度监督优化 3D Gaussian 时，Gaussian 中心偏移与各向异性渲染足迹之间存在权衡，网络会产出“只对当前姿态正确”的几何，换姿态就出现拖影、扁平化与体积塌陷。现有做法把形变几何当作“事后直接搬运”（deformation-gradient transport、cage 搬运协方差），等价于强制确定性协方差传输，既忽略布料等非运动学形变，也无法表达关节附近真实的压缩/拉伸。问题因此是：能否把 LBS 形变场本身携带的局部几何信息，变成一个可学习的各向异性先验，而不是硬搬运？",
+    "method": "①出发点：动画用的形变场已经隐含了 Gaussian 支撑应该怎样旋转、收缩、保持朝向的信息，只需把它显式化。②把 LBS 映射 T(x)=Σ_j w_j(R_j x + t_j) 的 Jacobian 分解为 J_T=F+E，其中 F=Σ_j w_j R_j 是关节旋转的凸组合；刻意只用 F（运动学代理），因为它静止姿态退化为 I、奇异值有界 ≤1，而含权重梯度的 E 交给残差网络。③对 F 做 SVD：F=U diag(σ)V^T；取最近 proper rotation R_rot=UDV^T（D=diag(1,1,det(UV^T))）作为旋转先验，取 log(max(σ_i,ε)) 作为 log-scale 先验（因 σ_i≤1，恒为收缩偏置，任何膨胀交给残差分支）。④方向压缩特征 ω=[max(0,1−σ_3), ṽ_3]∈R^4，σ_3 对应的右奇异向量给出最大压缩方向，用 SLF 切向定符号。⑤预计算静态 Surface Local Frame（法向 + UV 切向构成右手正交基），组合成完整朝向先验 R_prior=R_rot·R_SLF，静止姿态下第三轴对齐表面法向，给各向异性提供锚点。⑥自适应条件：把每 Gaussian 的局部姿态特征 f_n=Σ w_nj r_j^{6D}∈R^6 光栅化到 UV 得到姿态图 F_pose，全局表情 e_face（72D）经 MLP 得 z_expr 作为全局外观条件。⑦残差预测：把 4 通道压缩特征光栅化为 UV 图 Ω 与 F_pose 拼接，条件化 StyleUNet 输出 ΔS、ΔR，与先验在 canonical 空间相乘相加后再做 LBS 搬运；位置头单独预测 canonical 偏移 Δx。⑧stop-gradient：所有几何先验都在 x̄=sg(x) 上求值，阻断先验梯度回传到位置分支，避免病态 SVD 带来的不稳定。⑨分层 LBS volume：全局 128^3 身体 volume + 头与双手各 256^3 局部 volume，查询先走全局，进入局部区域后覆盖并归一化权重，应对 MHR 的 127 关节在密集区域的分辨率需求。",
+    "results": [
+      "- ActorsHQ（7 subjects）：PUG(MHR) H-PSNR 25.16、SSIM 0.9282、LPIPS 0.0313、FID 38.47；Animatable Gaussians 22.78 / 0.9014 / 0.0370 / 44.66，MMLPHuman 22.15 / 0.6317 / 0.1039 / 52.78",
+      "- AvatarReX（2 subjects）：PUG(MHR) 27.87 / 0.9760 / 0.0299 / 19.27；Animatable Gaussians 24.87 / 0.8865 / 0.0476 / 25.23",
+      "- THUman4.0（2 subjects）：PUG(MHR) 25.58 / 0.9797 / 0.0402 / 27.13；Animatable Gaussians 23.43 / 0.9413 / 0.0448 / 26.79",
+      "- 消融（ActorsHQ 上 Actor01/04/06 均值）：完整 26.01 H-PSNR / 0.7344 SSIM / 0.0484 LPIPS / 35.77 FID；去掉形变先验 24.61 / 0.6997 / 0.0628 / 77.84（FID 翻倍）；去掉 stop-gradient 25.15 / 0.7079 / 0.0575 / 52.03；去掉压缩特征 ω 24.80 / 0.6828 / 0.0601 / 52.45",
+      "- 区域对比（600K 配置、654 个 Actor01 held-out 目标）：Head/Face H-PSNR 22.576 vs 直接协方差搬运 22.069、LPIPS 0.0907 vs 0.0967；Hands 20.004 vs 20.108（略低）、LPIPS 0.0605 vs 0.0614"
+    ],
+    "contrib": [
+      "- 把 LBS 形变场的旋转混合算子 F 显式因子化为旋转 / 尺度 / 方向压缩三类先验，让各向异性与关节运动绑定，同时保留残差分支表达非运动学形变",
+      "- 提出 Surface Local Frame 锚定与 stop-gradient 求值，解决先验的坐标系缺失、符号歧义与梯度不稳定",
+      "- 局部姿态 + 全局表情双条件、分层 LBS volume（128^3 + 3×256^3），在脸与手等密集关节区提高有效分辨率",
+      "- 在三个多视角数据集上同时刷新保真度与感知质量，并通过 driven-pose 诊断证明“非几何各向异性”减少、可泛化到未见姿态与单目视频驱动"
+    ],
+    "limits": "F 只是运动学代理而非真实局部形变梯度，关节附近由权重梯度 E 引起的几何变化被显式丢弃，全靠残差网络补，理论上存在表达能力缺口。σ_i≤1 的收缩偏置意味着任何局部膨胀都必须由学习分支恢复，若残差欠拟合会出现整体偏瘦。评测依赖 ActorsHQ、THUman4.0、AvatarReX 这类受控多视角采集，单目与野外场景只有定性或跨姿态演示，未给出同等规模的定量。训练硬件与耗时文中未给出，复现成本不明。",
+    "relation": "本批（g02）新增，库内未见同题（LBS 形变场→Gaussian 各向异性先验这一具体切入点）。与同批 2612.14282 AnyMotion、2612.15464 EditAnimate 共同构成本批“人体/角色可控生成”三角：PUG 管重建与驱动，另两篇管动作编辑与参考动作遵循。",
+    "repro": "代码已开源：https://github.com/ZhaoxinShi-beep/PUG。数据用 ActorsHQ（7 subjects）、THUman4.0（2）、AvatarReX（2），均按 subject 划分、同一划分对比。训练硬件与训练时长文中未给出；附录给出附录级几何证明（Proposition 1–5）与 σ_i≤1 的解析界，便于核验先验性质。",
+    "action": "先读 3.1 节 F 的 SVD 因子化与 Proposition 2 的奇异值界，再看 Table 2 中“去掉形变先验→FID 翻倍”这一行，判断这套先验是否值得替换你现有的协方差搬运（D3GA / SurFhead 路线）。",
+    "tags": [
+      "3D Gaussian Splatting",
+      "human avatar",
+      "anisotropy",
+      "LBS",
+      "deformation prior",
+      "MHR"
+    ]
+  },
+  "2612.14282": {
+    "zh": "AnyMotion：可控人体动作编辑的数据集、基准与基线",
+    "slug": "anymotion-motion-editing",
+    "one": "构建 1.04M 编辑四元组的 HME-1M（527 个细粒度动作类）与 HumanMotion Bench，Overall 7.52、VLM 胜率 85.09%，超过最强开源基线 FLUX.2-dev 的 7.06 / 84.43%。",
+    "problem": "人体动作编辑缺少三件基础设施：大规模数据、覆盖多类动作的细粒度评测、以及能处理多样动作需求的鲁棒算法。真实场景里用户要在保持身份与场景的前提下改动特定动作属性（方向、肢体姿态、速度），而现有图像编辑模型只靠一句自然语言指令做单步映射，在“语义—运动学”之间缺少显式桥梁，目标动作与原动作差异大时结构漂移明显。评测端则普遍只用“指令遵循”一个笼统维度，无法衡量动作是否真的完成。",
+    "method": "①标签体系：从 1.77M 真实人体动作图出发，用 Gemini 3.0 标注并层次聚类成四级 taxonomy、6 大类（全身、上半身、表情、手势、运动、职业动作）；初始+补充共 840 类，人工合并去重后得 527 个第四级细类。②长尾处理：>20k 的类按场景与姿态特征聚类后均衡采样至 20k，<200 的类用 Gemini 3.0 合成约 90k 图。③四元组构造 (I_src, T_edit, K_tgt, I_tgt)：以真实图为 target 并检关键点，反向用 Qwen3-VL-8B 生成正/反向编辑指令，再用 Gemini 3.0 合成对应 source，保证姿态差异大但动作逻辑自洽。④两阶段过滤：Qwen3-VL-8B 按 5 分制打三维分（源图质量、指令遵循、非编辑一致性），任一 <4 丢弃；再用 face_recognition 算人脸相似度，阈值 0.97 去重，最终 1.04M 对。⑤SCoT（Skeleton Chain-of-Thought）：MLLM 以 (I, T, Q_init) 为输入，一次推理输出异构规划序列 y，拆成 YOLO 格式的离散关键点序列 K={⟨k_j⟩(x_j,y_j)} 与 MetaQueries Q∈R^{L×d}（L=256）。⑥K 经正则解析 + 预定义骨骼拓扑 Draw 成二值 skeleton map M，作为显式结构先验压住肢体结构漂移；Q 经可训练 connector 变 Q′，作为 DiT 的语义条件。⑦结构分支：I 与 M 各过 VAE 得 V_I、V_M，与噪声拼接进 DiT；训练目标 L_total=λ_AR·L_AR+L_FM（λ_AR=0.5），flow matching 生图。⑧训练时 M 用 GT skeleton、推理用预测 skeleton，避免早期错误条件污染 DiT；端到端联合优化让 planner 与 DiT 互相适配。⑨底座：Ling-Mini-2.0（16B、1.4B 激活）+ Z-Image DiT，8×H20、FSDP、训练 1 epoch。⑩HumanMotion Bench：1,581 张真实图（人脸替换后相似度控制在 0.88–0.96 兼顾隐私），每个 taxonomy 动作随机配源图、由 Qwen3-VL-8B 生成 3 条指令；按 5 大类定义专属细粒度指标，全部由 Gemini 3.0 打分。",
+    "results": [
+      "- HumanMotion Bench（Table 1，10 个开源基线）：AnyMotion ID 8.92 / Fidelity 7.87 / Quality 6.89 / Motion 6.42 / Overall 7.52 / 胜率 85.09%；FLUX.2-dev 7.68 / 7.51 / 7.17 / 5.91 / 7.06 / 84.43%",
+      "- 其余基线 Overall：Qwen-Image 6.89（73.24%）、Step1X-Edit 6.70（64.07%）、BAGEL 5.96（56.48%）、MotionEdit 4.66（51.33%）、UniWorld-V1 5.43（26.08%）、Instruct-P2P 2.54（8.44%）",
+      "- 消融（Table 2）：w/o SCoT Overall 6.06、RKD 未给；w/o Skeleton Concat 6.55、RKD 12.07%；PoseEncoder 7.32、RKD 5.17%；完整 7.52、RKD 1.43%",
+      "- 数据审计：1000 个四元组分层人工检查（约 0.1%），动作标签错 1.8%、身份不一致 2.5%、编辑指令错 6.6%",
+      "- 数据规模：HME-1M 1.04M 四元组、527 细类；Bench 1,581 图×每动作 3 条指令"
+    ],
+    "contrib": [
+      "- HME-1M：1.04M 高质量人体动作编辑四元组，配四级 527 类 taxonomy 与均衡采样/反向构造/两级质检流水线",
+      "- SCoT 两阶段框架：把高层意图推理（MLLM 规划 skeleton + MetaQuery）与像素级生成解耦，用显式骨骼 bridge 语义—运动学鸿沟，并支持推理时直接给参考骨架",
+      "- HumanMotion Bench：首个按动作类别提供细粒度评测的运动中心基准（5 大类专属指标 + 成对胜率 + 通用三维打分）"
+    ],
+    "limits": "只做图像级单帧动作改变，无法生成连续的视频级动作编辑，作者自述这是主要局限。数据以 Gemini 3.0 合成源图 + 反向指令构造，审计显示仍有 6.6% 指令错误、2.5% 身份不一致，合成偏差会传导给模型。评测主要依赖 Gemini 3.0 作 VLM judge，缺少人工偏好标注的规模验证，存在自评偏好风险。高保真动作编辑同时带来 deepfake 滥用风险，作者只给出“需人工监督与公平性评估”的原则性说明。",
+    "relation": "本批（g02）新增，库内未见同题。与同批 2612.15464 EditAnimate 构成对照：AnyMotion 在图像内按文字改动作、EditAnimate 在视频里按文字改参考动作；与 2612.14184 PUG（化身重建与驱动）互补，可做“重建化身 → 编辑动作 → 驱动渲染”的链路。",
+    "repro": "文中未给出代码或数据集公开链接（HME-1M 与 HumanMotion Bench 的发布方式未声明）。训练用 8×NVIDIA H20、FSDP、1 epoch；MLLM 为 Ling-Mini-2.0（16B / 1.4B 激活），DiT 为 Z-Image，MetaQuery L=256、λ_AR=0.5。评测依赖 Gemini 3.0 打分，无人工标注基线。",
+    "action": "若要做动作编辑的数据或评测，直接复用 527 类 taxonomy 与四元组构造 + 两级过滤协议；技术侧先看 Table 2 中 RKD（12.07% → 1.43%）这一行，它比 Overall 更能说明“骨骼条件是否真的起作用”。",
+    "tags": [
+      "human motion editing",
+      "dataset",
+      "benchmark",
+      "MLLM planner",
+      "skeleton",
+      "image editing"
+    ]
+  },
+  "2612.14854": {
+    "zh": "FAWN：未来对齐的世界模型导航",
+    "slug": "fawn-world-model-navigation",
+    "one": "Habitat MP3D 零样本闭环导航 SR@1m 66.67%（最强世界模型基线 RAE-NWM 55.33%）、SR@0.2m 49.33%（19.33%），单步端到端耗时 0.015 s 对 125.175 s。",
+    "problem": "图像目标（image-goal）视觉导航要在未见环境中按目标图预测轨迹，现有导航世界模型大多走“生成未来 RGB → 评估候选轨迹”的路线，算力开销巨大、闭环控制延迟高。同时，不少世界模型必须输入显式动作，而部署时动作序列恰恰是要求解的量。问题是：能否跳过像素重建与候选评估，直接在隐空间预测未来视觉状态，并把每个未来状态与对应 waypoint 一一对齐，从而既保留世界模型的预测能力又把推理压到实时？",
+    "method": "①任务形式化：输入 I_{t−P:t} 与目标图 I_g，输出当前机器人坐标系下 H 个未来 waypoint，H=8、P=3。②共享 ResNet-18 编码 224×224 图像到 z∈R^{512×7×7}，上下文 c_t=[z_g, z_{t−P},…,z_{t−1}]。③transition model π_φ 用 causal non-local attention 层，把上下文与已生成状态拼成一条序列联合处理，每个空间位置只看自己与更早时间步，从目标与历史推断“隐式运动特征”，不需要显式 action 输入。④forward model F_ψ 为 causal Transformer，把 A^(i) 与 S^(i−1) 特征拼接，取最后一个输出作为下一个隐状态，自回归滚动 H 步得到 latent 未来轨迹，全程不重建 RGB。⑤future-aligned waypoint decoder：对每个预测隐状态做 spatial softmax pooling（每通道在 7×7 上求期望坐标）得 u∈R^{2C}，加正弦时序位置编码 e_i，共享 MLP g_ω 映射为 2D waypoint，实现“第 i 个未来状态 ↔ 第 i 个 waypoint”的时间对齐。⑥损失：point-to-point L1 的 L_p2p（waypoint 按数据集 StepNorm 归一化到当前机器人系）+ latent 预测 L_wm（目标为 stop-gradient 的未来帧编码 + spatial softmax），总损失 L=L_p2p+λ_wm·L_wm，λ_wm=1.0。⑦训练：SACSoN/HuRoN、RECON、SCAND 三个真实机器人数据集合并训练单一模型，20 epochs、AdamW、lr 2.5e-5、batch 32，单张 RTX 4090 约 17 小时。",
+    "results": [
+      "- 同窗口匹配评测（每数据集 100 windows）：SACSoN ATE 1.38 / RPE 0.47（RAE-NWM 4.16 / 0.94、NWM-S 5.31 / 1.11）；RECON 1.27 / 0.35（RAE-NWM 2.04 / 0.50）；SCAND 0.75 / 0.23（RAE-NWM 1.08 / 0.28）",
+      "- 原 NWM benchmark（†）：SACSoN ATE 1.61、RECON 1.10 优于所有基线，但 SCAND 2.25 / 0.52 劣于 RAE-NWM 的 1.14 / 0.28（作者在附录取样分析中指出 StepNorm 参考尺度与路径长度不匹配）",
+      "- 零样本跨数据集 EgoWalk（100 固定窗口，所有方法用官方预训练权重）：ATE 3.111 vs RAE-NWM 3.323、NWM-S 3.210；DTW 8.198 vs 8.436；FDE 4.844 vs 5.050",
+      "- Habitat MP3D 零样本闭环（150 episodes，未训练/微调）：SR@1m 66.67% vs RAE-NWM 55.33%、NoMaD 50.00%；SR@0.2m 49.33% vs 19.33%；SPL@1m 58.50% vs 46.93%；Min.Dist 1.141 m vs 1.570 m；单步 0.015 s vs 125.175 s（RAE-NWM）",
+      "- 训练成本（单 RTX 4090）：FAWN 全模型 20 epochs 约 17 h，NWM-S / RAE-NWM 按原规模估计需 1,100 / 140 h"
+    ],
+    "contrib": [
+      "- 用 goal-conditioned latent transition + 自回归 forward model 直接预测未来隐状态，彻底跳过 RGB 重建与候选轨迹评估，端到端提速约 8,300×",
+      "- future-aligned waypoint decoder 把每个未来隐状态与其 future 时间步 waypoint 严格对齐，让世界模型预测与轨迹输出成为同一件事",
+      "- 无需动作输入、无需 planner，训练仅用 waypoint 与 latent 未来预测两个目标，却在 EgoWalk 与 Habitat MP3D 上零样本超越显式规划的世界模型基线"
+    ],
+    "limits": "SCAND 原 benchmark 上明显劣于 RAE-NWM（ATE 2.25 对 1.14），作者归因于 StepNorm 参考尺度与短路径大转向窗口不匹配，说明方法对数据集归一化约定敏感。零样本泛化只在 EgoWalk（人类步行视频）与仿真 MP3D 上验证，缺少真实机器人跨平台闭环实验。闭环节奏依赖 0.015 s 的单步推理，但这是纯网络前向，未计入感知与底层控制开销；预测 horizon 固定 8 步，长程任务需靠滚动重规划。WAM-Nav、SWAM 因官方实现不可得未纳入比较，横向覆盖有缺口。",
+    "relation": "本批（g02）新增，库内未见同题。与 1210 批 Twin-in-the-Loop（共享数字孪生多体世界模型）同属世界模型路线，但 Twin-in-the-Loop 在像素/孪生层做多体推演，FAWN 在隐空间直接解码 waypoint；可与同批 2612.15487 AHa-3D 一起构成“世界模型/仿真”赛道的两端（导航 vs Real2Sim 重建）。",
+    "repro": "项目页：https://rvp-group.github.io/fawn；正文未声明代码与权重链接。数据为 SACSoN/HuRoN、RECON、SCAND（训练）与 EgoWalk、Habitat MP3D（零样本），全部沿用公开划分。硬件：单张 RTX 4090（24 GB），训练约 17 h；实现细节（ResNet-18、P=3、H=8、λ_wm=1.0、batch 32）齐全，可复现性中上。",
+    "action": "先看 Table 3（MP3D 闭环 SR/SPL/Time）与 Table 1 的 matched 区块，确认 8,300× 提速不是在精度让步下换来的；若做端侧导航，重点验证 SCAND 这类“短路径大转向”数据上的归一化敏感性。",
+    "tags": [
+      "visual navigation",
+      "world model",
+      "latent prediction",
+      "waypoint",
+      "zero-shot",
+      "Habitat"
+    ]
+  },
+  "2612.14935": {
+    "zh": "CoMem：从相互竞争的记忆中学习的自我中心 3D 目标跟踪",
+    "slug": "comem-competing-memories-tracking",
+    "one": "在 EPIC-KITCHENS、IT3DEgo、HD-EPIC 上 mPCL 达 75.6 / 75.3 / 46.7、IDF1 86.1 / 91.3 / 55.4，IT3DEgo 的 mPCL 比 Whareformer 的 58.1 高 17.2。",
+    "problem": "长期自我中心（egocentric）3D 目标跟踪要在长时间离开视野、外观与位置都变化的情况下维持物体身份与 3D 位置。现有方法在每一帧只提交一个关联假设，一旦某帧关联错，错误会写进物体的外观/位置记忆并通过记忆传播到后续所有帧，形成不可逆的误差累积。而在线跟踪时，同一批观测往往存在多个同样合理的解释，过早裁掉它们等于放弃纠错机会。问题是：如何在不看未来的前提下保留多个竞争解释，并学会判断哪个历史更可信？",
+    "method": "①沿用 Whareformer 的记忆式关联：物体记忆 T^k=(A^k, X^k)，外观用 DenStream 增量聚类成持久/瞬态微簇，位置存定长缓冲；关联模型 f_θ 把外观距离 d^app 与位置距离 d^loc 编码成 token，输出关联分布 p（含新轨迹标签 0）。②CoMem 的关键改动：不再维护单一记忆，而是在每帧维护一组全局假设 h=(Y_{1:t}, M_t, s_t)，每个假设拥有一份独立演化的记忆副本。③分支：对每个保留假设，用共享关联模型在其记忆条件下预测 p，生成至多 C 个可行的联合分配（每个观测恰好一个去向、已有轨迹不被重复占用、可新建多条），每个子假设用 U(·) 独立更新记忆副本，累计分 s=s_prev+Σ log p。④剪枝：束宽 B 限定，候选 ≤C·B，取累计分前 B；但因累计分会被早期错误“自我强化”，引入学习式假设打分器替代。⑤跨竞争历史训练：为每个保留假设按其自身轨迹身份给出目标标签（轨迹与初始化它的观测 GT 身份绑定，即使后续关联错、轨迹碎片化也不变），用 L_assoc 在所有假设上取交叉熵平均，使关联模型见过被错误污染的多种记忆状态。⑥两级证据比较：先做假设内比较（把已分配轨迹 token 与竞争轨迹 token 用共享 MLP 对比，均值/最大池化后融合），再做跨假设比较（用 frame 与 detection index 对齐同一观测在不同假设下的记录，比较其支撑证据），得到 comparison-aware token。⑦全局打分：对假设内所有保留外观质心的 token 做 multi-head attention pooling（共享可学 query q），与中心化的累计分拼接，经 Φ_sc 输出标量 r。⑧排序监督：用 (IDF1+mPCL)/2 作为假设的 GT 质量 q，构造成对排序损失 L_rank=log(1+exp(−(r_h−r_g)))。⑨两阶段训练：先以 Whareformer 初始化、从 teacher forcing 渐进过渡到多假设 rollout 训 L_assoc；再冻结关联模型训证据编码/比较/池化/打分。⑩推理时保留 top-B，末帧取最高分假设的完整关联历史输出。",
+    "results": [
+      "- 主结果（Table 1）：EPIC-KITCHENS 75.6 mPCL / 86.1 IDF1、IT3DEgo 75.3 / 91.3、HD-EPIC 46.7 / 55.4；Whareformer 72.2 / 84.0、58.1 / 87.9、41.6 / 51.6；所有列均是非 oracle 方法最优",
+      "- 束宽与分支率消融（IT3DEgo）：(B,C)=(1,1) mPCL 52.4 / IDF1 84.0 / 152 FPS；(3,3) 68.1 / 89.3 / 95 FPS；(9,3) 75.3 / 91.3 / 59 FPS；(9,9) 74.3 / 91.0 / 28 FPS——精度在 B=9 饱和，继续加宽只掉帧率",
+      "- 训练策略消融：单假设（SHT）online 65.2 / 88.2；多假设（MHT）online 71.9 / 90.0，说明“跨竞争历史训练”本身即贡献 +6.7 mPCL",
+      "- 基线对比：LMK 53.0 / 70.0、LMK-Inf 60.9 / 76.6（EPIC）；IT3DEgo 方法本身 40.0 / 71.0；OSOM 8.3 / 26.5"
+    ],
+    "contrib": [
+      "- 把跟踪从“单一关联历史”改为“多份独立演化的竞争记忆”，在不确定性下保留多个合理诠释直到后续观测消歧",
+      "- 提出跨竞争记忆的关联训练：用假设特定标签监督共享关联模型，让它见过被先前错误污染的记忆状态，显著提升鲁棒性（+6.7 mPCL）",
+      "- 两级证据比较 + attention pooling 的假设打分器，配合 pairwise ranking 监督，替代会被错误自我强化的累计似然分",
+      "- 在 EPIC-KITCHENS、IT3DEgo、HD-EPIC 三个基准上同时刷新 mPCL 与 IDF1"
+    ],
+    "limits": "每一帧都无条件分支，即使关联毫无歧义也分支，作者自述这是主要局限；尝试的熵自适应分支在跨数据集上结果好坏参半，仍未解决“何时该分支”。束宽 B=9 时已降到 59 FPS（单卡），实时性对头显或机器人端侧仍有压力，(9,9) 更掉到 28 FPS。方法延续 OSNOM 设定，假设物体掩码由外部提供而非跟踪器预测，端到端实用性受限。评测均为室内厨房/家务场景，跨场景与多人交互的泛化未验证。",
+    "relation": "本批（g02）新增，库内未见同题（多假设竞争记忆的 egocentric 3D 跟踪）。与 1210 批 WildTrack3D（可提示度量 3D 跟踪）同属 3D 跟踪但问题设定不同：WildTrack3D 关注野外度量与提示，CoMem 关注长期记忆中的身份关联歧义与错误传播。",
+    "repro": "文中未声明代码或权重发布。训练用 RTX 6000 Ada，lr 1e-4、warm-up 5 epochs + cosine、AdamW、batch 256、dropout 0.1，训练序列 64 帧。数据：EPIC-KITCHENS 的 OSNOM 子集（110 序列，56 训练 / 54 测试）、IT3DEgo、HD-EPIC，遵循 Whareformer 的划分与指标口径。FPS 不含预处理。",
+    "action": "先看 Table 6（B、C 网格）与 Table 5（SHT vs MHT），这两张表决定你能否在端侧预算内换到这套多假设机制；若追求实时，优先做“只在高熵帧分支”的工程改造。",
+    "tags": [
+      "egocentric tracking",
+      "3D object tracking",
+      "multi-hypothesis",
+      "memory",
+      "data association",
+      "EPIC-KITCHENS"
+    ]
+  },
+  "2612.15290": {
+    "zh": "ContextDepth：用更丰富的上下文提升度量深度估计",
+    "slug": "contextdepth-richer-context",
+    "one": "不改权重、不改原始查询像素，仅靠外扩上下文 + 参考图选择，就让冻结的 Depth Anything 3 在裁剪图上 δ1 从 54.59 升到 76.70（+22.1 pp，无 GT 内参），6 个主流深度模型在 3,406 张图上全部受益。",
+    "problem": "单目度量深度本质病态：一张图只给出场景的“锁孔视角”，模型能恢复锐利的相对几何，却常把绝对尺度估错，且错误方向与场景类型相关。现有视觉 in-context learning 都在教通用模型“做哪个任务”，而不是让一个已经专精的模型“把当前任务做得更准”。于是问题变成：上下文能不能改善一个固定专家模型的执行质量，而不是改变它的任务？同时必须满足两个部署约束——不更新模型权重、不修改查询像素。",
+    "method": "①总体：training-free 的空间 ICL，先外扩再造候选、再靠参考图选择，全程冻结深度模型。②空间上下文构造：用 OneReward 外扩模型把查询图放在扩展画布中心生成周边内容（裁剪图每边扩 25%，全图每边扩 10%），外扩会轻微改动 ROI 像素，因此把原图像素贴回，只让生成的环境充当上下文；重复 N 次得候选集 X̂。③每个候选独立送入同一冻结深度模型，预测裁剪回 ROI 原分辨率得 D̂，若模型会估内参同时得 K̂。④参考库检索：库存 RGBD 图像 + GT 深度 + 内参，用冻结 SigLIP2 取视觉最相似的参考三元组 (y, d_y, k_y)。⑤选择依据“场景相关偏置”：尺度估计由先验驱动，同类场景上模型的偏差方向一致，故用参考图上的有符号中位对数比 e_y=median log(d̂_y/d_y) 估计它是高估还是低估。⑥未知内参分支：选估计内参与参考内参最接近的候选为锚点 a，计算各候选相对锚点的中位对数深度变化 Δ_i，只保留 e_y·Δ_i<0（方向相反、能纠正偏差）的候选，再在其中取 δ(k̂_i,k_y) 最小者；无合格候选则回退到锚点。⑦已知内参分支：以 query-only 预测 d̂_x 为基线，e_y>0 时取 Δ_i<0 中 |Δ_i| 最大者，e_y≤0 时取 Δ_i≥0 中最大者，无合格则回退 d̂_x。⑧关键点：不做任何 rescale，只做“候选选择”，因此不引入额外拟合自由度，也不破坏原模型的相对几何。⑨实验：6 个冻结模型（MoGe-2/3、DA3、UniDepth V2、UniK3D、Depth Pro）× 6 个数据集 3,406 图，分有/无 GT 内参、裁剪/全图四种设置，只评查询像素、不做 test-time scale/shift 对齐。",
+    "results": [
+      "- 裁剪图、无 GT 内参（δ1）：DA3 54.59（query-only）→ 70.53（仅外扩）→ 76.70（外扩+混合库选择，N=3）；MoGe-3 63.21 → 79.73 → 82.23；MoGe-2 62.63 → 80.77 → 82.04",
+      "- 裁剪图、有 GT 内参：DA3 76.40 → 82.16 → 84.47；UniDepth V2 78.55 → 77.39 → 81.13；UniK3D 80.16 → 79.64 → 82.01",
+      "- 全图仍有增益但更小且不一致：MoGe-3 无 GT 内参 81.71 → 86.84 → 87.74，而 UniDepth V2 74.60 → 74.27 → 75.55（外扩阶段先掉），Depth Pro 69.08 → 50.92 → 52.04（明显退化，作者单列分析）",
+      "- 规模：6 个模型 × 6 个基准（NYUv2、KITTI、ETH3D、HAMMER、iBims-1、DIODE）共 3,406 张图，外扩上下文跨模型与相机设置复用，只评查询像素",
+      "- 论文摘要口径：裁剪图上 δ1 最高提升 22.65 pp（Depth Anything 3）"
+    ],
+    "contrib": [
+      "- 首次把视觉 ICL 的目标从“教通用模型做哪个任务”改为“帮固定专家模型把同一任务做更准”，且严格不动权重、不动查询像素",
+      "- “先外扩、再选择”的两步范式：外扩造出多个尺度假设，参考图的场景相关偏置决定往哪个方向纠偏，避免直接 rescale 带来的尺度拟合",
+      "- 给出未知/已知内参两支选择算法，并用参考内参兼作标定代理，使无 GT 内参场景也可用",
+      "- 六模型六基准的广覆盖评测，指出“并非所有模型都能有效利用额外上下文”，并量化 FOV 敏感性与收益递减"
+    ],
+    "limits": "外扩内容由生成模型合成，可能引入误导性尺度线索（例如把室内图外扩成室外尺度），对 FOV 敏感模型（UniDepth V2、Depth Pro）反而掉点，作者自己把 FOV 鲁棒性列为主要风险。收益高度依赖参考库的场景匹配与所选模型，上下文范围与参考选择需按模型逐一验证，缺少自动化的范围/库选择策略。方法只做候选选择、不做融合或后处理校正，若所有候选都朝同一方向偏，选择无法救回。全图输入下增益变小且不一致，实际部署价值主要落在“裁剪/局部 ROI”场景。",
+    "relation": "本批（g02）新增，库内未见同题（把 ICL 用于固定深度专家的尺度纠偏）。与同批 2612.15426（3DGS 的 conformal 不确定性）互补：ContextDepth 提升点估计的度量尺度，Conformal 3D-GS 给像素级覆盖保证；二者可拼成“尺度更准 + 有风险界”的重建前端。",
+    "repro": "项目页：https://zeyu-xiao.github.io/contextdepth/；正文未声明代码链接。方法 training-free，无需训练，但依赖 OneReward 外扩模型、SigLIP2 检索编码器与参考 RGBD 库（含 in-domain 样例），库的构成与规模是复现关键，附录 B 给出实现细节。评测沿用 MoGe-2 预处理与 6 数据集 3,406 图；无硬件需求说明（推理成本主要来自 N 次外扩 + 深度前向）。",
+    "action": "先看 Fig. 3 的增益热力图（区分外扩与选择各自的贡献）与附录 C 的“选择 vs 直接 rescale”对比；若你已在用 MoGe-3/DA3 做重建，先在最相似的参考库上试 N=3，再判断是否值得引入外扩调用成本。",
+    "tags": [
+      "metric depth",
+      "in-context learning",
+      "outpainting",
+      "training-free",
+      "scale ambiguity",
+      "monocular depth"
+    ]
+  },
+  "2612.15426": {
+    "zh": "面向 3D Gaussian Splatting 的保形不确定性校准",
+    "slug": "conformal-uncertainty-3dgs",
+    "one": "在 19 个场景、90% 目标覆盖率下 AUSE 0.320、区间宽度 63.3（3DGS-U 为 0.374 / 93.8），自由空间断言违规率 0.91%（目标 1%）且保留 70.9% 真自由空间（对比方法 40.1–62.4%）。",
+    "problem": "从图像重建 3D 本质歧义：几乎拿不到 3D 真值，误差与不确定性来自稀疏视角、遮挡、表示不可辨识、优化不稳定、传感器噪声等多源，而现有不确定性方法往往针对单一误差源或单一下游任务设计，输出的分数既不可比也没有保证。更麻烦的是 epistemic/aleatoric 的划分高度依赖模型，实践中难以界定。真正需要的是：在“有真值可用的预测空间”（即新视角渲染图）里，把任意来源的不确定性分数统一校准成带有限样本、分布无关覆盖保证的预测集。",
+    "method": "①核心选择：把不确定性搬到预测的图像空间做 conformal prediction（CP），因为新视角有 GT；在上游只管给 score，不管误差来源。②归一化残差分数：s(c,ĉ)=r(p)/u(p)，其中 r 为 RGB 三通道残差的 ℓ∞ 范数（避免逐通道 conformal 造成像素级误覆盖叠加），u∈(0,1] 为未校准的像素不确定度。③预测集：I(p)=[ĉ−u·Q_{1−ε}, ĉ+u·Q_{1−ε}]，宽度 2u·Q_{1−ε}；u 在测试时充当自适应缩放因子，不需标签；ℓ∞ 构造等价于像素 RGB 的“预测立方体”，可语义化可视化。④覆盖保证：因为分位数按最坏通道残差校准，(1−ε) 同时对每个通道与整像素成立，作者强调这是“关于完整像素颜色”的陈述；样本定义为单个像素，按场景分别校准（每个重建都要重校）。⑤四种 score：颜色方差 u_C（贡献加权颜色方差，抓多 Gaussian 混合区与薄结构）、深度方差 u_D（贡献基元深度方差，抓 floater 与深度不一致）、基元可见度 u_V（把基元在训练视角的累计贡献取补再渲染）、Hessian 敏感度 u_S（log|∇²L_train| 渲染到视角）。⑥下游一：active view selection，从 4 个最远点采样视角起步，按“对训练+候选池平均区间宽度的下降贡献”排序选下一个视角，直到 20 个，不确定性用 u_V。⑦下游二：free-space assertion，用单边 conformal 下界 L(p)=max(0, ẑ−u_D·Q_{1−ε})，只有 L>z 才算违规，因此丢掉区间上界换取更紧的下界。⑧下游三：conformal risk control 剪枝，按 loss 敏感度 τ_k 剪掉 τ≤t 的基元，用 CRC 选阈值使期望 PSNR 相对跌幅 ≤ε；另给指示损失版本 1{ℓ_rel>δ}，控制“单视角大跌幅”的概率。⑨评测：19 场景（MipNeRF360 9、T&T 5、DB 5），70/10/20 训练/校准/测试划分，COLMAP 初始化 + 原版 3D-GS。",
+    "results": [
+      "- 不确定度图（19 场景 90% 目标，Table/Fig. 4）：Conformal 3D-GS AUSE 0.320、ρ 0.320、Width 63.3、Cov 0.884；3DGS-U 0.374 / 0.320 / 93.8 / 0.908；PRIMU 0.414 / 0.198 / 78.6 / 0.895；FisherRF 0.756 / −0.109 / 103.6 / 0.911；Manifold 宽度高达 207.5",
+      "- 主动视角选择（MipNeRF360，4→20 视角）：PSNR 21.78 / SSIM 0.642 / LPIPS 0.391，优于 POp-GS 21.32 / 0.636 / 0.397、PRIMU 21.26、Manifold 21.18、Uniform 20.78",
+      "- 自由空间断言（目标 ε=1%，T&T / Replica）：违规率 0.91% / 1.02%、保留自由空间 70.9% / 94.7%；对比 FisherRF 0.94%/40.1%、WarpRF 0.96%/54.8%、var3DGS 0.94%/62.4%；直接用渲染深度违规 10.75% / 14.56%",
+      "- 更严目标 ε=0.1%：Conformal 3D-GS 违规 0.086% / 0.102%、保留自由空间 30.0% / 90.8%；var3DGS 0.085% / 0.100%、27.5% / 72.1%",
+      "- CRC 剪枝（δ=30% 单视角退化、目标 ε=10%）：仅 CRC 在 19 个场景全部达标，退化率 2.6%、剪枝 68.4%±10.1%；PUP 3D-GS 全局固定率 35.3%、剪 80.0%；按场景经验率 32.3%、剪 81.1%"
+    ],
+    "contrib": [
+      "- 把 conformal prediction 作为统一校准层引入 3D 重建：兼容任意来源的 score，在图像空间给出有限样本、分布无关的逐像素覆盖保证",
+      "- ℓ∞ 残差 + 归一化分数构造，使保证同时覆盖三个通道与完整像素颜色，并让区间宽度随测试时不确定度自适应",
+      "- 三种下游用法（主动视角选择、自由空间断言、CRC 剪枝）展示同一框架可服务效率、安全与质量控制，而非只产出一张热力图",
+      "- 把剪枝从“固定剪枝率”改为“用户给可容忍退化、校准决定剪枝率”，质量—效率权衡显式可控（PUP 的 90% 剪枝率对应 CRC 前沿上 ε≈50%）"
+    ],
+    "limits": "ℓ∞ 归约在通道残差分布差异大时偏保守，作者指出多元 CP 的更精细修正未纳入。校准按场景进行，每个新重建都要重校（虽只需 CPU 上 <0.3 s 的残差与分位数计算），跨场景/跨模型的覆盖迁移未验证。四种 score 都依赖对基元贡献或 Hessian 的额外统计，评分与渲染耗时是标准渲染的 0.98–4.92 倍，且可见度/敏感度还需一次性全训练视角聚合。实验固定用原版 3D-GS 与 COLMAP 初始化，未覆盖前馈式或大场景分块重建；对下游任务只做“同一框架可用”的演示，并不追求逐任务 SOTA。",
+    "relation": "本批（g02）新增，库内未见同题（把 conformal 校准用于 3DGS）。与同批 2612.15290 ContextDepth 互补：后者提升度量尺度的点估计，前者给像素级覆盖保证与风险可控剪枝；与库内神经渲染赛道的 3DGS 系列构成“质量 → 可信度”的延伸。",
+    "repro": "文中未声明代码发布。实验用原版 3D-GS（Kerbl 等）+ COLMAP 初始化，19 个场景（MipNeRF360、Tanks & Temples、Deep Blending，另 Replica 用于自由空间），70/10/20 划分固定；单张 NVIDIA RTX A6000，全部实验一天内完成，校准在 CPU <0.3 s。3DGS-U 因代码不可得按论文规则自行实现。",
+    "action": "先看 Fig. 3（覆盖率 vs 宽度）与 Table 5（ε=0.1% 的严格目标），判断这套校准能否接到你的渲染/规划管线；做机器人自由空间或剪枝时，直接抄 CRC 的“给容忍度、反解阈值”接口，比固定剪枝率更可交付。",
+    "tags": [
+      "conformal prediction",
+      "3D Gaussian Splatting",
+      "uncertainty",
+      "active view selection",
+      "free space",
+      "risk control"
+    ]
+  },
+  "2612.15464": {
+    "zh": "EditAnimate：以指令对比突破“照抄参考动作”，实现指令引导的角色动画",
+    "slug": "editanimate-instruction-contrast",
+    "one": "在 545 条真实拍摄参考的测试集上，“编辑成功且其余动作保持”的通过率达 76%（Edit 87%、Motion 84%、朝向误差 32°），显著超过 MiniMax H3 的 61% 与基线 Wan-Animate-2 的 7%。",
+    "problem": "角色图像动画的目标是用参考视频驱动静态人物图，现有方法都在“忠实复制”参考动作；但创作者真实需求是改动特定动作属性（移动方向、某条肢体的姿态、速度）而保持其余动作不变。朴素的微调会失败：在带/不带编辑的成对视频上直接训视频生成模型，模型倾向照抄参考动作而忽略指令——因为图像与参考视频已决定了目标视频的大部分内容，不遵循指令也能拿到很低训练损失。这个失败模式被作者命名为 reference shortcut。",
+    "method": "①底座：Wan-Animate-2（Wan 系 DiT），参考流编码参考视频、目标流生成视频，目标流联合注意参考流的 K/V，cross-attention 读指令文本与图像 token，图像同时是目标视频首帧；用 flow matching 训练，L_FM=λ(σ)||v_θ(x_t,σ|I,R,T)−v||²。②训练数据靠渲染：3D 动作本身没有外观，把 100STYLE、Mixamo、Kimodo、MotionFix 的动作 retarget 到 367 个扫描人/骨骼角色（50 个风格化），在 Blender 中以两个不同角色、独立相机与 HDRI 环境渲出参考视频 R 与目标视频 Y，使模型必须取动作而丢弃外观、背景、光照与相机（约半数参考视频相机在动）。③两池数据：约 1.6M 视频对（动作迁移 + 粗编辑，如“向前走→向后走”），以及 10,695 个视频组 / 43,719 对 / 31,291 条指令（细粒度编辑，来自 MotionFix 标注与程序化两骨骼 IK 编辑）。④两阶段训练：stage 1 训 self-attention 的 Q/K/V 投影（学动作迁移与“内容取自指令”），stage 2 在共享 cross-attention 上加 LoRA 学细粒度文本编辑，数据为视频组混入 stage 1 视频对。⑤诊断 reference shortcut：在同组两对 (a,b) 上把同一噪声输入分别配两条指令去噪，定义“请求变化”Δv=(Y_b−Y_a)/σ 与“预测变化”Δf，用 r(σ)=⟨Δf,Δv⟩/||Δv||² 度量单步复现比例；纯 flow matching 下 r 在所有噪声级都接近 0。⑥原因量化：两预测的平均 loss 可精确分解为“共享部分”+“指令部分”，指令项仅约 1/4，且只在 σ≥0.8 有意义，而 λ(σ) 只给 σ≥0.9 约十分之一权重，所以忽略指令几乎不涨 loss。⑦instruction contrast：把同一组的两个目标从同一输入 x_t=(1−σ)(Y_a+Y_b)/2+σε 去噪，加 L_IC=||Δf−Δv||²；总损失 L=L_FM+w_δ·L_IC，等价于只抬高指令项权重而共享项权重不变（λ/4+w_δ），因此不会像“多采样高噪声”那样同时放大两部分。⑧只在 σ≥0.83 的高噪带施加对比，w_δ 一次性对齐 flow-matching 梯度量级（默认 0.13）；高噪带 r 提升 6–8 倍。⑨推理只需图像 + 参考视频 + 指令；训练虽全在渲染数据上，却泛化到真人、实拍运动、卡通与动物角色。",
+    "results": [
+      "- 真实视频 split（100 张真实照片 × 103 条实拍参考，545 项，VLM 判定）：Edit 87% / Motion 84% / Both 76% / 朝向误差 32°；MiniMax H3 71/80/61/40°，Gemini Omni Flash 1.2 80/72/61/41°，Kling 4.0 46/86/37/38°；基线 Wan-Animate-2 仅 13/65/7/73°",
+      "- 渲染 split（160 项，130 编辑 + 30 复制，人物与动作均在训练分布外）：PSNR 25.90 / SSIM 0.964 / LPIPS 0.072 / FVD 51；Video-As-Prompt FVD 432、VACE PSNR 11.90；关节误差 Copy 81 mm、Edited 103 mm、Unedited 81 mm（MiniMax H3 为 84/115/177）",
+      "- 指令对比消融：无 contrast 时 Copy 85 / Edited 206 / r(σ) 0.02；w_δ=0.13（默认）84/130/0.12；最终数据配比 81/103/0.18——Edited 误差从 206 mm 降到 103 mm，Copy 仅从 85 降到 81",
+      "- 视频质量：VBench-I2V Total 86.4、I2V 92.4；真实 split 上 Total 88.5、I2V 96.1，Video-Bench 的 TC 3.12 为对比方法最优",
+      "- 消融基准：w_δ=0 与 σ_min=0.94 等设置都使 Edited 误差回升（147–190 mm），说明对比项权重与噪声带都要对"
+    ],
+    "contrib": [
+      "- 发现并命名 reference shortcut：成对视频微调时模型会照抄参考动作、忽略指令，并给出可量化的诊断量 r(σ) 与 loss 分解解释",
+      "- instruction contrast：在共享噪声输入上增加 Δf 与 Δv 的对比项，只抬高“指令相关”那一部分损失的权重，几乎零额外推理成本地修好捷径",
+      "- 全渲染数据训练即可泛化到真人、实拍、卡通与动物，真实视频上超越含商业系统在内的所有对比方法",
+      "- 构建两个带指令的测试 split（真实无真值 + 渲染有真值），把“编辑 + 保持”拆成 Edit/Motion/Both 与分部位关节误差"
+    ],
+    "limits": "指令可能与参考动作物理冲突（如要求把撑地的手抬到下巴，结果出现“悬空霹雳舞”），作者自述这类情况会顺从指令而牺牲物理合理性，需更强视频基础模型来修。训练需 32 张 H200、约 3,400 GPU-hours，复现门槛高，且训练数据全部是渲染合成，真实分布差距只能靠泛化吸收。真实 split 无真值，主指标依赖 gpt-6-astra 作 judge，虽有第二个开放 VLM 复现排序，仍存在评审偏差。动作编辑局限于方向、速度与肢体姿态等属性级修改，未涉及交互物体或长时序动作重排。",
+    "relation": "本批（g02）新增，库内未见同题。与同批 2612.14282 AnyMotion（图像级动作编辑）互为对照：AnyMotion 用 MLLM 规划骨架再生成单帧，EditAnimate 在视频流里用对比损失学“只改指令要求的那一点”；与 2612.14184 PUG 构成“化身重建 → 动作编辑 → 视频驱动”的可行链路。",
+    "repro": "正文未声明代码开源链接；底座 Wan-Animate-2 可获取，但训练数据是自建渲染集（100STYLE / Mixamo / Kimodo / MotionFix + 367 角色，Blender 双角色独立相机与 HDRI），需自建渲染管线。训练：480p（832×480）片段、AdamW、batch 64、BF16、梯度裁剪 1.0、32×H200、约 3,400 GPU-hours；推理单张 H200。评测代码依赖 GVHMR（3D 关节）、MEBOW 朝向协议与 gpt-6-astra。",
+    "action": "先看 3.4 节的 loss 分解式与 Tab. 3 的 w_δ / σ 敏感性表——这套“共享噪声输入 + Δ 对比”的做法可迁移到任何“参考条件 + 指令条件”的生成任务（如视频重打光、材质编辑）；若算力有限，优先只改 LoRA 与对比项，而非重训底座。",
+    "tags": [
+      "character animation",
+      "instruction editing",
+      "flow matching",
+      "video diffusion",
+      "LoRA",
+      "reference shortcut"
+    ]
+  },
+  "2612.15487": {
+    "zh": "AHa-3D：面向 Agentic Real2Sim 的 3D 反馈与精化闭环",
+    "slug": "aha3d-agentic-real2sim",
+    "one": "HARMONY300 单图重建 Chamfer distance 降到 0.039（最佳前作 HARMONY 0.049，降 20%）、F@0.1 91.89、LPIPS 0.395 对 0.563；BVB 19 段视频有 17 段 latent similarity 更高（89.37→92.33）。",
+    "problem": "前沿编码智能体已能把一个房间写成 Blender 程序，从而成为照片/视频到仿真（Real2Sim）重建的可行路径，它在“渲染—比对—改程序”的闭环里工作。系统研究这个闭环会发现两部分各有硬伤：反馈端，智能体不知道该看哪些物体、哪些帧，也看不出几像素的错位，于是漏检并提前结束；精化端，它靠试错去猜物体位姿、灯光功率这类数值，既慢又不准。而这两件事在 3D 视觉里都是成熟问题——关键在于如何把它们作为工具接进智能体循环，同时把判断权留给智能体。",
+    "method": "①总体：把 3D 视觉作为工具注入循环，输出可编辑的 Blender 场景程序 P，由几何智能体与外观智能体分别写几何与材质/灯光。②初始化：用 Pi3X 预测每帧相机位姿与度量深度作为 reference depth D_c，用 SAM 3 分割物体并掩膜深度、反投成 reference points；几何智能体先写 object log（名字、粗形状、尺寸、位置）作为后续精化的对象队列，再用平面拟合搭房间壳、按 reference points 逐物体建 mesh。③几何精化每轮三步：优先级队列 → 检视 → 修复。④对象队列用包围盒检测碰撞/接触，标记穿模与悬空并按严重度排序；未解释区域队列按覆盖的有效深度量、面积与中位相对深度误差排序，用于发现漏建物体。⑤帧提案：先取物体像素覆盖最多的帧，再贪心加入“仍能看到该物体但相机离已选帧较远”的帧，保证多视角，而非随机或只按覆盖率选。⑥X-Ray：把 3D 物体投影到 2D 帧上，叠加两路信息——渲染深度与 reference depth 的差（暴露沿视线方向的距离/尺度误差），以及 mesh 边缘与图像中物体轮廓的 2D 边界叠加（几像素的位移、旋转、缩放都能看出）。⑦位姿求解器：约束 ICP 把 mesh 对齐到 reference points，但要求智能体先声明“物体支撑在什么表面上”（地板/桌面），只允许在该面上滑动与旋转，防止自由拟合把椅子翘起或抬离地面；智能体看拟合前后的 X-Ray，自行接受或拒绝。⑧光照功率求解器：利用光传输线性性，先逐灯单独渲染得 B_ℓc，把任意功率下的渲染写成 Î_c(θ)=F_c+Σ e^{θ_ℓ}B_ℓc，再对 θ 做稳健光度损失 + 小正则一次拟合全部功率，无需再渲染或调模型。⑨材质：墙面/地板复制可见部分、平铺补全不可见部分并去烘焙阴影；物体由智能体选颜色来源（投影、干净 patch、纯色、预定义材质）与材质类型。⑩消融协议：取已重建场景当 GT、注入已知误差，比较不同反馈/求解器变体的修复精度、检测率与美元成本。",
+    "results": [
+      "- HARMONY300（300 场景，单图）：CD 0.039、F@0.1 91.89、N-CLIP 0.084、PL 0.025、LPIPS 0.395；最佳前作 HARMONY 0.049 / 89.82 / 0.107 / 0.053 / 0.563；单智能体 GPT-6 Astra 0.061 / 77.44；SAM 3D 0.056、Gen3DSR 0.057、VIGA 0.055",
+      "- BVB（19 场景视频，每场景预算 $3）：LS 92.33 vs 参考 harness 89.37，19 场中 17 场更高；Layout +3.3、Motion +2.7，ScanNet 上增益最大（+4.5）",
+      "- NYC apartment（5 房间，142 输入帧 / 555 held-out）：F@.02 39.19→45.54、AbsRel 0.094→0.086、PSNR 14.38 dB vs 12.83 dB，每房间多数指标均改善",
+      "- 反馈消融（检测率）：图文并排 84% → +边界叠加 86% → +深度差 89% → X-Ray 双通道 94% → 再加位姿求解结果 98%",
+      "- 精化消融：位姿求解器单独削减 73% 误差且零模型成本，加智能体复核达 76%（$0.18/图），而几何智能体 1 轮 / 4 轮只削减 26% / 32%、LiteReality-Agent 风格 34%；光照求解器 LPIPS 0.0178（真值 0.0177）、功率误差 0.03（约 2% 偏差），外观智能体 4 轮仅 0.0263 / 0.47（约 1.4× 偏差），48 场景全胜",
+      "- 帧选择消融：智能体自选平均 2.8 帧，复杂物体 CD 5.00 cm、简单物体精度 65%、$0.50/物体；固定 top proposals（2 帧）复杂 CD 5.62 cm、$0.39，仅像素覆盖 6.79 cm、随机 7.03 cm（修复前基线 5.74 cm）"
+    ],
+    "contrib": [
+      "- 系统定位 agentic Real2Sim 闭环在“反馈”与“精化”两端的失效机制，并给出对应的 3D 视觉工具化方案，而非换更强模型",
+      "- 优先级队列 + 帧提案 + X-Ray（深度差 + 边界叠加）把“该看哪里、错在哪”变成确定性、可复算的信号，检测率 84%→94%（加求解器 98%）",
+      "- 位姿求解器（支撑面约束 ICP，智能体可接受/拒绝）与光照功率求解器（线性光传输一次拟合）把数值拟合从试错改成求解，误差削减 76%、功率误差约 2%",
+      "- 在单图（HARMONY300）、两套视频（BVB、NYC apartment）与野外 RGB 视频上同时超越 prior 系统，并给出成本（美元/场景）与消融协议"
+    ],
+    "limits": "整套系统依赖两个昂贵的前沿闭源智能体（GPT-6 Astra 与 GPT-6.1 Sol），成本以美元/场景计，且结论会随基座模型升级而漂移，复现与横向比较都受制于 API。位姿求解器需智能体先正确声明支撑面，声明错就会把物体拟合到错误平面；单纯求解器还会让 144 个移动物体中的 6 个、48 个未动物体中的 16 个变差，必须靠智能体复核兜底。方法只保证“比基线更准”，没有几何层面的收敛或最优性保证；光照求解器假设光传输线性、光源位置由智能体给定，光照错位时只做功率拟合。BVB 只报 latent similarity、未跑 Dual VQA，因此不与官方总分对齐。",
+    "relation": "本批（g02）新增，库内未见同题（把 3D 视觉工具化后注入编码智能体的 Real2Sim 闭环）。与同批 2612.14854 FAWN（世界模型导航）同属“世界模型与仿真”赛道但方向相反：FAWN 用学到的隐世界模型做决策，AHa-3D 用确定性 3D 工具把真实场景写成可仿真程序。",
+    "repro": "项目页：https://kevinxu02.github.io/real2sim-indoor-site/aha3d/；正文未声明代码开源（渲染、队列排序等确定性流程在附录 B 有较细描述，可依此重建）。依赖：Pi3X 深度/位姿、SAM 3 分割、Blender Cycles 渲染，几何智能体 GPT-6 Astra、外观智能体 GPT-6.1 Sol；BVB 每场景控制在 $3 预算内。数据：HARMONY300（100 合成 + 200 野外）、BVB（19/288 场景）、NYC apartment（5 房间）。",
+    "action": "先看 Tab. 5–7 三张消融（帧选择、X-Ray、位姿求解器）判断哪一件工具收益最大——位姿求解器是“零模型成本削 73% 误差”的最便宜选项；若要落地，把 X-Ray 的深度差 + 边界叠加实现成确定性函数，比换更强智能体更划算。",
+    "tags": [
+      "Real2Sim",
+      "agentic reconstruction",
+      "Blender program",
+      "X-Ray feedback",
+      "pose solver",
+      "light solver"
+    ]
+  }
+}

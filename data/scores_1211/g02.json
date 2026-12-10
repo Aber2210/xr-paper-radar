@@ -1,0 +1,227 @@
+{
+  "2612.13905": {
+    "zh": "PartKey：通过注意力探测在结构化隐变量模型中解锁部件级 3D 生成",
+    "track": "内容生成",
+    "gist": "利用冻结主干中已有的 cross-attention 结构，仅用占主干参数 0.004% 的部件探针即在无 3D part 标注下生成部件级 3D 资产，并称在部件级基准上取得 SOTA。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 3, "TRL": 2, "REP": 3},
+    "why": {
+      "IMP": "[abstract] 指出现有部件级方法依赖稀缺且昂贵的 3D part 标注、并把模型锁死在固定分割与连通约定中，部件化 3D 资产是内容生产的高频痛点。",
+      "NOV": "[abstract] 发现预训练物体级生成器的 cross-attention 已自然分离可见与遮挡部件，据此设计 0.004% 参数的程序化基元探针 + in-place 补全，属新表述而非常规改进。",
+      "TEC": "有方法三节（3.1 注意力读出/3.2 探针/3.3 补全/3.4 控制与连通）+ 4.2 消融 + 附录 B 消融与 C backbone 泛化，分析较完整。",
+      "EXP": "[numbers] 在 597 个程序化视角上按层/步选择 18 组 (layer,step)，并在 TRELLIS 与 Direct3D-S2 两个冻结主干上评测；无真机或用户实验。",
+      "PER": "[abstract] 仅称 setting a new state-of-the-art on part-level 3D benchmarks，摘录未给出任何具体提升幅度，证据不足以判断增益大小，按保守值 3 给。",
+      "TRL": "冻结主干 + 少量探针的可复现研究流程，但摘录与结论均未提及代码或产品化，属实验室原型。",
+      "REP": "[numbers] 给出具体层号、扩散步（如 TRELLIS 第 5–10 层 t=0.76）与 0.004% 参数比例，细节足以复现，但无代码/数据发布。"
+    }
+  },
+  "2612.14084": {
+    "zh": "Dr.Agent：基于可微渲染的智能体场景重建",
+    "track": "重建与SLAM",
+    "gist": "VLM 智能体编写并改写场景程序、可微路径追踪器拟合连续参数，在 ScanNet++ 五场景上取得最低 Chamfer 距离 3.19（3DGS 为 5.28）且场景可直接重打光编辑，但单场景需 8–12 小时。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 2, "REP": 2},
+    "why": {
+      "IMP": "[abstract] 可编辑、可重渲染的真实场景重建被明确用于仿真、AR 与 3D 生成模型训练，是重要但已有较多重建进展的需求。",
+      "NOV": "[abstract] 让 agent 负责离散结构（表示与材质模型）选择、可微路径追踪负责连续参数并把反馈回传 agent，agent 还自选初始化与优化设置，属明确分工的新架构。",
+      "TEC": "有系统总览、4.1–4.3 分模块优化、4.4 实现细节与 5.5 消融，另有材质保真与应用实验，较完整。",
+      "EXP": "[abstract] 手机视频室内 tour + 公共 DSLR 采集 + [numbers] ScanNet++ 五场景，含与其他可编辑场景方法的对比与消融。",
+      "PER": "[numbers] CD 3.19 优于 3DGS 5.28 / PGSR 7.32，F@10 0.922、NC 0.848 均为最佳；但 PSNR 21.36 低于 3DGS 24.60，故按可编辑场景类目给明显提升。",
+      "TRL": "[conclusion] 单场景 8–12 小时、约 300M 输入 token，[numbers] 单场景成本 $140–$562，未提供代码，落地成熟度低。",
+      "REP": "[conclusion] 附录给出 kick-start prompt 与逐场景 token/成本表，但无开源代码或数据，信息仍不足以直接复现。"
+    }
+  },
+  "2612.14184": {
+    "zh": "PUG：先验引导的各向异性，用于富有表现力的 3D 高斯人体化身",
+    "track": "化身与人体",
+    "gist": "把 LBS 形变梯度作为各向异性先验并 detach 成引导，配残差分支，在 ActorsHQ 上把 H-PSNR 从 24.61 提到 26.01、FID 从 77.84 降到 35.77，并开源代码。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 4, "REP": 4},
+    "why": {
+      "IMP": "[abstract] 大关节运动下 3DGS 人体化身会出现中心偏移与各向异性足迹相互抵消、产生位姿特异几何，是化身构建的公认难点但已有较多工作。",
+      "NOV": "[abstract] 用动画所需的形变场本身提供局部几何线索，推导形变梯度奇异值上界（Prop.1/2）后转成 pose-dependent 各向异性先验并保留残差，属显著的新表述。",
+      "TEC": "[numbers] 附两个命题的奇异值界证明、Table 2 完整消融（去先验/去表面局部帧/去压缩特征/去 stop-grad）与 Table 7 分区域对比，理论+消融齐全。",
+      "EXP": "[abstract] 三个多视角采集数据集 + 单目视频驱动 + 跨位姿动画；[numbers] 在 654/1292 个 held-out 视角上分区域评测。",
+      "PER": "[numbers] Full (PUG) H-PSNR 26.01、SSIM 0.7344、LPIPS 0.0484、FID 35.77，对比 w/o Deform. Prior 的 24.61/77.84，约 +1.4 dB 且 FID 减半。",
+      "TRL": "[abstract] 明确给出 https://github.com/ZhaoxinShi-beep/PUG，代码开源可复现。",
+      "REP": "[abstract] 代码公开且使用公开 NeRSemble 数据，复现门槛较低。"
+    }
+  },
+  "2612.14392": {
+    "zh": "SCALE：在几何基础模型 SLAM 中用污染无关的闭环校正尺度漂移",
+    "track": "重建与SLAM",
+    "gist": "利用假环路「位姿错但尺度错得小」的不对称性做闭式尺度校正，在 7 个 benchmark、77 条序列上把平均 ATE 从原生 11.6 m 降到 5.38 m，是唯一跑完全部 77 条序列的系统。",
+    "scores": {"IMP": 5, "NOV": 4, "TEC": 5, "EXP": 5, "PER": 5, "TRL": 3, "REP": 3},
+    "why": {
+      "IMP": "[abstract] 开篇即把 scale drift 定义为 GFM 类 SLAM 的主要轨迹误差，且大规模重复场景中假环路大量出现，属该子方向的核心卡脖子问题。",
+      "NOV": "[abstract] 提出 scale–pose asymmetry（假环路位姿可错至环境尺度、尺度仅轻微偏差），并据此用全部候选做闭式尺度校正 + 门控位姿优化，训练无关，属新原理而非调参。",
+      "TEC": "[conclusion] 附 Prop.1 证明、后端实现与诊断、消融与 limitations 分析；[numbers] 另有 backbone 迁移表（Pi3/VGGT/VGGT-Ω），理论/系统/消融齐全。",
+      "EXP": "[abstract] 七 benchmark、77 条序列，覆盖室内房间到多公里级驾驶；[numbers] 含候选子集剖析与大样本 Ablation。",
+      "PER": "[numbers] 全序列平均 ATE 5.38 m，对 native chain 11.6 m、无核 PGO 33.0 m、PGO+DCS 23.2 m；OpenLORIS 6.40→1.46，属大幅超越 SOTA。",
+      "TRL": "training-free 可直接插到现有 chunk 式 GFM 系统，但摘录未提及开源代码或产品集成，处于可复现原型阶段。",
+      "REP": "闭式解、gate 与 divergence check 公式及 77 序列协议描述充分，但未发布代码或序列数据清单。"
+    }
+  },
+  "2612.14469": {
+    "zh": "NaviCraft：在原生 3D 隐空间中扩展可泛化的 3D 场景编辑",
+    "track": "内容生成",
+    "gist": "用 NaviVAE 把任意无位姿视图压成原生 3D latent 再改造 9B DiT 做文本引导编辑，并自建 1M 规模 NaviEdit-1M 数据与 NaviEdit-Bench。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 3, "TRL": 2, "REP": 3},
+    "why": {
+      "IMP": "[abstract] 现有以图像/视频为中间表示的 3D 编辑难以跨视角保持一致，是 3D AIGC 的高频痛点。",
+      "NOV": "[abstract] NaviVAE 把任意无位姿视图整合为紧凑 native 3D latent 并做语义蒸馏，再以映射模块 + flow matching 在原生 3D 空间编辑，区别于两级 2D 表示，属新范式。",
+      "TEC": "[abstract] 含 NaviVAE、映射模块、四阶段训练（对齐→编辑→RL 精修）与 4.3 消融，另附专用 benchmark，系统较完整。",
+      "EXP": "[numbers] 训练于 DL3DV 与 RealEstate10K，16×A100、两阶段各 100K 步、2048 tokens×64 高斯；[abstract] 构建 1M 样本数据与 NaviEdit-Bench 并与 SOTA 对比。",
+      "PER": "[abstract] 仅称 Extensive experiments substantiate the superiority 与 precise edits，摘录无任何具体指标数值，增益幅度证据不足，按保守值 3。",
+      "TRL": "以 9B FLUX.2-Klein 为基座、16 卡训练，无代码或权重发布，远未落地。",
+      "REP": "[numbers] 给出数据源、tokens/Gaussians 数、分辨率与步数等训练细节，但未说明数据/代码开源方式。"
+    }
+  },
+  "2612.14535": {
+    "zh": "超越顶点插值：面向新视角合成的网格耦合残差外观",
+    "track": "神经渲染",
+    "gist": "在三角面元渲染色上叠加 hash 编码 + MLP 输出的 3 阶残差 SH 场，13 个场景平均 LPIPS 从 MeshSplatting 的 0.319 降到 0.260（相对降 16.1%），但渲染帧率从 33 FPS 掉到 8.85 FPS。",
+    "scores": {"IMP": 3, "NOV": 3, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 2, "REP": 3},
+    "why": {
+      "IMP": "[abstract] 目标是让 NVS 与标准网格图形管线融合，方向有价值但仅针对面元线性插值丢失细节这一局部问题，属中等重要性。",
+      "NOV": "[abstract] 选取 alpha 合成贡献最大的三角形并把光栅化重心坐标抬升为 3D 点，用 hash 编码 + 紧凑 MLP 解出 3 阶残差 SH，是有意义的增量组合而非新架构。",
+      "TEC": "有 3.1–3.3 方法、4.3 消融与附录（监督来源、加点/面内采样、渲染开销分析），分析较完整。",
+      "EXP": "[numbers] Mip-NeRF360 + Tanks and Temples + Deep Blending 共 13 场景，并对 MS 4M–10M 做等预算对比、给出训练时间与吞吐。",
+      "PER": "[numbers] 13 场景均值 LPIPS 0.319→0.260（16.1% 相对降）、PSNR 24.31→24.76、SSIM 0.747→0.776，感知质量明显提升但速度 33.31→8.85 FPS。",
+      "TRL": "[conclusion] 明确 limitations：继承网格几何误差、在线解码器拖慢渲染，且未提代码，属研究原型。",
+      "REP": "方法、预算与场景级表格较完整，但未提供代码或数据。"
+    }
+  },
+  "2612.14541": {
+    "zh": "AsymmAR：共址协作中非对称 AR 访问的影响",
+    "track": "空间计算与UI",
+    "gist": "24 名被试配对解七巧板的 4 条件实验显示：无论对称与否，有 AR 叠加都更快完成拼装，且非对称条件下 Wall 注视比例出现 W=0.70 的大效应（AA/AH 显著高于 HA/HH）。",
+    "scores": {"IMP": 4, "NOV": 3, "TEC": 4, "EXP": 4, "PER": 3, "TRL": 2, "REP": 3},
+    "why": {
+      "IMP": "[abstract] 指出非对称 AR 协作（仅一方能看到 AR 内容）此前 remains underexplored，而共址协作是 AR 的核心应用，属重要且缺口明确的问题。",
+      "NOV": "无算法创新，贡献为 AA/AH/HA/HH 四条件的受控实验设计与眼动分析，属新实证框架，按「有意义的增量」给 3。",
+      "TEC": "[numbers] 统计完整：NASA-TLX 的 Friedman 检验（如 effort χ²(3)=20.4, p<0.01, W=0.28）、AOI 的 Skillings-Mack 与 Bonferroni 校正后比较，方法学扎实。",
+      "EXP": "[abstract] 24 名被试、HoloLens 2 光学透视、4 条件对照，含眼动追踪与配对任务；真实用户实验但仅单一任务场景。",
+      "PER": "无 SOTA 可比；[abstract] 结论为 AR 在各条件均提升拼装速度、并显著改变沟通与注视行为，[numbers] Wall AOI 效应 W=0.70，属「有效应但非性能跃迁」，给 3。",
+      "TRL": "结论停留在协作设计建议层，未产出系统或可部署组件。",
+      "REP": "实验流程、统计与 AOI 定义描述充分，但未公开数据或分析代码。"
+    }
+  },
+  "2612.14733": {
+    "zh": "可编辑性图引导的 Morphing，用于 4D 高斯头部化身的风格化",
+    "track": "化身与人体",
+    "gist": "用风格化正面图 + 纹理网格构建一致 3D 监督并配 per-Gaussian 可编辑性图，在 NeRSemble 14 个化身上把 GCD 从 GAE 的 0.462 提到 1.765、36 人用户评分从 2.88 提到 4.24。",
+    "scores": {"IMP": 3, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 2, "REP": 3},
+    "why": {
+      "IMP": "[abstract] 问题是把 4D 高斯头部化身改成目标风格同时保身份与表情，属化身管线的真实需求但受众较窄。",
+      "NOV": "[abstract] 指出扩散编辑渲染只能提供视角特异目标，改为从风格化正面图 + 纹理网格构造一致 3D 目标，并用 per-Gaussian 可编辑性图分别加权几何/外观/源保持，属新表述。",
+      "TEC": "有 4.1–4.3 方法、5.3 消融与 animatability-preserving 目标设计，另含用户研究与多指标（CLIP-S/C、StyleID、GCD）。",
+      "EXP": "[numbers] NeRSemble 重建 14 个 4D 高斯化身、14 个未见视角评测、36 人用户研究，并与 DGE/GaussCtrl/GAE 对比。",
+      "PER": "[numbers] CLIP-C 0.147 对 GAE 0.125、GCD 1.765 对 0.621、StyleID 0.524；用户评分 4.24 对 2.88，提升明显。",
+      "TRL": "依赖 gpt-image 类外部模型生成风格图，未提供代码，属研究阶段。",
+      "REP": "数据集、指标与消融设置描述充分，未公开代码或结果数据。"
+    }
+  },
+  "2612.14932": {
+    "zh": "CIRCA：面向长时程人-物-场景交互的场景接地运动智能体学习",
+    "track": "化身与人体",
+    "gist": "分层闭环（VLM 子任务规划 + 点云 LM 初始化的运动 LM + rollout correction）使取物腕-物距降到 4.3 cm（TRUMANS 6.3、CLoSD 23.4），并在未见场景完成更多 episode。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 2, "REP": 3},
+    "why": {
+      "IMP": "[abstract] 从「在家放松过周末」这类高层请求出发、自主决定活动与交互目标并执行，是具身虚拟人的重要问题，已有较多进展但未解决。",
+      "NOV": "[abstract] 提出闭环子任务规划 + 从点云语言模型初始化的运动 LM 输出离散码 + rollout correction 纠正自生成状态漂移，属新架构。",
+      "TEC": "3.1–3.6 方法链完整，含 4.4 消融与 S1/S2 补充实验（重规划、到达切换、抓取精修），较完整。",
+      "EXP": "[abstract] 在未见场景、统一协议下评测长时程任务；[numbers] Test-120 + 4 个 baseline + 重规划实验（换座 12/12，取物 24/24）。",
+      "PER": "[numbers] 取物腕-物距 4.3 cm（TRUMANS 6.3、CLoSD 23.4）、头部偏移 13.5 cm（TRUMANS 5.9 更优）、完成 episode 数与穿透更少，整体明显优于最强基线但非全指标领先。",
+      "TRL": "依赖 GPT-6 Astra/Qwen3.8 在线规划，无代码，属研究系统。",
+      "REP": "[conclusion] 写了 baseline 适配与评测协议（S2.1）、VLM 接地细节，但未开源代码。"
+    }
+  },
+  "2612.14935": {
+    "zh": "从竞争记忆中学习：第一视角 3D 物体跟踪",
+    "track": "感知与认知",
+    "gist": "维护多条竞争关联历史并跨记忆排序假设，IT3DEgo mPCL 从 Whareformer 的 58.1 提到 75.3（约 +30%），三数据集同时 SOTA，但帧率随分支数从 152 降到 28 FPS。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 2, "REP": 3},
+    "why": {
+      "IMP": "[abstract] 第一视角持久 3D 跟踪需在长时观测中断、外观与位置变化下保持身份，是可穿戴/AR 记忆助理的基础能力。",
+      "NOV": "[abstract] 放弃单一关联假设，改为多份独立演化的对象记忆并行、在替代记忆状态间训练关联模型并学习跨记忆比较证据排序，属新架构。",
+      "TEC": "[numbers] 消融充分：SHT/MHT 在线训练对比、beam 宽度 B 与分支率 C 的 mPCL/FPS 权衡表、候选假设差异分析。",
+      "EXP": "[abstract] EPIC-KITCHENS、IT3DEgo、HD-EPIC 三数据集；[numbers] 与 OSL/OSOM/ByteTrack/IT3DEgo/LMK/Whareformer 等 8+ 基线对比。",
+      "PER": "[numbers] IT3DEgo mPCL 75.3 对 58.1（+30%）、IDF1 91.3 对 87.9；EPIC 75.6 对 72.2；HD-EPIC 46.7 对 41.6，多数据集一致提升。",
+      "TRL": "[conclusion] 仍每帧分支，熵自适应分支效果不稳，无代码，属研究原型。",
+      "REP": "附录给出算法概览与证据构造细节，但未发布代码或模型。"
+    }
+  },
+  "2612.14939": {
+    "zh": "GDGC：通过高斯引导的动态图构建改进多场景绝对位姿回归",
+    "track": "重建与SLAM",
+    "gist": "在 CNN 激活图与 Transformer 间插入各向异性高斯动态构图模块，7 Scenes 平均误差从 0.18 m/7.33° 降到 0.17 m/7.01°，Cambridge 从 1.24 m/2.73° 降到 1.08 m/2.55°，增益有限。",
+    "scores": {"IMP": 3, "NOV": 3, "TEC": 3, "EXP": 4, "PER": 3, "TRL": 2, "REP": 3},
+    "why": {
+      "IMP": "[abstract] 多场景绝对位姿回归对 XR 重定位有用，但相对结构法（SfM/SLAM）该路线影响力有限，属中等紧迫度。",
+      "NOV": "[abstract] 针对激活图被压平成 1D token 丢失 2D 结构的问题，预测各向异性高斯参数并动态建全局图，是有意义的模块级增量。",
+      "TEC": "有方法描述与两数据集系统实验、阈值命中率表，但对高斯图的设计动机与误差分析论述较薄，属「有方法、分析不算充分」。",
+      "EXP": "[numbers] Cambridge Landmarks（5 场景）+ 7 Scenes（7 场景），并在 MST/ActMST/Hypernet/c2f-MST 等多个基线上叠加验证。",
+      "PER": "[numbers] 7 Scenes 平均 0.18/7.33→0.17/7.01，ActMST 0.18/6.70→0.17/6.40；Cambridge 1.24/2.73→1.08/2.55，提升不显著。",
+      "TRL": "为可插拔模块但未提供代码与部署验证，停在实验室阶段。",
+      "REP": "表格与设置描述足以理解，但无代码或数据发布。"
+    }
+  },
+  "2612.15245": {
+    "zh": "Atosek：亚厘米精度的匿名 LED 星座视觉惯性跟踪",
+    "track": "交互与输入",
+    "gist": "通过早剪枝 P3P、多相机联合精化与 IMU 引导对应搜索，在自建 4 相机数据集上达到 4.3 mm/1.05° 中位误差、93% recall、15.9 ms/帧，消融把 P95 位置误差从 85 cm 降到 1.1 cm。",
+    "scores": {"IMP": 5, "NOV": 4, "TEC": 5, "EXP": 4, "PER": 5, "TRL": 3, "REP": 4},
+    "why": {
+      "IMP": "[abstract] 亚厘米设备跟踪直接把亚厘米定位定义为 XR 空间输入的关键指标，并针对匿名 LED 在遮挡/运动模糊/强光干扰下的对应建立难题，属卡脖子方向。",
+      "NOV": "[abstract] 避开通用盲 PnP：早期剪枝 P3P 假设、跨相机联合精化、用 IMU 引导对应搜索并拒解，属显著的新组合。",
+      "TEC": "[abstract]+[numbers] 系统六节完整，且逐级消融量化了各组件贡献（P95 85 cm→1.1 cm），另有误差随速度/时间的分析与 SLAM 基线比较。",
+      "EXP": "[abstract] 自建含两套 LED 控制器、4 个头显相机、同步 IMU 与动捕真值的数据集；[numbers] Static/Walk × Dark/Easy/Medium/Hard 共 8 组记录，时长约 94–124 s。",
+      "PER": "[abstract] 中位 4.3 mm/1.05°、93% recall、15.9 ms；[numbers] P95 位置 849.8 mm→11.3 mm、姿态 P95 110.42°→2.57°，属质量跃迁。",
+      "TRL": "在头显多相机上以 77 FPS 均值实时运行并可复现，但无产品化与商用开源，给 3。",
+      "REP": "[conclusion] 明确数据集公开（to reproducible evaluation），并给出方法细节与消融，可得 4。"
+    }
+  },
+  "2612.15426": {
+    "zh": "面向 3D 高斯泼溅的 Conformal 不确定性校准",
+    "track": "神经渲染",
+    "gist": "用 conformal prediction 在图像空间校准各类 3DGS 不确定性分数，AUSE 从 3DGS-U 的 0.374 降到 0.320、区间宽度 77.7→63.3，并在主动选视角/自由空间判定/风险剪枝上验证。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 5, "EXP": 5, "PER": 4, "TRL": 2, "REP": 3},
+    "why": {
+      "IMP": "[abstract] 指出 3D 重建本质有歧义、真值 3D 表示稀少，稀疏视角/遮挡/优化引入误差，不确定性直接影响下游决策，属重要问题。",
+      "NOV": "[abstract] 不在新的不确定性分数上做文章，而是把 conformal prediction 作为统一校准框架套到多种分数上，给出像素级有限样本无分布假设覆盖保证，属显著新表述。",
+      "TEC": "[abstract]+[conclusion] 有理论覆盖保证、四类下游任务（选视角/自由空间/风险控制剪枝/前馈模型排序）+ 大量附录细节，理论-实验-误差分析齐全。",
+      "EXP": "[numbers] Tanks and Temples + Replica 双数据集，对比 FisherRF/WarpRF/PRIMU/var3DGS/3DGS-U 等多种分数，并在 4 个下游任务上大样本评测。",
+      "PER": "[numbers] AUSE 0.320 对 0.374、区间宽度 63.3 对 77.7、Cov(90%) 0.884；自由空间违例率贴近目标（0.91% 对 0.1% 目标）且保留 70.9% 真空闲空间，属明显提升。",
+      "TRL": "为校准层方法，摘录未提代码或系统集成，属可复现的研究组件。",
+      "REP": "附录给采样定义、交换性讨论与各分数计算细节，但未公开代码。"
+    }
+  },
+  "2612.15464": {
+    "zh": "超越动作复制：通过指令对比实现指令引导的角色动画",
+    "track": "化身与人体",
+    "gist": "用 instruction contrast 项克服 reference shortcut，在真实拍摄视频上把 PSNR 提到 25.90（DisMo 24.80）、LPIPS 降到 0.072（0.117）、FVD 51（84），被编辑关节误差 81 mm 对 115 mm。",
+    "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 2, "REP": 3},
+    "why": {
+      "IMP": "[abstract] 创作者常需在保留其余动作的同时改动方向或肢体姿态，现有方法只会忠实复制参考动作，是角色动画落地的真实痛点。",
+      "NOV": "[abstract] 定位出 reference shortcut 失效模式，并在 flow-matching 目标中加 instruction contrast 项强化文本指令引起的细粒度动作差异，属新表述且附带机理解释。",
+      "TEC": "方法 + 附录 A.3 敏感性分析（w_δ、σ_min、噪声带）+ 消融 + 失败案例分析，属较完整。",
+      "EXP": "[numbers] rendered split 与 real-world split 双评测，含关节误差、VBench-I2V、Video-Bench、VLM judge 成功率，并与商业系统 MiniMax H3 等对比。",
+      "PER": "[numbers] PSNR 25.90 对 24.80、LPIPS 0.072 对 0.117、FVD 51 对 84；real-world split Total 88.5、I2V 96.1 领先，被编辑关节 81 mm 对 115 mm，明确提升。",
+      "TRL": "基于视频基座微调、无代码发布，且存在物理不可能动作的失败案例，属研究原型。",
+      "REP": "[conclusion] 写了训练/推理设置与评测协议（附录 C），但未提供代码或数据。"
+    }
+  },
+  "2612.15485": {
+    "zh": "DiFF3R：通过跨视角特征补全的无干扰物前馈 3D 重建",
+    "track": "重建与SLAM",
+    "gist": "把去干扰物重构成 3D 基础模型表示空间里的特征补全（flow matching，无需推理时掩码），RealX3D 上 AbsRel 0.026 对 DA3 0.049、δ1 97.6% 对 93.8%，并给出最低轨迹误差 ATE 0.482。",
+    "scores": {"IMP": 4, "NOV": 5, "TEC": 4, "EXP": 4, "PER": 5, "TRL": 2, "REP": 3},
+    "why": {
+      "IMP": "[abstract] 随手拍场景中行人、车辆等干扰物遮挡是去干扰重建与 AR 建图的普遍问题，现有过滤会留下空洞，属重要痛点。",
+      "NOV": "[abstract] 重新定义问题：不再过滤干扰物，而是在 3D 基础模型表示空间用 flow matching 把特征输运到无干扰对应物、由跨视角一致性补全被遮挡内容，属范式层面的改造。",
+      "TEC": "含方法（NVS 分支 + 干扰物感知监督对比损失 + token 自适应推理）、5.3 消融与分析、数据集构造说明，较完整。",
+      "EXP": "[numbers] 仅在自建 Distract3D 训练，却在 RealX3D/On-the-go/RobustNeRF 三个真实基准上评测，并做 20%/40%/60% 干扰比例分档。",
+      "PER": "[numbers] RealX3D AbsRel 0.026 对 DA3 0.049（近乎减半）、δ1 97.6% 对 93.8%，ATE 0.482 对 0.499、RPE_r 0.140，重建与轨迹双指标领先。",
+      "TRL": "前馈研究模型，无代码或产品化路径，属实验室阶段。",
+      "REP": "给出 Distract3D 构造与评测协议（N=10 视角三档设置）、实现附录，但未开源。"
+    }
+  }
+}

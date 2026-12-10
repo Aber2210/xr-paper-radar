@@ -1,0 +1,304 @@
+{
+  "2612.14321": {
+    "zh": "回归结构：用潜在图表示精化世界模型中的物体状态预测（RelWorld）",
+    "slug": "latent-graph-relational-plug-in",
+    "one": "在 6 个预训练 host 上以不到 host 动力学训练时间 5% 的插件式适配，RelWorld 使 SlotFormer 在 BlockPush 上的 LPIPS（×1000）从 73.50 降到 62.06，在 Grid 上从 199.84 降到 138.74。",
+    "problem": "object-centric 世界模型把物体关系隐含在网络里，缺少显式的结构归纳偏置，交互一旦涉及多物体接触或推动就容易被平均掉。重训 host 代价高：SlotFormer 在 BlockPush 上需要 128 h 训练，研究者难以承担。现有 plug-in（LoRA、C-SWM、IGNS、Frame2Freq、VAPT、DyFN）要么只做参数高效微调、要么改动动力学结构，都不显式建模“谁在影响谁、影响多强”。同时插件必须嵌进 host 已有的预测接口，且不能破坏其潜空间，否则 decoder 与递归预测都会崩。",
+    "method": "host 冻结，只训练插件；slot 作为图节点。输入侧是 temporal discrete interaction modeling：对每对 (i,j) 构造 e_ij,t=[r_ij,t; Δr_ij,t; c_i,t; c_j,t]，其中 r_ij,t 是投影后特征的相对配置、Δr 是最近一次相对变化、c 是 host 条件（潜动作/环境动作/本体感知）。边模式共 4 个（mode 0 不传消息，1 只用当前关系与接收者条件，2 再加源条件，3 再加最近完成的变化），用 p_ij,t=softmax(f_mode(e_ij,t)+log(Π^T p_ij,t-1)) 保持马尔可夫持续性，argmax 取 onehot 后用 straight-through 估计器训练，Π∈R^{4×4} 行归一化。消息按 mode 各自的共享 MLP f_msg^(k) 生成，再对源物体求平均得 m_i,t，并与从最近至多 6 个状态检索的 history-conditioned 消息相加，经居中与投影 W_msg 得到条件矩阵 M_t，直接加到最新时刻的 token 嵌入上，得 P_t+1=F(H_t, C_t; M_t)。输出侧是 continuous relation-weighted state refinement：学习有向权重，用对象相关正交变换 O_i,t（Householder 参数化）对齐潜特征方向以分离“方向”与“强度”，把图诱导的变化 Y_t−X_t 映射回去得到 change-transport 残差，再与归一化邻居状态消息 a_i,t^pair 一起由共享 readout MLP 融合，κ 界定修正幅度、σ 还原特征尺度。Additionally 以 λ_i,t∈[0,2]^d 做 context-adaptive update scaling，λ=1 时保留修正，小于 1 更靠原状态。损失为 ℓ_pred=βℓ_slot+(1−β)ℓ_rec，只回传插件参数。推理时观测 slot 初始化历史与模式分布，精化结果回填历史做自回归。",
+    "results": [
+      "ButtonPress 视频预测（PSNR）：SlotFormer 19.40 dB → +RelWorld 20.56 dB，优于 C-SWM(19.97)、LoRA(19.86)、IGNS(20.10)、Frame2Freq(19.98)、VAPT(19.88)、DyFN(19.38)",
+      "BlockPush LPIPS（×1000）：SlotFormer 73.50 → 62.06；Grid：199.84 → 138.74；ButtonPress：106.49 → 96.15",
+      "物理场景理解：SlotFormer 在 Physion 接触预测上 +3.78 个百分点；C-JEPA 在 CLEVRER counterfactual per-question 上 +13.90%；跨 host/插件平均 CLEVRER +1.60%、Physion +2.31%",
+      "目标条件规划：C-JEPA 的 PushT 成功率 +6.00%，Rope/Granular 的 Chamfer 距离分别降低 35.71% / 49.38%；相对其他插件平均 PushT +3.80 个百分点",
+      "训练成本：SlotFormer/BlockPush 128 h → 2 h 38 min（2.06%），FLAM/Grid 41 h 18 min → 1 h 56 min（4.68%），C-JEPA/Physion 13 h 30 min → 20 min（2.47%）",
+      "训练步时间（SlotFormer/Grid，含前反向）：RelWorld 0.28 s，C-SWM 0.26 s、IGNS 0.40 s、VAPT 0.34 s、DyFN 0.37 s；相对未适配 host 的平均提升为 10.72%（作者在贡献段给出）"
+    ],
+    "contrib": [
+      "输入侧：以历史依赖的离散边模式做关系消息路由，不改 host 结构即可注入结构先验",
+      "输出侧：在 host 潜空间内产生有界残差修正，原始预测保留为参考，保证递归预测不漂移",
+      "同一插件跨 6 个异构 host（SlotFormer、PlaySlot、FLAM、C-JEPA 等）与三类任务族复用",
+      "适配成本 <5% host 动力学训练时间"
+    ],
+    "limits": "作者承认未来需扩展到更一般的关系适配、更长预测视界以及下游推理与控制任务。我们看出：验证集中在 slot-based 与 patch-based host，未见对显式 3D/NeRF 类世界模型的适配；边模式数固定为 4，长程或高阶交互可能不够；插件推理开销（训练步时间只多约 0.02 s，但模式推断与图消息的显存开销）未报告。",
+    "relation": "新增：库内未见把关系归纳偏置做成 frozen host 插件的工作；与 C-SWM/IGNS 这类需改动力学或重训的图动力学方法形成替代关系。",
+    "repro": "未声明代码链接；使用 PlaySlot、SlotFormer、FLAM 等已发布权重，实验在含 8×RTX 5090（32 GB）的服务器上完成。",
+    "action": "做 object-centric 世界模型、model-based 规划的研究者与工程师该读；可在已有 checkpoint 上以约 2%–5% 训练成本加一层关系推理，直接用于 PushT/Rope 等操作任务。",
+    "tags": [
+      "world-model",
+      "object-centric",
+      "graph-neural-network",
+      "plug-in",
+      "planning"
+    ]
+  },
+  "2612.14535": {
+    "zh": "超越顶点插值：面向新视角合成的网格耦合残差外观场（BVI）",
+    "slug": "mesh-coupled-residual-appearance",
+    "one": "在 Mip-NeRF360、Tanks and Temples、Deep Blending 共 13 个场景上，BVI 把平均 LPIPS 从 MeshSplatting 的 0.310 降到 0.260，相对降低 16.1%，同时 PSNR 24.76 dB、SSIM 0.776 均为对比 mesh 方法最佳。",
+    "problem": "基于三角面片的辐射场能把新视角合成接进标准 mesh 图形管线，MeshSplatting 已证明不透明连通网格可行。问题在于 per-vertex 属性在三角形内是线性插值，面内高频细节（纹理、镜面高光过渡）被抹平。单纯加顶点也不划算：顶点预算从 4M 增到 10M，全 13 场景平均 LPIPS 仅从 0.329 降到 0.319，PSNR 从 24.28 到 24.31 dB，收益饱和而训练时间上升。",
+    "method": "BVI 在 mesh 渲染之上挂一个 renderer-attached 残差神经外观场。渲染时选 alpha 合成贡献最大的三角形，把其光栅化重心坐标抬升（lift）为 3D 点，从而把残差绑定到“实际可见的 mesh 支撑”上，而不是全局空间。在查询到的表面点上，hash encoder 把位置映射为多分辨率空间特征，compact MLP 解码成 degree-3 的残差球谐（SH）系数，沿视线方向求值得到 RGB 修正，于是每个面内可做非线性外观变化。该修正加到 mesh 渲染结果上，两者对 GT 图像联合训练。作者对比了“残差 + 固定 mesh”与“联合替换 mesh（affine 查询）”两种设定（Table 5），固定 mesh 的残差分支在 13 个场景上普遍更好。训练用单张 A100 40GB，训练 2.11 h。",
+    "results": [
+      "13 场景平均：BVI PSNR 24.76 / SSIM .776 / LPIPS .260，对比 MS 10M 的 24.31 / .747 / .319",
+      "Mip-NeRF360：25.09 dB、SSIM .758、LPIPS .257（MS 4M 为 24.56/.717/.337）",
+      "Tanks and Temples：20.80 dB、SSIM .771、LPIPS .234（MS 4M 20.35/.745/.291）",
+      "Deep Blending：27.25 dB、SSIM .861、LPIPS .296（MS 4M 26.94/.846/.335）",
+      "渲染速度/训练：Script FPS 8.85（MS 4M 33.31），训练 2.11 h（MS 4M 0.70 h）"
+    ],
+    "contrib": [
+      "在同一三角面内实现非线性外观变化，突破 per-vertex 线性插值上限",
+      "把残差场绑定到 alpha 合成主导的可见三角形，保留 mesh 定义的几何与可见性",
+      "在不增加顶点预算的前提下取得更好的平均质量（对比 4M–10M 的 MS 扫描）",
+      "固定 mesh 的残差方案优于联合学习新 mesh（Table 5 逐场景对比）"
+    ],
+    "limits": "作者承认 BVI 继承底层 mesh 的几何误差（残差只改外观不改几何）、在线 decoder 降低渲染速度、与其他可微 mesh 管线的效果待评估。我们看出 8.85 FPS 远低于实时，落地需预烘焙或蒸馏；另外摘录与正文的基线口径不完全一致（摘要写 MeshSplatting 为 0.310，Table 3 中 MS 为 0.319–0.329），跨论文对比时需核对。",
+    "relation": "改进：在 MeshSplatting 这类 mesh-based NVS 上直接加残差外观分支，属同一条 mesh 辐射场路线的增量增强。",
+    "repro": "代码公开 https://github.com/pym96/BVI；数据为公开的 Mip-NeRF360 / Tanks and Temples / Deep Blending；单 A100 40GB，训练时间与吞吐已表列。",
+    "action": "做 mesh-based 神经渲染、需要与图形管线兼容的 NVS 团队；可把 BVI 当 MeshSplatting 的即插即用质量增强，但要对帧率预算做取舍。",
+    "tags": [
+      "novel-view-synthesis",
+      "mesh-splatting",
+      "residual-field",
+      "spherical-harmonics",
+      "hash-encoding"
+    ]
+  },
+  "2612.14541": {
+    "zh": "AsymmAR：共址协作中非对称 AR 访问的影响",
+    "slug": "asymmetric-ar-co-located-collaboration",
+    "one": "24 名被试（12 组）解七巧板，双 AR 条件平均 113.00 s、单侧 AR 153.25 s、双方无 AR 241.08 s，非对称下 AR 仍显著加速（χ²(2)=12.3、p<0.01、W=0.51；AA 慢于 Asym，p_adj=0.04）。",
+    "problem": "共址 AR 协作的行为学结论几乎都建立在“对称”前提上，即人人都有 AR，而现实中设备数量、成本、角色分工与社会顾虑会自然造成非对称访问。非对称意味着信息不对等，这在对称场景中不存在，可能改变沟通、角色定义与团队协作，但此前几乎没有受控研究。现有弥补手段（外接显示器、手机、投影）要么需要专门布置工作区，要么占用一只手，限制移动。",
+    "method": "被试两两成组解七巧板（crab/swan/fox/rooster，先由 10 人预试筛出平均耗时 >4 min 的难题）。有 AR 的一方戴 HoloLens 2 看到工作区的目标轮廓（只给外框、不给解法，不做纸面与桌面间的心理对齐）；无 AR 的一方戴 Project Aria Gen 1，仅用于位姿与眼动追踪，保证两组数据可比。四个条件：AA、AH、HA、HH；设备与图案次序用 balanced latin square 平衡，每图案限时 5 min。采集：完成时间（失败也计 300 s）、Cochran's Q 测成功率、NASA-TLX、眼动 AOI 固定时长（Workspace / Wall / Pieces / 对方头部，固定阈值 200 ms）、语音 WPM 与发言占比、按视频人工标注的“有意图放置拼块比例”。统计用非参数方法（Friedman、Skillings-Mack、Wilcoxon + Bonferroni）。",
+    "results": [
+      "完成时间：AA 241.08 s (SD 89.66)、Asym 153.25 s (43.41)、HH 113.00 s (92.57)；Asym 与 HH 无显著差异（p_adj=0.33）",
+      "成功率：AA 5/12 (42%)、AH 9/12 (75%)、HA 10/12 (83%)、HH 8/12 (67%)，Cochran's Q(3)=4.42、p=0.22 不显著（AR 加速但不减错）",
+      "注视分布：Workspace 占比 HA 86.1%、HH 84.3%，AA 45.0%、AH 49.6%（χ²(3)=47.89，p<0.01）；Wall 占比 AA 42.7%、AH 34.5% vs HA 4.11%、HH 1.75%（χ²(3)=50.03，W=0.70）",
+      "角色漂移：对称条件下更主动的一方在 AH 只放置 33.37% 拼块（HA 71.32%、AA 66.70%），发言占比 44.41%（HA 77.01%）",
+      "NASA-TLX：心理需求 χ²(3)=17.1、努力 20.4、挫败 9.99 显著（W=0.14–0.28），体力与时间需求不显著"
+    ],
+    "contrib": [
+      "首个系统对比共址非对称 AR 访问的受控用户研究（n=24、四条件、眼动+语音+行为多层证据）",
+      "量化“AR 加速但不减错”，说明非对称下性能收益与协调成本并存",
+      "揭示有 AR 者成为事实领导（de facto leader）的角色漂移机制"
+    ],
+    "limits": "作者承认样本来自本校师生、性别不平衡（3 女/21 男），且“活跃者”用拼块与发言比例而非领导力量表定义。我们看出：n=24、单一七巧板任务、5 分钟上限，长时程或高 stakes 任务的外推有限；96 个 trial 中 9 个眼动数据因设备故障缺失。",
+    "relation": "新增：库内未见共址非对称 AR 访问的受控实验研究；与对称协作类工作互补而非取代。",
+    "repro": "未声明代码/数据公开；硬件 HoloLens 2 + Project Aria Gen 1，软件 Unity 2020.3.24f1 + Riptide Networking；分析用 R（rstatix 0.7.2、PMCMRplus 1.9.12）。",
+    "action": "做多用户 XR 协作系统与 HCI 实验的人该读；可用于论证非对称部署必须配补偿性设计（共享视图、注视可视化、角色提示）。",
+    "tags": [
+      "augmented-reality",
+      "asymmetric-collaboration",
+      "co-located",
+      "eye-tracking",
+      "user-study"
+    ]
+  },
+  "2612.14580": {
+    "zh": "AtlasFunGraph：语义图谱引导的功能性 3D 场景图构建",
+    "slug": "semantic-atlas-functional-scene-graph",
+    "one": "在 SceneFun3D、FunGraph3D、FunThor 上，AtlasFunGraph 的功能部件节点 R@3 分别比最强基线高 17.5、13.0、22.0 个百分点，整体功能三元组 R@5 高 11.3、17.8、34.8 个百分点。",
+    "problem": "功能性 3D 场景图要同时给出物体、可操作的功能部件（把手、旋钮、开关）以及它们之间的功能关系，是交互与操作规划的前端。难点有二：细粒度部件既小又常被遮挡，且 host 物体本身可能漏检，导致部件节点缺失、关系端点不足；功能关系中的远程依赖（如墙开关控制房间灯）通常无法直接观测，只能靠结构推理。已有 OpenFunGraph、FunFact、HHOpenFunGraph 在部件召回与三元组召回上都偏低，且缺场景特定的语义先验。",
+    "method": "输入是 posed RGB-D 序列，四阶段流水线。第一，Semantic Atlas A^(t) 统一组织物体类别、部件类别、part–host ownership 链接与局部功能关系模板；初始 atlas 用 VLM 在均匀采样的 K 帧上识别可见类别与场景类型，再由 LLM 结合常识补全未观测的物体/部件/模板；动态更新条件为 n_t(c)≥2 且别名匹配后不在旧 atlas 中，交 LLM 生成新条目后以 ⊕ 合并。第二，2D 检测：atlas 与 RAM++ 共同生成文本 query 喂 SAM3，得到物体实例与掩码，并为 host-conditioned 部件检测划定 ROI。第三，层次部件检测：global search 全图查部件（不依赖 host 检测成功），host-conditioned ROI search 在原始分辨率裁剪的 host 区域内查（保留细节），两者互补提升覆盖；局部关系候选用模板生成，并按检测置信度与掩码重叠算空间支撑分。第四，多视图 3D 融合：掩码+深度+位姿反投影，DINOv2 外观描述子 + CLIP 文本描述子，关联分 S_ij=0.5·IoU_3D+0.25·s_sem+0.25·s_app，用 Hungarian 做部分一对一指派，阈值 0.45。局部关系打分 S_e^L=0.25 s_sem+0.25 G_e^L+0.50 s_mv，其中 G_e^L=1/(1+(d_surf/0.08 m)^2)，多视图支持用指数衰减秩权重聚合，再在 part-side 容量约束下贪心选边。远程关系由 LLM 在已定局部图上生成候选模板，S_e^R=0.40 s_sem+0.60 G_e^R，G_e^R=exp(−d_ctr/ℓ_R)、ℓ_R=max(D,0.25 m)，在 source/target 容量约束下贪心选边。",
+    "results": [
+      "SceneFun3D：部件节点 R@3 87.3（OpenFunGraph 67.3、FunFact 69.8），整体节点 R@3 90.2 vs 78.6；整体三元组 R@5 62.1 vs 50.8",
+      "FunGraph3D：部件节点 R@3 81.6 vs FunFact 68.6，整体节点 R@3 83.3 vs 79.9（对象召回 85.4 低于 FunFact 93.0，靠部件补偿）",
+      "FunThor：部件节点 R@3 92.9 vs FunFact 70.9，整体节点 R@3 82.3 vs 79.0",
+      "整体节点相对最佳基线提升：R@3 +11.6 / +3.4 / +3.3 个百分点，R@10 +8.8 / +1.4 / +1.5 个百分点（三数据集）",
+      "下游功能性问答（FunThor）：总体问题级准确率 26.7% → 43.3%，L2 难度提升 30.0 个百分点"
+    ],
+    "contrib": [
+      "Semantic Atlas：把场景特定类别、part–host 归属与关系模板做成可随帧动态更新的统一先验",
+      "global + host-conditioned 双层部件检测，专门补细粒度部件召回",
+      "local-to-remote 分离推理：局部靠多视图共观测证据，远程靠局部图作结构上下文交 LLM"
+    ],
+    "limits": "作者承认远程功能关系推理的约束仍不够充分（不如局部关系有视觉证据）、部件与物体的多视图 3D 融合仍困难、缺统一的谓词语义与粒度评测框架。我们看出：atlas 质量由 VLM/LLM 先验决定，错误先验会沿检测与关系两路传播；端到端时延与算力未报告，实际机器人闭环可用性未知。",
+    "relation": "改进：相对 OpenFunGraph / FunFact 这类功能性场景图方法，用语义图谱先验重做检测与关系推理前端。",
+    "repro": "代码公开 https://github.com/simpletj/AtlasFunGraph；数据用 SceneFun3D、FunGraph3D、FunThor（公开）；硬件未声明。",
+    "action": "做具身交互、机器人操作规划、开放词表场景图的人该读；可直接替换 OpenFunGraph 的图构建前端，再用 LLM 做操作规划。",
+    "tags": [
+      "3d-scene-graph",
+      "affordance",
+      "llm-reasoning",
+      "open-vocabulary",
+      "robotics"
+    ]
+  },
+  "2612.14733": {
+    "zh": "可编辑性图引导的形变：4D 高斯头部化身风格化（EMMA）",
+    "slug": "editability-map-head-avatar-stylization",
+    "one": "在 NeRSemble 重建的 14 个 4D 头部化身、224 个风格化用例上，本方法 GCD 达 1.765（GAE 0.462、GaussCtrl 0.621），CLIP-C 0.147 也为最高，但 StyleID 0.524 低于 GaussCtrl 的 0.582。",
+    "problem": "把可动画的 4D Gaussian head avatar 转成目标风格，需要改外观与几何、同时保住源身份与面部动作。用 diffusion 编辑后的多视角渲染图作监督时，每个视角只提供“这一视角该长什么样”的目标，在优化前并不存在一致的 3D 目标形状；一旦风格化要求脸型比例、整体头型与轮廓协同变化，各视角的编辑结果互相矛盾，优化就发散或只改颜色不改结构。",
+    "method": "作者改为从两张输入构建目标监督：一张风格化正视图（承载外观细节）与一张对应的带纹理网格（提供显式几何参考与一致的多视图监督）。以此在 17 个视角上定义监督——1 个合成正视视角 + 16 个由 NeRSemble 标定相机确定的视角；正视图中不可靠观测的纹理区域用 FLUX.2 补全。核心是 per-Gaussian editability maps：对每个高斯分别给出三路权重，分别控制“趋向目标几何”“趋向目标外观”“保持源身份”，从而让不同区域承担不同编辑强度（例如轮廓处重几何、面部细节处重外观）。在此基础上提出 animatability-preserving 目标，在没有动画帧监督的情况下约束未见姿态与表情下的渲染质量，避免形变把可驱动性破坏。形变后处理：对仍覆盖不足的目标轮廓区域选择性细化颜色并提高不透明度，细分与最终精化细节放在补充材料。每个用例单卡 RTX A5000 训练。",
+    "results": [
+      "中性状态风格化（14 个未见视角平均）：CLIP-S 0.261 / CLIP-C 0.147 / StyleID 0.524 / GCD 1.765，对比 GAE 0.259/0.125/0.472/0.462、GaussCtrl 0.223/0.060/0.582/0.621、DGE 0.254/0.077/0.204/0.492",
+      "动画条件对比：CLIP-C 0.142 vs GAE 0.118，GCD 1.765 vs 0.462，silhouette coverage 0.980 vs 0.959",
+      "用户研究（36 人、1–5 分）：中性状态 4.24 vs GAE 2.88、GaussCtrl 2.40；动画 4.12 vs GAE 3.66",
+      "身份保持是弱项：StyleID 0.524 低于 GaussCtrl 0.582，但 CLIP-C 与 GCD 明显更好"
+    ],
+    "contrib": [
+      "用“风格化正视 + 纹理网格”替代扩散编辑视图，提供一致的 3D 目标形状监督",
+      "per-Gaussian editability maps 把目标几何、目标外观与源保持解耦为三路逐高斯权重",
+      "无需动画帧监督的可动画性保持目标，维持未见姿态/表情下的渲染质量"
+    ],
+    "limits": "摘录中未见独立的 limitations 段，作者未单列承认的局限。我们看出：StyleID（身份相似度）低于 GaussCtrl，说明风格化与身份保持仍有取舍；流程依赖外部生成模型（GPT Image 2 / FLUX.2）与单视角正视编辑的质量，前置失败会直接传到形变；14 个源化身、224 个用例规模偏小，且每用例训练成本未给。",
+    "relation": "改进：相对 GAE、GaussCtrl、DGE 这类用扩散编辑渲染作监督的 4D 头部风格化方法，替换监督构造方式。",
+    "repro": "项目页 https://iamchangminlee.github.io/emma/；数据 NeRSemble + GaussianAvatars 重建，单 RTX A5000；代码是否公开未声明。",
+    "action": "做虚拟人/数字人头像风格化的人该读；当 diffusion 逐视角监督不稳定时，可换成“正视编辑 + 网格几何”的一致监督路线。",
+    "tags": [
+      "4d-gaussian-avatar",
+      "stylization",
+      "morphing",
+      "head-avatar",
+      "supervision"
+    ]
+  },
+  "2612.14777": {
+    "zh": "Object Anchor：面向实例中心的生成式视频渲染扩展",
+    "slug": "instance-centric-generative-rendering",
+    "one": "在 PROWBench 上，Object Anchor（MiniMax-H3）把 Long-horizon 平均分从 H3-Base 的 42.3 提高到 78.0、Verified-FF 的 Ent. 从 73.6 提高到 82.6，为开源模型最佳。",
+    "problem": "生成式渲染把粗 3D 渲染重绘成写实视频，兼得 3D 的精确空间/运动控制与视频生成的真实感。但几何条件只规定物体出现在哪里，并不建立跨视角、跨时间的对应关系，于是物体在运动或场景重访时外观漂移。已有的几何位置编码 RoPE、PRoPE、RayRoPE 编码的是相机位姿或投影射线，没有“物体身份”这一维度；面向实例的数据集也缺完整实例网格与标注。",
+    "method": "核心主张：每个物体在世界坐标系里应有一个持久的 spatial anchor，作为其所有观测的共享参照。InstRoPE 在常规 RoPE 上扩展两项：instance identity 与 6-DoF camera-to-anchor 变换，使注意力在一致的 object-centric 参考坐标下比较观测；消融中 object-local XYZ 变体对每轴用 32 通道 RoPE、16 通道编码 instance ID、16 通道不变。模型以 LoRA 形式适配 MiniMax-H3 与 Wan2.1-I2V-14B，几何条件可接 3D bbox、无纹理 mesh、语义图或表面法线（表面法线最好）。为支撑训练与评测，作者构建 HyperScene：真实艺术家建模的室内场景，带完整实例级网格与标注，渲染 5–15 s 与 1–2 min 视频，含静态与动态物体（物理模拟运动）、分层 caption 与轨迹生成。训练目标为扩散/流匹配的常规去噪目标加 LoRA，评测沿用 PROWBench 的六项指标 Ent./Cam./Vis./Tem./Text/Mem.。",
+    "results": [
+      "PROWBench Verified-FF：Ent. 82.6 / Cam. 96.0 / Tem. 99.1 / Avg 73.3（H3-Base 73.6/92.0/98.6/70.8；Cosmos3-Nano Avg 71.7）",
+      "PROWBench Long-horizon：Avg 78.0（H3-Base 42.3、Cosmos3-Nano 62.6、EdenLive 63.9、AgentGarten 66.8），Mem. 66.1 vs H3-Base 18.8",
+      "位置编码消融：RoPE 的 Mem. 16.7 → InstRoPE(6-DoF) 67.8；Ent. 62.1 → 70.5；PRoPE Mem. 58.8、RayRoPE 60.1",
+      "3D 条件消融：3D bbox Ent. 66.4 / Mem. 60.0，无纹理 mesh 68.2/65.5，语义图 68.4/66.3，表面法线 70.5/67.8",
+      "数据规模：HyperScene 规模每增大一档，两个 backbone 的 Test 平均分都上升（Fig. 9，文中未给具体数值）；静态:动态=1:1 混合与单一类型差异很小（Ent. 65.2 vs 65.1/65.3）"
+    ],
+    "contrib": [
+      "InstRoPE：把实例身份与 6-DoF camera-to-anchor 变换写进位置编码，为物体建立跨视角跨时间对应",
+      "HyperScene：带完整实例网格、标注、物理模拟运动与分层 caption 的艺术家建模室内场景数据集",
+      "在开源模型上取得 PROWBench 物体一致性、相机跟随与重访记忆的 SOTA"
+    ],
+    "limits": "作者承认需扩展到室外环境与更丰富的物体状态，实际部署受渲染成本与延迟限制（需 few-step 蒸馏/推理加速），并计划做因果长视频生成。我们看出：HyperScene 是否公开发布、规模与许可未在文中明确（项目页 genuxtech.com/research/object-anchor/ 可能承载）；所有结果限于两个开源 backbone，“开源模型最佳”不等于超过闭源商业模型。",
+    "relation": "新增：库内未见把实例锚点写进位置编码的生成式渲染工作；相对 PRoPE/RayRoPE 属同类几何位置编码的替代方案。",
+    "repro": "项目页 https://genuxtech.com/research/object-anchor/；数据集 HyperScene 发布状态未声明；硬件与训练成本未声明。",
+    "action": "做生成式渲染、世界模型数据引擎、3D 内容创作的团队该读；InstRoPE 可低成本移植到现有 DiT 视频模型以解决物体漂移。",
+    "tags": [
+      "generative-rendering",
+      "positional-encoding",
+      "video-generation",
+      "instance-consistency",
+      "dataset"
+    ]
+  },
+  "2612.14808": {
+    "zh": "Leviosa：以熟悉符号作为 XR 中与本体无关的机器人任务语言",
+    "slug": "familiar-symbols-embodiment-agnostic-tasking",
+    "one": "在 84,000 个合成笔画基准上，Leviosa 的读取器在 1 mm 抖动下正确识别 98.2% 的符号，12,000 个无抖动符号中仅 1 个出错。",
+    "problem": "让人给机器人下达“把什么搬到哪里”的任务，通常要用本体特定接口或示教，跨本体（人形、无人机、固定臂）就不能复用。自然语言与手势缺空间精确性，写代码又不适合现场。纸面平面图上的圈、箭头、叉、问号本身是人人会用的紧凑约定，但把它变成可执行任务语言需要解决三件事：符号意义依赖场景、不同本体能力差异大、以及能不能在画的时候就知道做不到。已有 sketch-to-instruct 与 XR 机器人界面工作很少覆盖多本体与绘制期可行性检查。",
+    "method": "系统跑在 Apple Vision Pro 上，操作者用 Logitech Muse 空间笔在一个 30×30 m 工厂大厅的 world-in-miniature（WIM）上直接画符号。词汇很小：圈、箭头、叉、连线、问号等，共表达 11 种物体任务，具体语义由场景补全——同一条线把物体带到地面、纸箱上还是操作者处，取决于线的终点；箭头沿地图画是推（push），笔尖向上离开平面画是抬（lift）。每个标记在绘制过程中就对照当前选中的机器人做可行性检查，不可执行时以理由拒绝（例如某机器人没有夹爪、臂展不够）。同一套符号驱动三种本体：Unitree G1 人形（1.32 m）、带绞盘爪的六旋翼无人机（1 m）、四台固定工业臂（2.6 m 臂展）。评测分三部分：一次三本体演示、84,000 个合成标记的读取基准、以及覆盖全部可移动物体×6 任务×3 本体的 1,494 个任务可行性普查；另提供“看到机器人所见”的视图。",
+    "results": [
+      "读取基准：无抖动 12,000 个符号仅 1 错（把手写 3 读成圈）；1 mm 抖动 98.2% 正确；3 mm 抖动降至 54.5%",
+      "符号鲁棒性差异大：3 mm 抖动下 Circle 82.7%，Question mark 36.7%，Arrow 22.7%，Cross(X) 仅 5.1%",
+      "可行性普查：83 个可移动物体中 35 个（托盘、油桶、叉车等）三机器人对所有操作任务全部拒绝，仅“看”可执行",
+      "48 个可手搬物体的 240 个操作任务：40 个(16.7%) 三本体均可、19 个(7.9%) 两个可、83 个(34.6%) 仅一个可、98 个(40.8%) 全不可",
+      "各本体接受度差异明显：Lift 30 cm 人形接受 39 个、无人机 13、固定臂 8；Look 为 48/29/11"
+    ],
+    "contrib": [
+      "把“熟悉符号 + 场景补全”定义为与本体无关的机器人任务语言，一套词汇跨人形/无人机/固定臂",
+      "绘制期即时可行性检查，在作者写下任务时就拒绝不可执行组合并给理由",
+      "提供 84k 合成标记读取基准与 1,494 任务可行性普查，量化“同一符号在不同本体上含义不同”"
+    ],
+    "limits": "作者自己把“符号可迁移但执行与可行性不可迁移”写成第 7 节核心结论，并把“词汇该隐藏多少细节”列为开放问题。我们看出：评测明确是 without users，98.2% 来自合成抖动模型而非真实手写分布（真实书写习惯、遮挡、双手操作都未测），因此可用性结论仍待用户研究验证。",
+    "relation": "新增：库内未见以熟悉平面图符号作 embodiment-agnostic 任务语言并做绘制期可行性检查的 XR 系统。",
+    "repro": "未声明代码/数据；硬件 Apple Vision Pro + Logitech Muse + Unitree G1（仿真）+ 四台工业臂。",
+    "action": "做 XR 机器人遥操作、任务编排、WIM 界面的人该读；符号词汇+可行性拒绝范式可直接搬进现场任务下发前端。",
+    "tags": [
+      "xr",
+      "robot-tasking",
+      "sketching",
+      "world-in-miniature",
+      "vision-pro"
+    ]
+  },
+  "2612.14939": {
+    "zh": "GDGC：以高斯引导的动态图构建改进多场景绝对位姿回归",
+    "slug": "gaussian-guided-dynamic-graph-apr",
+    "one": "在 7 Scenes 上 GDGC 把 ActMST 的平均平移/旋转误差从 0.18 m / 6.70° 降到 0.17 m / 6.40°，在 Cambridge Landmarks 上从 1.23 m / 2.40° 降到 1.08 m / 2.22°。",
+    "problem": "多场景绝对位姿回归（MS-APR）用单个模型覆盖多个场景，但 Transformer 类方法把 CNN 特征图直接拉平成 1D token 序列，丢掉了激活图里保留的 2D 空间结构，因而难以建模与位姿相关的空间关系。ActMST 指出 MST 的 encoder 自注意力因 query-key 嵌入空间扭曲与位置嵌入欠训练而未被充分利用，但修好对齐后关系建模仍是隐式的、由注意力自行学习。ViG 类视觉图网络证明显式关系建模有效，却未被引入 MS-APR，且需要输入相关的动态边权而非固定 top-k 拓扑。",
+    "method": "GDGC 是插在 CNN backbone 与 Transformer encoder 之间的模块，对两个位姿分支（平移 t、旋转 q）独立施加同一套公式。每个空间位置 i 关联一个各向异性高斯 G_i=N(μ_i,Σ_i)，Σ 由 σ_x、σ_y、ρ 参数化；μ 固定为网格中心，只预测协方差残差 Δθ_vis∈R^3（初值 [1/W,1/H,0]），再用 sigmoid/logit 映射回有效范围，避免像 GPSToken 那样同时改中心。场景条件校准：p=softmax(g_scene(GAP(X))) 给出软场景分布，Δθ_i=Δθ_i^vis+p^T E_scn，使每张图共享一个场景偏移。动态图构建用加权 Product of Experts：视觉专家用平方欧氏距离、高斯专家用 Bhattacharyya 距离（中心位移相对平均协方差 + 协方差结构差异），两者按各自源均值归一化（归一化均值 detach 梯度），专家强度 λ=softplus(λ0+p^T E_λ)，最终 a_ij=softmax_{j≠i}(−λ_f d̃_f−λ_g d̃_g)，对角置 0，得行归一化稠密亲和矩阵——动态性来自输入相关边权而非阈值或 top-k。聚合为软加权相对形式 r_i=Σ_{j≠i} a_ij x_j − x_i，与 x_i 拼接后经 1×1 conv+BN+GELU 融合，重塑回 2D，再经 1×1 conv+BN 输出，整个模块嵌在 Grapher-FFN 结构里并带残差。训练目标 L=L_base+λ_GR L_GR+λ_SAux L_SAux：L_GR 同时惩罚残差幅度（E[(Δθ)^2]）并奖励空间非均匀性（−α log E[Std_i(Δθ)]），L_SAux 对两分支的场景分类做辅助监督。",
+    "results": [
+      "7 Scenes 平均：ActMST 0.18 m/6.70° → +GDGC 0.17 m/6.40°；MST 0.18/7.33 → 0.17/7.01",
+      "Cambridge Landmarks 平均：ActMST 1.23/2.40 → 1.08/2.22；MST 1.24/2.73 → 1.08/2.55",
+      "定位召回：16 个 baseline–阈值组合中 14 个提升，仅 ActMST 的两个 5° 严格阈值未提升",
+      "图构建消融（7 Scenes）：仅视觉专家 0.18/6.99、仅高斯专家 0.18/6.90、各向同性高斯 0.19/6.77，完整 GDGC 0.17/6.40",
+      "损失消融（Cambridge / 7 Scenes）：去掉 GR 与 SC 为 1.21/2.38 与 0.18/6.82，完整为 1.08/2.22 与 0.17/6.40",
+      "合成外观漂移（ECL 冬/夏/夜，宏平均召回 %）：MST 28.37→31.83，ActMST 32.37→38.23"
+    ],
+    "contrib": [
+      "用高斯协方差显式编码每个空间位置的空间尺度与方向，替代各向同性/固定拓扑的关系建模",
+      "加权 PoE 把视觉相似度与几何（Bhattacharyya）关系融合为输入相关的稠密边权",
+      "场景条件校准（高斯参数、专家强度、辅助场景监督）让同一模块跨多场景工作"
+    ],
+    "limits": "摘录中的 conclusion 为空，正文未见独立的 limitations 段，作者未声明局限。我们看出：收益幅度有限（7 Scenes 平移仅 0.01 m，旋转 0.3°），且 ECL 上 ActMST+GDGC 在 (1 m,5°) 与 (3 m?) 类严格阈值下召回反而低于 ActMST（38.23 vs 32.37 为总体，但分阈值有下降）；N×N 稠密亲和矩阵在更高分辨率下的显存与耗时未报告。",
+    "relation": "改进：在 MST/ActMST 这条 Transformer MS-APR 主线上加即插即用的图前端，属同类方法的增强而非取代。",
+    "repro": "代码 https://github.com/WY-2022/GDGC；数据为公开的 Cambridge Landmarks 与 7 Scenes；硬件未声明，训练超参按各 baseline 原协议。",
+    "action": "做端到端重定位、AR 云锚点定位的人该读；可作为 MST/ActMST 的即插即用模块，但收益是小幅且需注意严格阈值下的退化。",
+    "tags": [
+      "absolute-pose-regression",
+      "multi-scene",
+      "vision-gnn",
+      "gaussian",
+      "transformer"
+    ]
+  },
+  "2612.15245": {
+    "zh": "Atosek：亚厘米精度的匿名 LED 阵列视觉-惯性跟踪",
+    "slug": "anonymous-led-constellation-tracking",
+    "one": "Atosek 对匿名 LED 控制器阵列实现中位 4.3 mm 位置误差与 1.05° 姿态误差、93% 召回，平均 15.87 ms/帧，并把位置 P95 从基线的 849.8 mm 降到 11.3 mm。",
+    "problem": "亚厘米级设备跟踪是 XR 精确空间输入的关键，用头戴相机跟踪主动 LED 阵列成本低。但 LED 观测是匿名的，遮挡、运动模糊与室内强光干扰（12 盏顶灯）下建立对应关系极难。通用 blind PnP 要枚举大量 P3P 假设，组合爆炸且极易被假 LED 与错误对应污染：基线位置 P95 达 849.8 mm、姿态 P95 达 110.42°，根本无法用于亚厘米交互。",
+    "method": "Atosek 是针对刚性 LED 阵列的视觉-惯性跟踪器，避免通用 blind PnP：先做 blob 检测，再对 P3P 假设做早期剪枝（无先验时走 hypothesis search，有先验时走 tracking 分支），随后跨相机联合精化位姿，并用 IMU 引导对应搜索、剔除不合理位姿。多相机融合扩展跟踪覆盖，刚体约束在验证阶段过滤错误构型；系统还含假 blob 剔除与 blob 精化两遍处理（亮背景下保留精化）。作者同时发布数据集：两个 LED 控制器阵列、四个头显相机、同步 IMU、精确标定与 motion capture 真值，共 8 段序列（static/walk × dark/easy/medium/hard，手速达 8 m/s、3500°/s）约 84k 帧（四相机约 335k 帧），格式沿用并扩展 ASL EuRoC，另含 3 段纯相机与 3 段相机-IMU 标定序列。",
+    "results": [
+      "全数据集中位：位置 4.3 mm、姿态 1.05°，inlier recall 93%，平均 15.87 ms/帧（77.3 FPS）",
+      "P95 消融链（位置 mm / 姿态 °）：baseline 849.8 / 110.42 → +false-blob rejection 238.2 / 47.63 → +pose validation 182.8 / 37.87 → +constrained search 178.0 / 36.73 → +outlier rejection 46.7 / 11.27 → +multi-camera 37.0 / 11.13 → +IMU aid（完整）11.3 / 2.57",
+      "逐序列耗时：Dark static 8.37 ms（119.5 FPS）到 Hard static 31.19 ms（32.1 FPS），Hard walk 26.34 ms",
+      "难度带来的精度退化：Easy/Medium 序列总耗时 10.5–15.6 ms，Hard 序列明显变慢（姿态估计从 5.1 ms 升到 22.9 ms）"
+    ],
+    "contrib": [
+      "用早期剪枝的 P3P + 跨相机联合精化替代通用 blind PnP，避免组合爆炸",
+      "IMU 引导对应搜索与不合理位姿剔除，把 P95 位置误差从 85 cm 压到 1.1 cm",
+      "首个公开的头戴多相机匿名 LED 阵列跟踪评测数据集（含 mocap 真值与逐帧可见性）"
+    ],
+    "limits": "作者承认紧耦合惯性融合与更通用的干扰物剔除仍是改进方向。我们看出：方法假设刚体且 LED 位置已知，非刚体或布局未知的控制器不适用；最难的 Hard 条件仅 32.1 FPS，快速运动下余量小；数据集定位为验证而非训练用途。",
+    "relation": "新增：库内未见针对匿名 LED 控制器阵列的视觉-惯性亚厘米跟踪及其公开数据集。",
+    "repro": "代码与数据集声明「will be publicly released」（论文未附链接）；硬件为四相机头显 + 两个 LED 控制器阵列 + 同步 IMU，标定流程文档化，数据格式扩展 ASL EuRoC。",
+    "action": "做 XR 控制器 6DoF 跟踪、光学动捕低成本替代的人该读；可直接用该数据集做匿名 LED 对应问题的基线评测。",
+    "tags": [
+      "visual-inertial",
+      "led-tracking",
+      "pnp",
+      "xr-input",
+      "dataset"
+    ]
+  },
+  "2612.15280": {
+    "zh": "符号 token 里有什么？为多语种手语生成设计运动 token（LaCRoS）",
+    "slug": "sign-token-multilingual-generation",
+    "one": "在相同 Llama-1B、同一 3D 姿态数据与同一批回译模型下，LaCRoS-1B 把 How2Sign 的 Uni-Sign BT BLEU-4 从最强基线 1.62 提到 2.36（+46%），CSL-Daily 从 2.82 提到 7.00（+148%）。",
+    "problem": "基于 token 的手语生成（SLG）让语言模型把文本译成离散的 3D 手语运动码，因此 token 决定了系统“能打出什么”。细粒度 token 保留手型、腕转与面部/口型这些承载语义的细节，但很难从文本预测；粗 token 好预测却丢细节。此前 tokenizer 普遍以“重建误差最小”为目标，与生成目标错位——重建最好的 token 未必是语言模型能从文本猜出来的 token。多语种（ASL/CSL/DGS）还要各自处理 gloss 与文本编码器，工程重复。",
+    "method": "LaCRoS 的主张是好 token 应“易被 LM 从文本预测”。运动用 SMPL-FX 表示（SMPL-X 的头替换为 FLAME 以保留表情与口型），通道分为 body/left hand/right hand/face 四路，每路把 25 fps 的视频切成 5 帧一段，用前四个余弦基投影得到段潜变量 h_j^c（段长可变）。token 分三层：level 0 的粗码由语言模型写，并与句子中的单词对齐；两个 refining level 由小 decoder 以残差量化补上（r^(0)=h，q^(k)=Q_k(r^(k))，r^(k+1)=r^(k)−q^(k)，每级独立 codebook、投影到 8 维、按余弦相似度查表）。训练用 quantizer dropout：以 0.75 概率只用粗码解码、0.09 用粗码+第一级、0.16 用全部三级，逼粗码独立承载整段运动。词对齐不用 gloss，也不用独立文本编码器，而是直接在语言模型的 input embeddings 上把粗码与单词对齐（改编 [6] 的损失）。motion decoder 用膨胀卷积混合相邻段潜变量保证衔接。一个模型服务 ASL/CSL/DGS；比较时把 SOKE/M3T/SeRV 的 tokenizer 分别接到同一个 Llama 上、用同一 3D 姿态与同一回译模型重训。",
+    "results": [
+      "How2Sign（ASL）：Uni-Sign BT BLEU-4 LaCRoS-1B 2.36 vs SeRV 1.62（+46%）；CSL-Daily 7.00 vs 2.82（+148%）；Phoenix-2014T 11.0 vs 9.20（+20%）",
+      "规模 + 预训练：LaCRoS-3B + 1.55M clips 预训练达 4.71 / 11.9 / 13.5 回译 BLEU-4；1B→3B 在所有设定提升，8B 在 6 个 Uni-Sign BT 对比中 4 个低于 3B（饱和）",
+      "用户研究：74% 的成对比较中，被试判定 LaCRoS 的打法更接近参考",
+      "tokenizer 消融：增加 refining level 提升重建但降低生成；按内容动态切段（sign 边界/学习切分）在同配置下回译均值为 6.50 与 6.01，低于固定切段的 6.65 与 7.08",
+      "与 SOKE 同数据同 Llama-1B 的对照：LaCRoS-1B 为 1.00/7.46/10.2，SOKE tokenizer 为 0.76/2.41/3.64"
+    ],
+    "contrib": [
+      "以“语言模型可预测性”而非重建质量定义 token 好坏，并给出粗码+残差精化的可分离设计",
+      "利用 LM input embeddings 做免 gloss、免独立文本编码器的词对齐",
+      "首个受控的 token-based SLG 规模研究（至 3B 参数、1.55M clips 预训练），并统一协议重训三个既有 tokenizer"
+    ],
+    "limits": "作者未单列 limitations 段。我们看出：回译指标存在记忆虚高风险——SLT BT 在 CSL-Daily 对 56.5% 的测试片段返回训练句（测试句仅 0.2% 出现在训练中），Phoenix-2014T 有 5% 测试句与训练逐词重合，作者也承认近副本会抬高 BLEU；此外只覆盖三种手语，面部细节的重建指标仍不理想。",
+    "relation": "改进/取代：相对 SOKE、M3T、SeRV 等 tokenizer 属直接取代式改进，并给出统一协议下的可比结论。",
+    "repro": "代码、模型与 3D 姿态数据声明「will be released」（论文未附链接）；数据为 How2Sign、CSL-Daily、Phoenix-2014T；模型规模至 Llama 3.1 8B，硬件未声明。",
+    "action": "做手语生成、离散运动 token、motion LLM 的人该读；“粗码 + residual 精化 + LM embedding 对齐”这套 tokenizer 准则可迁移到通用人体动作生成。",
+    "tags": [
+      "sign-language-generation",
+      "motion-tokenizer",
+      "multilingual",
+      "llm",
+      "back-translation"
+    ]
+  }
+}
