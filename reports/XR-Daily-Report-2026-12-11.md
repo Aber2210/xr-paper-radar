@@ -483,4 +483,13 @@ F 只是运动学代理而非真实局部形变梯度，关节附近由权重梯
 
 ## 七、发布记录
 
-见本节末尾（推送完成后回填）。
+- **发布门**：`python scripts/check_release.py` **PASS**——G1 计数 registry 1988 / notes 1550 / daily 102 三处一致；G2 `gates_1211.json` 四项留痕齐（`heavy_day_raw` / `margin` / `blockbuster` / `s_awarded`）；G3 档位自洽（本批授予 S=true、backfill 记 S=0、本批泄漏 S=0）。台账 `data/verdicts.jsonl` 现 **23 批**。
+- **前端冒烟**：`smoke_hub.mjs` **PASS**——DATA 计数与磁盘一致（1988/1550/102）、最近三批含 `2026-12-11`、五标签渲染非空、7 档排序单调性、隐藏开关落盘与复原、信息弹层开合、页面零异常（`PAGE_ERRORS: none`）。
+  - 附注（新坑）：首次冒烟沿用 `port 9341` 的**旧 Edge 实例**导致挂起 11 分钟，且该实例页面内的 `DATA` 仍是上一版（1928/1493/101）——换端口 + 独立 `--user-data-dir` 后 45 s 内通过。判定：**端口不干净会给出陈旧读数**，冒烟前后须核对 DATA 计数而非只看 PASS/FAIL。
+- **渠道①（WorkBuddy 站点托管）**：本会话工具集中**不存在** `workbuddy_sites_deploy`（ToolSearch 以「sites deploy / 发布应用 / deploy site」检索均无命中）→ 按整改口径 9b 记为**不可用挂账**（累计第 **52** 批，2026-10-21 起），**不得声称已发布**。
+- **渠道②（GitHub Pages）**：
+  - 本地提交 `9f7393a`；`python scripts/push_to_github.py --incremental` 推送 **3904 条目 / 136.68 MB**（变更新增 131、删除 0、未变 3773）。
+  - 远端 `Aber2210/xr-paper-radar:main` = `e7b057d00c44be7c4f2a2ea981fb8fe8c81d68c9`，`pushedAt = 2026-12-10T19:20:16Z`。
+  - workflow run `48626912777`（同 head_sha）**success**（约 50 s，无 O-13/O-14 复现，未启用兜底 `gh workflow run`）。
+  - 线上核验：`https://aber2210.github.io/xr-paper-radar/` **HTTP 200 / 13,050,686 bytes**，含 `const DATA` 与 `"2026-12-11"` 批次键；LF 归一化 md5 `f8cae59e601b6a4081e187c38f9ee81c` 与本地 `web/xr-paper-hub.html` **byte-equal**（本地多 730 个 CR，系 `core.autocrlf` 所致）。
+- **回滚点**：本批前远端 main `3c41adf6`（12-10 批次）。
