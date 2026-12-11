@@ -1,0 +1,147 @@
+{
+ "mmdd": "1212",
+ "n_scanned": 401,
+ "n_verdicts": 401,
+ "n_flagged": 16,
+ "rate": 0.0399,
+ "by_track": {
+  "评测与数据": 2,
+  "三维表征与渲染": 2,
+  "化身与人体": 3,
+  "空间感知与建图定位": 3,
+  "生成与世界模型": 4,
+  "感知与认知": 1,
+  "器件触觉与系统": 1
+ },
+ "flagged": [
+  {
+   "id": "2612.15574",
+   "n": 13,
+   "title": "A Reproducible Multi-Camera Framework for Synchronized Video Acquisition, Calibration, 3D Human Pose Reconstruction, and Markerless Gait Analysis",
+   "cat": "cs.CV",
+   "track": "评测与数据",
+   "why": "多相机同步采集 + 标定 + 3D 人体步态的可复现框架，属采集基准类"
+  },
+  {
+   "id": "2612.15965",
+   "n": 68,
+   "title": "Latent Attention Models: Self-Supervised Representation Learning for Geometry Foundation Models",
+   "cat": "cs.CV",
+   "track": "三维表征与渲染",
+   "why": "Latent Attention Models：从视频学几何/运动表征且与外观解耦，几何基础模型"
+  },
+  {
+   "id": "2612.16161",
+   "n": 113,
+   "title": "SCALE3D: An Indoor Real-world Scene Dataset and Benchmark Beyond Room-scale",
+   "cat": "cs.CV",
+   "track": "评测与数据",
+   "why": "SCALE3D：整层室内激光扫描 + 建筑真值数据集，超房间尺度 3D 场景基准"
+  },
+  {
+   "id": "2612.16199",
+   "n": 119,
+   "title": "Do Motion Representations Actually Capture Motion?",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "审问动作表征是否真捕获运动（区分主体运动学 / 相机自运动 / 场景几何），动作迁移"
+  },
+  {
+   "id": "2612.16466",
+   "n": 191,
+   "title": "OmniSG: Omni-modal Scene Graph Parser",
+   "cat": "cs.CV",
+   "track": "空间感知与建图定位",
+   "why": "OmniSG：全模态场景图解析器，带接地持久实例"
+  },
+  {
+   "id": "2612.16551",
+   "n": 208,
+   "title": "RayCal: Calibrating Generic Ray Models for Any Camera from Video in the Wild",
+   "cat": "cs.CV",
+   "track": "空间感知与建图定位",
+   "why": "RayCal：从野外视频标定任意中心相机 ray map（含强畸变），XR 相机标定"
+  },
+  {
+   "id": "2612.16566",
+   "n": 213,
+   "title": "PhysCoder: Monocular Video-to-Simulation via Agentic Algorithm Discovery",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "PhysCoder：单目视频转物理接地仿真（Real2Sim），估计几何/位姿/相机/物理属性"
+  },
+  {
+   "id": "2612.16701",
+   "n": 244,
+   "title": "Do VLMs See Space Beyond Their Own Viewpoint?",
+   "cat": "cs.CV",
+   "track": "感知与认知",
+   "why": "VLM 空间推理基准：部分中心推理与跨视角正确性、参考系判断"
+  },
+  {
+   "id": "2612.16782",
+   "n": 267,
+   "title": "Grog3D: 3D Grounded Generation of Complete Scenes from Sparse Views",
+   "cat": "cs.CV",
+   "track": "三维表征与渲染",
+   "why": "Grog3D：稀疏视角完整场景 3D 接地生成（补洞 + 推断不可见几何）"
+  },
+  {
+   "id": "2612.16851",
+   "n": 284,
+   "title": "Planopolis: From a Single Layout to a Realistic 3D Urban World",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "Planopolis：单张布局生成写实 3D 城市世界，保布局的几何生成"
+  },
+  {
+   "id": "2612.16958",
+   "n": 311,
+   "title": "PhysDuo: Learning Self and Pairwise Contact Dynamics for Compositional Multi-Object Simulation",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "PhysDuo：组合式神经刚体点云仿真器，自接触 + 成对接触动力学"
+  },
+  {
+   "id": "2612.17011",
+   "n": 324,
+   "title": "KEEPSIGN: Keeping Manual and Non-Manual Cues in 3D Sign Language Motion Through Occlusion and Blur",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "KEEPSIGN：遮挡与模糊下保留手形与面部线索的 3D 手语动作"
+  },
+  {
+   "id": "2612.17162",
+   "n": 353,
+   "title": "DONK: Multiplayer World Models with Generative World State",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "DONK：多玩家世界模型，共享环境一致视角 + 各玩家动作后果"
+  },
+  {
+   "id": "2612.17232",
+   "n": 374,
+   "title": "EfficientStream: Towards Real-Time Streaming Video Understanding on Mobile Devices",
+   "cat": "cs.CV",
+   "track": "器件触觉与系统",
+   "why": "EfficientStream：面向手机/智能眼镜的实时流式视频理解"
+  },
+  {
+   "id": "2612.17239",
+   "n": 376,
+   "title": "UpMimic: Unified Physical Grounding of Heterogeneous Motion and Diverse Shapes in Human-Object Interaction",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "UpMimic：异构动捕/视频/生成动作在同一人体上的物理接地与重定向"
+  },
+  {
+   "id": "2612.17342",
+   "n": 397,
+   "title": "MAGE: Metric Agentic Geometry Estimation using Accidental Rulers",
+   "cat": "cs.CV",
+   "track": "空间感知与建图定位",
+   "why": "MAGE：智能体式度量几何估计，用「偶然标尺」恢复绝对尺度"
+  }
+ ],
+ "note": "只报警清单：入馆须另行走全文抓取→评分→产物，本文件不改变 registry"
+}

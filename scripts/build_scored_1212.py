@@ -1,0 +1,206 @@
+# -*- coding: utf-8 -*-
+"""2026-12-12 定稿评分：主池（关键词/标题扩展/共现命中，人工剔除 48 篇非 XR）36 篇
++ 残差复核采纳 16 篇 = 52 篇。
+
+权重 IMP .20 / NOV .20 / TEC .15 / EXP .15 / PER .15 / TRL .08 / REP .07。
+分类口径（2026-12-11 起）：8 个 L1 + 32 个 L2，行内携带 l1/l2/l2_conf，legacy track 保留。
+同时产出覆盖度三关（门① 同质、门② L1 覆盖、门③ 天花板/blockbuster）与档位。
+"""
+import collections
+import datetime
+import io
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from grade_caliber import assign_grade
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+os.chdir(ROOT)
+
+W = {"IMP": .20, "NOV": .20, "TEC": .15, "EXP": .15, "PER": .15, "TRL": .08, "REP": .07}
+MMDD, DAY, ANN = "1212", "2026-12-12", "2026-12-11"
+TODAY = datetime.date(2026, 12, 12)
+LO = (TODAY - datetime.timedelta(days=30)).isoformat()
+
+S = json.load(open("data/scores_1212.json", encoding="utf-8"))
+pool = json.load(open("data/cand_1212.json", encoding="utf-8"))
+nonxr = json.load(open("data/nonxr_1212.json", encoding="utf-8"))
+newday = json.load(open("data/newday_1212.json", encoding="utf-8"))
+res = json.load(open("data/residual_1212.json", encoding="utf-8"))
+man = json.load(open("data/fulltext/_manifest.json", encoding="utf-8"))
+
+res_ids = {i for i, v in pool.items() if (v or {}).get("recall") == "RESIDUAL"}  # 仅采纳者（401 条 scanned 中 adopted 16）
+reg_ids = set()          # 库内已有且属**更早批次**的 id（同批次已入馆不算重复，便于重跑幂等）
+for l in io.open("papers/library/registry.jsonl", encoding="utf-8"):
+    if l.strip():
+        d = json.loads(l)
+        if str(d.get("batch") or "") != DAY:
+            reg_ids.add(d["id"].split(":")[-1].split("v")[0])
+
+dupe = [i for i in S if i in reg_ids]
+if dupe:
+    raise SystemExit("库内已有，不得重复入馆: %s" % dupe)
+missing = [i for i in S if i not in man]
+if missing:
+    raise SystemExit("manifest 缺: %s" % missing)
+assert set(S) == set(pool), "scores 与 cand 不一致"
+
+rows = []
+for i, s in sorted(S.items()):
+    rec = pool[i]
+    nd = newday.get(i)
+    rows.append({
+        "id": i,
+        "title": rec.get("title", ""),
+        "title_zh": s["zh"],
+        "track": s.get("track") or rec.get("track") or "",
+        "l1": s.get("l1") or rec.get("l1") or "",
+        "l2": s.get("l2") or rec.get("l2") or "",
+        "l2_conf": s.get("l2_conf") or rec.get("l2_conf") or "",
+        "batch": DAY,
+        "gist": s["gist"],
+        "announce": rec.get("announce") or "new",
+        "recall": ("RESIDUAL_ADOPT" if i in res_ids else (rec.get("recall") or "KW")),
+        "published": rec.get("published_rss") or "",
+        "cat": rec.get("cat") or "",
+        "announce_day": (nd[2] if nd else ANN),
+        "value": round(sum(W[k] * s["scores"][k] for k in W), 2),
+        "scores": s["scores"],
+        "evidence": man[i].get("evidence", ""),
+        "level": man[i].get("level", ""),
+        "chars": man[i].get("chars", 0),
+    })
+
+rows.sort(key=lambda r: (-r["value"], -r["scores"]["IMP"], -r["scores"]["NOV"], r["id"]))
+print("papers", len(rows), "residual adopted", sum(1 for r in rows if r["recall"] == "RESIDUAL_ADOPT"))
+print("L1 分布:", dict(collections.Counter(r["l1"] for r in rows)))
+
+# ---------- 门① 同质 ----------
+STOP = set("the a an of and for with on in to via from by is are we our this that using based "
+           "approach method paper propose proposed results show shows can be as at it its than "
+           "which while such not no more most new".split())
+
+
+def toks(s):
+    return {w for w in re.findall(r"[a-z0-9]+", (s or "").lower()) if len(w) > 2 and w not in STOP}
+
+
+reg = [json.loads(l) for l in io.open("papers/library/registry.jsonl", encoding="utf-8") if l.strip()]
+THIS_RUN = sorted({r["batch"] for r in rows})
+reg_pool = [r for r in reg if str(r.get("batch") or "") not in THIS_RUN]
+reg_toks = [(r["id"], toks(r.get("title", "") + " " + r.get("title_zh", ""))) for r in reg_pool]
+
+pairs = []
+for r in rows:
+    a = toks(r["title"] + " " + r["gist"])
+    best, bid = 0.0, ""
+    for rid, rt in reg_toks:
+        if not rt:
+            continue
+        j = len(a & rt) / len(a | rt) if (a | rt) else 0.0
+        if j > best:
+            best, bid = j, rid
+    pairs.append((round(best, 3), r["id"], bid))
+pairs.sort(reverse=True)
+gate1_max = pairs[0]
+gate1_pass = gate1_max[0] < 0.62
+print("门① top5:", pairs[:5], "pass", gate1_pass)
+
+# ---------- 门② L1 覆盖 ----------
+top = rows[:10]
+pure = dict(collections.Counter(r["l1"] for r in top))
+rescreen = []
+CAP = 4
+def rebalance(top):
+    """任一 L1 >4 篇则用未覆盖 L1 的最高分补齐；L1 数 <4 则按最高分补新 L1。"""
+    while True:
+        cnt = collections.Counter(r["l1"] for r in top)
+        over = [k for k, v in cnt.items() if v > CAP]
+        have = set(cnt)
+        need_new = len(have) < 4
+        if not over and not need_new:
+            break
+        drop = None
+        if over:
+            k = max(over, key=lambda k: cnt[k])
+            cand_d = [r for r in top if r["l1"] == k]
+            drop = min(cand_d, key=lambda r: (r["value"], -r["scores"]["IMP"], -r["scores"]["NOV"], r["id"]))
+        else:
+            k = max(cnt, key=lambda k: cnt[k])
+            cand_d = [r for r in top if r["l1"] == k]
+            drop = min(cand_d, key=lambda r: (r["value"], -r["scores"]["IMP"], -r["scores"]["NOV"], r["id"]))
+        pool_rest = [r for r in rows if r not in top]
+        if over:
+            pool_rest = [r for r in pool_rest if r["l1"] not in have]
+        if not pool_rest:
+            break
+        best_val = max(r["value"] for r in pool_rest)
+        add = sorted([r for r in pool_rest if r["value"] == best_val],
+                     key=lambda r: (-r["scores"]["IMP"], -r["scores"]["NOV"], r["id"]))[0]
+        top = [r for r in top if r is not drop] + [add]
+        top.sort(key=lambda r: (-r["value"], -r["scores"]["IMP"], -r["scores"]["NOV"], r["id"]))
+        rescreen.append({"drop": drop["id"], "add": add["id"], "reason": ("cap" if over else "diversity")})
+    return top
+
+top = rebalance(list(top))
+cov = collections.Counter(r["l1"] for r in top)
+gate2_pass = (len(cov) >= 4) and (max(cov.values()) <= CAP)
+print("门② 纯值 L1:", pure, "→ 定稿:", dict(cov), "pass", gate2_pass, "回补", rescreen)
+
+# ---------- 门③ 天花板 ----------
+win = [r for r in reg if LO <= r.get("date", "") < TODAY.isoformat()
+       and str(r.get("batch") or "") not in THIS_RUN]
+lib_top = sorted(win, key=lambda r: (-r.get("value", 0), r["id"]))[:10]
+base = round(sum(r["value"] for r in lib_top) / len(lib_top), 4) if lib_top else 0.0
+today_max = max(r["value"] for r in rows)
+margin = round(today_max - base, 4)
+heavy_raw = today_max >= base
+blockbuster = bool(heavy_raw and margin >= 0.05)
+print("门③ window=[%s, %s) 入窗 %d 条" % (LO, TODAY, len(win)))
+print("门③ today_max=%s base=%s margin=%s heavy_raw=%s blockbuster=%s" % (today_max, base, margin, heavy_raw, blockbuster))
+print("门③ 库内 Top10:", [(r["id"], r["value"], r.get("date")) for r in lib_top])
+
+for r in rows:
+    r["grade"] = assign_grade(r["value"], r["batch"], blockbuster)
+    r["in_top10"] = r["id"] in {t["id"] for t in top}
+    if r["value"] >= 4.20 and r["grade"] == "A":
+        r["grade_note"] = "达 S 分数线（4.20）但门③ 未判重磅日，按校准口径记 A"
+
+json.dump(rows, open("data/scored_1212.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+gd = collections.Counter(r["grade"] for r in rows)
+print("档位:", dict(gd))
+print("Top10:")
+for t in top:
+    print("  ", t["id"], t["value"], t["grade"], t["l1"], t["title_zh"][:40])
+
+aud = json.load(open("data/audit_1212_days.json", encoding="utf-8"))
+slots = sum((v["new"][ANN] or {}).get("declared") or 0 for v in aud.values())
+uniq = len({k for k, v in newday.items() if v[2] == ANN})
+print("公告槽位", slots, "唯一", uniq)
+
+gates = {
+    "date": DAY, "announce_day": ANN, "pull_day": DAY,
+    "batch_counts": dict(gd),
+    "gate1": {"max_jaccard": gate1_max[0], "pair": [gate1_max[1], gate1_max[2]], "threshold": 0.62,
+              "pass": gate1_pass, "top5": [{"j": p[0], "id": p[1], "vs": p[2]} for p in pairs[:5]]},
+    "gate2": {"top10_l1": dict(cov), "n_l1": len(cov), "cap": CAP, "pass": gate2_pass,
+              "threshold": "Top10 覆盖 ≥4 个 L1 且任一 L1 ≤4 篇",
+              "pure_l1": pure, "rescreen_ops": rescreen,
+              "all_batch_l1": dict(collections.Counter(r["l1"] for r in rows))},
+    "gate3": {"today_max": today_max, "base": base, "top10_mean": base, "margin": margin,
+              "heavy_day_raw": heavy_raw, "blockbuster": blockbuster, "s_awarded": bool(blockbuster),
+              "window_lo": LO, "window_hi": TODAY.isoformat(), "window_n": len(win),
+              "in_window": len(win), "top10_lib": [[r["id"], r["value"], r.get("date")] for r in lib_top],
+              "window_excludes_today": True, "window_excludes_this_run_batches": True,
+              "this_run_batches_excluded": THIS_RUN},
+    "top10": [t["id"] for t in top],
+    "residual": {"scanned": res["n_scanned"], "flagged": res["n_flagged"], "verdicts": res.get("n_verdicts"),
+                 "rate": res["rate"], "adopted": len(res_ids), "by_track": res["by_track"]},
+    "audit": {"announce_slots": slots, "announce_unique": uniq,
+              "note": "12-11 组 601 槽位 / 485 唯一；12-12 为周六 skipDays 无公告组；12-10 组复采 7/7 declared==got，无漏跑日"},
+}
+json.dump(gates, open("data/gates_1212.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("saved data/scored_1212.json / data/gates_1212.json")
