@@ -273,7 +273,11 @@ for line in read_text(os.path.join(ROOT, "papers/library/registry.jsonl")).split
         "id": base_id(r["id"]),
         "title": r.get("title", ""),
         "title_zh": r.get("title_zh") or r.get("title", ""),
-        "track": r.get("track", "—"),
+        # track 字段自 2026-12-11 起承载新体系 L1；旧 12 赛道保留在 trackLegacy 便于回溯
+        "track": r.get("l1") or r.get("track", "—"),
+        "trackLegacy": r.get("track", ""),
+        "l2": r.get("l2", ""),
+        "l2Conf": r.get("l2_conf", ""),
         "date": r.get("date", ""),
         "batch": r.get("batch", "未标注"),
         "batchLabel": BATCH_LABELS.get(r.get("batch"), r.get("batch", "未标注")),
@@ -312,7 +316,10 @@ def parse_note(path):
         "id": nid,
         "title": fm.get("title") or p.get("title", ""),
         "title_zh": fm.get("title_zh") or p.get("title_zh", ""),
-        "track": fm.get("track") or p.get("track", "—"),
+        "track": fm.get("l1") or p.get("track", "—"),
+        "trackLegacy": fm.get("track") or p.get("trackLegacy", ""),
+        "l2": fm.get("l2") or p.get("l2", ""),
+        "l2Conf": fm.get("l2_conf") or p.get("l2Conf", ""),
         "date": fm.get("date") or p.get("date", ""),
         "batch": p.get("batch", ""),
         "batchLabel": p.get("batchLabel", ""),
@@ -457,11 +464,15 @@ batches.sort(key=lambda b: b["_sort"])
 # _sort 保留在 JSON 中：前端「每日解读」排序需要（backfill 需依附 10-09 批次之后）
 
 # ---------------- facets / trend ----------------
-facets = {"tracks": {}, "batches": [], "noteTracks": {}}
+facets = {"tracks": {}, "batches": [], "noteTracks": {}, "l2": {}, "noteL2": {}}
 for p in papers:
     facets["tracks"][p["track"]] = facets["tracks"].get(p["track"], 0) + 1
+    if p["track"] != NONXR and p.get("l2"):
+        facets["l2"][p["l2"]] = facets["l2"].get(p["l2"], 0) + 1
 for n in notes:
     facets["noteTracks"][n["track"]] = facets["noteTracks"].get(n["track"], 0) + 1
+    if n["track"] != NONXR and n.get("l2"):
+        facets["noteL2"][n["l2"]] = facets["noteL2"].get(n["l2"], 0) + 1
 for b in batches:
     xr_in_reg = sum(1 for p in papers if p["batch"] == b["key"] and p["track"] != NONXR)
     facets["batches"].append({"key": b["key"], "label": b["label"], "n": xr_in_reg})

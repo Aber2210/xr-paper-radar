@@ -211,9 +211,9 @@ const DIMS=[
  {k:"TEC",zh:"技术完整度",w:0.15},{k:"EXP",zh:"实验强度",w:0.15},
  {k:"PER",zh:"性能增益",w:0.15},{k:"TRL",zh:"落地成熟度",w:0.08},
  {k:"REP",zh:"可复现与影响力",w:0.07}];
-const TRACK_COLORS={"神经渲染":"#7c6cff","重建与SLAM":"#3fbf9f","化身与人体":"#ff7a9e","感知与认知":"#f5a623",
- "内容生成":"#5bc8f5","渲染与显示":"#c588ff","空间计算与UI":"#6ee7b7","交互与输入":"#f97362",
- "触觉与多模态":"#e879c7","世界模型与仿真":"#60a5fa","系统与平台":"#b8c45e","评估与数据集":"#8ab4d8"};
+const TRACK_COLORS={"三维表征与渲染":"#7c6cff","空间感知与建图定位":"#3fbf9f","生成与世界模型":"#5bc8f5",
+ "化身与人体":"#ff7a9e","感知与认知":"#f5a623","人机交互与界面":"#f97362",
+ "器件触觉与系统":"#e879c7","评测与数据":"#8ab4d8"};
 const NONXR_TRACK="—（非 XR）";
 const GRADE_COLOR={S:"#f5c542",A:"#5b8cff",B:"#3fbf9f",C:"#8a93a8"};
 const SCORE_BG=["#1b2440","#22335c","#2c4a86","#3566b8","#4d86ef"];
@@ -316,6 +316,13 @@ function trackChip(t){
   const c=TRACK_COLORS[t]||"#8a93a8";
   return '<span class="chip track" style="background:'+c+'1f;color:'+c+';border-color:'+c+'55">'+esc(t)+'</span>';
 }
+function l2Chip(p){
+  if(!p||!p.l2||p.l2==="—")return "";
+  const low=(p.l2Conf==="low"||p.l2Conf==="none");
+  return '<span class="chip" style="background:#0d1424;color:'+(low?"#d8a657":"#98a5c0")+
+    ';border-color:#263353" title="子类（置信度 '+esc(p.l2Conf||"—")+'）">'+esc(p.l2)+
+    (low?' <b style="font-weight:500">?</b>':'')+'</span>';
+}
 function gradeChip(g){return '<span class="chip '+g+'">'+g+'</span>';}
 function evChip(e){
   const cls=e==="FULL"?"ev":(e==="PARTIAL"?"ev PARTIAL":"ev ABSTRACT_ONLY");
@@ -367,6 +374,7 @@ function renderOverview(){
      '<li>数据源：arXiv RSS（7 分类）+ API submittedDate 双通道去重，经关键词与人工判读筛选。</li>'+
      '<li>「'+esc(NONXR_TRACK)+'」'+nonxr+' 篇为关键词命中但判读为非 XR 的留存条目（默认不计入核心统计，可切换显示）。</li>'+
      '<li>证据等级：FULL=全文精读；PARTIAL=正文不完整；ABSTRACT_ONLY=仅摘要评分（可信度受限）。</li>'+
+     '<li>分类口径：2026-12-11 起采用两级体系——8 个 L1 大类（当前「赛道」列）+ 32 个 L2 子类；子类带 <b style="font-weight:500">?</b> 表示自动判定置信度低（low/none），建议人工复核。旧 12 赛道保留在 registry 的 <code>track</code> 字段。</li>'+
      '<li>带 ⚠️ 标记的论文存在局限或路线落后风险，详见各篇笔记与论文库详情。</li>'+
      '<li>每日解读报告 / MOC / 7 维表 / 运行日志原文见「每日解读」页各批次链接。</li></ul></div></div>';
   $("#tab-overview").innerHTML=h;
@@ -520,7 +528,7 @@ function renderLibBody(){
     const noteIdx=DATA.noteIndex[p.id];
     return '<tr class="row" data-pid="'+p.id+'"><td class="mono">'+p.id+'</td>'+
      '<td><div class="tt">'+esc(p.title_zh)+'</div><div class="tt2">'+esc(p.title)+'</div></td>'+
-     '<td>'+trackChip(p.track)+'</td><td>'+gradeChip(p.grade)+'</td>'+
+     '<td>'+trackChip(p.track)+l2Chip(p)+'</td><td>'+gradeChip(p.grade)+'</td>'+
      '<td class="mono" style="color:#fff;font-weight:650">'+fmt(p.value)+'</td><td>'+miniBars(p.scores)+'</td>'+
      '<td class="tt2">'+esc(p.batchLabel)+'</td><td>'+evChip(p.evidence)+'</td>'+
      '<td>'+(p.top10?'<span class="chip top10">TOP10</span>':"")+(p.flags&&p.flags.length?' <span class="chip warn" title="'+esc(p.flags.join("；"))+'">⚠️</span>':"")+'</td></tr>'+
@@ -541,7 +549,7 @@ function libDetail(p,noteIdx){
     '<div style="flex:1;min-width:300px">'+
     '<div style="font-size:14.5px;font-weight:650;margin-bottom:4px">'+esc(p.title_zh)+'</div>'+
     '<div class="tt2" style="margin-bottom:8px">'+esc(p.title)+'</div>'+
-    '<div class="meta" style="display:flex;flex-wrap:wrap;gap:6px">'+trackChip(p.track)+gradeChip(p.grade)+evChip(p.evidence)+
+    '<div class="meta" style="display:flex;flex-wrap:wrap;gap:6px">'+trackChip(p.track)+l2Chip(p)+gradeChip(p.grade)+evChip(p.evidence)+
       '<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">提交日 '+p.date+'</span>'+
       '<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">批次 '+esc(p.batchLabel)+'</span>'+
       '<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">抓取 '+esc(p.level)+'</span>'+
@@ -592,7 +600,7 @@ function renderDimBody(){
   $("#dimCount").textContent="共 "+P.length+" 篇";
   $("#dimBody").innerHTML=P.map((p,i)=>
     '<tr><td class="tt2">'+(i+1)+'</td><td class="mono">'+p.id+'</td>'+
-    '<td><div class="tt">'+esc(p.title_zh)+'</div></td><td>'+trackChip(p.track)+'</td><td>'+gradeChip(p.grade)+'</td>'+
+    '<td><div class="tt">'+esc(p.title_zh)+'</div></td><td>'+trackChip(p.track)+l2Chip(p)+'</td><td>'+gradeChip(p.grade)+'</td>'+
     '<td class="mono" style="color:#fff;font-weight:650">'+fmt(p.value)+'</td>'+
     DIMS.map(d=>'<td>'+scoreCell(p.scores[d.k])+'</td>').join("")+
     '<td class="tt2">'+esc(p.batchLabel)+'</td><td>'+evChip(p.evidence)+'</td></tr>').join("");
@@ -665,7 +673,7 @@ function noteDetail(nt){
   const flagHtml=(nt.flags&&nt.flags.length)?'<div class="banner warn">⚠️ 路线/局限警示（索引进库标记）：'+nt.flags.map(esc).join("；")+'</div>':"";
   const meta='<div class="meta">'+gradeChip(nt.grade)+
     '<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">加权 '+fmt(nt.value)+'</span>'+
-    trackChip(nt.track)+evChip(nt.evidence)+
+    trackChip(nt.track)+l2Chip(nt)+evChip(nt.evidence)+
     '<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">提交日 '+nt.date+'</span>'+
     '<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">批次 '+esc(nt.batchLabel)+'</span>'+
     (nt.tags||[]).map(t=>'<span class="chip" style="background:rgba(124,108,255,.1);color:#b7adff;border-color:rgba(124,108,255,.3)">'+esc(t)+'</span>').join("")+'</div>';

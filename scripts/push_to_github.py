@@ -31,6 +31,7 @@ REPO = "xr-paper-radar"
 API_HOST = "api.github.com"
 CHUNK_LOG = 50  # 每 50 个 blob 打印一次进度
 WORKERS = 6     # blob 并行上传线程数（按请求延迟瓶颈调优）
+TREE_CHUNK = 200  # 单次 POST /git/trees 的条目上限（见 create_tree 注释）
 
 
 def gh_token():
@@ -208,6 +209,35 @@ def remote_tree_map(api, branch):
     return head, base_tree, remote_map
 
 
+def create_tree(api, tree_entries, base_tree=None):
+    """分块建树，返回 {"sha": <最终 tree sha>}。
+
+    GitHub 单次 POST /git/trees 的输入过大时会返回 **422**
+    （"Sorry, your request timed out. It's likely that your input was too large
+    to process. Consider building the tree incrementally"）。
+    2026-12-11 实测：分类重构一次性变更 1,565 个文件，blob 全部上传成功后
+    建树这一步 422 失败，远端未产生任何提交（日常 ~130 个变更不会触发）。
+
+    做法：把条目按 TREE_CHUNK 切块，第一块用传入的 base_tree（可为 None，
+    表示从空树开始），之后每一块把上一块返回的 tree sha 当作 base_tree
+    链式构建，最后一块的 sha 即完整树。
+    """
+    if not tree_entries:
+        return {"sha": base_tree}
+    cur = base_tree
+    total = len(tree_entries)
+    for i in range(0, total, TREE_CHUNK):
+        chunk = tree_entries[i:i + TREE_CHUNK]
+        body = {"tree": chunk}
+        if cur:
+            body["base_tree"] = cur
+        r = api.request("POST", f"/repos/{OWNER}/{REPO}/git/trees", body)
+        cur = r["sha"]
+        if total > TREE_CHUNK:
+            print(f"  tree {min(i + TREE_CHUNK, total)}/{total}", flush=True)
+    return {"sha": cur}
+
+
 def incremental_push(api, branch, entries, msg):
     """增量推送：仅上传与远端有差异的文件。返回 False 表示远端分支不存在（应回退全量）。"""
     try:
@@ -250,11 +280,7 @@ def incremental_push(api, branch, entries, msg):
     tree_entries += [
         {"path": p, "mode": "100644", "type": "blob", "sha": None} for p in deleted
     ]
-    new_tree = api.request(
-        "POST",
-        f"/repos/{OWNER}/{REPO}/git/trees",
-        {"base_tree": base_tree, "tree": tree_entries},
-    )
+    new_tree = create_tree(api, tree_entries, base_tree=base_tree)
     new_commit = api.request(
         "POST",
         f"/repos/{OWNER}/{REPO}/git/commits",
@@ -354,14 +380,12 @@ def main():
                 continue  # blob 为内容寻址，重复创建幂等
             raise
 
-    # 2) 创建 tree
-    tree_body = {
-        "tree": [
-            {"path": e["path"], "mode": e["mode"], "type": "blob", "sha": remote_sha[e["path"]]}
-            for e in entries
-        ]
-    }
-    tree = api.request("POST", f"/repos/{OWNER}/{REPO}/git/trees", tree_body)
+    # 2) 创建 tree（分块，见 create_tree：单次条目过多会 422）
+    tree_entries = [
+        {"path": e["path"], "mode": e["mode"], "type": "blob", "sha": remote_sha[e["path"]]}
+        for e in entries
+    ]
+    tree = create_tree(api, tree_entries)
     print(f"tree 创建完成: {tree['sha']}", flush=True)
 
     # 3) 创建 commit（若远端已有该分支则带 parent）
