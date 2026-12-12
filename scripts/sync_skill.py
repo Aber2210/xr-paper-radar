@@ -1,39 +1,30 @@
 # -*- coding: utf-8 -*-
-"""sync_skill.py —— skill 包「工作区副本 ⇄ skills 目录」双向同步
+"""sync_skill.py —— 项目内执行规范（SKILL.md）副本校验与恢复
 
 背景
 ----
-2026-12-12 用户确立规则：**允许改动 skill，但必须先备份到工作区，更新后同步到
-skills 目录**。此前 SKILL.md 位于 `~/.workbuddy/skills/`（不在本仓库内），改动
-无法纳入版本控制、无法回滚。
+2026-12-12 用户决定：该执行规范**不再装入 `~/.workbuddy/skills/`**。其内容
+（arXiv 7 分类、7 维评分、8 L1/32 L2 体系、原子笔记模板）只对本项目有意义，
+装在用户级会在其他项目的 skill 列表中出现。
 
-约定
+因此：
+- **唯一源**：`skills/xr-paper-daily-brief/SKILL.md`（项目内，纳入 git）。
+- 自动化 prompt 直接按路径读取该文件，不经过 skill 加载机制。
+- 本脚本不再有「部署到 skills 目录」的方向，只负责**校验副本完整性**与
+  **从备份恢复**。
+
+用法
 ----
-- **工作区副本是版本控制的源**：`skills/xr-paper-daily-brief/`（纳入 git）。
-- **skills 目录是部署目标**：`~/.workbuddy/skills/xr-paper-daily-brief/`。
+    python scripts/sync_skill.py                      # 校验副本完整性（默认）
+    python scripts/sync_skill.py --restore-from DIR   # 从备份目录恢复 SKILL.md
+    python scripts/sync_skill.py --compare DIR        # 与某目录逐文件比对 md5
 
-方向
-----
-    python scripts/sync_skill.py            # 部署：工作区 -> skills（默认）
-    python scripts/sync_skill.py --backup   # 备份：skills -> 工作区
-
-同步范围
---------
-- `SKILL.md`：**默认同步**。文档口径两处必须一致。
-- `scripts/`：**默认不同步**。两处脚本**不同源**——skills 目录是 skill 自带的独立
-  副本（fetch_fulltext.py 9,577 字节），工作区是项目实际使用的版本（13,155 字节，
-  含 O-12 landing 守卫与 O-15 manifest 守卫）。盲目覆盖会破坏 skill 独立性。
-  确需同步时显式加 `--with-scripts`。
-
-安全
-----
-- 部署前把 skills 目录的目标文件备份为 `<name>.bak-<YYYYmmdd-HHMMSS>`（`.gitignore`
-  已排除 `*.bak-*`，不会污染版本库）。
-- 同步后逐文件比对 md5，不一致即 exit 1。
-- `--dry-run` 只报告计划，不写盘。
+注：`skills/xr-paper-daily-brief/scripts/` 下的 fetch_arxiv.py / fetch_fulltext.py
+是 skill 原自带的独立副本（6,415 / 9,577 字节），**不被本项目使用**——SKILL.md
+引用的 `scripts/*.py` 一律指项目根下的 `scripts/`（9,673 / 13,155 字节，含
+O-12 landing 守卫与 O-15 manifest 守卫）。保留它们仅为历史完整，不参与校验。
 """
 import argparse
-import datetime
 import hashlib
 import os
 import shutil
@@ -41,88 +32,83 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 WS = os.path.join(ROOT, "skills", "xr-paper-daily-brief")
-SK = os.path.expanduser("~/.workbuddy/skills/xr-paper-daily-brief")
+SKILL = os.path.join(WS, "SKILL.md")
 
-DOC_FILES = ["SKILL.md"]
-SCRIPT_FILES = ["scripts/fetch_arxiv.py", "scripts/fetch_fulltext.py"]
+# 副本必须包含的关键章节（缺失即判定副本损坏）
+REQUIRED = ["执行总览", "覆盖率校验", "赛道分类体系", "全文抓取", "产物组织", "硬约束"]
+# SKILL.md 引用的项目脚本（必须存在于项目根 scripts/）
+REFS = ["scripts/fetch_arxiv.py", "scripts/fetch_fulltext.py", "scripts/fetch_rss.py"]
+# 与备份比对时覆盖的文件
+CMP_FILES = ["SKILL.md", "scripts/fetch_arxiv.py", "scripts/fetch_fulltext.py"]
 
 
 def md5(path):
     return hashlib.md5(open(path, "rb").read()).hexdigest()
 
 
+def check():
+    if not os.path.exists(SKILL):
+        print(f"FAIL: 副本不存在 {SKILL}")
+        return 1
+    s = open(SKILL, encoding="utf-8").read()
+    missing = [k for k in REQUIRED if k not in s]
+    print(f"副本：{SKILL}")
+    print(f"  字节 {len(s.encode('utf-8'))} ｜ md5 {md5(SKILL)}")
+    if missing:
+        print(f"FAIL: 缺关键章节 {missing}")
+        return 1
+    print(f"  关键章节 {len(REQUIRED)}/{len(REQUIRED)} 齐")
+    absent = [r for r in REFS if not os.path.exists(os.path.join(ROOT, r))]
+    if absent:
+        print(f"FAIL: SKILL.md 引用的项目脚本缺失 {absent}")
+        return 1
+    print(f"  引用的项目脚本 {len(REFS)}/{len(REFS)} 存在")
+    print("\n校验通过。")
+    return 0
+
+
+def compare(src):
+    ok = True
+    for rel in CMP_FILES:
+        a, b = os.path.join(src, rel), os.path.join(WS, rel)
+        if not os.path.exists(a):
+            print(f"  {rel:34s} 源缺"); ok = False
+        elif not os.path.exists(b):
+            print(f"  {rel:34s} 副本缺"); ok = False
+        else:
+            same = md5(a) == md5(b)
+            ok &= same
+            print(f"  {rel:34s} {'一致' if same else '不一致'}")
+    return 0 if ok else 1
+
+
+def restore(src):
+    s = os.path.join(src, "SKILL.md")
+    if not os.path.exists(s):
+        print(f"FAIL: 备份缺 SKILL.md：{s}")
+        return 1
+    if os.path.exists(SKILL):
+        bak = SKILL + ".bak-restore"
+        shutil.copy2(SKILL, bak)
+        print(f"现有副本已备份 -> {os.path.basename(bak)}")
+    os.makedirs(os.path.dirname(SKILL), exist_ok=True)
+    shutil.copy2(s, SKILL)
+    same = md5(s) == md5(SKILL)
+    print(f"已恢复 SKILL.md（md5 {md5(SKILL)[:12]}）"
+          f"{'，校验一致' if same else '，校验不一致'}")
+    return 0 if same else 1
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--backup", action="store_true", help="skills -> 工作区（备份）")
-    ap.add_argument("--with-scripts", action="store_true", help="连同 scripts/ 一起同步")
-    ap.add_argument("--dry-run", action="store_true", help="只报告计划，不写盘")
+    ap.add_argument("--restore-from", metavar="DIR", help="从备份目录恢复 SKILL.md")
+    ap.add_argument("--compare", metavar="DIR", help="与指定目录逐文件比对 md5")
     args = ap.parse_args()
-
-    src_root, dst_root = (SK, WS) if args.backup else (WS, SK)
-    files = DOC_FILES + (SCRIPT_FILES if args.with_scripts else [])
-    mode = "备份 skills→工作区" if args.backup else "部署 工作区→skills"
-
-    print(f"模式：{mode}")
-    print(f"  源：{src_root}")
-    print(f"  目标：{dst_root}")
-    print(f"  文件：{len(files)} 个（scripts {'含' if args.with_scripts else '不含'}）\n")
-
-    if not os.path.isdir(src_root):
-        print(f"ERROR: 源目录不存在 {src_root}")
-        return 1
-
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    plan, skipped = [], []
-    for rel in files:
-        s = os.path.join(src_root, rel)
-        d = os.path.join(dst_root, rel)
-        if not os.path.exists(s):
-            print(f"ERROR: 源缺文件 {s}")
-            return 1
-        if os.path.exists(d) and md5(s) == md5(d):
-            skipped.append(rel)
-            continue
-        plan.append((rel, s, d))
-
-    if skipped:
-        print(f"已一致、跳过 {len(skipped)} 个：{', '.join(skipped)}")
-    if not plan:
-        print("\n无需同步。")
-        return 0
-
-    print(f"\n待同步 {len(plan)} 个：")
-    for rel, s, d in plan:
-        state = "覆盖" if os.path.exists(d) else "新增"
-        print(f"  [{state}] {rel}")
-
-    if args.dry_run:
-        print("\n--dry-run：未写盘。")
-        return 0
-
-    # 部署方向才备份目标（备份方向的目标是工作区，由 git 保护，无需额外 .bak）
-    if not args.backup:
-        for rel, _, d in plan:
-            if os.path.exists(d):
-                bak = d + ".bak-" + stamp
-                shutil.copy2(d, bak)
-                print(f"  目标已备份 -> {os.path.basename(bak)}")
-
-    for rel, s, d in plan:
-        os.makedirs(os.path.dirname(d), exist_ok=True)
-        shutil.copy2(s, d)
-
-    print("\n校验：")
-    ok = True
-    for rel, s, d in plan:
-        same = md5(s) == md5(d)
-        ok &= same
-        print(f"  {rel:34s} {'一致' if same else '不一致'}")
-
-    if not ok:
-        print("\nERROR: 同步后校验失败")
-        return 1
-    print(f"\n完成：{len(plan)} 个文件已同步，校验通过。")
-    return 0
+    if args.restore_from:
+        return restore(args.restore_from)
+    if args.compare:
+        return compare(args.compare)
+    return check()
 
 
 if __name__ == "__main__":

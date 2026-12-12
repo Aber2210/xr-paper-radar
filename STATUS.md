@@ -161,6 +161,10 @@
 - [x] **残留 profile 清理完成**：8 个 `edge-smoke-*` 目录全删（8/8），释放 **929.4 MB / 5,231 个文件**，残留 0。注：早前估计的「约 1.8 GB」含本会话已先删的 `9341`（848 MB），实际待清理量为 929.4 MB
 - [x] **skill 备份/同步机制落地**（用户 2026-12-12 授权并指定形式）：`~/.workbuddy/skills/xr-paper-daily-brief/` 不在本仓库内，改动无法版本控制。新增工作区副本 `skills/xr-paper-daily-brief/`（SKILL.md + scripts/，md5 与 skills 目录逐文件一致）+ `scripts/sync_skill.py`（默认部署 工作区→skills，`--backup` 反向，`--dry-run` 只报告；部署前自动把目标备份为 `.bak-<时间戳>`，同步后逐文件比对 md5）。**`scripts/` 默认不同步**——两处不同源（skill 自带副本 fetch_fulltext.py 9,577 字节 vs 项目版 13,155 字节含 O-12/O-15 守卫），盲目覆盖会破坏 skill 独立性，需 `--with-scripts` 显式指定
 - [x] 同步脚本实测：三模式 dry-run 正常；真实写入测试（工作区副本加标记 → 部署 → 目标自动备份 `SKILL.md.bak-20261212-183513` → md5 校验一致）通过，测试改动已还原（md5 回到 `07ddfbe059e0`、两处一致、.bak 已删）
+- [x] **执行规范改为项目内文件（方案 C，用户 2026-12-12 决定）**：`xr-paper-daily-brief` 内容（arXiv 7 分类、7 维评分、8 L1/32 L2 体系、原子笔记模板）只对本项目有意义，装在 `~/.workbuddy/skills/` 会出现在所有项目的 skill 列表里。已从用户级**移出**（非删除，移至 `D://Agent//.tmp//skills-removed-20261212//`，可逆；移出前逐文件 md5 校验与工作区副本一致，移出后复核 3 文件字节数与 md5 完整）；`skills/xr-paper-daily-brief/SKILL.md` 成为唯一源（纳入 git）。SKILL.md 中的 `scripts/*.py` 本就指项目根 `scripts/`，与 skill 安装位置无关，无需改动
+- [x] **自动化 prompt 同步**：首段「用户级 skill」改为 `D://Agent//WorkBuddy//Research//skills//xr-paper-daily-brief//SKILL.md` 绝对路径并说明变更原因；新增条款 12（执行规范位置）；条款 7「按 skill §8.6.3」改为「按 SKILL.md §8.6.3」；条款 8 补充端口自选说明；条款 9 补充 G5
+- [x] **`scripts/sync_skill.py` 重写**：部署方向已无意义，改为副本校验（关键章节 6/6 + 引用脚本 3/3 存在性）、`--compare DIR` 比对 md5、`--restore-from DIR` 恢复。实测：默认校验通过；与移出备份逐文件一致
+- [x] **需求梳理文档门① 口径同步**（此前遗漏）：§5.1 由「近 90 天、标题+摘要」改为全库 + symmetric + `gate1.py` + watch 关注对；§5.2 判定由 `sim>0.62` 改为 `sim ≥ 0.62`。三份文档（SKILL.md / SOP / 需求梳理）口径现已一致，「近 90 天」旧表述全部清除
 - [x] 12-12 报告 §7 发布记录回填：当日渠道② 实为 **4 次**推送（`cdc6e965` → `227f8de6` → `7e191d86` → `d38dfd73`），并补门① 双口径说明
 
 **2026-12-11（非流水线会话 · 赛道分类重构 + 175 条低置信复核 + 渠道③ 首次发布）**
