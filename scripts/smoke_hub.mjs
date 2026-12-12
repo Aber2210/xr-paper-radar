@@ -4,11 +4,11 @@
 // 断言口径（2026-11-17 整改）：只断言「不变量」，不再钉死单批计数。
 // 旧实现写死 papers===951 与 50+ 条 hasXXXXX，换批必须手改：
 // 漏改 → 假 FAIL（把好批次判坏）；改错 → 假 PASS（把错计数写进期望值）。
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const port = Number(process.argv[2] || 9333);
+const reqPort = process.argv[2] ? Number(process.argv[2]) : 0;
 const root = process.argv[3] || 'D:/Agent/WorkBuddy/Research';
 const edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const target = 'file:///' + path.join(root, 'web/xr-paper-hub.html').replace(/\\/g, '/');
@@ -16,7 +16,40 @@ const target = 'file:///' + path.join(root, 'web/xr-paper-hub.html').replace(/\\
 // 每次运行约 300–400 MB，累积多批后把 C 盘写满（2026-11-17 实测仅剩 0 字节）。
 const TMP_ROOT = 'D:/Agent/.tmp';
 fs.mkdirSync(TMP_ROOT, { recursive: true });
-const profile = path.join(TMP_ROOT, 'edge-smoke-' + port);
+
+// O-17 守卫（2026-12-12）：
+//   旧实现 profile 目录名只带端口号 `edge-smoke-<port>`，同端口重跑会命中上一批残留的
+//   Edge 实例 → 进程挂起 11 分钟，且页面内 DATA 仍是上一版（12-11 实测 1928/1493/101），
+//   若该实例侥幸返回 PASS，等于用陈旧读数放行。
+//   现在：① profile 名带唯一后缀，绝不复用；② 启动前探测端口占用，被占即失败退出，
+//   绝不静默复用他人实例；③ 未指定端口时在 9400–9999 随机选并跳过被占端口。
+async function portBusy(p) {
+  try {
+    // 任何 HTTP 响应（无论状态码）都说明该端口有服务在监听。只认 2xx 会把返回 404 的
+    // 占用者误判为空闲，随后 Edge 启动撞端口、等待 10 s 后报 "no devtools page target"，
+    // 错误信息指向页面而非端口（2026-12-12 实测复现）。
+    // 连接被拒（ECONNREFUSED）或超时才视为空闲。
+    await fetch(`http://127.0.0.1:${p}/json/version`, { signal: AbortSignal.timeout(1200) });
+    return true;
+  } catch { return false; }
+}
+
+let port = 0;
+if (reqPort) {
+  if (await portBusy(reqPort)) {
+    console.error(`FAIL: 端口 ${reqPort} 已被占用（疑似残留 Edge 实例），拒绝复用；请换端口或不传端口让其自选`);
+    process.exit(1);
+  }
+  port = reqPort;
+} else {
+  for (let i = 0; i < 12; i++) {
+    const cand = 9400 + Math.floor(Math.random() * 600);
+    if (!(await portBusy(cand))) { port = cand; break; }
+  }
+  if (!port) { console.error('FAIL: 连续 12 次未找到空闲端口（9400–9999）'); process.exit(1); }
+}
+const profile = path.join(TMP_ROOT, `edge-smoke-${port}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`);
+console.log(`PORT: ${port}${reqPort ? '（指定）' : '（自选）'}  PROFILE: ${profile}`);
 
 const proc = spawn(edge, [
   '--headless=new', `--remote-debugging-port=${port}`,
@@ -28,10 +61,18 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // 统一收尾：杀 Edge 后把 profile 目录删掉。Edge 释放句柄有延迟，故带重试；
 // 删除失败只在末尾告警，不改变断言语义。
 async function finish(code) {
-  try { proc.kill(); } catch { /* 已退出 */ }
+  // 仅当子进程仍在运行时才 taskkill：进程退出后 PID 可能被系统回收并复用，
+  // 此时再按 PID 杀进程树会误杀无关进程。timeout 防止同步调用阻塞收尾。
+  if (proc.exitCode === null && proc.pid) {
+    try { proc.kill(); } catch { /* 已退出 */ }
+    try {
+      execFileSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'],
+                   { stdio: 'ignore', timeout: 5000 });
+    } catch { /* 进程树已退出 */ }
+  }
   let removed = false;
-  for (let i = 0; i < 20 && !removed; i++) {
-    await sleep(150);
+  for (let i = 0; i < 40 && !removed; i++) {
+    await sleep(250);
     try {
       fs.rmSync(profile, { recursive: true, force: true });
       removed = true;

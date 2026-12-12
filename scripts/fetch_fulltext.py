@@ -289,13 +289,20 @@ def main():
                 pass
 
     # 合并写入 manifest（不覆盖历史）
+    # O-15 守卫：旧实现「读入失败 → 静默置空 → 抓完覆盖历史」是覆盖缺陷的真正成因。
+    # 读入失败必须中止，不得降级为空字典；写入改为原子替换，避免中断时截断文件。
     mani_path = os.path.join(args.out, "_manifest.json")
     manifest = {}
     if os.path.exists(mani_path):
         try:
             manifest = json.load(open(mani_path, encoding="utf-8"))
-        except Exception:
-            manifest = {}
+        except Exception as e:
+            raise SystemExit(
+                "O-15 守卫：既有 _manifest.json 解析失败，拒绝继续（继续会覆盖历史条目）：%s" % e)
+        if not isinstance(manifest, dict):
+            raise SystemExit("O-15 守卫：既有 _manifest.json 顶层不是对象，拒绝继续")
+    before_n = len(manifest)
+    log(f"manifest 抓前 {before_n} 条")
 
     for i, bid in enumerate(ids):
         log(f"[{i+1}/{len(ids)}] {bid} 抓取中...")
@@ -314,14 +321,24 @@ def main():
             "level": level, "evidence": ev, "chars": len(text),
             "url": src_url, "fetched": datetime.now().isoformat(timespec="seconds"),
         }
-        json.dump(manifest, open(mani_path, "w", encoding="utf-8"),
-                  ensure_ascii=False, indent=1)
+        # 原子写：先写临时文件再 os.replace，避免中途中断把 manifest 截断成半个 JSON
+        tmp_path = mani_path + ".tmp"
+        with open(tmp_path, "w", encoding="utf-8") as fh:
+            json.dump(manifest, fh, ensure_ascii=False, indent=1)
+        os.replace(tmp_path, mani_path)
         log(f"  → {level} / {ev} / {len(text)} 字符")
         # 强制串行间隔，防封 IP
         if i + 1 < len(ids):
             time.sleep(args.sleep)
 
-    log(f"完成：{len(ids)} 篇 → {args.out}")
+    # 抓后断言：本批篇目必须全部登记，且历史条目不得减少（O-15）
+    missing = [b for b in ids if b not in manifest]
+    if missing:
+        raise SystemExit("O-15 守卫：manifest 缺本批 %d 篇：%s" % (len(missing), missing[:10]))
+    if len(manifest) < before_n:
+        raise SystemExit("O-15 守卫：manifest 条目减少（抓前 %d → 抓后 %d），历史被覆盖"
+                         % (before_n, len(manifest)))
+    log(f"完成：{len(ids)} 篇 → {args.out}｜manifest {before_n} → {len(manifest)} 条，断言通过")
 
 
 if __name__ == "__main__":

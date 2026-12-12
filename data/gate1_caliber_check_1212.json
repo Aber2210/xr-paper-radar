@@ -1,0 +1,126 @@
+{
+ "caliber": "symmetric_title",
+ "threshold": 0.62,
+ "note": "门①口径改造对账（2026-12-12）。symmetric=两侧 title+title_zh（新主判定）；legacy=新稿 title+gist vs 库 title+title_zh（旧口径，系统性偏松）。历史批次不回算。",
+ "batches": [
+  {
+   "date": "2026-12-09",
+   "n": 103,
+   "symmetric_max": 0.545,
+   "symmetric_pair": [
+    "2612.08949",
+    "arXiv:2610.20590"
+   ],
+   "legacy_max": 0.364,
+   "legacy_pair": [
+    "2612.11034",
+    "arXiv:2606.03994"
+   ],
+   "delta": 0.181,
+   "pass_both": true,
+   "watch_n": 4,
+   "watch_pairs": [
+    {
+     "j": 0.545,
+     "id": "2612.08949",
+     "vs": "arXiv:2610.20590"
+    },
+    {
+     "j": 0.5,
+     "id": "2612.10951",
+     "vs": "arXiv:2611.02658"
+    },
+    {
+     "j": 0.4,
+     "id": "2612.11717",
+     "vs": "arXiv:2610.27604"
+    },
+    {
+     "j": 0.4,
+     "id": "2612.10200",
+     "vs": "arXiv:2611.23051"
+    }
+   ],
+   "lib_pool_n": 1937
+  },
+  {
+   "date": "2026-12-10",
+   "n": 67,
+   "symmetric_max": 0.417,
+   "symmetric_pair": [
+    "2612.13049",
+    "arXiv:2609.38615"
+   ],
+   "legacy_max": 0.312,
+   "legacy_pair": [
+    "2612.13049",
+    "arXiv:2609.38615"
+   ],
+   "delta": 0.105,
+   "pass_both": true,
+   "watch_n": 2,
+   "watch_pairs": [
+    {
+     "j": 0.417,
+     "id": "2612.13049",
+     "vs": "arXiv:2609.38615"
+    },
+    {
+     "j": 0.4,
+     "id": "2612.12474",
+     "vs": "arXiv:2609.02847"
+    }
+   ],
+   "lib_pool_n": 1973
+  },
+  {
+   "date": "2026-12-11",
+   "n": 60,
+   "symmetric_max": 0.417,
+   "symmetric_pair": [
+    "2612.15199",
+    "arXiv:2610.10528"
+   ],
+   "legacy_max": 0.333,
+   "legacy_pair": [
+    "2612.15125",
+    "arXiv:2610.25988"
+   ],
+   "delta": 0.084,
+   "pass_both": true,
+   "watch_n": 2,
+   "watch_pairs": [
+    {
+     "j": 0.417,
+     "id": "2612.15199",
+     "vs": "arXiv:2610.10528"
+    },
+    {
+     "j": 0.4,
+     "id": "2612.14084",
+     "vs": "arXiv:2610.01863"
+    }
+   ],
+   "lib_pool_n": 1980
+  },
+  {
+   "date": "2026-12-12",
+   "n": 52,
+   "symmetric_max": 0.385,
+   "symmetric_pair": [
+    "2612.15805",
+    "arXiv:2609.35612"
+   ],
+   "legacy_max": 0.294,
+   "legacy_pair": [
+    "2612.16687",
+    "arXiv:2612.12538"
+   ],
+   "delta": 0.091,
+   "pass_both": true,
+   "watch_n": 0,
+   "watch_pairs": [],
+   "lib_pool_n": 1988
+  }
+ ]
+}

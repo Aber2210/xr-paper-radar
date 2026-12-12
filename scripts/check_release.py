@@ -6,9 +6,13 @@
   G2 留痕齐全：最近一批 data/gates_<日期>.json 必须带门③ 口径字段
   G3 档位自洽：≥4.20 的 S 只在「本批授予 S」时出现；backfill 永不记 S
 
+两项诊断（WARN 级，不阻塞发布）：
+  G5 总索引五处维护（O-16）：最新批次是否同时有批次表行 / 明细段 / 最后更新行
+  R  残差复核漏检率 > 12% 记 WARN
+
 用法：
-    python scripts/check_release.py            # G1-G3
-    python scripts/check_release.py --smoke    # 追加前端冒烟（调用 smoke_hub.mjs，约 20s）
+    python scripts/check_release.py            # G1-G3 + G5 + R
+    python scripts/check_release.py --smoke    # 追加前端冒烟（调用 smoke_hub.mjs，约 45s）
 """
 import argparse
 import datetime
@@ -149,9 +153,10 @@ def main():
     if not ok3:
         fails.append("G3 档位自洽失败：backfill记S=%s 泄漏=%s" % ([r["id"] for r in s_bf], leaked))
 
-    # 附加：冒烟
+    # 附加：冒烟。不传端口 → smoke_hub.mjs 自选空闲端口（O-17：固定端口可能撞上残留
+    # Edge 实例，旧实现会复用它并给出陈旧读数）。
     if args.smoke:
-        p = subprocess.run(["node", "scripts/smoke_hub.mjs", "9466"], capture_output=True, text=True)
+        p = subprocess.run(["node", "scripts/smoke_hub.mjs"], capture_output=True, text=True)
         tail = [l for l in (p.stdout or "").splitlines() if l.startswith("SMOKE:")]
         ok4 = p.returncode == 0 and tail and tail[-1].endswith("PASS")
         print("G4 冒烟：%s → %s" % (tail[-1] if tail else "无输出", "PASS" if ok4 else "FAIL"))
@@ -175,6 +180,33 @@ def main():
         else:
             print("R 残差复核：未见 data/residual_%s.json → 未执行" % (gdate[5:7] + gdate[8:10]))
             warns.append("第 3.5 步残差复核未执行")
+
+    # G5 总索引五处维护（O-16）：当前为 WARN 级，不阻塞发布。
+    # 升级为硬门的触发条件（O-16）是「下一批再出现批次表行缺失，或最后更新滞后 >1 批」；
+    # 该条件自 12-06 修复后至今未满足（12-07~12-12 连续正常），故保持 WARN，
+    # 仅把原先的人工核对步骤自动化，避免再次漏检。
+    idx_path = "papers/MOC/MOC-总索引.md"
+    if not os.path.exists(idx_path):
+        print("G5 总索引：未找到 %s → 跳过" % idx_path)
+    elif not gdate:
+        print("G5 总索引：无批次日 → 跳过")
+    else:
+        s = open(idx_path, encoding="utf-8").read()
+        has_row = bool(re.search(r"^\|\s*%s\s*\|" % re.escape(gdate), s, flags=re.M))
+        has_seg = bool(re.search(r"^###\s*%s\s*新增" % re.escape(gdate), s, flags=re.M))
+        upd_dates = re.findall(r"最后更新[：:]\s*(\d{4}-\d{2}-\d{2})", s)
+        has_upd = gdate in upd_dates
+        # 状态日（0 新稿）本就没有明细段，只验批次表行与最后更新行
+        need = [("批次表行", has_row), ("最后更新行", has_upd)]
+        if not status_day:
+            need.append(("明细段", has_seg))
+        miss5 = [n for n, ok in need if not ok]
+        if miss5:
+            print("G5 总索引：%s 缺 %s → WARN" % (gdate, "、".join(miss5)))
+            warns.append("总索引缺 %s（%s）" % ("、".join(miss5), gdate))
+        else:
+            print("G5 总索引：%s 批次表行 / 最后更新行%s 均在 → OK"
+                  % (gdate, "" if status_day else " / 明细段"))
 
     # 判决：FAIL > WARN > N/A（状态日）> PASS
     level = "FAIL" if fails else ("WARN" if warns else ("N/A" if status_day else "PASS"))

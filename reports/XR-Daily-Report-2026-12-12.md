@@ -292,5 +292,15 @@
 - **渠道③（资料库 Page）**：
   - 复用既有节点 `0eBD76vDhz62bdyUlDMgqj`（kind=web，**未新建节点**，分享链接保持恒定）；`import_html.py --node-block-id` 覆盖 → `publish_page.py` → `KS_PAGE_PUBLISH https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`。
   - 线上核验：发布页 **HTTP 200**；发布产物 **14,008,847 bytes**，含 `const DATA`，解析为 **2,040 / 1,598 / 103**，页面含 `2026-12-12`（623 次出现，含批次标签与卡片）→ 与本地一致。
+- **渠道② 当日推送全history（12-12 收尾补记）**：本报告 §7 上文只记到首次推送 `cdc6e965`，当日实际发生 **4 次**推送，远端 main 终态为 **`d38dfd73`**：
+  | 序 | 远端 main | UTC 时间 | 本地对应 commit | 内容 |
+  |---|---|---|---|---|
+  | 1 | `cdc6e965` | 12-11 18:58:39Z | — | 本批 12-11 公告批次 52 篇入馆（report / notes / MOC / 前端） |
+  | 2 | `227f8de6` | 12-11 19:07:24Z | `310bf5f` | STATUS 记录本批判决 / 自检 / 渠道②③ 实测（O-18 → C-21 关闭）+ 报告 §7 回填 |
+  | 3 | `7e191d86` | 12-11 19:09:38Z | `e6e8057` | 追记本自动化实例执行记忆（含 4 条新增经验与下批必读） |
+  | 4 | `d38dfd73` | 12-12 07:51:10Z | `92423aa` | 补记 `verdicts.jsonl` 12-12 批记账时间戳（`check_release` 复跑重记 02:55→03:09） |
+  - 线上终态核验（本次会话实测，2026-12-12 16:1x CST）：HEAD `Content-Length` = **14,006,192**、`Last-Modified: Sat, 12 Dec 2026 07:51:52 GMT`（15:51 CST）；本地 `web/xr-paper-hub.html` 14,006,930 bytes，LF 归一化 md5 **`85818a120bffd182cc9344f1038f00fe`** 与线上 byte-equal（差值 738 = CRLF 数）；`web/` 在第 2–4 次推送中未被改动，故页面内容自第 1 次推送起未变。
+  - **本地与远端已同步，无未推送内容**：上表「本地对应 commit」列显示远端 4 次推送与本地 commit 逐一对应。`push_to_github.py` 走 Git Data API **重建** commit、不推送本地 commit 对象，故远端 sha ≠ 本地 sha 属正常现象。核对同步状态须用 `gh api /repos/Aber2210/xr-paper-radar/commits`——本地无 `origin/main` ref（github.com 主机被拦截，从未 fetch 成功），`git log origin/main..HEAD` 返回空是**假象**，不能作为同步依据。
+- **门① 口径复核（本报告门① 数字仍为旧口径，12-13 起换新口径）**：本批门① **0.294** 由旧口径（新稿 `title+gist` vs 库内 `title+title_zh`）算出，因 registry 无 `gist`/`abstract` 字段，Jaccard 被系统性压低。新 `symmetric` 口径（两侧均 `title+title_zh`）下本批为 **0.385**（`2612.15805` vs `arXiv:2609.35612`），**判定不变**（仍 < 0.62）。四批对账：legacy 0.364/0.312/0.333/0.294 → symmetric 0.545/0.417/0.417/0.385，**判定零翻转**；新口径下 watch 关注对恢复出 8 对（12-09 四 / 12-10 二 / 12-11 二），逐对人工判读**无一同质重复**。留痕 `data/gate1_caliber_check_1212.json`，实现见 `scripts/gate1.py`，历史批次不回算。
 - **回滚点**：本批前远端 main `2fda32a2`（12-11 批次线上版本）；registry 备份 `papers/library/registry.jsonl.bak-20261212`，总索引备份 `papers/MOC/MOC-总索引.md.bak-20261212`。
 
