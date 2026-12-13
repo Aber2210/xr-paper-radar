@@ -1,8 +1,10 @@
 #  regenerable cache & local-only artifacts
 data/fulltext/*
 # 全文 manifest 是「L0/FULL 证据等级」的索引，必须随版本走：否则回滚代码后证据链断裂，
-# 笔记里的字符数与 evidence 断言无法复算（只提交 manifest，不提交 56MB 正文）
+# 笔记里的字符数与 evidence 断言无法复算（只提交 manifest，不提交 141.9MB 正文）
 !data/fulltext/_manifest.json
+# 全文冷备包（scripts/backup_fulltext.py 产出，48.5MB zip）—— 同盘备份，不进版本库
+backups/
 data/tmp_check/
 data/_chk/
 __pycache__/

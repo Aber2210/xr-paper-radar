@@ -5,13 +5,15 @@
   G1 计数一致：registry 行数 / notes 文件数 / daily 目录数 == web/xr-paper-hub.html 的 DATA
   G2 留痕齐全：最近一批 data/gates_<日期>.json 必须带门③ 口径字段
   G3 档位自洽：≥4.20 的 S 只在「本批授予 S」时出现；backfill 永不记 S
+  G6 全文清单完整（O-15/C-25）：_manifest.json 与 data/fulltext 下 .txt 一一对应、
+     必填字段齐、条目数不低于上次提交
 
 两项诊断（WARN 级，不阻塞发布）：
   G5 总索引五处维护（O-16）：最新批次是否同时有批次表行 / 明细段 / 最后更新行
   R  残差复核漏检率 > 12% 记 WARN
 
 用法：
-    python scripts/check_release.py            # G1-G3 + G5 + R
+    python scripts/check_release.py            # G1-G3 + G5 + G6 + R
     python scripts/check_release.py --smoke    # 追加前端冒烟（调用 smoke_hub.mjs，约 45s）
 """
 import argparse
@@ -29,6 +31,92 @@ os.chdir(ROOT)
 GATE3_KEYS = ("window_excludes_today", "window_excludes_this_run_batches",
               "this_run_batches_excluded")
 CALIBER_KEYS = ("heavy_day_raw", "margin", "blockbuster", "s_awarded")
+
+MANI = os.path.join("data", "fulltext", "_manifest.json")
+FT_DIR = os.path.join("data", "fulltext")
+# 派生文件：文件名不是 arXiv base_id，不该进清单
+DERIVED_RE = re.compile(r"(\.joined$|^_)")
+MANI_REQUIRED = ("level", "evidence", "chars", "url", "fetched")
+
+
+def check_manifest():
+    """G6 全文清单完整性。返回 (fails, warns, lines)。
+
+    背景：2026-12-05 那次运行用了**仓库外的脚本变体**，把 _manifest.json 从 1,384 条
+    整体覆盖成 19 条（净丢 1,365 条），而 1,812 份 .txt 完好。此后 7 批每批都记
+    「O-15 未复发」，没人比对清单条数与 .txt 份数 —— 直到 2026-12-13。
+    fetch_fulltext.py 的 O-15 守卫只能防「同一次运行内条目减少」，防不了「换脚本覆盖」，
+    故在此加一道独立于抓取脚本的校验。
+
+    三项：
+      * 一一对应：.txt 有而清单无（漏登记）/ 清单有而 .txt 无（证据链断裂）→ FAIL
+      * 必填字段 level/evidence/chars/url/fetched 齐 → FAIL
+      * 条目数不低于上次提交（单调不减）→ FAIL
+      * 残留 `source` 字段（口径漂移，下游读 url 会静默拿到 None）→ WARN
+    """
+    fails, warns, lines = [], [], []
+    if not os.path.exists(MANI):
+        lines.append("G6 全文清单：未找到 %s → 跳过" % MANI)
+        return fails, warns, lines
+    try:
+        man = json.load(open(MANI, encoding="utf-8"))
+    except Exception as e:
+        fails.append("G6 _manifest.json 解析失败：%s" % e)
+        lines.append("G6 全文清单：解析失败 → FAIL")
+        return fails, warns, lines
+    if not isinstance(man, dict):
+        fails.append("G6 _manifest.json 顶层不是对象")
+        lines.append("G6 全文清单：顶层不是对象 → FAIL")
+        return fails, warns, lines
+
+    txt_ids = set()
+    for d, _dirs, fs in os.walk(FT_DIR):
+        for f in fs:
+            if f.endswith(".txt"):
+                pid = f[:-4]
+                if not DERIVED_RE.search(pid):
+                    txt_ids.add(pid)
+
+    miss = sorted(txt_ids - set(man))          # .txt 有、清单无
+    orphan = sorted(set(man) - txt_ids)        # 清单有、.txt 无
+    lack = sorted(k for k, v in man.items()
+                  if not all(f in v for f in MANI_REQUIRED))
+    src_left = sorted(k for k, v in man.items() if "source" in v)
+
+    # 单调性：与上次提交的清单比。取不到（无 git / 未提交）时降级为 WARN，不静默跳过。
+    prev_n = None
+    try:
+        r = subprocess.run(["git", "show", "HEAD:" + MANI.replace("\\", "/")],
+                           capture_output=True, text=True, encoding="utf-8")
+        if r.returncode == 0 and r.stdout.strip():
+            prev_n = len(json.loads(r.stdout))
+    except Exception:
+        prev_n = None
+    if prev_n is None:
+        warns.append("G6 单调性未校验（取不到 HEAD 版本的清单：非 git 环境或清单尚未提交）")
+        lines.append("   单调性：取不到上次提交版本 → WARN（该项未校验）")
+
+    lines.append("G6 全文清单：条目 %d ｜ .txt %d（派生文件已排除）" % (len(man), len(txt_ids)))
+    if miss:
+        fails.append("G6 有 %d 份 .txt 未登记进清单：%s" % (len(miss), miss[:5]))
+        lines.append("   未登记 .txt：%d %s → FAIL" % (len(miss), miss[:5]))
+    if orphan:
+        fails.append("G6 清单有 %d 条但 .txt 不存在（证据链断裂）：%s" % (len(orphan), orphan[:5]))
+        lines.append("   清单孤儿条目：%d %s → FAIL" % (len(orphan), orphan[:5]))
+    if lack:
+        fails.append("G6 有 %d 条缺必填字段 %s：%s"
+                     % (len(lack), "/".join(MANI_REQUIRED), lack[:5]))
+        lines.append("   缺必填字段：%d %s → FAIL" % (len(lack), lack[:5]))
+    if prev_n is not None and len(man) < prev_n:
+        fails.append("G6 清单条目减少（上次提交 %d → 现 %d），疑似被覆盖" % (prev_n, len(man)))
+        lines.append("   条目减少：%d → %d → FAIL" % (prev_n, len(man)))
+    if src_left:
+        warns.append("G6 有 %d 条仍用 source 字段（应统一为 url）" % len(src_left))
+        lines.append("   残留 source 字段：%d → WARN" % len(src_left))
+    if not (miss or orphan or lack or src_left) and (prev_n is None or len(man) >= prev_n):
+        lines.append("   一一对应 / 必填字段 / 单调性%s → OK"
+                     % ("" if prev_n is None else "（上次提交 %d）" % prev_n))
+    return fails, warns, lines
 
 
 def load_data_counts():
@@ -208,6 +296,13 @@ def main():
             print("G5 总索引：%s 批次表行 / 最后更新行%s 均在 → OK"
                   % (gdate, "" if status_day else " / 明细段"))
 
+    # G6 全文清单完整性（O-15/C-25）：与批次无关，状态日同样执行
+    g6_fails, g6_warns, g6_lines = check_manifest()
+    for ln in g6_lines:
+        print(ln)
+    fails.extend(g6_fails)
+    warns.extend(g6_warns)
+
     # 判决：FAIL > WARN > N/A（状态日）> PASS
     level = "FAIL" if fails else ("WARN" if warns else ("N/A" if status_day else "PASS"))
     for f in fails:
@@ -217,17 +312,24 @@ def main():
     print("VERDICT: %s%s" % (level, "" if level == "PASS" else " —— 见上方逐条原因"))
 
     if args.record:
+        now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
         rec = {"batch": gdate, "verdict": level, "status_day": status_day,
                "counts": {"papers": reg, "notes": notes, "batches": daily},
                "gate3": {"top10_mean": g3.get("top10_mean", g3.get("base")),
                          "today_max": g3.get("today_max"), "margin": g3.get("margin"),
                          "blockbuster": g3.get("blockbuster"), "s_awarded": g3.get("s_awarded")},
                "residual_rate": resid_rate, "reasons": fails + warns,
-               "at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
+               "at": now}
         path = "data/verdicts.jsonl"
         hist = []
         if os.path.exists(path):
             hist = [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()]
+        # 同批次重跑：**保留首次记账时间**，只把重跑时刻记到 rechecked_at。
+        # 否则一次事后复检会把 `at` 覆盖成复检时刻，丢失「这批是什么时候过门的」（2026-12-13 曾发生）。
+        prev = [r for r in hist if r.get("batch") == gdate]
+        if prev and prev[0].get("at"):
+            rec["rechecked_at"] = now
+            rec["at"] = prev[0]["at"]
         hist = [r for r in hist if r.get("batch") != gdate] + [rec]
         hist.sort(key=lambda r: r.get("batch") or "")
         with open(path, "w", encoding="utf-8") as f:

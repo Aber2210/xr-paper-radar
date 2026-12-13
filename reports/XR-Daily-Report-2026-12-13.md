@@ -121,6 +121,9 @@
 - `reports/XR-Daily-Report-2026-12-13.md`（本文件）
 - `data/`：`probe_1213.json`、`audit_1213_days.json`、`audit_1213_alldays.json`、`newday_1213.json`（空）、`missed_prev_1213.json`（433）、`missed_new_1213.json`（空）、`check_prev1211_1213.json`、`verify_1213.json`、`gates_1213.json`
 - registry **2,040 条未变更**；`papers/notes` **1,598** 未新增；总索引五处维护
+- **当日后续（非流水线会话）**：`data/fulltext/_manifest.json` 归一后 **1,806 条**（`source`→`url` 1,387 条、78 条残缺补全、97 条补 `fetched`）；
+  新增 `scripts/normalize_manifest.py`；修正 `scripts/backfill_manifest.py`（头部映射 + 派生文件跳过 + 原子写）；
+  `scripts/check_release.py` 新增 **G6** 硬门；`STATUS.md` 更正 C-25 归因并新增 O-19；自动化 prompt 新增条款 13
 
 ### 7.2 失败 / 降级
 
@@ -134,8 +137,6 @@
 
 ### 7.4 发布记录
 
-### 7.4 发布记录
-
 **构建**：`scripts/build_frontend.py` → `verified: {'papers': 2040, 'notes': 1598, 'batches': 104}`，与磁盘三计数一致；
 产出 `web/xr-paper-hub.html` 13,699.1 KB（本地 14,027,898 bytes）。两块内联 `<script>` 抽出后 `node --check` → `SYNTAX_OK`。
 
@@ -143,11 +144,21 @@
 `DISK` 与 `DATA` 均为 **2040 / 1598 / 104**，104 张每日卡、`lastThree` 含 `2026-12-13`、
 7 档排序单调、隐藏与弹层恢复、`PAGE_ERRORS: none`。
 
-**渠道②（GitHub Pages，已实际推送）**：本地 commit `fb24a86` → `push_to_github.py --incremental`
-（变更/新增 **25**、删除 0、未变 4,018）→ 远端 main **`61291d45`** → push 事件自动触发
-`deploy-pages.yml` run **`49011628208` success** → 线上
+**渠道②（GitHub Pages，本日实际推送 4 次）**：均为 `push_to_github.py --incremental`（走 Git Data API 重建 commit，
+故**远端 sha ≠ 本地 sha 属正常**）。核验用 `gh api repos/Aber2210/xr-paper-radar/commits`，**不可用 `git log origin/main..HEAD`**
+（github.com 主机被沙箱拦截、本地无 `origin/main` ref，该命令返回空是假象）：
+
+| # | 远端 sha | UTC | 北京 | 本地 commit | 内容 |
+|---|---|---|---|---|---|
+| 1 | `61291d45` | 12-12 18:42:37Z | 12-13 02:42 | `fb24a86` | 周日状态日（0 新稿）· 12-11 组复采 0 漏网 · 门③ 现算 4.537 |
+| 2 | `d5c0cd8e` | 12-12 18:48:35Z | 12-13 02:48 | `64fbb67` | STATUS/报告发布记录回填 |
+| 3 | `b0edd362` | 12-12 18:50:41Z | 12-13 02:50 | `21288dd` | 补 `append_memory_1213.py` |
+| 4 | `10b06043` | 12-13 08:21:49Z | 12-13 16:21 | `2972036` | **全文清单回填（360 → 1,806），关闭 O-15** |
+
+第 1 次推送变更/新增 **25**、删除 0、未变 4,018 → push 事件自动触发 `deploy-pages.yml` run **`49011628208` success** → 线上
 `https://aber2210.github.io/xr-paper-radar/` **HTTP 200 / 14,027,160 bytes**、含 `const DATA` 与 `2026-12-13`、
 与本地 LF 归一化 **byte-equal**（md5 `f4d8212a7c1820b366284d75c762c910`）。
+第 2–4 次只改 `data/`、`scripts/`、`STATUS.md`/`reports/`，**不触碰 `web/xr-paper-hub.html`**，故线上产物不变、无需重新核验。
 
 **渠道③（资料库 Page，降级路径，已发布）**：复用既有 node `0eBD76vDhz62bdyUlDMgqj`（**未新建节点**，分享链接恒定）→
 `import_html.py --node-block-id` 覆盖 → `publish_page.py` →
@@ -160,5 +171,37 @@
 **渠道①（WorkBuddy 站点托管）**：`workbuddy_sites_deploy` 仍不在工具集中；域名 `https://xr-paper-hub.app.workbuddy.host/`
 本批**复测仍 403 / 3,174 bytes** → 如实记「**渠道①不可用（累计第 54 批挂账）**」，**未声称已发布**；
 WorkBuddy 侧发布由渠道③ 承担。
+
+### 7.5 全文清单修复（O-15 → C-25，本日关闭）
+
+**现象**：`data/fulltext/_manifest.json` 只剩 **360 条**，而 `data/fulltext/` 下有 **1,812 份 .txt**。
+
+**根因（已精确归因，修正 12-12 的结论）**：**2026-12-05 那次运行用了仓库外的脚本变体**，
+把清单从 1,384 条整体覆盖成 19 条（净丢 1,365 条）。三条独立证据：
+① 当日两个抓取日志（`fulltext_1205.log` / `fulltext_1205b.log`）的格式是 `=== {id} ===` / `L0 成功: N 字符`，
+与仓库 `fetch_fulltext.py` 的 `[1/N] {id} 抓取中...` 完全不同，且全库**只有这两个**日志是该格式；
+② 残留条目的字段集是 `chars/evidence/level/source/title`（无 `fetched`，用 `source` 而非 `url`），
+与仓库脚本写的 `chars/evidence/fetched/level/url` 不同；
+③ 仓库脚本自初始提交 `e335470` 起就是「读入 → update → 写回」的合并写入，逻辑无误。
+
+12-05 之后各批增量（19 → 78 → 181 → 248 → 308 → 360）与各批入馆篇数（59/103/67/60/52）逐一吻合，
+说明合并写入此后一直正常。**12-12 报告记「累计 360，O-15 未复发」是把事故指纹当成了正常值** ——
+360 正是 12-05 之后从 19 重新累积的结果，只要当时比对一下清单条数与 .txt 份数即可发现。
+
+**修复**：
+- `scripts/backfill_manifest.py` 递归扫描 .txt 头部回填（顶层 1,761 + 子目录 51），**已存在条目不覆盖** → **1,806 条**；
+  6 个派生文件（4 × `.joined`、`_top10_condensed`、`_top10_wrapped`）不是 arXiv id，不入清单。
+- 交叉验证：300 份笔记的 `evidence` 等级 **298 一致 / 1 缺**（ABSTRACT_ONLY，本无全文）/ **1 例笔记保守**（PARTIAL vs FULL）；
+  chars 差异 >2% 的冲突 **0**。
+- **本日后续加固**：新增 `scripts/normalize_manifest.py` 统一字段口径（`source` → `url` 1,387 条、
+  78 条缺 `chars`/`url` 的残缺条目由 .txt 头部与正文长度补全、97 条缺 `fetched` 的由 mtime 补并标 `fetched_src`）；
+  修正 `backfill_manifest.py` 的头部映射（`URL`/`SOURCE` → `url`，此前误映射为 `source`，会让下游
+  `MAN[id].get('url', '—')` 静默输出 `—`）并改原子写；`check_release.py` 新增 **G6 全文清单完整性硬门**
+  （清单与 .txt 一一对应 / 必填字段齐 / 条目数不低于上次提交 / `source` 残留记 WARN）。
+  故障注入实测：删一条、清空 `chars`、加 `source` 三类故障全部捕获，VERDICT 由 N/A 转 FAIL、退出码 1。
+
+**遗留风险（未闭环）**：141.9 MB 的全文 `.txt` 被 `.gitignore` 排除（`data/fulltext/*` + `!_manifest.json`），
+**只有本地一份、无任何备份**。清单丢失可由 .txt 重建，反向则不可 —— 若 .txt 丢失，笔记里的
+`chars` / `evidence` 断言无法复算。
 
 
