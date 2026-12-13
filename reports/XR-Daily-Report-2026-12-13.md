@@ -124,6 +124,8 @@
 - **当日后续（非流水线会话）**：`data/fulltext/_manifest.json` 归一后 **1,806 条**（`source`→`url` 1,387 条、78 条残缺补全、97 条补 `fetched`）；
   新增 `scripts/normalize_manifest.py`；修正 `scripts/backfill_manifest.py`（头部映射 + 派生文件跳过 + 原子写）；
   `scripts/check_release.py` 新增 **G6** 硬门；`STATUS.md` 更正 C-25 归因并新增 O-19；自动化 prompt 新增条款 13
+- **冷备产物**：新增 `scripts/backup_fulltext.py` → `backups/fulltext-20261213-1721.zip`（48.5 MB）+ 同名 `.json` 元数据
+  （`backups/` 已加 `.gitignore`，不进版本库）；已上传 GitHub Release `backup-fulltext-20261213`
 
 ### 7.2 失败 / 降级
 
@@ -144,7 +146,7 @@
 `DISK` 与 `DATA` 均为 **2040 / 1598 / 104**，104 张每日卡、`lastThree` 含 `2026-12-13`、
 7 档排序单调、隐藏与弹层恢复、`PAGE_ERRORS: none`。
 
-**渠道②（GitHub Pages，本日实际推送 4 次）**：均为 `push_to_github.py --incremental`（走 Git Data API 重建 commit，
+**渠道②（GitHub Pages，本日实际推送 6 次）**：均为 `push_to_github.py --incremental`（走 Git Data API 重建 commit，
 故**远端 sha ≠ 本地 sha 属正常**）。核验用 `gh api repos/Aber2210/xr-paper-radar/commits`，**不可用 `git log origin/main..HEAD`**
 （github.com 主机被沙箱拦截、本地无 `origin/main` ref，该命令返回空是假象）：
 
@@ -154,11 +156,18 @@
 | 2 | `d5c0cd8e` | 12-12 18:48:35Z | 12-13 02:48 | `64fbb67` | STATUS/报告发布记录回填 |
 | 3 | `b0edd362` | 12-12 18:50:41Z | 12-13 02:50 | `21288dd` | 补 `append_memory_1213.py` |
 | 4 | `10b06043` | 12-13 08:21:49Z | 12-13 16:21 | `2972036` | **全文清单回填（360 → 1,806），关闭 O-15** |
+| 5 | `23537de4` | 12-13 09:22:54Z | 12-13 17:22 | `2bc2e63`+`46488bf` | 清单字段归一 + G6 硬门 + 报告回填 + 冷备脚本与快照 + 三个小瑕疵 |
+| 6 | `5293ba33` | 12-13 09:50:56Z | 12-13 17:50 | `6d7b3ac` | O-19 闭环（冷备上传 Release）+ 线上字节级核验 |
 
-第 1 次推送变更/新增 **25**、删除 0、未变 4,018 → push 事件自动触发 `deploy-pages.yml` run **`49011628208` success** → 线上
-`https://aber2210.github.io/xr-paper-radar/` **HTTP 200 / 14,027,160 bytes**、含 `const DATA` 与 `2026-12-13`、
-与本地 LF 归一化 **byte-equal**（md5 `f4d8212a7c1820b366284d75c762c910`）。
-第 2–4 次只改 `data/`、`scripts/`、`STATUS.md`/`reports/`，**不触碰 `web/xr-paper-hub.html`**，故线上产物不变、无需重新核验。
+第 1 次推送变更/新增 **25**、删除 0、未变 4,018 → push 事件自动触发 `deploy-pages.yml` run **`49011628208` success**。
+第 2–6 次只改 `data/`、`scripts/`、`STATUS.md`/`reports/`，**不触碰 `web/xr-paper-hub.html`**，故线上产物不变。
+push 事件仍逐次触发部署（`10b06043` → run `49086647378`；`23537de4` → run `49092304306` 与 `49092366332`；
+`5293ba33` → run `49094917732`），**全部 completed/success**。
+
+**线上产物字节级核验（当日晚间复核）**：Range 分段下载 **14,027,160 bytes**、md5(LF 归一)
+`f4d8212a7c1820b366284d75c762c910`、含 `const DATA` 与 `2026-12-13` —— 与第 1 次推送后的核验结果**逐字一致**。
+另用 `git hash-object` 与 `gh api .../contents/web/xr-paper-hub.html` 比对 blob sha（`79b762e0…8362`），
+本地与远端一致 → 推送前后前端文件未变动。
 
 **渠道③（资料库 Page，降级路径，已发布）**：复用既有 node `0eBD76vDhz62bdyUlDMgqj`（**未新建节点**，分享链接恒定）→
 `import_html.py --node-block-id` 覆盖 → `publish_page.py` →
@@ -200,8 +209,15 @@ WorkBuddy 侧发布由渠道③ 承担。
   （清单与 .txt 一一对应 / 必填字段齐 / 条目数不低于上次提交 / `source` 残留记 WARN）。
   故障注入实测：删一条、清空 `chars`、加 `source` 三类故障全部捕获，VERDICT 由 N/A 转 FAIL、退出码 1。
 
-**遗留风险（未闭环）**：141.9 MB 的全文 `.txt` 被 `.gitignore` 排除（`data/fulltext/*` + `!_manifest.json`），
-**只有本地一份、无任何备份**。清单丢失可由 .txt 重建，反向则不可 —— 若 .txt 丢失，笔记里的
-`chars` / `evidence` 断言无法复算。
+**全文冷备（当日已闭环）**：141.9 MB 的全文 `.txt` 被 `.gitignore` 排除（`data/fulltext/*` + `!_manifest.json`），
+**不在 git、也不在渠道②/③** —— 两渠道发布的都是 `web/xr-paper-hub.html`（14 MB），其 `DATA.papers`
+只带 `evidence` / `level` 标记字段、**不含全文正文**（远端 `data/fulltext` 仅有 `_manifest.json` 435 KB；
+仓库 HEAD 143.05 MB 中 `data/fulltext` 占 0.41 MB）。清单丢失可由 .txt 重建，反向则不可。
+`scripts/backup_fulltext.py` → `backups/fulltext-20261213-1721.zip`（**48.5 MB** / 1,812 项，压缩率 34.2%），
+自检三项全过，并已上传 **GitHub Release `backup-fulltext-20261213`**；远端 asset digest 与本地 sha256
+**逐字一致**（`0847c9a995562b890fd4c7b8e4f6e1d90d1803af329f906c75987d816cb740a6`）。
+
+**仍存在的两点局限**：① 该 Release 与渠道②同属 GitHub，**跨平台冗余未达成**（账号或服务级故障会同时影响两者）；
+② 快照只覆盖到 12-13，**后续新增 .txt 仍只有本地一份** —— 按 STATUS O-19 的周期重跑并上传新 release。
 
 
