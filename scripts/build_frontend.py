@@ -13,9 +13,11 @@
 import json, os, re, glob, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NONXR = "—（非 XR）"
-DIMS = ["IMP", "NOV", "TEC", "EXP", "PER", "TRL", "REP"]
-WEIGHTS = {"IMP": .20, "NOV": .20, "TEC": .15, "EXP": .15, "PER": .15, "TRL": .08, "REP": .07}
+# ---- 解析层已抽到 scripts/lib/（B1）：本文件只保留调用，不再新写解析实现 ----
+from lib.config import DIMS, NONXR, WEIGHTS          # noqa: E402
+from lib.parse import base_id, parse_daily_table, parse_note   # noqa: E402
+from lib.paths import read_text                       # noqa: E402
+
 DIM_DEFS = {
     "IMP": "领域公认卡脖子 / 高频痛点",
     "NOV": "新范式 / 新架构",
@@ -116,16 +118,8 @@ BATCH_LABELS = {"2026-09-20": "2026-09-20 · 基线建库",
                 "2026-12-11": "2026-12-11 · 12-10 周四公告批次（单日组 667 槽位 / 542 篇唯一，cs.CV 243 / cs.AI 255；12-11 组 02:30 未释放——公告时刻 08:00 北京时间；公告日≠拉取日；**重磅日授 5 个 S**——门③ 4.58 vs 4.529、margin +0.051、blockbuster=true，但仅高出阈值 0.001 属临界通过：SpatialRT 的 PER 若改记 4 则 today_max 4.43、margin −0.099、S 全撤（NOV 记 3 则 4.38 / −0.149），只能称单批强批次、单篇能力级突破，不得称整体突破，且 4.58 仍低于窗口最高 4.65：SpatialRT 4.58 / SCALE 4.50 / Atosek 4.42 / BEEP 4.22 / Aion 4.20；listing 7/7 declared=got，542 篇 100% 被 RSS 828 条（--no-filter：new 373 / cross 169 / replace 286）覆盖（缺收 0）→ 免 id_list；KW 62 + 标题级补扫 31 + COOCC 9 = 102 → 剔 57 篇非 XR → 主池 48（含负向共现误挡捞回 3 篇）→ + 残差采纳 12 = 60 篇（S5/A37/B15/C3，new 54 / cross 6）；**COOCC 本批加负向共现 NEG_LLM**（broad 词须同时命中视觉-3D 锚点且不含 LLM/RL 语境词）：挡下 13 条、误挡 3 条、保留率 23.3%→33.3%；残差复核 440 条判 12（2.73%，近五批最低）采纳 12，未触发 12% 升级线；门① 0.333、门② 6 赛道纯值即达未回补；全文 59 × L0/FULL + 1 × L1/PARTIAL（2612.15059：arXiv HTML 404 + ar5iv 仅摘要页）；12-09 组复核 530 篇未入馆全部落在 12-10 批处置集合 → unhandled=0、0 漏网无 backfill；旧稿 34 篇单列 backfill 候选未混入；registry 1,988 / 笔记 1,550 / daily 102）",
                 "2026-12-12": "2026-12-12 · 12-11 周五公告批次（单日组 601 槽位 / 485 篇唯一；**12-12 为周六 skipDays，arXiv 无新公告组**——各分类 declared=None / got=0，本批只含 12-11 组，公告日≠拉取日；**非重磅日、0 篇 S**——门③ today_max 4.42 < 库内近 30 天 Top10 均分 4.537（窗口 [2026-11-12, 2026-12-12)、1,100 条入窗、剔除本批）margin −0.117、heavy_day_raw=false、blockbuster=false；4 篇达 4.20 线按 grade_caliber 记 A 并留痕 grade_note：MirR3R 4.42（镜面三点化）/ MAGE 4.35（偶然标尺度量）/ DONK 4.27（多玩家世界状态）/ FORM-HOI 4.22（4D HOI 数据集）；敏感性：MirR3R EXP 5→4 → 4.27、MAGE PER 5→4 → 4.20，margin 仍为负 → 结论稳健；listing 7/7 declared=got，485 篇 100% 被 RSS 741 条（--no-filter：new 351 / cross 134 / replace 256）覆盖（缺收 0）→ 免 id_list；KW 45 + 标题级扩展 27 + COOCC 12 = 84 → 手工判读 keep 36 / drop 48（泛 CV 21 / 机器人操作 18 / 遥感医疗 5 / 其他 4 / 未归组 0）→ + 残差采纳 16 = 52 篇（S0/A33/B15/C4，new 47 / cross 5）；**NEG_LLM 已移出 agentic / reasoning** → 本批 COOCC 无误挡（上批 3 例误挡）；残差复核 401 条判 16（4.0%，连续第 5 批低位）采纳 16，未触发 12% 升级线；门① 0.294（2612.16687 vs 库内 2612.12538）、门② 6 个 L1（空间感知 3 / 生成与世界模型 2 / 化身 2 / 评测 1 / 器件 1 / 三维表征 1）纯值即达未回补；全文 48 × L0/FULL + 4 × L1/PARTIAL（2612.15574 / 2612.16144 / 2612.16687 / 2612.17345：ar5iv 仅摘要页，7.7% 高于上批 1.7%）；12-10 组复采 7/7 declared=got（cs.AI 补 15）→ 0 漏网无 backfill；旧稿 22 篇单列 backfill 候选未混入；registry 2,040 / 笔记 1,598 / daily 103）",
                 "2026-12-13": "2026-12-13 · 无新稿（周日状态日）：12-12 周六 / 12-13 周日均为 arXiv `skipDays` 周末节律，且周日公告组按 00:00 UTC = 08:00 北京时间释放、晚于本次 02:30 运行约 5.5 小时；listing 7/7 最新公告日仍为 2026-12-11（601 槽位：CV 208 / GR 11 / HC 18 / MM 3 / RO 94 / AI 260 / IV 7，逐分类 declared=got），NEW_DAYS 12-12 / 12-13 均 declared=None / got=0；缓存穿透 recent?cb=1213a + pastweek 7/7 + 跨学科 math.AP / cs.CL / physics.optics 均 12-11；API 双主机 200、published 前沿 2026-12-10、submittedDate 12-12 与 12-13（cs.CV、cs.AI）total 全 0；RSS OK_CATS=7/7、WROTE=13 —— 6 分类 0 条目，cs.AI 403 条与上批 741 条比对 cur_only=0 判陈旧 feed（pubDate 全为 Sat, 12 Dec 2026 00:00:00 -0500）；abs 抽检 2612.16144 返回 200 含 Abstract；12-11 组复采 601 槽位 / 485 唯一，未入馆 433 = 485 − 52，全部落在 12-12 处置集合（newday_1212 / xr_pool_1212 / nonxr_1212 / old_replace_1212），摘要覆盖 433/433 = 1.0000、摘要级 KW 命中 35 篇全部已处置 → 0 漏网免 backfill；门① / 门② 不适用（0 候选；上批 symmetric 0.385 / legacy 0.294、watch 0 对、6 个 L1）；门③ 现算 4.537（窗口 [2026-11-13, 2026-12-13)、1,133 条入窗、无本批追加批），today_max/margin=null → 不授 S（与上批同值属巧合：出窗 11-12 与入窗 12-12 批 52 条均未改变 Top10 集合）；registry 维持 2,040 / 笔记 1,598 / daily 104）。",
-                "2026-12-14": "2026-12-14 · 无新稿（周一状态日 · 连续第 2 个）：12-12 周六 / 12-13 周日为 arXiv `skipDays` 周末节律，12-14 周一公告组按 00:00 UTC = 08:00 北京时间释放、晚于本次 02:30 运行约 5.5 小时（时刻未到，非工作日跳空也非上游停摆）；listing 7/7 最新公告日仍为 2026-12-11（601 槽位：CV 208 / GR 11 / HC 18 / MM 3 / RO 94 / AI 260 / IV 7，逐分类 declared=got），NEW_DAYS 12-12 / 12-13 / 12-14 均 declared=None / got=0；缓存穿透 recent?cb=1214a + pastweek 7/7 + 跨学科 math.AP / cs.CL / physics.optics 均 12-11；API 双主机 200、published 前沿 2026-12-10、submittedDate 12-12 / 12-13 / 12-14（cs.CV、cs.AI 六查询）total 全 0；RSS fetch_rss.py WROTE=0、OK_CATS=7/7 —— 七分类全空源（lastBuildDate Sun, 13 Dec 05:00 UTC），本次无陈旧 feed 陷阱（cs.AI 亦 0 条目，与 12-13 的 403 条陈旧情形不同）；abs 抽检 2612.16144 返回 200 含 Abstract；12-11 组复采 601 槽位 / 485 唯一，未入馆 433 = 485 − 52，全部落在 12-12 处置集合（newday_1212 / xr_pool_1212 / nonxr_1212 / old_replace_1212），摘要覆盖 433/433 = 1.0000、摘要级 KW 命中 35 篇全部已处置 → 0 漏网免 backfill；门① / 门② 不适用（0 候选；上批 symmetric 0.294 / legacy 0.294、watch 0 对、6 个 L1）；门③ 现算 4.537（窗口 [2026-11-14, 2026-12-14)、1,133 条入窗、无本批追加批），today_max/margin=null → 不授 S（与上批同值属巧合：出窗日 11-13 与入窗日 12-13 在 registry 中各 0 条，Top10 集合未变）；registry 维持 2,040 / 笔记 1,598 / daily 105）。"}
-
-
-def read_text(p):
-    with open(p, "rb") as f:
-        return f.read().decode("utf-8-sig", "replace").replace("\r\n", "\n")
-
-
-def base_id(full_id):
-    return full_id.split(":")[-1].split("v")[0]
+                "2026-12-14": "2026-12-14 · 无新稿（周一状态日 · 连续第 2 个）：12-12 周六 / 12-13 周日为 arXiv `skipDays` 周末节律，12-14 周一公告组按 00:00 UTC = 08:00 北京时间释放、晚于本次 02:30 运行约 5.5 小时（时刻未到，非工作日跳空也非上游停摆）；listing 7/7 最新公告日仍为 2026-12-11（601 槽位：CV 208 / GR 11 / HC 18 / MM 3 / RO 94 / AI 260 / IV 7，逐分类 declared=got），NEW_DAYS 12-12 / 12-13 / 12-14 均 declared=None / got=0；缓存穿透 recent?cb=1214a + pastweek 7/7 + 跨学科 math.AP / cs.CL / physics.optics 均 12-11；API 双主机 200、published 前沿 2026-12-10、submittedDate 12-12 / 12-13 / 12-14（cs.CV、cs.AI 六查询）total 全 0；RSS fetch_rss.py WROTE=0、OK_CATS=7/7 —— 七分类全空源（lastBuildDate Sun, 13 Dec 05:00 UTC），本次无陈旧 feed 陷阱（cs.AI 亦 0 条目，与 12-13 的 403 条陈旧情形不同）；abs 抽检 2612.16144 返回 200 含 Abstract；12-11 组复采 601 槽位 / 485 唯一，未入馆 433 = 485 − 52，全部落在 12-12 处置集合（newday_1212 / xr_pool_1212 / nonxr_1212 / old_replace_1212），摘要覆盖 433/433 = 1.0000、摘要级 KW 命中 35 篇全部已处置 → 0 漏网免 backfill；门① / 门② 不适用（0 候选；上批 symmetric 0.294 / legacy 0.294、watch 0 对、6 个 L1）；门③ 现算 4.537（窗口 [2026-11-14, 2026-12-14)、1,133 条入窗、无本批追加批），today_max/margin=null → 不授 S（与上批同值属巧合：出窗日 11-13 与入窗日 12-13 在 registry 中各 0 条，Top10 集合未变）；registry 维持 2,040 / 笔记 1,598 / daily 105）。",
+                "2026-12-15": "2026-12-15 · 12-14 周一合并公告批次（593 槽位 / 490 唯一；入馆 39 篇 S0/A23/B11/C5，非重磅日 0 S，3 篇达 4.20 记 A）：周末 12-12/12-13 skipDays 积压 + 周一提交合并释放（公告日 2026-12-14 ≠ 拉取日 2026-12-15 02:30），12-15 组 02:30 未释放；listing 7/7 declared=got（CV 167 / GR 5 / HC 41 / MM 4 / RO 90 / AI 268 / IV 18）；12-11 组复采 601 槽位 / 485 唯一、未入馆 433 篇全部落入上批处置集合 → 0 漏网免 backfill；RSS --no-filter 712 条（new 338 / replace 222 / cross 152，published 全 2026-12-14），listing 覆盖 1.0000；KW 43 + 标题扩展 19 + COOCC 11 = 73 → 人工判读 keep 39 / drop 43；残差扫描 417 条 / 疑似 9（2.2%）/ 采纳 9；主池 30 + 残差 9 = 39 篇；全文 39 × L0/FULL（无 PARTIAL）；门① symmetric 0.500（2612.17828 vs arXiv:2611.15435；watch 2 对非同质、legacy 0.429）PASS；门② 7 个 L1 PASS 未回补；门③ 4.37 vs 4.530（[2026-11-15, 2026-12-15)、1,105 条入窗、剔除本批）margin −0.160、blockbuster=false → 非重磅日 0 S；Top10：PolySplat 4.37(A†) / WorldMemory 4.35(A†) / EPO 4.22(A†) / AnnoAnything3D 4.15 / RISC-3D 4.07 / 实时说话头 3.93 / VantagePoint 3.92 / VGTT 3.92 / Q3DPress 3.92 / FCP 3.85；registry 2,079 / 笔记 1,632 / daily 106 / MOC 当期 53。"}
 
 
 # 发布形态：GitHub Pages 的站点根就是 web/，`../reports/...` 会落到站点根之外（实测 404）。
@@ -137,132 +131,10 @@ def rel(p):
     return REPO_BLOB + os.path.relpath(p, ROOT).replace(os.sep, "/")
 
 
-def _cols_of(lines):
-    """在表体行中定位表头行并返回列名列表，无表头返回 None。"""
-    hi = next((i for i, l in enumerate(lines) if l.startswith("|") and "IMP" in l), None)
-    if hi is None:
-        return None, None
-    return hi, [c.strip() for c in lines[hi].strip().strip("|").split("|")]
 
 
-def _parse_rows(body, hi, cols, paper_index):
-    """按列名映射解析数据行。"""
-    def find(*names):
-        for i, c in enumerate(cols):
-            if any(n in c for n in names):
-                return i
-        return None
-    ci = find("arXiv")
-    ct = find("标题", "题名", "论文")
-    ctr = cols.index("赛道") if "赛道" in cols else None
-    cdim = {d: cols.index(d) for d in DIMS if d in cols}
-    ctot = find("总分", "加权", "Value")
-    cg = find("等级", "档")
-    cout = cols.index("落后") if "落后" in cols else None
-    cnew = find("新入馆", "新")
-    cev = find("证据", "证")
-    rows = []
-    for ln in body[hi + 1:]:
-        if not ln.startswith("|"):
-            continue
-        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
-        if len(cells) < len(cols):
-            continue
-        if all(re.match(r"^:?-+:?$", c) for c in cells if c):
-            continue
-        m = re.search(r"(\d{4}\.\d{4,5})", cells[ci]) if ci is not None else None
-        if not m:
-            continue
-        pid = m.group(1)
-        title = cells[ct] if ct is not None else ""
-        top10_mark = "Top10" in title or "TOP10" in title
-        title = re.sub(r"[⭐★\s]*Top10\s*", "", title).strip()
-        scores = {}
-        for d, i in cdim.items():
-            try:
-                scores[d] = float(cells[i])
-            except (ValueError, IndexError):
-                scores[d] = 0
-        val = None
-        if ctot is not None:
-            mm = re.search(r"\d+(?:\.\d+)?", cells[ctot])
-            if mm:
-                val = float(mm.group(0))
-        if val is None:
-            val = round(sum(scores[d] * WEIGHTS[d] for d in DIMS), 3)
-        grade = ""
-        if cg is not None:
-            gm = re.search(r"[SABC]", cells[cg])
-            grade = gm.group(0) if gm else ""
-        outdated = False
-        if cout is not None:
-            ov = cells[cout].strip()
-            outdated = bool(ov) and ov not in ("—", "-", "–", "")
-        newmark = cells[cnew] if cnew is not None else ""
-        evmark = cells[cev] if cev is not None else ""
-        rows.append({"rank": len(rows) + 1, "id": pid, "title_zh": title,
-                     "track": cells[ctr] if ctr is not None else "",
-                     "scores": {d: (int(scores[d]) if scores[d] == int(scores[d]) else scores[d]) for d in DIMS},
-                     "value": val, "grade": grade, "outdated": outdated,
-                     "top10Mark": top10_mark, "newMark": newmark, "evMark": evmark})
-    return rows
 
 
-def parse_daily_table(path, paper_index):
-    """解析每日 7 维对比表：按 ## 分节，区分 Top10/其余XR/非XR/全量(带✅新标记)/前沿参考。
-
-    返回 (window, xr_rows, ref_rows)。xr_rows 为当日新入选 XR 论文（已按 registry 剔除非 XR）。
-    """
-    txt = read_text(path)
-    lines = txt.split("\n")
-    window = ""
-    m = re.search(r"^>[ \t]*(?:拉取窗口|数据窗口|时间窗口|拉取日)[：:](.+)$", txt, re.M)
-    if m:
-        window = m.group(1).strip().replace("**", "")
-    if not window:
-        m = re.search(r"^>[ \t]*(?:⚠️\s*)?(?:说明|注)[：:](.+)$", txt, re.M)
-        if m:
-            window = m.group(1).strip().replace("**", "")
-    is_ref = ("非当日新拉取" in txt) or ("最新前沿参考" in txt)
-    # 分节
-    secs, cur_head, cur = [], "", []
-    for ln in lines:
-        if ln.startswith("## "):
-            if cur:
-                secs.append((cur_head, cur))
-            cur_head, cur = ln[3:].strip(), []
-        else:
-            cur.append(ln)
-    if cur:
-        secs.append((cur_head, cur))
-    xr, refs, seen = [], [], set()
-    for head, body in secs:
-        h = head or ""
-        is_nonxr = ("非 XR" in h) or ("非XR" in h)
-        is_full = ("全量" in h) or ("命中" in h)
-        hi, cols = _cols_of(body)
-        if hi is None:
-            continue
-        rows = _parse_rows(body, hi, cols, paper_index)
-        for r in rows:
-            if r["id"] in seen:
-                continue
-            if is_nonxr:
-                continue
-            if is_full and any("新" == c or "新入馆" in c for c in cols) and "✅" not in r["newMark"]:
-                continue  # 全量参考节中仅收 ✅ 新入馆行
-            seen.add(r["id"])
-            if is_ref:
-                refs.append(r)
-            else:
-                xr.append(r)
-    # registry 剔除非 XR 归属
-    xr = [r for r in xr if (paper_index.get(r["id"]) or {}).get("track") != NONXR]
-    refs = [r for r in refs if (paper_index.get(r["id"]) or {}).get("track") != NONXR]
-    for lst in (xr, refs):
-        for i, r in enumerate(lst):
-            r["rank"] = i + 1
-    return window, xr, refs
 
 
 # ---------------- registry → papers ----------------
@@ -283,9 +155,11 @@ for line in read_text(os.path.join(ROOT, "papers/library/registry.jsonl")).split
         "l2Conf": r.get("l2_conf", ""),
         "date": r.get("date", ""),
         "batch": r.get("batch", "未标注"),
-        "batchLabel": BATCH_LABELS.get(r.get("batch"), r.get("batch", "未标注")),
         "value": r.get("value"),
         "grade": r.get("grade", "C"),
+        # 判档理由：registry 里 2026-12-14 起才回填（此前只存在于 data/scored_*.json 中间产物，
+        # 页面与台账都看不到「为什么 4.42 记 A 而不是 S」）。空则前端不渲染任何提示。
+        "gradeNote": r.get("grade_note", ""),
         "scores": {k: int((r.get("scores") or {}).get(k, 0)) for k in DIMS},
         "evidence": r.get("evidence", "ABSTRACT_ONLY"),
         "level": r.get("fetch_level", ""),
@@ -296,46 +170,9 @@ papers.sort(key=lambda p: (p["date"], p["id"]))
 paper_index = {p["id"]: p for p in papers}
 
 # ---------------- notes ----------------
-def parse_note(path):
-    txt = read_text(path)
-    m = re.match(r"---\n(.*?)\n---\n?", txt, re.S)
-    fm_text, body = (m.group(1), txt[m.end():]) if m else ("", txt)
-    fm = {}
-    for ln in fm_text.split("\n"):
-        mm = re.match(r"^([\w]+):\s*(.*)$", ln)
-        if mm:
-            fm[mm.group(1)] = mm.group(2).strip().strip('"')
-    tags = []
-    tm = re.search(r"tags:\s*\[([^\]]*)\]", fm_text)
-    if tm:
-        tags = [t.strip() for t in tm.group(1).split(",") if t.strip()]
-    sections = []
-    for mm in re.finditer(r"^##[ \t]+(.+?)\n(.*?)(?=^##[ \t]+|\Z)", body, re.M | re.S):
-        sections.append({"h": mm.group(1).strip(), "body": mm.group(2).strip()})
-    nid = base_id(fm.get("id", "")) or os.path.basename(path).split("__")[0]
-    p = paper_index.get(nid, {})
-    return {
-        "file": rel(os.path.join(ROOT, "papers/notes", os.path.basename(path))),
-        "id": nid,
-        "title": fm.get("title") or p.get("title", ""),
-        "title_zh": fm.get("title_zh") or p.get("title_zh", ""),
-        "track": fm.get("l1") or p.get("track", "—"),
-        "trackLegacy": fm.get("track") or p.get("trackLegacy", ""),
-        "l2": fm.get("l2") or p.get("l2", ""),
-        "l2Conf": fm.get("l2_conf") or p.get("l2Conf", ""),
-        "date": fm.get("date") or p.get("date", ""),
-        "batch": p.get("batch", ""),
-        "batchLabel": p.get("batchLabel", ""),
-        "grade": fm.get("grade") or p.get("grade", "C"),
-        "value": float(fm["value"]) if fm.get("value") else p.get("value"),
-        "evidence": fm.get("evidence") or p.get("evidence", "ABSTRACT_ONLY"),
-        "tags": tags,
-        "flags": p.get("flags", []),
-        "sections": sections,
-    }
 
 
-notes = [parse_note(p) for p in sorted(glob.glob(os.path.join(ROOT, "papers/notes/*.md")))]
+notes = [parse_note(p, paper_index, rel) for p in sorted(glob.glob(os.path.join(ROOT, "papers/notes/*.md")))]
 notes.sort(key=lambda n: (n["date"], n["id"]))
 note_index = {}
 for i, n in enumerate(notes):
@@ -483,10 +320,14 @@ for b in batches:
 trend = [{"label": b["label"].split(" · ")[0], "count": b["count"], "avg": b["avg"]}
          for b in batches if b["count"] > 0]
 
+# 批次中文标签只序列化一次（key → label）：此前每篇论文各带一份 ~280 字符的
+# batchLabel 副本，2040 篇合计 571K 字符、98% 冗余（84 个唯一值重复 2040 次）。
+batch_labels = {p["batch"]: BATCH_LABELS.get(p["batch"], p["batch"]) for p in papers}
+
 data = {
     "papers": papers, "notes": notes, "batches": batches, "trend": trend,
     "facets": facets, "dimDefs": DIM_DEFS,
-    "noteIndex": note_index, "paperIndex": paper_index,
+    "noteIndex": note_index, "batchLabels": batch_labels,
     "meta": {"generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")},
 }
 
@@ -500,17 +341,21 @@ if payload not in html:
     raise SystemExit("FATAL: 标记存在但 payload 未被注入")
 out = os.path.join(ROOT, "web/xr-paper-hub.html")
 os.makedirs(os.path.dirname(out), exist_ok=True)
-with open(out, "w", encoding="utf-8") as f:
+# newline="\n" 固定产物行尾：默认模式在 Windows 写 CRLF、在 Linux 写 LF，
+# 会让同一份数据产出字节不同的文件（STATUS 里做的「与本地 byte-equal」比对因此依赖构建机）。
+with open(out, "w", encoding="utf-8", newline="\n") as f:
     f.write(html)
 
 # 后置校验：唯一可信的口径是写盘后的产物，而不是内存里的对象。
 # 旧实现只打印内存计数，模板标记被删时会产出 `const DATA = ;` 且 exit 0（实测复现）。
+# 2026-12-14 起数据以 `<script id="hub-data" type="application/json">` 承载，
+# 校验点随之改为该块的文本可被 JSON 解析（不再依赖 JS 语法正确性）。
 written = read_text(out)
-m = re.search(r"const DATA = (\{.*?\});\n</script>", written, re.S)
+m = re.search(r'<script id="hub-data" type="application/json">(.*?)</script>', written, re.S)
 if not m:
-    raise SystemExit("FATAL: 产物缺少 const DATA 字面量")
+    raise SystemExit('FATAL: 产物缺少 <script id="hub-data"> 数据块')
 try:
-    back = json.loads(m.group(1))
+    back = json.loads(m.group(1).replace("<\\/", "</"))
 except ValueError as e:
     raise SystemExit("FATAL: 产物 DATA 不可解析: %s" % e)
 for k, n in (("papers", len(papers)), ("notes", len(notes)), ("batches", len(batches))):

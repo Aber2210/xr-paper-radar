@@ -1,0 +1,163 @@
+{
+ "2612.17565": {
+  "zh": "R3Coach：面向原位 XR 健身训练的重建、推荐与响应式引导多智能体系统",
+  "slug": "r3coach-xr-fitness-training",
+  "one": "在 24 名新手的三条件被试内实验中，R3Coach 把最终无辅助保持姿态相似度从 Video 的 0.59、AR-video 的 0.64 提升到 0.84，中断次数从 13.54、6.42 降到 2.21。",
+  "problem": "居家低强度健身（瑜伽、太极、八段锦等）很常见，但现有沉浸式训练系统缺少统一的原位训练闭环：难以实时自我观察，难以按意图选择下一个动作，纠正反馈又往往需要中断练习才能理解执行。作者受体育「运动处方」框架启发，要在一个 XR 系统里把自我重建、意图驱动推荐与可执行的纠正引导串起来。",
+  "method": "Reconstruction 用 SAT-HMR 从摄像头实时回归 SMPL 姿态并在 Quest 3 渲染化身；Recommendation 用语音 snap 冻结姿态，Receiver 生成检索文本，5 个类别专属检索器从 2,770 段动作库召回 top-5；Analyzer 对齐动作得目标姿态并按六身体区算误差，超阈才由 Gemini 3.1 Pro 给至多两个纠正短语，Generator 用 MDM motion inpainting 合成过渡动画，按 local/global 渲染。",
+  "results": [
+   "Study 1（24 名新手，被试内三条件）：最终保持姿态相似度 R3Coach 0.84±0.10，高于 AR-video 0.64±0.13 与 Video 0.59±0.12（Friedman χ²(2)=41.33，p<.001，W=0.86）；中断次数 2.21±1.38 vs AR-video 6.42±2.93、Video 13.54±4.29（χ²(2)=48.00，p<.001，W=1.00）",
+   "Study 1 问卷：闭环学习支持分 R3Coach 6.26±0.39，高于 AR-video 4.27±0.52、Video 3.32±0.33（χ²(2)=48.00，W=1.00）；练习连续性分 6.42±0.43 vs 3.92±0.90、2.19±0.55（χ²(2)=47.52，W=0.99）",
+   "Study 2（6 名领域专家、40 个推荐案例×4 变体、共 240 次评估）：Full Retriever 推荐适当性 6.40±0.30，高于 Pose-derived Query 4.36±0.41、Preference-only Query 4.35±0.42、Single-Retriever 4.05±0.39（Δ=2.04/2.05/2.35，p<.001），240 次中恒为最高分",
+   "Study 3（18 名新手，反馈消融）：Full 的 Correction Gain 0.34±0.05，高于 Cues-only 0.15±0.03、Transition-only 0.17±0.03（χ²(2)=31.00，p<.001，W=0.86）；Current-State Grounding 6.67±0.59、Guidance Actionability 6.33±0.54 均最高（W=0.87/0.94）"
+  ],
+  "contrib": [
+   "把实时单目人体重建（SAT-HMR）、意图驱动动作检索与生成式纠正过渡统一为一个原位 XR 训练闭环，替代看视频加镜子的割裂流程",
+   "混合 Analyzer：几何关键点分区阈值触发并选择性调用 Gemini 3.1 Pro 推理，只对越阈关节生成至多两个动作级纠正短语，再由 MDM 的 motion inpainting 合成过渡动画并按 local/global 渲染",
+   "构建 2,770 段、12.3 小时、五类低强度健身动作库（MOYO 动捕 + PromptHMR 重建 + 5 位专家标注），并完成比较、推荐消融、反馈消融三项受控人因研究"
+  ],
+  "limits": "重建在遮挡、异常姿态与快速动作下会退化，姿态比较也未做个体体型标定；研究只覆盖短期即时表现，未评估完整套路质量、长期技能保持与迁移。推荐与引导链路延迟为秒级（Receiver 3.22 s、Analyzer 5.41 s），难以支撑实时跟练以外的节奏。",
+  "relation": "新增方向：库内没有健身或运动教学类 XR 条目；与库内人体网格恢复（FastScoreHMR、OmniHMR）和文本到动作生成（LoFA-T2T2M）构成上下游关系，可作为其 XR 交互应用层。",
+  "repro": "代码将录用后发布（https://github.com/XulongT/R3Coach）；被试为 24/6/18 人；硬件为 NexiGo N930AF 1080P 摄像头、Meta Quest 3、MacBook Pro M4 Pro 24 GB 加远端 NVIDIA RTX 4090；实测 Reconstructor 59 ms、Receiver 3.22 s、Retriever 0.61 s、Analyzer 5.41 s、Generator 2.17 s（100 帧）。动作库部分来自 MOYO 与公开教学视频。",
+  "action": "先看 Study 3 的 Correction Gain 与 Runtime，评估能否把「阈值触发几何检查 + 按需 MLLM/MDM 引导」移植到自己的 XR 教学场景；若追求实时反馈，需先解决 3 到 5 秒的链路延迟。",
+  "tags": ["XR training", "human mesh recovery", "multi-agent system", "motion recommendation", "corrective feedback", "Meta Quest 3"]
+ },
+ "2612.17681": {
+  "zh": "GHOST：面向未同步多视角视频的几何人体时空重建",
+  "slug": "ghost-unsynchronized-multiview-human",
+  "one": "GHOST 用冻结的 SAM 3/SAM 3D Body 逐视角估计人体，再以关节旋转测地匹配做时序同步与融合，在 RICH 上把 PA-MPJPE 从 DuoMo 的 35.0 mm 降到 25.4 mm，随机偏移 δmax=75 帧下仍为 26.9 mm。",
+  "problem": "几乎所有多视角人体重建方法都假设输入视频已同步，这在棚拍 genlock 下成立，但在随意的多机位拍摄中并不成立。GHOST 要在相机未标定、视频未同步、且不依赖任何同步硬件的条件下，恢复共享米制世界中的逐人逐帧 SMPL-X 网格。",
+  "method": "全冻结模型加确定性几何的前馈流水线。每视角用 SAM 3 跟踪、SAM 3D Body 回归 MHR 再转 SMPL-X，取 8 近邻顶点非遮挡比例作关节置信度。同步用关节旋转：置信度加权 SO(3) 测地距离平方成对代价按对角线中位数得偏移，再以循环一致性残差权重 τ=1/(1+res) 解加权最小二乘得全局起始帧。VGGT-Ω 估相机与深度，MapAnything 相机间距中位比定米制尺度；姿态取逐关节测地中位数，11 个关键点 DLT 三角化后 Procrustes 对齐得全局位姿。",
+  "results": [
+   "RICH：PA-MPJPE 25.4 mm（DuoMo 35.0）、WA 46.8 mm（CHROMM 53.1）、W 66.9 mm（79.0）、RTE 0.98%（DuoMo 1.3%）；施加随机偏移 δmax=75 帧并同步后仍为 26.9/48.0/71.6 mm 与 1.12%（同步 MAE 0.09 帧）",
+   "同步实验（RICH 18 场景 / EgoHumans 14 场景，δmax=30 到 75 帧）：RICH 上 δmax≤60 时 MAE 低于 0.4 帧、超过 99% 估计在 1 帧内，最难档仍超过 94%；EgoHumans 全程 MAE 低于 1 帧、超过 96% 在 1 帧内；给真值相机的 VisualSync 在 RICH 上 MAE 始终高于 2 帧且只覆盖 1/2 到 2/3 的试验",
+   "EgoHumans：PA 0.03 m、GA 0.12 m（CHROMM 0.05/0.15、HSfM 逐场景优化后 0.05/0.21）；Ego-Exo4D：PA 0.05 m（CHROMM 0.06），W-MPJPE 0.59 m 略逊 CHROMM 的 0.51 m；GHOST 无需任何逐场景优化",
+   "误差分解（RICH）：把相机换成真值后 WA 46.8→31.3 mm、W 66.9→41.9 mm，而真值尺度仅把 W 降到 66.0 mm；相机、尺度、姿态全用真值仍余 26.5 mm 下限；2/3/4 视角下 PA 27.6/26.4/25.4 mm、W 98.1/74.7/66.9 mm，聚合 4 视角比单视角仅降 17%"
+  ],
+  "contrib": [
+   "面向未同步视频的多视角人体重建前馈流水线：先逐视角独立估计、从估计姿态本身恢复时间偏移、再做融合；全部为冻结现成模型加闭式几何步骤，无需任务训练或逐场景优化",
+   "以 SO(3) 测地距离加关节置信度加权的旋转匹配、扫描对角线取中位数、循环一致性加权最小二乘的全局同步，精度与覆盖率均超过使用真值相机的 VisualSync",
+   "给出 RICH/EgoHumans 随机偏移评测协议与系统性误差分解，指明相机位姿与关键点放置是关键瓶颈；在 EgoHumans、Ego-Exo4D 上超过需逐场景优化的 HSfM"
+  ],
+  "limits": "假设跨视角人物身份已知、同帧率且至少 100 帧重叠，并把世界坐标系锚定到第一台相机（要求参考视角静止），运动相机与鲁棒 re-identification 留作未来工作。误差分解显示相机位姿与关键点检测是主要瓶颈，任何融合规则也无法消除跨视角共有的偏差。",
+  "relation": "新增方向：与库内 Dwell3R（流式 4D 人-场景重建）、FastScoreHMR（人体网格恢复）及多相机采集类条目互补——GHOST 专门处理「视频不同步、相机未标定」的输入假设，可作为多视角人体数据的预处理与重建前端。",
+  "repro": "未声明代码；评测用 RICH、EgoHumans、Ego-Exo4D 公开基准，同步实验用 RICH 训练集 18 个场景与 EgoHumans 14 个场景；在单张 NVIDIA GH200 上，单场景 60 帧、3 人的总耗时 1113.8 s（峰值 24.28 GiB），其中 SAM 3D Body 674.9 s、SAM 3 352.8 s，同步仅 1.5 s。",
+  "action": "若手头有多机位但未同步或未标定的人体视频，可按其流程组合 SAM 3 + SAM 3D Body + VGGT-Ω + MapAnything 复刻；复刻前需先解决跨视角身份关联，并预期精度受相机位姿与关键点检测上限约束。",
+  "tags": ["multi-view reconstruction", "unsynchronized videos", "human mesh recovery", "temporal synchronization", "SO(3) geodesic", "feed-forward"]
+ },
+ "2612.17828": {
+  "zh": "让 VGGT 适用于免位姿稀疏视角 3D 高斯泼溅",
+  "slug": "vggt-pose-free-sparse-3dgs",
+  "one": "通过尺度感知近裁面与 GGPT+RoMa-v2 跨视角精化把 VGGT 接入 3DGS，在 MVImgNet 12 视角把 PSNR 从 InstantSplat 的 23.42 提到 25.27 dB、ATE 从 0.0496 降到 0.0107，T&T 12 视角 28.03 提到 28.87 dB。",
+  "problem": "稀疏视角免位姿新视角合成同时需要准确的相机估计与良好初始化的场景表示，而 SfM 在对应稀少时很脆弱，3DGS 又对初始化极度敏感。VGGT 类前馈几何模型能一次前向联合预测相机与稠密几何，但直接拿来初始化 3DGS 会明显掉画质：它的规范坐标系非米制尺度与 3DGS 光栅器固定近裁面（z_near=0.2）不兼容，且自身仍有跨视角不一致。",
+  "method": "①VGGT 前向给各视角内外参、深度与置信度，反投影成点图；②GGPT 精化：RoMa-v2 稠密匹配经循环一致性过滤后做稀疏 bundle adjustment 得共享内参，按重标定 DLT 阈值 (0.05, 6 px, 4 px, 1°) 与四项几何检查三角化，PTv3 预测残差，未验证像素用原始 VGGT 点回填；③尺度感知近裁面：取训练视角中位正深度 ρ，令 z_near=αρ（α=0.0578）使裁剪在全局缩放 k 下等变，再按 InstantSplat 配方优化 1,000 步。",
+  "results": [
+   "T&T 3/6/12 视角 PSNR 22.63/26.45/28.87 dB（InstantSplat 22.60/25.91/28.03），LPIPS 0.165/0.111/0.087（0.166/0.123/0.111），SSIM 0.771/0.860/0.903（0.765/0.844/0.879）",
+   "MVImgNet 3/6/12 视角 PSNR 18.45/22.45/25.27（InstantSplat 18.09/21.44/23.42），LPIPS 0.355/0.243/0.191（0.378/0.283/0.262），SSIM 0.579/0.727/0.814（0.552/0.671/0.717）；LLFF 12 视角 22.87 对 22.19 dB",
+   "位姿精度：MVImgNet 的 RPE_t 在 3/6/12 视角为 5.313/2.008/0.844（InstantSplat 15.268/5.171/3.800），ATE 0.0168/0.0130/0.0107（0.0561/0.0487/0.0496）；T&T 12 视角 RPE_t 1.892 对 3.850、ATE 0.0220 对 0.0523",
+   "消融：去掉尺度感知近裁面使 T&T 3/6/12 视角 PSNR 分别降 0.59/0.75/0.94 dB，Horse 单场景 12 视角降 4.74 dB（29.90→25.16）；去掉 GGPT 使 MVImgNet 12 视角 PSNR 掉 3.94 dB（25.27→21.33）、ATE 恶化约一个数量级（0.0107→0.1011）；训练时间 23/34/56 s 与 InstantSplat 的 24/33/50 s 相当"
+  ],
+  "contrib": [
+   "指出并修复 3DGS 光栅器固定近裁面与 VGGT 规范尺度不兼容的尺度等变性问题，用中位深度 ρ 构造 z_near=αρ（α=0.0578），无额外优化阶段且与 GGPT 的跨视角一致性作用正交",
+   "把 GGPT 加 RoMa-v2 的稠密匹配、稀疏 BA 与 PTv3 精化适配为 3DGS 初始化器：重标定四项 DLT 接受阈值并加入原始 VGGT 点回填以维持覆盖",
+   "在 T&T、MVImgNet、LLFF 三个基准的 3/6/12 视角下全面提升渲染质量与位姿精度，并给出逐组件、逐场景的消融与失败模式分析"
+  ],
+  "limits": "固定的稀疏视角预设（α=0.0578 与 DLT 阈值）并非逐场景最优，MVImgNet 上尺度近裁面反而略有害；初始化比 InstantSplat 更重，增加了稠密匹配与点 Transformer；回填的 VGGT 原始点未经多视角一致性验证；对无纹理表面、反光材质、细长结构和天空/枝叶背景仍易产生漂浮或重影。",
+  "relation": "改进与相关方向：库内已有多条 VGGT 系工作（如 vggt-delta-unposed-3d-change-detection、waso-online-3d-point-tracking、Mono4D），本文补上「VGGT 输出直接接入 3DGS 优化器」的尺度与跨视角一致性问题，是可复用的初始化修复方案。",
+  "repro": "未声明代码；PyTorch 实现，单张 NVIDIA RTX 3090（24 GB），VGGT 输入分辨率 294×518（LLFF 为 392×518），每场景 1,000 次优化，3 个随机种子；T&T 3/6/12 视角训练 23/34/56 s，与 InstantSplat 的 24/33/50 s 相当；数据为 T&T、MVImgNet、LLFF 公共基准。",
+  "action": "若要用 VGGT 或 VGGT-Ω 初始化稀疏视角 3DGS，先把 z_near 改为随场景中位深度缩放的规则并与 GGPT 精化配合，可直接按文中 Table 1 阈值与 α=0.0578 起步复现。",
+  "tags": ["3D Gaussian Splatting", "pose-free reconstruction", "VGGT", "sparse views", "cross-view refinement", "scale equivariance"]
+ },
+ "2612.17889": {
+  "zh": "EdiTok：在 token 空间学习编辑 3D 场景",
+  "slug": "editok-3d-scene-token-editing",
+  "one": "EdiTok 用扩散 Transformer 直接在 SceneTok 场景 token 上做条件更新，在 AlterScenes-10k 上把编辑区 PSNR 提到 20.63（最强基线 EditSplat 17.65）、MEt3R 降到 0.119（EditSplat 0.146），生成编辑 token 仅 5 秒。",
+  "problem": "3D 场景合成进展很快，但如何从新观测或被编辑的视角灵活更新 3D 表示仍是开放问题。现有方法要么逐实例优化，要么在 2D 帧层面编辑再重建，更新不紧凑，也难以泛化到训练中未见过的编辑类型。EdiTok 要把编辑变成紧凑 token 化场景状态上的生成式更新，仅凭单张编辑视角完成。",
+  "method": "场景表示为 SceneTok 紧凑 token，扩散 Transformer 学 p_θ(Z_edit|Z_src, I_edit)：编辑视角 F_edit 与原视角之差 Δ_sem 作条件；源 token 经序列拼接与零初始化 W_src 加性注入；flow matching 回归速度场，推理用 CFG（s_img=1.5、s_src=2.0）。数据经全景编辑、3DGS、WorldStereo、WorldMirror 构建 10K 对 AlterScenes-10k，τ 支持全局编辑。",
+  "results": [
+   "AlterScenes-10k：编辑区 PSNR 20.63 / LPIPS 0.284，背景 PSNR 24.04 / LPIPS 0.237，CLIP_dir,text 0.092、CLIP_dir,view 0.59，MEt3R 0.119；对比 EditSplat 17.65/0.481/23.53/0.220/0.050/0.40/0.146、Omni-3DEdit 的 MEt3R 0.190",
+   "RealEstate10K 真实场景（100 个编辑样本，由 Nano Banana 2 生成编辑）：CLIP_dir,text 0.13、CLIP_dir,view 0.60、MEt3R 0.055，优于 EditSplat 的 0.06/0.33/0.076 与 Omni-3DEdit 的 0.11/0.55/0.079",
+   "Gemini 3.1 Pro 成对评估的胜率：对 EditSplat 84.0%、对 Edit3r 81.2%、对 Omni-3DEdit 82.4%、对 ViP3DE 77.2%",
+   "消融（AlterScenes-10k）：去掉 Δ_sem 使整帧与编辑区 PSNR 分别降 0.59 与 0.88 dB；去掉源 token 拼接使整帧 PSNR 降 1.70 dB；去掉加性通路 W_src 降 0.43 dB；推理端生成编辑 token 5 s（H100），渲染 128 帧轨迹少于 11 s"
+  ],
+  "contrib": [
+   "把 3D 场景编辑建模为对紧凑场景 token 的生成式更新（Scene Editing Diffusion Transformer），单张编辑视角即可更新，无需逐实例优化",
+   "为编辑提供显式语义差 Δ_sem 条件，并用源 token 拼接与零初始化加性注入双通路保留未编辑内容，推理端以 CFG 平衡源保留与编辑遵循",
+   "给出可扩展数据流水线构建超 10K 对真实全景源-编辑场景 AlterScenes-10k，并支持多轮渐进编辑（self-rollout 微调）、全局编辑与 3D 布局转真实场景"
+  ],
+  "limits": "编辑保真度受限于冻结 SceneTok 的紧凑 token 容量与数据质量；多轮渐进编辑存在误差累积，需要额外 self-rollout 微调才能维持保真。RealEstate10K 缺少 ground truth，只能依赖 reference-free 指标与 MLLM 成对打分。",
+  "relation": "新增方向：库内 3D 编辑条目（TAG-Edit3D、SculptGS、NaviCraft 等）多基于 3DGS 或网格优化，EdiTok 则把编辑搬到紧凑 token 状态空间，与 SceneTok 类 token 化场景表示直接对接，可作为渐进式场景状态更新的新路线。",
+  "repro": "未声明代码发布，仅给出项目主页 https://mparelli.github.io/editok；训练用 2 张 NVIDIA H200、40k 迭代、batch 32、AdamW 学习率 1×10^-4、前 1k 步线性 warm-up，CFG 中编辑视角与源 token 各以 10% 概率独立丢弃；推理 5 s 生成编辑 token（H100）、128 帧轨迹渲染少于 11 s；数据为自建 AlterScenes-10k 与 RealEstate10K 测试集。",
+  "action": "若已有 SceneTok 类 token 解码器，可先复现「Δ_sem 加源 token 双通路注入加 CFG（s_img=1.5、s_src=2.0）」的最小配方；需要多轮连续编辑时再启用 self-rollout 微调。",
+  "tags": ["3D scene editing", "latent token space", "diffusion transformer", "flow matching", "classifier-free guidance", "multi-view consistency"]
+ },
+ "2612.18243": {
+  "zh": "Imagine Beyond, Plan the Next：基于潜世界模型的未来上下文规划",
+  "slug": "fcp-future-context-planning",
+  "one": "FCP 用冻结潜世界模型预测稀疏未来状态并将其固定，以此引导近端子目标生成；在 LIBERO Scene2 把成功率从 SAGE 的 48.67% 提至 70.67%，PushT 完整任务 86.82%，FourRoom H=100 达 100%（H-JEPA 26%），物理 PushT 完成 39/50。",
+  "problem": "潜世界模型在长时程视觉规划中，较长的动作条件 rollout 会累积模型误差，而只在短时域上匹配远端目标又不足以约束中间行为。FCP 要让冻结的潜世界模型获得跨长时程的引导：用对后续任务进度的预测来生成局部可执行的子目标。",
+  "method": "FCG 与 FGSS 两步分解 p(F,z^+|c_t,z_g)。FCG 以观测-目标 memory 为条件，6 层 Transformer 对 K 个未来潜节点做 flow matching，生成 F̂ 后冻结；FGSS 用独立 6 层 Transformer 在固定 F̂ 下经 node attention 与 future-feature injection（vec(F̂) 经 MLP，α=0.1 注入）积分出近端子目标。每步采 M=8 样本平均为 y_t，交 MPC-CEM 选动作。",
+  "results": [
+   "LIBERO Scene2/Caddy：FCP-Generated 70.67%/74.67%，SAGE 48.67%/58.00%（+22.00/+16.67 个百分点）；PushT 完整任务 FCP-True 86.82%，比最强外部基线 CoGHP 的 68.18% 高 18.64 个百分点",
+   "导航：AntMaze D3 FCP-True 97.33%（H-JEPA 70.00%）；FourRoom H=100 为 100%（H-JEPA 26%），H=75/125 为 98%/52%（FCP-Generated 为 88%/90%/54%）",
+   "更远目标：PushT 在 H=150 时 FCP 两变体均为 84.67%，高于 SAGE 的 62.00%（差距由 H=25 时很小增至 22.67 个百分点）；Cube 在 H=150 为 96.00%/95.67%，SAGE 69.00%",
+   "结构消融（参数量差不超过 3.52%）：PushT 完整任务 Joint 80.23%、Subgoal-Only 54.32%、FCP-True 86.82%；物理 PushT（50 次匹配配置）FCP-Generated 39/50（78%），Joint 25（50%）、Subgoal-Only 13（26%）、SAGE 10（20%）"
+  ],
+  "contrib": [
+   "提出 FCP：把预测的未来上下文（稀疏后续状态）作为固定条件引导近端子目标生成，使子目标显式考虑「子目标之后」的任务进度",
+   "将未来上下文与子目标生成解耦为参数独立的 FCG 与 FGSS，通过节点注意力与未来特征注入条件化，并证明分解优于联合生成与子目标单生成",
+   "给出训练与采样流程（先训 FCG 再训 FGSS；用演示未来或生成未来做条件）以及闭环 MPC-CEM 规划，在 6 个仿真环境和真实 ARX X5 物理 PushT 上验证"
+  ],
+  "limits": "依赖离线演示数据训练 FCG/FGSS，子目标偏移 Δ=10、3 个未来节点、每流 8 步 Euler、M=8 等为固定默认值；评估限于 6 个模拟环境与一套物理 PushT 装置，论文未单列局限章节。",
+  "relation": "新增方向：与库内脏世界模型规划条目（planrank-geometry-guided-planner、FAWN）及层次化子目标类方法互补，其「先生成未来上下文、再解近端子目标」可视为 SAGE 等子目标条件规划器的上游替换模块。",
+  "repro": "未声明代码；离线数据来自 LeWM（PushT/Cube）、SAGE（LIBERO Scene2/Caddy）、H-JEPA（AntMaze/FourRoom）；物理实验用 ARX X5 机械臂加 Intel RealSense D405 相机，500 条遥操作演示中 200 条成功轨迹分为 180 训练 / 20 验证；训练算力配置未在正文说明。",
+  "action": "若在 LeWM 与 MPC-CEM 一类冻结潜世界模型上做长时程规划，可按其分解先训 FCG 再冻结训 FGSS（默认 Δ=10、3 个未来节点、8 步 Euler、M=8），并先对比 Table 1 的 Joint 与 FCP 差距判断是否需要分解。",
+  "tags": ["latent world model", "long-horizon planning", "subgoal generation", "flow matching", "model predictive control", "manipulation"]
+ },
+ "2612.18338": {
+  "zh": "WorldTriage：面向多模态世界模型的类型化证据修复",
+  "slug": "worldtriage-typed-evidence-repair",
+  "one": "WorldTriage 在冻结多模态世界模型外加一层推理时修复：在 3 个独立训练的 EPIC-KITCHENS-100 模型上把语义冲突 rollout 风险降低 1.095 nats、future video/audio R@1 提升 4.36/12.23 个百分点，同时保持弃权路径精确恒等。",
+  "problem": "真实部署的多模态世界模型面对的不是整齐同步的元组：可能有局部 embedding 噪声、某模态后半段切换成另一状态的语义冲突、延迟或过期内容，而不同故障需要不同修复方式，有些修复在现有证据下根本无法支持。删除会丢掉仍有效的信号，完全生成又可能用自信的幻觉替代弱证据；现有动态融合与缺失模态方法只回答降权或绕开，没回答观测存在但损坏且仍含信息时该怎么办。",
+  "method": "推理时修复层，限于局部 embedding 噪声与有可信前缀的后缀冲突。逐事件特征 φ_i 含投影载荷、预测态 h^-、时间差、归一化创新与后验熵。噪声头为 LayerNorm-MLP（406K）；集合级冲突头为 2 层 4 头 Transformer（615K），预测冲突、模态与 4 档后缀比例 f̂∈{0.25,0.5,0.75,1}。噪声走同模态邻域凸收缩，冲突走 last-trusted 前缀锚点收缩，无锚点则恒等；从最早修改事件重放 rollout，γ 仅在开发集按风险增益选。",
+  "results": [
+   "EPIC-KITCHENS-100（3 个独立训练模型，每族 288 个测试窗、67 个视频）：75% 冲突后缀下风险从 7.057 nats 降到 5.962 nats，平均风险增益 1.095 [0.908, 1.290] nats，future video/audio R@1 提升 4.36 [2.41, 6.27] 与 12.23 [9.62, 14.86] 个百分点，R@1 回到 77.35%/51.84%（干净流基准 83.89%/60.49%、风险 4.997 nats）",
+   "路由与弃权：冲突下修复 18.3% 事件、精确率 92.7%、召回 67.0%；预声明规则选出 τ_N=0.70、τ_C=0.90 且对 3 个模型一致；delay、stale、clean 上风险变化不超过 0.016 nats，被编辑事件比例分别不超过 1.1%、2.7%、2.8%",
+   "强对照与消融：删掉所有被路由事件在噪声上损失 0.660 nats、联合增益只剩 0.052；软载荷门控冲突增益 0.181、噪声 −0.076；交换两估计器使冲突增益变为 −0.117 [−0.233, −0.008] nats；去掉预测信念与创新特征的因子化路由器增益跌至 0.623 [0.349, 0.949] nats",
+   "迁移与组合故障：噪声加 75% 异模态冲突同时出现时风险增益 0.912 [0.721, 1.111] nats、video/audio R@1 提升 5.39/8.30 个百分点（此时交换估计器为 −0.109 nats）；AVE 上冲突风险降 0.215、联合风险降 0.319 nats（区间均全为正）；off-grid 后缀 0.375/0.625 得 0.313/0.803 nats；action anticipation 冲突 top-1 从 22.51% 升到 23.65%（+1.14 点）"
+  ],
+  "contrib": [
+   "把「是否干预」与「如何修复」分离的类型化决策空间：局部事件头加集合级冲突头（同时定位模态与后缀比例），只对支持的故障做修复，其余走精确恒等弃权",
+   "类型匹配的保守凸收缩估计器（噪声收缩到同模态邻域、冲突收缩到 last-trusted 前缀锚点），并给出方差最优收缩的理论动机与精确弃权命题",
+   "以冻结世界模型自身多步 rollout 风险为目标、带开发集非劣约束的风险校准，以及从最早修改事件重放的因果干预；泛化到 AVE、posterior-mean、Transformer 编码器世界模型与同时故障"
+  ],
+  "limits": "作用范围被作者显式限定为局部 embedding 噪声与有可信前缀的有序后缀冲突；delay 与 staleness 因缺少可信时钟或当前内容线索只能走恒等，不在修复能力内。需要开发集视频与已知故障族做校准，路由精确率高但召回仅 67.0%；端到端预测耗时从 109.9 ms 增至 289.5 ms（约 2.64 倍）。",
+  "relation": "新增方向：库内世界模型条目多聚焦表征、记忆、导航与评测（如 WorldAA、RayMem、AptMem），较少讨论观测损坏时的推理时鲁棒性；WorldTriage 的类型化修复加弃权可作为任何冻结多模态世界模型的外挂层，也可与缺失模态、融合鲁棒性工作组合。",
+  "repro": "代码已公开：https://github.com/yupengtang/worldtriage；数据为 EPIC-KITCHENS-100 与 AVE，冻结世界模型 17.9M 参数、路由器 1.02M 参数（占 5.7%）；环境 Python 3.11.15、PyTorch 2.13.0、CUDA 12.6，NVIDIA H100 80GB，batch-24 端到端预测 109.9±0.3 ms（无 WorldTriage）对 289.5±0.6 ms（有 Router 与重过滤）。",
+  "action": "若你的世界模型能导出事件 embedding、预测态与更新/rollout 接口，可外挂 WorldTriage 做推理时修复，但推理开销约 2.64 倍且只对声明范围（噪声、后缀冲突）有效；其余损坏类型应走恒等而非硬修。",
+  "tags": ["world model", "inference-time repair", "multimodal", "semantic conflict", "abstention", "EPIC-KITCHENS-100"]
+ },
+ "2612.18731": {
+  "zh": "FORGE3D：通过潜变量强制的忠实观测锚定 3D 网格生成",
+  "slug": "forge3d-latent-forcing-mesh",
+  "one": "FORGE3D 用观测几何与外观初始化预训练生成器的两个流（latent forcing），四视角下 Toys4K PSNR 24.71/LPIPS 0.0553、OmniObject3D CD-L1 0.0136、FORGE3DBench F@0.01 0.701，全部指标领先五个基线，并把 HO3D 的 ADD 提到 76.0。",
+  "problem": "近期 3D 网格生成器能产出视觉上吸引人的资产，但从真实世界观测忠实重建特定物体仍难：需同时保留观测几何与像素对齐外观，并合理补全不可见区域。现有生成器只把观测当粗条件信号，生成先验容易压过输入导致形状与纹理偏离；同时缺少覆盖真实场景与困难观测条件（多物体遮挡、变化光照）的评测基准。",
+  "method": "在 TRELLIS 类两阶段生成器上做潜变量强制。几何：观测 3D 点体素化为栅格 O，经 sparse-structure 编码器得 z_SS^obs 替换初始噪声；外观：可见体素取多视角 DINOv2 patch 特征按体素平均，不可见者填高斯噪声，送入 SLAT 编码器得 x_0=z_SLAT，两流随后自由补全并以 flow matching 微调；SLAT flow 加辅助视角特征与 multi-view correspondence attention（邻域偏置 0，其余 −10）。",
+  "results": [
+   "四视角重建（Table 1）：Toys4K PSNR 24.71 / LPIPS 0.0553 / SSIM 0.939 / CD-L1 0.0080 / F@0.01 0.845（次优 Pixal3D 23.33/0.0651/0.932/0.0095/0.749）；OmniObject3D 18.25/0.1628/0.873/0.0136/0.723；FORGE3DBench 21.73/0.0912/0.888/0.0128/0.701",
+   "消融（Table 3）：预训练 SAM 3D Objects 基线 LPIPS 0.1030 / PSNR 20.24 / CD-L1 0.0159 / F@0.01 0.524；加 training-free latent forcing 后 CD-L1 0.0097、F 0.762；再训 SLAT flow 得 LPIPS 0.0681、PSNR 23.00；再训 SS flow 得 0.0554/24.72/0.939/0.0080/0.845",
+   "视角扩展（Toys4K，Table 4）：1/2/4/8 视角 PSNR 21.02/23.20/24.71/25.65，LPIPS 0.0932/0.0698/0.0553/0.0494，CD-L1 0.0223/0.0131/0.0080/0.0067，F@0.01 0.597/0.745/0.845/0.889",
+   "无真值深度与下游：以 VGGT 点图作几何种子时外观基本保持（LPIPS 0.1696 对 0.1628、PSNR 18.14 对 18.25），几何变差（CD-L1 0.0136→0.0258、F 0.723→0.414）；6D 位姿 HO3D ADD 76.0/ADD-S 100.0/AR 73.6、DexYCB 78.0/98.0/76.7，均最优"
+  ],
+  "contrib": [
+   "提出 latent forcing：用生成器自身的 sparse-structure 与 SLAT 编码器把观测几何与外观直接编码为两个生成流的初始 latent，测试时即插即用即可提升几何保真，无需额外训练",
+   "轻量微调方案：以 flow-matching 微调两流，SLAT 流引入辅助视角 patch 特征、Plücker 相机嵌入与多视角对应注意力，在复用预训练编码器与条件通路的前提下适配变视角观测",
+   "提出 FORGE3DBench：20 个场景、24 个标定视角、120 组多物体场景、300 余资产，含遮挡与机器人抓取，配套 modal/amodal 掩码与度量深度；并验证重建网格可用于下游 6D 位姿估计"
+  ],
+  "limits": "作者自述种子只在初始化时注入一次，去噪过程中 latent forcing 鼓励但不保证完全保留观测细节；外观以 patch 级特征表示，难以捕获像素级细节。无真值深度时几何明显退化（F@0.01 0.723→0.414），说明方法依赖几何证据质量。",
+  "relation": "新增方向：与库内 3D 资产生成条目（OctGrow、Hybrid3D-RL、MetroMesh 等）同属生成式 3D 网格，但 FORGE3D 聚焦观测保真与评测基准，以即插即用的 latent 初始化补足现有生成器不保真的短板；FORGE3DBench 可作为同类方法的统一测试床。",
+  "repro": "未声明代码；训练用 TRELLIS-500K 与 RecGen 合成数据，4 张 NVIDIA A100，SS flow 50k 迭代（batch 32）、SLAT flow 60k 迭代（batch 12），AdamW 加 cosine 学习率、梯度裁剪 1.0、EMA 0.999，共约 4 天；评测用 Toys4K 300 物体、OmniObject3D 100 物体、FORGE3DBench 638 个生成场景、HO3D-MV 与 DexYCB-MV。",
+  "action": "若你的生成器有可用的几何与外观 VAE 编码器，先试 training-free latent forcing（Table 3 显示零训练即把 CD-L1 0.0159→0.0097、F 0.524→0.762）；需要外观保真再微调 SLAT flow，并注意无真值深度时几何会退化。",
+  "tags": ["3D mesh generation", "latent forcing", "observation fidelity", "flow matching", "6D pose estimation", "benchmark"]
+ }
+}

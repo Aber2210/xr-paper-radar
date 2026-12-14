@@ -1,0 +1,13 @@
+# 运行时依赖：仅 Python 标准库（3.9+），无第三方包。
+#
+# 因此本文件没有实际的 install 行——它的作用是**声明这一约束**：
+# 任何人新增第三方依赖（requests/numpy/...）都必须先在此处登记，并说明
+# 为什么标准库不够用。CI 目前不执行 pip install，新增依赖会直接让 CI 与
+# 本地行为分叉，属于必须显式讨论的变更。
+#
+# 可选依赖（缺失时 fetch_fulltext.py 自动降级为「仅摘要」，不报错）：
+#   pdfminer.six>=20221105    # 全文 PDF 抽取，仅当 arXiv HTML 404 时才用
+#
+# 开发工具（非运行依赖；当前 CI 不安装，判定能力由 scripts/tools/health.py 承担）：
+#   pytest>=7.0
+#   ruff>=0.5

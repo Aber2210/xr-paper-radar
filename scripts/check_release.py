@@ -87,7 +87,7 @@ def check_manifest():
     prev_n = None
     try:
         r = subprocess.run(["git", "show", "HEAD:" + MANI.replace("\\", "/")],
-                           capture_output=True, text=True, encoding="utf-8")
+                           capture_output=True, text=True, encoding="utf-8", timeout=60)
         if r.returncode == 0 and r.stdout.strip():
             prev_n = len(json.loads(r.stdout))
     except Exception:
@@ -120,10 +120,21 @@ def check_manifest():
 
 
 def load_data_counts():
+    """读产物内嵌 DATA 的计数。
+
+    2026-12-14 起数据承载格式从 `const DATA = {...}`（JS 对象字面量）改为
+    `<script id="hub-data" type="application/json">{...}</script>` + JSON.parse：
+    同体积下后者解析快一个数量级，且可被 JSON 校验而非 JS 语法校验。
+    两种格式都读，避免发布门成为格式变更的连带故障点。
+    """
     html = open("web/xr-paper-hub.html", encoding="utf-8", errors="replace").read()
-    i = html.index("const DATA = ") + len("const DATA = ")
-    j = html.index(";\n</script>", i)
-    d = json.loads(html[i:j].replace("<\\/", "</"))
+    m = re.search(r'<script id="hub-data" type="application/json">(.*?)</script>', html, re.S)
+    if m:
+        d = json.loads(m.group(1).replace("<\\/", "</"))
+    else:
+        i = html.index("const DATA = ") + len("const DATA = ")
+        j = html.index(";\n</script>", i)
+        d = json.loads(html[i:j].replace("<\\/", "</"))
     return len(d["papers"]), len(d["notes"]), len(d["batches"])
 
 
@@ -244,7 +255,8 @@ def main():
     # 附加：冒烟。不传端口 → smoke_hub.mjs 自选空闲端口（O-17：固定端口可能撞上残留
     # Edge 实例，旧实现会复用它并给出陈旧读数）。
     if args.smoke:
-        p = subprocess.run(["node", "scripts/smoke_hub.mjs"], capture_output=True, text=True)
+        # timeout：历史上 smoke 挂过 11 分钟（O-17），发布门不能无限等待
+        p = subprocess.run(["node", "scripts/smoke_hub.mjs"], capture_output=True, text=True, timeout=180)
         tail = [l for l in (p.stdout or "").splitlines() if l.startswith("SMOKE:")]
         ok4 = p.returncode == 0 and tail and tail[-1].endswith("PASS")
         print("G4 冒烟：%s → %s" % (tail[-1] if tail else "无输出", "PASS" if ok4 else "FAIL"))

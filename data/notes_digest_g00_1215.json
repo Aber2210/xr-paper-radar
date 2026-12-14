@@ -1,0 +1,232 @@
+{
+ "2612.17667": {
+  "zh": "EgoREACH：真实职场第一人称动作、相机轨迹与 3D 手部位姿数据集",
+  "slug": "egoreach-workplace-egocentric-dataset",
+  "one": "发布 433 小时校准双目第一人称视频（49,967 段、37 种工作场景、8 大领域），配套 StereoREACH 自动管线输出度量尺度相机与 3D 手部标注；以 EgoREACH 预训练的机器人策略在干扰物下平均成功率达 38.3%，比 EgoDex/VITRA 高 7.8/8.7 个百分点。",
+  "problem": "真实场景下大规模获取精确的 3D 手部运动标注仍很困难，单目估计在度量尺度与相机轨迹上不可靠。作者要构建覆盖多种职业日常操作的第一人称数据集，并给出可规模化、几何一致的自动标注管线。",
+  "method": "硬件为双硬件同步鱼眼 RGB（1920×1080@30fps）加 6 轴 IMU（200 Hz，部分 470 Hz），Kannala–Brandt 鱼眼标定。StereoREACH 先用双目几何、相机跟踪与惯性测量恢复度量深度并统一到重力对齐的度量坐标系；再做人手检测与手-腕关联（wearer association）、度量手形与姿态拟合（MANO），并用世界时序图（world temporal graph）做时序精化，同步产出时间对齐的原子动作描述。",
+  "results": [
+   "数据集含 433 小时校准双目视频、49,967 个 episode，覆盖 37 种工作场景与 8 个领域；共 9,809 个计时任务、3,703 种任务类型、18 个任务大类（工具使用 95 h、装配 92 h）。",
+   "在 11 段桌面操作实验室参考（53 min、162,953 只手）上，StereoREACH 相机 ATE 为 4.4 mm、尺度 0.977（近度量），优于 ORB-SLAM3 的 45.6 mm 与 DROID-W 的 32.1 mm/0.635。",
+   "手部相机系 MPJPE 15.7 mm、PCK AUC 0.687，优于 EgoHand 的 21.6 mm 与 WiLoR 的 29.3 mm，PA scale 0.98；PA-MPJPE 6.7 mm 略高于 WiLoR 的 6.2 mm。",
+   "下游：加 EgoREACH 微调使 HaMeR 平均 PA-MPJPE 相对原数据基线降低 4.2%；用含 EgoREACH 的 60 h（3.29M anchor frames）预训练的策略在 DexJoCo 干扰物条件下平均成功率 38.3%，高于 EgoDex 的 30.5% 与 VITRA 的 29.6%。"
+  ],
+  "contrib": [
+   "构建覆盖 37 种真实职场的第一人称双目数据集，附带度量相机轨迹、MANO 手部标注与时间对齐的原子动作描述",
+   "StereoREACH 自动管线用双目几何、相机跟踪与 IMU 在重力对齐度量坐标系中重建相机与手部运动",
+   "用独立多相机实验室参考验证标注精度，并验证其对 3D 手部估计与机器人策略预训练（干扰物鲁棒性）的下游价值"
+  ],
+  "limits": "数据未覆盖真实操作的全部多样性；遮挡、运动模糊、相机跟踪失败及他人手部在场时标注会缺失或不准；几何验证仅限桌面实验室任务，机器人实验全部在仿真中进行。",
+  "relation": "库内同批 FORM-HOI（2612.15683）是同类大规模人-物交互数据集与无标记管线，EgoREACH 的区别在双目度量相机轨迹与机器人策略验证，属新增数据资源方向。",
+  "repro": "作者声明在 https://irvlutd.github.io/EgoREACH/ 发布 EgoREACH 与 StereoREACH；硬件为双鱼眼相机加 6 轴 IMU 的头显，人脸与车牌已模糊脱敏。",
+  "action": "若做第一人称手部或机器人策略预训练，可先取 60 h 子集复现干扰物鲁棒性对照，并核对遮挡与他手场景的标注覆盖率。",
+  "tags": ["egocentric dataset", "3D hand pose", "stereo", "camera trajectory", "robot pretraining"]
+ },
+ "2612.17691": {
+  "zh": "HArMo：关键姿态引导的第一人称双手关节运动预测",
+  "slug": "harmo-keypose-hand-motion-forecasting",
+  "one": "从单帧第一人称图像加文本预测 5 s 双手 MANO 运动，通过冻结 VLM Step Writer 并用 Full-Token Memory 让 Keypose Head 在图像上落地目标关键姿态，EgoDex best-of-8 MPJPE 为 62.56 mm，比 15.4B 的 Being-H0 低 23%、比 EMPIRE 低 28%。",
+  "problem": "现有基于 VLM 的第一人称双手运动预测要么只条件于 VLM 特征或 plan token，使目标位置与场景几何隐式；要么端到端训练，运动梯度扰动预训练 VLM。作者要显式的、图像接地的目标关键姿态，并保护 VLM 不被运动训练破坏。",
+  "method": "HArMo 两阶段：Step Tuning 先训 VLM Step Writer 输出双手 hand steps；再冻结 writer，在终层全部 token 的 Full-Token Memory 上训练 Keypose Head（关键姿态接地到图像 patch、升到 3D 并预测交互状态）与 flow-matching Motion Decoder（驱动双手朝目标运动）。另从 EgoDex 整理 417,288 个 5 s 窗口（580 h），配手别 caption 与 keyposes。",
+  "results": [
+   "EgoDex 测试集 best-of-8 MPJPE 62.56 mm，优于 Being-H0-14B 的 81.05 mm 与 EMPIRE 的 86.35 mm；Final 78.54、Wrist 49.68、Finger-rel 28.84 mm 四项全优。",
+   "零样本迁移 HOT3D/HoloAssist：best-of-8 MPJPE 75.44/76.81 mm，比 EMPIRE 分别低 34%/31%。",
+   "消融：固定 Step Writer 后，best-of-8 MPJPE 从 Base 72.80 降至加 Full-Token Memory 的 69.79、加 3D joint loss 的 67.64、再加 Keypose Head 的 62.56 mm；单次预测（K=1）Base 为 75.02 mm。",
+   "消融显示手部移动越远 Keypose Head 增益越大：移动量 <50/50–100/100–150/≥150 mm 的窗口上，Keypose Head 贡献分别为 −2.26/−4.22/−7.09/−12.05 mm。"
+  ],
+  "contrib": [
+   "两阶段训练：Step Tuning 加冻结 writer 的 Goal-Motion Training，避免运动梯度扰动预训练 VLM",
+   "Full-Token Memory 驱动的 Keypose Head 把目标关键姿态显式接地到图像 patch、提升到 3D 并预测交互状态",
+   "构建 417,288 窗（580 h）EgoDex 标注语料，含手别专属 caption、hand steps、goal keyposes 与交互状态"
+  ],
+  "limits": "长时程任务中意图不确定、单帧可对应多个合理未来；手-物/手-手重遮挡或手离开视野时难以读取当前抓取与下一接触，需依赖历史帧与视线、自身体姿等额外线索。",
+  "relation": "与库内 EgoStage（2612.15791，第一人称视频与 3D 手部运动联合生成）同属第一人称手部生成方向，本文是条件式未来预测而非联合生成，属新增。",
+  "repro": "未声明代码；训练数据基于公开 EgoDex 自行切窗标注（417,288 窗），论文未给出开源仓库。",
+  "action": "若做 MR 辅助或机器人学习，可优先复现其冻结 writer 加 Keypose Head 的训练配方，并在重遮挡、手出视野场景评估失效边界。",
+  "tags": ["egocentric", "hand motion forecasting", "VLM", "keypose", "flow matching"]
+ },
+ "2612.17715": {
+  "zh": "AnnoAnything3D：自动在 3D 中标注任意类别、任意场景的物体",
+  "slug": "annoanything3d-3d-pseudo-labeling",
+  "one": "用冻结 2D 基础模型在零 3D 标注下生成 3D 伪标签：VLM 选择性校验、密度聚类去背景与跨帧点聚合、轨迹平滑、视觉 yaw 先验拟合框，在 ScanNet 上达 51.0 mAP@0.25，比零样本 Zoo3D 高 14.7 点。",
+  "problem": "3D 检测器依赖昂贵的人工 3D 框标注；用 2D 基础模型自动生成标签会把语义错误（背景误检、细粒度混淆）与几何噪声（背景点落入 mask、逐帧抖动、稀疏点无法确定朝向）带入 3D 框。作者要对每个失效源分别处理，产出可靠的 3D 框伪标签。",
+  "method": "冻结开放词 2D 检测模型并做目标域适配产生候选框；对低置信候选调用选择性 VLM verifier，在带上下文裁切与候选框标记的提示下按类别表与决策规则保留、重标或拒绝，高置信候选才升到 3D。几何感知 3D 恢复用密度聚类保留主簇、剔除背景点，并加入相邻帧时间一致的点；轨迹精化融合并平滑同一目标的跨帧框；因外观可揭示朝向，用视觉预测的 yaw 作为先验引导框朝向拟合去噪点与尺寸先验补全。",
+  "results": [
+   "ScanNet（14 个共享类别）零训练达 51.0 mAP@0.25，比零样本 Zoo3D 高 14.7 点、比训练版 Zoo3D 高 12.9 点，14 类中 10 类最优；仅用 DUSt3R 重建点云亦达 40.9。",
+   "nuScenes 零样本阈值化 15.1 mAP3D，比 AutoExpert 高 3.7 点、比 OpenBox 高 9.1 点；仅用 DVGT-1 重建点云达 8.7 mAP3D，仍高于带 LiDAR 的 OpenBox 的 6.0。",
+   "Waymo 零样本 vehicle AP3D（IoU 0.5）为 32.0、OpenBox 为 15.0；CARLA-Air 无人机数据上车辆 AP3D 为 59.2、最强基线为 30.6。",
+   "消融（nuScenes val，完整 ft. 模型 24.6 mAP3D）：去 VLM 校验 −3.9、去目标域适配 −5.1、去多帧聚合 −3.0、去轨迹精化 −2.0、去先验引导框修正 −2.1、去视觉朝向先验 −0.5。"
+  ],
+  "contrib": [
+   "选择性 VLM 校验器在升到 3D 前保留、重标或拒绝低置信候选，阻断语义错误进入 3D 框",
+   "密度聚类加跨帧点聚合再加轨迹精化的几何感知 3D 恢复，以及视觉 yaw 先验引导的框朝向拟合",
+   "在驾驶、室内、航拍四类数据上用同一冻结模型与设置验证，全程无需目标域 3D 标注"
+  ],
+  "limits": "稀有类别（trailer、stroller、child）AP3D 最高仅 2.5，toilet、chair、sink、bathtub 仍落后基线；纯相机输入（重建点云）精度明显低于带 LiDAR 输入。",
+  "relation": "库内 WildTrack3D（2612.12963，野外可提示度量 3D 跟踪）同属自动 3D 监督方向，本文聚焦零 3D 标注的伪标签生成与 VLM 校验，属新增。",
+  "repro": "未声明代码；依赖冻结 2D 基础模型与 VLM，在 Waymo、nuScenes、ScanNet20 及自建 CARLA-Air 无人机数据上评测。",
+  "action": "若为新域训练 3D 检测器，可先用其零样本伪标签加 VLM 校验流程起盘，再用少量人工标注微调 2D 检测器闭合差距。",
+  "tags": ["3D pseudo-labels", "open-vocabulary 3D detection", "VLM verification", "zero-shot", "automatic annotation"]
+ },
+ "2612.17945": {
+  "zh": "Look Again：Agent 引导修正的交互式高斯场景分割",
+  "slug": "look-again-interactive-gaussian-segmentation",
+  "one": "把高斯基元概率与各视图稠密掩码绑定为同一共享目标并由视觉 agent 点击纠错：在 78 个目标上 agent 把 Residence 的 3D/图像 IoU 提升 5.07/4.94 点（agent 未观测相机上也 +4.97），但 Desktop 仅 +1.48/+0.71 点且置信区间跨零。",
+  "problem": "在 3D 高斯场景中选中一个物体，既要跨图元一致，又要在每张配准图里有稠密掩码；而修正选择需要多视角检查。现有方法与 agent 只作用于图像或图元一侧，修正不同步。作者要让两者共享同一图元目标，每次修正先更新 3D 再更新其图像掩码。",
+  "method": "冻结 DINOv3 描述子提升到高斯，经 point transformer 与带符号点击注意力预测图元概率；概率投影到各视图后由 RGB decoder 精化得稠密掩码。用全区域图像监督与对应约束的一致性损失联合训练；独立类别 class head 加 shared-class 共识分支扩展到自动语义分割。视觉 agent 把网络当工具：检查配准视图、把点击 grounded 到确切高斯归属、自主停止，无需 GT 或再训练。",
+  "results": [
+   "交互式实例分割：Desktop 95.79%/92.28%、Residence 93.65%/87.88%（3D/2D mIoU）均列第一，优于 PointGauss 的 76.98%/87.19% 与 89.17%/81.24%。",
+   "自动语义分割 3D IoU 在三个基准均最高：ShenzhenU 建筑 91.87、HKairport 87.50、HKisland 74.42（对应 2D 85.22/93.93/94.80）。",
+   "Agent 修正：从相同 one-click 初始化 B0 出发，Residence 3D/2D IoU 81.80→86.87、77.51→82.45（+5.07/+4.94），agent 未观测相机集合 R 的 2D 也 +4.97；Desktop +1.48/+0.71，但 95% 区间跨零。",
+   "78 个目标上 3D IoU 改善 29、下降 12、不变 37，平均每目标 8.19 次调用；换 DeepSeek 驱动几无变化、Claude 改动少、GPT 收益最大。"
+  ],
+  "contrib": [
+   "把高斯图元概率与逐视图稠密掩码统一到同一共享目标，修正先更新 3D 再同步其 2D 掩码",
+   "带符号点击注意力与受对应约束的一致性训练，使同一架构兼顾交互式实例分割与自动语义分割",
+   "免 GT 反馈、免再训练的视觉 agent 工具化调用与自主停止机制，并可泛化到 agent 未观测的相机"
+  ],
+  "limits": "Agent 收益有条件：Desktop 上提升小且统计不确定，强依赖驱动控制器的语言模型，学到的图像头可能让已准确图元选择的掩码变差；只评估了给定框和种子后的修正，语义 checkpoint 在评测场景上选择。",
+  "relation": "与库内 Dr.Agent（2612.14084）、AgentReconArena（2612.15179）同属 agent 驱动的 3D 交互，FreeGround（2612.14271）同属高斯 grounding，本文侧重共享图元目标的交互式分割修正，属新增。",
+  "repro": "未声明代码；在单张 RTX 4090（24GB）上训练，数据基于 SplatSeg-360 的 Desktop、Residence、Campus360 等基准。",
+  "action": "若用于高斯场景交互标注，可先在大目标（如建筑）场景引入 agent 闭环，对桌面小目标保留人工兜底并换更强语言模型复核。",
+  "tags": ["3D Gaussian Splatting", "interactive segmentation", "vision-language agent", "DINOv3", "click grounding"]
+ },
+ "2612.18100": {
+  "zh": "EgoReal2Sim：自改进智能体仿真生成物理接地的第一人称人-物交互",
+  "slug": "egoreal2sim-physics-grounded-interaction",
+  "one": "从真实捕获与文本提示出发，用物理/视觉检查驱动的自改进 agent 循环生成带逐顶点手力标签的第一人称交互；自改进把生成成功率从 21.1% 提到 60.2%，加入仿真监督使 carried 帧总手力估计误差降低 21.3%。",
+  "problem": "第一人称视频缺少物理监督（接触力、负载力），而真实捕获极少含重物，纯真实数据训练会低估大力；没有演示的新交互又无法靠回放获得。作者要一个能从捕获回放与文本生成两条路径产生物理可信、带力标签交互的框架。",
+  "method": "统一任务与数据表示（手-物交互、接触状态、逐顶点接触与法向力标签）。捕获路径先重构到仿真并修改运动（slowed、hinge-scaled、grasp-shifted）生成变体，无演示路径直接从文本生成；两路共享自改进循环：物理与视觉检查引导生成，成功方案存入可复用 experience library，反复失败驱动共享仿真工具修订。力标签由物体动力学加逐数据源接触/抓握先验得出，含质量-重力锚定、支撑过渡迁移（lift-off/set-down 力连续）与基于接触几何的每顶点法向力标注。",
+  "results": [
+   "力标签：未见被试的 carried 帧中 98.4% 满足牛顿-欧拉一致性，267 条训练序列中 99.4% 的 carried 帧在摩擦锥内平衡扭矩（中位抓握 2.51× 物体重量）；与校准压力垫对比（EgoPressure p_011–p_015）总力与接触斑峰值压力中位数为 5.71 vs 5.06 N。",
+   "自改进把 18 个 held-out 资产的生成平均成功率（ASR）从 21.1% 提升到 60.2%；经验库单独提升到 32.4%，Meta-Agent 工具修订进一步提至 60.2%。",
+   "回放：Simulation Agent 保留 40.4% 的帧（搜索类基线至多 25.7%），每个序列成本 0.05 美元；534 个编辑变体中 93% 达到此前未见的接触状态，接触覆盖率提升 29%。",
+   "下游力估计：相比仅压力垫数据训练，加仿真监督使 H2O carried F1 0.173→0.406、ARCTIC carried 总手力误差 10.75→8.46（降 21.3%）；全真实数据加仿真监督总力误差 7.36→6.97 N，15 N 重物恢复率 66% vs 54%。"
+  ],
+  "contrib": [
+   "从真实捕获回放与文本提示两条路径生成带逐顶点接触/手力标签的第一人称交互数据",
+   "自改进 agent 循环：物理与视觉检查加经验库加反复失败驱动的共享工具修订，成功率 21.1%→60.2%",
+   "基于物体动力学与接触/抓握先验的力标签，满足牛顿-欧拉一致性并经压力垫测量验证"
+  ],
+  "limits": "高于最小持握阈值的抓握力依赖人工抓握余量而非直接测量；压力垫只验证总力、不验证抓握内部分布；资产质量来自测量、规格或基于材料先验的估计。",
+  "relation": "与库内无穿戴人体 Real2Sim2Real（2612.14294）、AHa-3D（2612.15487）同属 Real2Sim 人-物交互方向，本文额外生成逐顶点力标签并验证下游力估计，属改进型新增。",
+  "repro": "未声明代码；评测用 ARCTIC、H2O、EgoPressure 三个公开数据集，作者声明生成 1,154 个仿真 episode（含 1,088 条 ARCTIC 回放与 66 条无演示生成）。",
+  "action": "若做第一人称手部接触或力估计，可优先把其力标签规则与仿真监督管线接入，缓解重物负载样本稀缺导致的低估。",
+  "tags": ["egocentric interaction", "Real2Sim", "force estimation", "agentic simulation", "self-improvement"]
+ },
+ "2612.18122": {
+  "zh": "ProbProj：高斯泼溅中自适应相机优化的概率投影框架",
+  "slug": "probproj-probabilistic-camera-optimization",
+  "one": "把相机位姿表示为可学习分布并把协方差传播到投影 splat 中心，得到随对齐自动放大与收缩的各向异性平滑；在 CF-3DGS 32 帧设置下 Garden 的 APE 2.9452→0.2128、PSNR 13.99→18.70 dB，并在 VGGT 初始化与 COLMAP-free 增量管线中验证。",
+  "problem": "相机精化对高斯泼溅至关重要，但较大位姿误差会把 splat 投影与观测错位，削弱用于校正的光度梯度，确定性优化在错位大时难以收敛。作者要一种无需人工调度、能随对齐程度自适应平滑的相机优化机制，且同一模型兼容固定场景精化与联合优化。",
+  "method": "以可学习分布表示每个相机位姿，经针孔投影 Jacobian 把协方差传播到 splat 中心（含投影矩与共享相机相关性）。对投影覆盖做边缘化（marginal coverage）并补偿幅度，产生空间变化的各向异性高斯平滑：错位严重时拉宽、对齐改善后收缩。联合优化位姿均值与协方差，目标函数由一维/二维高斯积分闭式推导，既可用于固定场景相机精化，也支持相机-场景联合优化；可插入 VGGT 初始化精化、COLMAP-free 增量重建与 LiteGS 等管线。",
+  "results": [
+   "CF-3DGS 32 帧协议：五场景 PSNR 提升 2.25–4.72 dB；Garden APE 2.9452→0.2128、PSNR 13.99→18.70 dB，Train APE 0.5090→0.0224，Truck 0.5901→0.0170。",
+   "VGGT 初始化后用 ProbProj+LiteGS 联合精化：平均 PSNR 在 Mip-NeRF 360 提升 0.75 dB、Tanks & Temples 提升 0.33 dB；Bonsai 28.28→30.06 dB。",
+   "On-the-fly NVS：APE 在 TUM 降 47.5%、Mip-NeRF 360 降 24.5%，TUM 平均 PSNR +0.61 dB；运动模糊 desk 序列 PSNR 24.71→26.31 dB。",
+   "位姿扰动鲁棒性：在 Bonsai/Counter/Garden 扰动每 s∈{3,5,7} 帧相机，加相机不确定性使相邻帧 PSNR 在全部 9 种设置提升 0.03–0.81 dB；峰值不确定性与初始旋转扰动 Spearman 相关 0.74。"
+  ],
+  "contrib": [
+   "把相机位姿建模为可学习分布并将协方差传播到投影 splat，形成随对齐自动伸缩的空间变化各向异性平滑",
+   "无需预设调度、联合优化位姿均值与协方差，同一模型兼容相机精化与相机-场景联合优化",
+   "给出闭式高斯积分推导与投影矩传播，可插入 VGGT 精化、COLMAP-free 增量重建与 LiteGS 等多条管线"
+  ],
+  "limits": "大扰动下需要较长的适应阶段（先扩张不确定性再快速收敛），作者称这是 ProbProj 的局限；CF-3DGS 长序列上累积跟踪误差仍导致重建崩溃，Train 场景仍有缺失区域。",
+  "relation": "与库内 3DGS 保形不确定性校准（2612.15426）、UDH 稀疏视角不确定性（2612.15805）同属不确定性进入高斯优化，本文专攻相机位姿分布，属新增。",
+  "repro": "未声明代码；在 Mip-NeRF 360、Tanks & Temples、TUM 等公开数据集上评测，基于 LiteGS、CF-3DGS、VGGT 等已有管线实现。",
+  "action": "若维护 3DGS 训练管线，可优先在 VGGT/COLMAP 初始化阶段接入 ProbProj，并用 motion-guided 初始化缩短大扰动下的适应期。",
+  "tags": ["3D Gaussian Splatting", "camera pose optimization", "probabilistic projection", "uncertainty", "novel view synthesis"]
+ },
+ "2612.18148": {
+  "zh": "PolySplat：面向 3D 高斯泼溅的工作负载态势感知光栅化",
+  "slug": "polysplat-workload-regime-rasterizer",
+  "one": "针对高斯数量与分辨率构成的负载态势，提出 warp 饱和 tile-key 发射、异步共享内存暂存与常驻 kernel 调度；在 76 目标分层基准上相对 FlashGS/gsplat/Flash3DGS/3DGS 几何平均加速 1.42×/2.47×/5.18×/7.87× 且无损画质。",
+  "problem": "3DGS 光栅化决定交互预算，但现代 CUDA 光栅化器的速度对比多在窄而典型的基准上评测，掩盖了随负载态势反转的性能排序，并掩藏三类 kernel 级瓶颈：warp lane 利用率低、像素着色时暴露的全局内存延迟、线程调度的尾延迟。",
+  "method": "三机制：warp-saturating tile-key emitter 让整个 warp 协作发射一个高斯的多 tile，并自适应三路 dispatch；render kernel 用 cp.async 异步 shared-memory staging 重叠访存与计算；persistent kernel 加中心化原子 dispatch 动态分配 tile 以约束尾延迟。另建 76 目标分层基准（72 场景、1,518 相机、0.1M–56.5M 高斯、长边 960–9,288 px）。",
+  "results": [
+   "在 H100 80GB 上对 FlashGS/gsplat/Flash3DGS/3DGS 的数据集均衡几何平均加速为 1.42×/2.47×/5.18×/7.87×，且 76 个目标全部快于 FlashGS；H20/A800/RTX 4090 D/A40 上对 FlashGS 为 1.36×/1.34×/1.24×/1.18×。",
+   "基准覆盖 72 场景、76 目标、1,518 相机级样本，高斯 0.1M–56.5M、12 类场景；单目标峰值显存 0.3–28 GB（中位 1–2 GB），可装入单张 80 GB H100；gsplat 在低分辨率高基元态势 J 下 9/63 新增目标反超 FlashGS。",
+   "60 Hz 案例：9,216×6,912 的 Mill19 Rubble（3.19M 高斯）360 帧连续飞行中，PolySplat 每帧 ≤11.58 ms、零 vsync 违背、60.00 fps；gsplat 漏 99.72% 截止期、吞吐降至 28.13 fps、峰值延迟 3.22 s。",
+   "消融（dataset-balanced）：一高斯一 warp 慢 29.52%、force flatten 慢 20.94%、关闭 render staging 慢 50.17%，静态 per-tile block 慢 2.32%（70/76 目标更慢）。"
+  ],
+  "contrib": [
+   "揭示并量化现代 CUDA 光栅化器随分辨率×基元数态势反转的性能现象与三类 kernel 瓶颈",
+   "三项系统机制：warp 饱和 tile-key 发射加三路自适应 dispatch、异步 shared-memory staging、中心化原子 dispatch 的常驻 kernel",
+   "提出 76 目标分层扩展基准（至高 56.5M 高斯、9K 分辨率）并开源代码与基准清单"
+  ],
+  "limits": "仅评测 NVIDIA 架构（H100 为主，另含 H20/A800/4090 D/A40），对更早 NVIDIA 架构或非 NVIDIA 加速器无迁移性声明；常驻 kernel 的并发、寄存器预算与批大小按 H100 SM 资源调优，换执行单元需重调。",
+  "relation": "与库内 HeteroGS（2612.14477，边缘 GPU–DLA 异构 3DGS 加速）、MoG（2612.16948，路由式高斯混合加速）同属 3DGS 系统加速方向，本文是面向负载态势的 CUDA 光栅器，属新增。",
+  "repro": "代码与 76 目标基准清单已开源 https://github.com/PKU-DAIR/PolySplat（MIT License）；主要测量在单张 NVIDIA H100 PCIe 80GB 上完成。",
+  "action": "若部署 9K/60 Hz 级 3DGS 交互渲染，可直接替换其 CUDA 光栅器并按目标负载态势复跑其 76 目标基准清单。",
+  "tags": ["3D Gaussian Splatting", "CUDA rasterizer", "persistent kernel", "real-time rendering", "performance benchmark"]
+ },
+ "2612.18207": {
+  "zh": "MiroHand：面向第一人称手部重建的统一多模态模型",
+  "slug": "mirohand-multimodal-egocentric-hand-reconstruction",
+  "one": "用 Mixture-of-Transformers 融合 RGB、相机内参与可选深度，在 ray-aligned 虚拟相机中解码 MANO 手；六基准总体平均 Abs 26.9 mm、Root Z 19.2 mm、2D 8.9 px 最低，ray-aligned 表示把 H2O 的 Abs-MPJPE 从 38.61 降到 20.85 mm。",
+  "problem": "第一人称与互联网视频来源异构（不同相机模型、有无深度或外参），现有手部重建方法各自绑定特定输入与相机模型，难以统一。作者要一个单模型、度量尺度、世界空间的第一人称双手重建框架，能按部署时可用的 RGB、深度、内参与外参灵活利用多传感器。",
+  "method": "基于 LoRA 适配的 Wan 2.2 视频骨干与 Mixture-of-Transformers（MoT），联合推理 RGB、深度、相机内参与外参。每只手在 ray-aligned 虚拟相机（与像素射线对齐）中解码 MANO，支持针孔与原生鱼眼（HOT3D 用 Aria Fisheye624）；深度编码器把有效测量升为几何 token，外参用于世界空间放置。无位姿时用 π⁴ 轨迹加轻量残差 adapter 做由粗到精精化，也可用内部相机运动分支直接回归相对 SE(3)。",
+  "results": [
+   "六个基准（ARCTIC、H2O、HOT3D、SHOW3D、EgoDemo Pro、Gen-HumanEgo）总体平均 Abs 26.9 mm、Root Z 19.2 mm、2D 8.9 px 最低（H2O 与 Gen-HumanEgo 上 Abs 与 2D 为次优）；世界空间 W/WA 在全部六基准最低。",
+   "相机表示消融（RGB 条件、无后处理）：ray-aligned 相比 Camera XYZ 把 H2O 的 Abs-MPJPE 从 38.61 降到 20.85 mm，ARCTIC 从 34.19 降到 33.54 mm。",
+   "输入模态消融（H2O 官方测试集）：RGB→RGB+K→RGB+K+Depth 下，Abs 18.66→18.82→18.63 mm，RR 13.38→13.22→12.44 mm，PA 5.92→5.89→5.57 mm，2D 7.24→7.14→6.86 px。",
+   "真实灵巧手重定向：把重建手部动作重定向到机械臂上的灵巧手，在三个操作任务中给出定性演示，证明手指关节可迁移。"
+  ],
+  "contrib": [
+   "统一的 MoT 多模态模型，联合利用 RGB、深度、内参与外参，单模型适配异构相机与传感器",
+   "ray-aligned 虚拟相机表示，缓解焦距-距离歧义并统一针孔与鱼眼相机模型下的度量 MANO 解码",
+   "世界空间放置方案：π⁴ 轨迹加轻量残差 adapter 精化，另有可选的端到端相对 SE(3) 相机运动分支"
+  ],
+  "limits": "世界空间精度仍依赖外部相机轨迹质量，快速头部运动、运动模糊、低纹理会引入只被残差 adapter 部分修正的漂移；重遮挡会退化细手指关节与手部存在性精度；目前只做双手重建，尚未扩展到全身与 IMU 等模态。",
+  "relation": "与库内 EgoStage（2612.15791）、FORM-HOI（2612.15683）同属第一人称手部重建与交互数据方向，本文主打统一多模态加度量世界空间，属新增/改进。",
+  "repro": "代码已开源 https://github.com/miro-dynamics/mirohand（附博客）；评测于 ARCTIC、H2O、HOT3D、SHOW3D、EgoDemo Pro、Gen-HumanEgo 六个公开基准。",
+  "action": "若采集第一人称数据做机器人学习，可按部署传感器有无深度或鱼眼直接评估该统一模型，并先检验其外部轨迹依赖在快速头动场景下的漂移。",
+  "tags": ["egocentric hand reconstruction", "multimodal fusion", "Mixture-of-Transformers", "ray-aligned camera", "MANO"]
+ },
+ "2612.18403": {
+  "zh": "WorldMemory：在世界动作模型中统一回忆与预测",
+  "slug": "worldmemory-recall-prediction-wam",
+  "one": "在单个 World DiT 内建原生记忆，用同一组 memory token 同时做历史回忆与未来场景预测，推理时读固定数量 token、不随轨迹长度增长；RMBench 成功率 86.67%、RoboMemArena 82.46%，四个真实任务平均 70.83%，超最强基线 30 个百分点。",
+  "problem": "长时程操作中机器人需要记住多步之前的事件才能选对动作，但 WAM 可能在中途准确预测场景变化并行动正确，却丢失该决策所需信息。现有记忆机制在 World DiT 之外编码历史，带来外部开销或容量瓶颈；作者要原生记忆且历史处理成本不随轨迹增长。",
+  "method": "WorldMemory 以 MoT 组织两个扩散 Transformer，由 World DiT 递推更新 memory token：当前观测写入记忆，训练时同一记忆既预测未来场景，也重建轨迹不同时间点的历史视频片段（historical recall），让过去观测直接监督记忆更新。用约 3,500 小时操作轨迹（InternData-A1）做 memory pretraining；推理时读固定数量 memory token 直接预测并生成动作，无需 recall query。",
+  "results": [
+   "RMBench 成功率 86.67%，超最强基线 MemoryWAM 3.67 个百分点；不做 memory pretraining 时为 85.22%。",
+   "RoboMemArena 全任务成功率 82.46%、阶段完成率 90.83%，超 Astra (Codex) 15.15 个百分点；不做 memory pretraining 也领先 8.54 个百分点。",
+   "四个真实世界操作任务平均成功率 70.83%，比 π0.6-Mem 高 30 个百分点；任务 (c) 差距最大（63.33% vs 23.33%）。",
+   "记忆机制消融（RMBench）：memory bank 加 retrieval 58.67%、test-time training 56.78%、frame token compression 60.00%，均低于 WorldMemory 的 85.22%。"
+  ],
+  "contrib": [
+   "把历史回忆与未来预测统一在单个 World DiT 的原生记忆里，过去观测直接监督记忆写入",
+   "推理期固定数量 memory token 递推更新，历史处理成本不随轨迹长度增长且无需 recall query",
+   "约 3,500 小时操作轨迹 memory pretraining，并跨两个仿真基准与四个真实任务验证"
+  ],
+  "limits": "未设独立局限性小节，论文为匿名投稿；评测集中在 RMBench、RoboMemArena 与四个真实任务，固定数量 memory token 对更长轨迹或更细历史的上限未作系统分析。",
+  "relation": "与库内 CoMem（2612.14935，自我中心 3D 目标跟踪的记忆）、PersistentMem（2612.16990，长时视频世界模型的持续 3D 记忆）同属记忆增强世界/策略模型方向，本文把记忆原生放进 WAM 的 DiT，属新增。",
+  "repro": "未声明代码；训练用约 3,500 小时 InternData-A1 轨迹，评测基准为 RMBench 与 RoboMemArena，并做四个真实任务实验。",
+  "action": "若做长时程操作策略，可优先复现其历史片段重建监督加固定 memory token 的配方，并在自家长轨迹数据上验证记忆保持率。",
+  "tags": ["world action model", "native memory", "historical recall", "long-horizon manipulation", "diffusion transformer"]
+ },
+ "2612.19038": {
+  "zh": "ArcheOne-3D：在野外场景中接地任意 3D 物体",
+  "slug": "archeone-3d-instruction-3d-grounding",
+  "one": "3D-native MLLM 从单图加自然语言指令直接输出结构化 3D 框：无深度时域内 AP_I/AP_D 为 11.2%/27.3%，加入深度后 AP_D 27.3%→66.4%、AP_I 11.2%→34.9%；下游 VLA 在 RoboTwin2.0 成功率提升 4.2%。",
+  "problem": "多数 MLLM 仍是 2D 中心，难以支撑指令与 3D 物体关联的空间智能；现有 MLLM 式 3D 检测器沿“先定位 2D 再抬升 3D”的 chain-of-sight 范式，识别仍发生在 2D，而专用检测器无法理解自由语言指令。作者要一个把指令理解与度量 3D 定位一体化的 3D-native MLLM。",
+  "method": "以 Qwen3.5-4B 为骨干，训练 LLM 与新 aligner，冻结视觉编码器与 Lingbot-Depth；可选 RGB-D 分支提供空间 token，2D 点/框提示由 SAM2.1 prompt encoder 编码为 token，指令与相机参数并入文本模板，生成 3D 框与类别；训练用 depth-optional（约一半样本去空间 token）。另建 ArcheOne-3D-Data：858K 图、4.69M 3D 框、8.50M 指令-响应对，13.5K 类、七类任务。",
+  "results": [
+   "域内（自 WildDet3D-Bench 构建并剔除 COCO train 泄漏样本）无深度整体 AP_I 11.2%、AP_D 27.3%；仅 4B 参数即达 9B RynnBrain1.1 的 1.55× AP_D 与 1.75× AP_I。",
+   "加深度后整体 AP_I 11.2%→34.9%、AP_D 27.3%→66.4%；相对同样带深度的 WildDet3D，AP_D 高 29.6%、AP_I 高 17.6%。",
+   "任务对比：知识推理与空间推理任务较 WildDet3D 分别提升 9.4% 与 10.1%，标签提示接地提升 4.4% AP_D。",
+   "域外：ScanNet AP_D 36.4（无深度）/59.9（带深度），Stereo4D Acc0.5 37.4，SUNRefer Acc0.25 62.4；下游 VLA 在 RoboTwin2.0 C2C 成功率 56.3 vs Qwen3.5-4B 的 52.1（+4.2%），LIBERO 97.5 vs 97.3。"
+  ],
+  "contrib": [
+   "3D-native MLLM：给定图像与自由自然语言指令（指称、知识推理、空间推理、点/框提示、类别穷举）直接输出度量 3D 框",
+   "构建 ArcheOne-3D-Data（858K 图与深度、4.69M 3D 框、8.50M 指令-响应对、13.5K 类）及四类自然语言 3D 接地任务",
+   "depth-optional 训练与深度编码器选择：有深度时显著提升几何精度，无深度时仍保持 RGB 空间能力并迁移到下游 VLA"
+  ],
+  "limits": "无显式 Limitations 章节；无深度时 ScanNet 的 AP_D 36.4 明显低于带深度基线 WildDet3D 的 57.6，几何精度在深度缺失时受限。",
+  "relation": "与库内 FreeGround（2612.14271，高斯混合统一自由空间与物体 grounding）、空间证据 grounding（2612.17323）同属 3D grounding 方向，本文是单图 MLLM 的度量 3D 框接地，属新增。",
+  "repro": "代码与项目页已公开 https://github.com/ArcheOne-AI/ArcheOne-3D 与 https://ArcheOne-AI.github.io/ArcheOne-3D；数据集为自建 ArcheOne-3D-Data（858K 图）。",
+  "action": "若做具身 VLA 或空间推理，可先用其 RoboTwin2.0 +4.2% 迁移结果评估模型初始化，并尽量在部署端提供深度输入。",
+  "tags": ["3D grounding", "multimodal LLM", "3D object detection", "vision-language", "embodied manipulation"]
+ }
+}

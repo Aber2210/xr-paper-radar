@@ -37,7 +37,7 @@ jobs:
       - name: Prepare hub page
         run: |
           mkdir -p web
-          if [ -f web/xr-paper-hub.html ] && grep -Eq 'const DATA *= *\{' web/xr-paper-hub.html; then
+          if [ -f web/xr-paper-hub.html ] && grep -Eq 'id="hub-data"' web/xr-paper-hub.html; then
             echo "using committed hub: $(wc -c < web/xr-paper-hub.html) bytes"
           else
             echo "hub not committed, fetching from WorkBuddy hosting..."
@@ -50,7 +50,7 @@ jobs:
               echo "fetch attempt $i failed, retrying in 15s..."; sleep 15
             done
             if [ "$ok" != "1" ]; then echo "::error::hub fetch failed"; exit 1; fi
-            if ! grep -Eq 'const DATA *= *\{' web/xr-paper-hub.html; then echo "::error::fetched file is not the hub"; exit 1; fi
+            if ! grep -Eq 'id="hub-data"' web/xr-paper-hub.html; then echo "::error::fetched file is not the hub"; exit 1; fi
             echo "hub fetched: $(wc -c < web/xr-paper-hub.html) bytes"
           fi
           cp web/xr-paper-hub.html web/index.html

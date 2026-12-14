@@ -1,0 +1,16 @@
+# 统一行尾：索引与工作副本都按 LF 存取。
+# 背景：仓库此前无此文件，行尾由各机 core.autocrlf 决定（本机 true → 工作副本 CRLF），
+# 导致同一份数据在不同机器上产出的 web/xr-paper-hub.html 字节不同（STATUS 的
+# 「与本地 LF 归一化 byte-equal」比对因此隐含依赖构建机）。
+# 只影响此后的检出与 add，不追溯历史；如需一次性归一，另跑 git add --renormalize .（会产生大 diff）。
+* text=auto eol=lf
+
+# 二进制，勿做换行转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.zip binary
+*.pdf binary
+*.ico binary

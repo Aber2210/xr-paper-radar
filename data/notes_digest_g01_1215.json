@@ -1,0 +1,209 @@
+{
+  "2612.17656": {
+    "zh": "ObjBridge：桥接物体级语言-3D 模型与文本到 3D 场景检索",
+    "slug": "objbridge-object-to-scene-retrieval",
+    "one": "提出免训练框架 ObjBridge，把物体级语言-3D 模型的最强语言-物体对应提升为场景级证据并与全局检索分数融合，在 7 个全局检索器 × 2 个文本编码器的全部 56 个设置上 Rsum 均提升，宏平均由 66.37 升至 84.56。",
+    "problem": "文本到 3D 场景检索（T3SR）现有方法主要依赖全局文本-场景匹配，物体级细粒度证据仅被隐式表达；而预训练语言-3D 模型虽以物体为中心，其表征粒度与场景级检索不一致，无法单独刻画整体场景相关性。",
+    "method": "免训练、即插即用的框架。对上下文保持与目标聚焦两种查询视图，计算场景内 object proposal 的语言-物体对应强度 r；用 max 算子做存在式提升（existential lifting），把最强物体得分映射为场景级证据 S_v，再取两视图固定均衡平均得 S_obj，最后在完整 gallery 上与全局检索分数按固定权重 α 做 raw-score fusion。无需重训，可替换 OneFormer3D、Mask3D 等提议来源。",
+    "results": [
+      "7 个全局检索器 × 2 个文本编码器、共 56 个设置 Rsum 全部提升，宏平均从 66.37 升至 84.56",
+      "融合规则对比（56 设置）：Raw fusion Rsum 84.56、MRR .2081，优于 Min–max 83.67、Z-score 83.09、Rank 77.81",
+      "固定融合权重灵敏度（每组 14 个配置平均）：α=0.0 时宏平均 66.37，α=0.8 时 83.20，α=1.0 时骤降至 53.28",
+      "鲁棒性：默认 OneFormer3D 提议可替换为 Mask3D 与 ScanNet 真值实例，另有单一共享 α=0.5 的测试集增益"
+    ],
+    "contrib": [
+      "免训练的 object-to-scene evidence lifting，把物体级基础模型知识注入场景检索而无需重训",
+      "互补上下文视图 + 目标聚焦视图的双查询 max-lifting 场景证据，并以固定均衡平均融合",
+      "跨 7 个检索器 × 2 个文本编码器一致提升，并对融合规则、α 与提议来源给出完整敏感性分析"
+    ],
+    "limits": "效果依赖 gallery 侧物体提议质量与语言-3D 模型对应精度；融合权重 α 为全局固定需在验证集选择，α=1.0 时性能骤降至 53.28，说明不能完全替代全局检索信号。",
+    "relation": "新增方向：作为即插即用的后融合模块，可叠加在现有文本-3D 场景检索器之上。",
+    "repro": "未声明代码；附录 B 给出实现与可复现性设置及主要检索器超参，并标注计算环境（256 GiB）。",
+    "action": "做文本-3D 场景检索时可在现有检索器输出上加装 ObjBridge 融合，并先在验证集上扫描 α（约 0.5–0.8 区间）。",
+    "tags": ["text-to-scene retrieval", "training-free", "object-level foundation model", "score fusion", "3D scene retrieval"]
+  },
+  "2612.17775": {
+    "zh": "VantagePoint：面向 3D 场景情境位姿检索的分解式监督",
+    "slug": "vantagepoint-factorized-situated-pose-retrieval",
+    "one": "提出独立的情境位姿检索方法 VantagePoint，把位姿分布分解为位置边缘与朝向条件并在场景有界格点上联合打分，以圆谐兼容场表示多峰朝向；相同冻结场景表示下在 SQA3D 上把紧联合精度从 7.8 提高到 15.7（翻倍），可训练参数少 9 倍。",
+    "problem": "3D 场景中的自我中心描述只在给定位姿（位置与朝向）下才有意义，但现有情境推理系统把位姿当作问答的附产物、只监督单一 pose 预测，掩盖了「朝向依赖站位、且多解可能仍然合理」这一根本依赖。",
+    "method": "在场景有界格点上为每个候选位置打分并携带朝向密度。位姿分布因子化为 position marginal 与 orientation conditional：前者全场景监督，后者仅在标注站位附近监督（单一 joint 目标无法表达这种分离）。朝向用 circular-harmonic 兼容场表示多峰分布；解码先取位置边缘候选，再分配朝向备选并重排，辅以 cross-encoder reranking。以位置与朝向同时正确的 joint accuracy 评估，并验证跨架构/跨数据集迁移。",
+    "results": [
+      "受控对比（同一冻结场景表示、SQA3D）：tight joint accuracy 从 7.8 提升到 15.7，且可训练参数少 9 倍",
+      "15° 阈值下的朝向精度提升 10.2 个百分点",
+      "组件消融：Gated 变体 mean 行（53.3 / 52.6 / 28.0 / 31.5 / 51.3 / 16.1）整体高于 Ungated（53.0 / 47.5 / 25.1 / 31.9 / 47.5 / 15.1）",
+      "各变体报告 6 次重复的均值与标准差（s.d. 约 0.6–3.6），并含 1.0 m 设定与保留替代方案消融"
+    ],
+    "contrib": [
+      "把情境位姿估计重述为独立检索任务，并因子化为全场监督的位置边缘 + 仅标注站位邻域监督的朝向条件",
+      "用 circular-harmonic 兼容场表示多峰朝向分布，配合边缘解码与 cross-encoder 重排",
+      "同等场景表示下联合精度翻倍且参数少 9 倍，并给出跨架构与跨数据集迁移验证"
+    ],
+    "limits": "在 SQA3D 上验证并附跨数据集迁移；分数场依赖有界离散格点与冻结场景表示，多峰位姿的召回受候选格点与站位分辨率限制。",
+    "relation": "新增方向：为 3D 场景理解与具身问答补上独立的情境位姿检索与联合精度评测。",
+    "repro": "未声明代码；附录给出基线复现与性能下界（Baseline Reproduction and Floors）及训练配置。",
+    "action": "用 3D-VLM 做空间或情境推理时，可把位姿输出改为该分解式检索头并在 SQA3D 上以 joint accuracy 复评。",
+    "tags": ["situated pose retrieval", "factorized supervision", "circular harmonics", "SQA3D", "3D scene understanding"]
+  },
+  "2612.17794": {
+    "zh": "RivetAR：面向移动增强现实的连续动态锚定端边系统",
+    "slug": "rivetar-continuous-dynamic-anchoring",
+    "one": "提出客户端-边缘协同的免先验物体跟踪系统 RivetAR：客户端复用历史深度重建的 3D 点估计当前位姿，边缘端更新参考几何并主动纠偏，在 30 条合成序列仿真中较需 CAD 先验的 FoundationPose 把平均位姿时延降低 85.4%、查询时平移 RMSE 降低 61.0%。",
+    "problem": "移动 AR 需要准确、及时的物体位姿让虚拟内容紧跟运动物体；深度辅助跟踪若逐帧生成深度会超出移动端算力预算，而等待卸载推理又拖延位姿更新。",
+    "method": "client-edge 协同的 prior-free 物体跟踪。客户端复用早期深度重建的 3D 点（reference depth）估计当前帧物体位姿，并按稳健性选择特征提取器；边缘端以 proactive tracking updates 更新参考深度、主动纠正位姿。为降低参考更新开销与延迟，设计 tracking-guided ROI cropping 减少通信，以及含请求准入、排队与重叠参考准备的 tracking task coordination。",
+    "results": [
+      "30 条合成序列受控仿真（含深度生成开销）：平均位姿时延相对 FoundationPose 降低 85.4%，查询时平移 RMSE 降低 61.0%",
+      "对比基线 FoundationPose 需 CAD 模型作为先验，RivetAR 为 prior-free 跟踪",
+      "两段真实录制序列的定性结果：LEGO 车辆旋转与平移过程中虚拟内容保持对齐",
+      "章节含 ROI cropping 的通信节省分析、端处理延迟影响与位姿估计器性能分析（§6.4–6.7）"
+    ],
+    "contrib": [
+      "prior-free 的深度辅助连续动态锚定，避免逐帧生成深度",
+      "客户端复用历史深度重建点估计位姿 + 边缘端参考几何更新与主动位姿纠偏",
+      "tracking-guided ROI cropping 与端边任务协调调度，降低带宽与延迟"
+    ],
+    "limits": "定量结果均来自 30 条合成序列仿真，真实世界仅 2 段实录定性验证；方法依赖早期深度重建质量与边缘端通信，快速运动或强遮挡下的失效情形未量化。",
+    "relation": "新增方向：移动 AR 端边协同 6-DoF 物体跟踪，与 3D 重建和位姿估计基础模型的应用相关。",
+    "repro": "未声明代码；使用 Blender 5.0.1 生成合成序列，并以 XREAL Beam Pro 等真实设备采集实录序列。",
+    "action": "做移动 AR 动态锚定时可借鉴「历史深度复用 + 边缘参考更新」架构，但需补测真实设备端到端延迟与大运动鲁棒性。",
+    "tags": ["mobile AR", "client-edge system", "6-DoF object tracking", "dynamic anchoring", "depth reuse"]
+  },
+  "2612.17922": {
+    "zh": "SAGE-Map：以语义-几何提案-验证相交换的免训练开放词汇稠密语义建图",
+    "slug": "sage-map-open-vocabulary-dense-mapping",
+    "one": "提出免训练解耦系统 SAGE-Map，用 proposal–verification 机制让语义与几何双向交换信息：在 TartanAir 位姿漂移下校正深度尺度、在 EuRoC-MH 上把轨迹误差减半，室内外基准的 3D 语义地图质量有竞争力，并开源 UniParks 园区数据集且部署到嵌入式设备。",
+    "problem": "大规模稠密度量 3D 语义建图需要同时具备准确几何与可泛化语义，二者难以由单一模型或目标兼得；既有方法要么紧耦合语义与几何（损害几何精度与长序列可扩展性），要么完全分离（阻断信息交换）。",
+    "method": "training-free、decoupled 的开放词汇建图系统。SLAM 提供度量位姿、多视图深度恢复稠密几何，vision-language 特征融合进 semantic voxel map（30 个 PCA 分量、K=100 个 segments、特征混合权重 β=0.7、扩散 τ=0.1、半径 2.5× 体素）。proposal–verification 交换：位姿与深度先验生成对应关系，经语义相似度过滤后用于深度尺度校正；反向由语义相似度排序提出重访候选，在回环中做几何验证。",
+    "results": [
+      "EuRoC-MH 上轨迹误差减半：MH_03 的 ATE 由 0.138 降至 0.074 m，MH_05 由 0.496 降至 0.206 m",
+      "TartanAir v2 Gascola 的 5 条轨迹上 SAGE-Map 取得 Precision 92.3、覆盖 C~ 98.3、AUC 0.809、Compl. 18.7，优于 Solv3R、VGGT-Long++、MetricTrail、QUORUM 等几何源",
+      "把 completion-aware IoU 分解为 labeling、coverage 与 placement 三项，用于室内外基准的 3D 语义地图质量评测",
+      "发布带精确轨迹、语义标签与点云的 parkland 数据集 UniParks，并给出嵌入式端部署"
+    ],
+    "contrib": [
+      "免训练解耦框架，通过可控的语义-几何交换让两个阶段互相增益",
+      "双向 proposal–verification：语义过滤对应做深度尺度校正 + 语义排序提重访做几何回环验证",
+      "发布 UniParks 园区数据集（精确轨迹、语义标签、点云）并给出嵌入式部署"
+    ],
+    "limits": "提案依赖准确的位姿与深度先验，在 Hard 序列与系统性深度尺度偏差下增益下降；语义质量受所用视觉-语言特征泛化性制约。",
+    "relation": "相关方向：开放词汇 3D 语义建图与 SLAM，并对比 LingBot-Map 2.0、VGGT-Long++、MetricTrail 等 3D 基础模型几何源。",
+    "repro": "项目主页 https://ori-drs.github.io/SAGE-Map 与开放数据集 UniParks 已提供；统一配置（30 PCA、K=100、β=0.7、τ=0.1）在 Replica 调参后不再改动，含嵌入式端部署。",
+    "action": "做长序列或嵌入式开放词汇语义建图时，可直接复用其 proposal–verification 模块与 UniParks 评测，但需先检查深度尺度先验偏差。",
+    "tags": ["open-vocabulary mapping", "semantic SLAM", "training-free", "loop closure", "voxel map"]
+  },
+  "2612.18033": {
+    "zh": "3D-GIFs：面向多传感场景重建的 3D 高斯红外场",
+    "slug": "3d-gifs-gaussian-infrared-fields",
+    "one": "提出 RGB-热红外 3D Gaussian Splatting 框架 3D-GIFs，以体素傅里叶热传导模块与深度感知辐射先验联合约束温度场及其与几何的耦合，在 ThermalGaussian 与 ThermoScenes 上提升热红外重建并保持高保真 RGB 渲染。",
+    "problem": "联合 RGB-热红外 3D 重建需要能同时解释两种物理成像过程的共享表示，但现有方法未联合约束空间温度相互作用及其与场景几何的耦合，导致温度场不连贯、几何线索弱。",
+    "method": "基于两个物理启发的先验：① 体素傅里叶热传导模块把热属性聚合为结构化体素场并施加固定有限差分算子（stencil），使相邻区域在 rasterization 之前相互交互，以模拟真实热交换；② 深度感知辐射先验受 Stefan-Boltzmann 与平方反比规律启发，采用 Θ_GT^4/D^2 形式将热外观与渲染深度耦合，并通过 uncertainty-aware structural loss 在纹理稀缺热区加强 supervision，与 RGB 分支联合优化 3D 高斯。",
+    "results": [
+      "ThermalGaussian（10 场景平均）默认配置：热红外 PSNR 27.78 / SSIM 0.898 / LPIPS 0.150；RGB 分支 PSNR 24.86–25.05",
+      "深度辐射形式消融（热红外）：Θ^4/D^2 达 27.78，优于 Θ^4 的 27.52、Θ^4·exp(−0.1D) 的 27.43 与 Θ^4/D 的 27.68",
+      "体素传导敏感度：voxel scale 4.5 最优（27.78；1.5/3.0/6.0 为 27.58/27.59/27.50），stencil 邻域 6 最优（18→27.31、26→27.22）",
+      "学到的有效传导系数与场景热集中度负相关（Spearman ρ=−0.68, p=0.029），支持热传导的自适应行为"
+    ],
+    "contrib": [
+      "体素傅里叶热传导模块（固定有限差分算子）在光栅化前建模邻域热交互",
+      "深度感知辐射先验 Θ_GT^4/D^2 与 uncertainty-aware structural loss，强化纹理稀缺热区的结构监督",
+      "在 ThermalGaussian 与 ThermoScenes 上提升热重建且保持 RGB 保真，并附跨基础框架泛化与全面消融"
+    ],
+    "limits": "仅在 RGB-热红外双模态与给定基准上验证；体素尺度、stencil 邻域与迭代数均需细调（性能对其敏感），错误的深度响应形式会误导结构监督。",
+    "relation": "相关方向：物理启发的多模态 3DGS 重建，可与既有 RGB 3DGS 管线组合。",
+    "repro": "有项目页与代码入口 https://janghyun41.github.io/3D-GIFs；使用公开数据集 ThermalGaussian 与 ThermoScenes，附录给出实现细节、敏感性分析与随机种子方差。",
+    "action": "做热红外或多模态 3DGS 时可直接加装热传导模块与 Θ^4/D^2 深度先验，并先扫 voxel scale 与 stencil 邻域。",
+    "tags": ["3D Gaussian Splatting", "thermal-infrared", "multimodal reconstruction", "physics prior", "depth-aware radiation"]
+  },
+  "2612.18343": {
+    "zh": "RISC-3D：从真实世界采集重建可交互 3D 场景",
+    "slug": "risc-3d-interactive-scene-reconstruction",
+    "one": "提出 RISC-3D，把度量尺度多房间 3DGS 重建转换为可仿真交互场景：7 个真实采集场景中恢复 83% 标注物体、平均平移误差 5.29 cm、98.1% 物体重力下稳定，微调后的策略零样本迁移真机平均成功率 60%。",
+    "problem": "3DGS 虽能逼真重建实景空间，但产物是单一静态场，没有可分离物体、碰撞几何或铰接关节，只能渲染而不能仿真，难以充当机器人策略的训练环境。",
+    "method": "核心原则是「物体的物理角色决定它如何被重建并放回场景」。agentic parser 分割物体实例并赋予 rigid / articulated / built-in 角色：刚体做生成式补全并按实测尺寸各向异性缩放；铰接物体分部件按实测尺寸重建，保留 joint anchors 与运动范围；内置柜体贴在宿主墙原位重建。随后 support-aware contact 阶段解决物体间穿插与悬浮，最终导出 MJCF 与 USD。",
+    "results": [
+      "7 个采集多房间场景：恢复 83% 标注物体、平均平移误差 5.29 cm、98.1% 重建物体在重力下稳定",
+      "10 个公开 InteriorGS 场景：平均平移误差 4.34 cm、98.3% 重力稳定性",
+      "真机策略微调：π0.5 基础模型未微调 0/30（0%），在 3 个 RISC-3D 场景微调后 18/30（60%），3.6B 参数在 4×A100 80GB 上训练 30,000 步",
+      "消融：per-axis 拟合使 IoU 0.572→0.668、平移误差 8.25→5.64 cm、尺寸误差 13.5%→7.9%；XY 接触求解把穿透 13.45→4.17 mm，≤5 mm 比例 40/59→52/59"
+    ],
+    "contrib": [
+      "角色类型学（rigid / articulated / built-in）与角色驱动的重建装配，把 3DGS 转为可仿真 MJCF/USD 场景",
+      "agentic parsing 与支撑感知接触求解，消解穿插与悬浮并保证重力稳定",
+      "打通「采集→转换→策略微调→真机零样本部署」闭环并做真机验证"
+    ],
+    "limits": "流程依赖 VLM API（GPT-5.5）与 SAM 3、SAM 3D Objects 等分割模型，agentic 解析存在不稳定性；硬件门槛高（微调用 4×A100 80GB），且只覆盖刚体、铰接与内置三类物体。",
+    "relation": "相关方向：3DGS 资产转为机器人仿真环境，并与真实机器人策略学习闭环衔接。",
+    "repro": "有代码发布（SAM 3、SAM 3D Objects 以 submodule 固定，VLM 走 GPT-5.5 API）；主流程为 RTX 4090 24GB 工作站（Python 3.10.19、PyTorch 2.11.0、gsplat 1.5.3、MuJoCo 3.6.0 等），策略微调用 4×A100 80GB。",
+    "action": "需把真实房间扫描用作机器人策略训练场时可复现 RISC-3D 管线；先确认物体以刚体/铰接为主，并预留 VLM API 与 GPU 预算。",
+    "tags": ["3D Gaussian Splatting", "interactive simulation", "robot manipulation", "scene reconstruction", "policy transfer"]
+  },
+  "2612.18375": {
+    "zh": "EPO：重访面向 3D 基础模型的边缘位姿优化",
+    "slug": "epo-edge-pose-optimization-3dfm",
+    "one": "证明处理好歧义、离散化与病态条件后，无需关键点匹配或轨迹的边缘对齐就能把冻结 3D 基础模型的相机位姿精度提到特征 SfM 水平：ETH3D 上 VGGT-Ω 的 AUC@1 由 23.1 升至 86.4（加特征度量阶段 87.4），并以最高 16 倍更快的运行时间匹配或超越 COLMAP+LoMa。",
+    "problem": "多视图 3D 基础模型（3DFM）可在数秒内重建场景，但其相机位姿精度低于依赖特征匹配与 bundle adjustment 的经典 SfM。",
+    "method": "对冻结 3DFM 联合优化相机与深度：逐相机参数化焦距、畸变与主点（带高斯先验），位姿在 SO(3)×R^3 上迭代更新，深度由边缘像素尺度 α 与同镜头共享尺度 ζ_i 调节；代价为图像边缘的亚像素残差对齐，采用 coarse-to-fine 调度，加入显式参数化与 LM、阈值退火、oriented edge fields、tangent residual、photometric shift 与 warm start，可选 featuremetric 阶段。服务离线/在线重建与视觉重定位。",
+    "results": [
+      "ETH3D AUC@1：VGGT-Ω 23.1 → 84.7（显式参数化+LM）→ 86.4（warm start）→ 87.4（+featuremetric 阶段）",
+      "同一细化原样用于 6 个 3DFM，使全部模型在 ETH3D 与 DTU 上的平均 AUC@1 都超过 80",
+      "离线重建：匹配或超越 COLMAP+LoMa 且运行时间最高低 16 倍；实验跑在单张 NVIDIA RTX 4090（24 GB）上，运行时间含 3DFM 推理",
+      "重定位 5 cm/5° 召回（VGGT-Ω → 加 Ours）：7-Scenes 94.6→97.7、Indoor-6 85.2→90.3、Cambridge 81.3→94.4、LaMAR 55.6→78.8；在线重建在 8 个数据集中 6 个取得最低轨迹误差"
+    ],
+    "contrib": [
+      "无需关键点匹配与 tracks 的边缘对齐位姿精化，达到特征 SfM 精度",
+      "针对边缘对齐的歧义、离散化与病态条件，给出显式参数化+LM、阈值退火、有向边缘场、切向残差、光度偏移与 warm start 等设计",
+      "可即插即用到 6 个 3DFM，统管离线/在线重建与视觉重定位，并开源代码"
+    ],
+    "limits": "属 refiner，继承初始化的失效模式：3DFM 预测位姿远离真值的相机无法被恢复，弱纹理、弱边缘场景受限。",
+    "relation": "相关并改进：面向 3D 基础模型（VGGT-Ω 等）的位姿与深度后处理，可替代或补充经典 SfM 的 BA 阶段。",
+    "repro": "代码开源 https://github.com/mattiadurso/EPO；单张 RTX 4090（24 GB）即可运行，运行时间为含 3DFM 推理的端到端时间。",
+    "action": "用 3DFM 做重建或重定位时优先加装 EPO 精化，并在弱纹理或大基线场景先检查初始化位姿质量。",
+    "tags": ["3D foundation model", "camera pose refinement", "edge alignment", "structure-from-motion", "visual relocalization"]
+  },
+  "2612.18487": {
+    "zh": "Q3DPress：面向高效 3D-VLM 的查询感知视觉压缩",
+    "slug": "q3dpress-query-aware-physical-evidence-compression",
+    "one": "提出免训练两阶段压缩框架 Q3DPress，把压缩单元从单个视觉 token 改为查询感知的 physical-evidence group：10% token 保留率下在 Video-3D-LLM 与 VLM-3R 上分别保留 95.4% 与 89.5% 的原始性能，比最强压缩器高 5.7 与 2.9 个百分点。",
+    "problem": "多视图 3D 视觉-语言模型（3D-VLM）以长视觉 token 序列表示场景，推理开销大；现有 3D 感知压缩多依赖几何与视觉相似度，忽视跨视图的查询相关性，并把语义相似但空间不同的证据混为一谈。",
+    "method": "两阶段免训练框架。Query-Aware Group Selection (QGS) 将对齐观测聚为 physical-evidence group，用闭式 group-removal score（整组移除的文本侧注意力输出变化）估计查询必要性；Anchored Group Fusion (AGF) 把组内观测融合为带锚点元数据的 evidence token。再以 Spatial-Aware Redundancy Pruning (SRP) 联合语义相似度、查询必要性与 3D 距离去冗余。",
+    "results": [
+      "10% token 保留率下保留原性能 95.4%（Video-3D-LLM）与 89.5%（VLM-3R），较最强对手高 5.7 / 2.9 个百分点",
+      "五指标均值：15%/25% 预算下 60.51/61.40（Video-3D-LLM）与 53.19/54.36（VLM-3R）均列第一；5%/10% 下 56.72/58.94 与 48.17/50.98，对比 SeGPruner 的 45.00/50.45 与 45.41/47.78",
+      "在 5% 保留率、71 个固定 ScanQA 场景（3,153 个跨问题对）上：重复查询 100.00% 确定，跨问题动态重分配 14.48% 的 anchors（Jaccard 74.90%）与 12.02% 的 3D voxels（Jaccard 78.45%）",
+      "在 Video-3D-LLM 与 VLM-3R 上对 FastV、VisPruner、VisionZip、DTC、3DZip、SeGPruner 等在 5%–25% 保留率范围内均排名第一"
+    ],
+    "contrib": [
+      "把压缩单元从孤立 token 提升为查询感知的 physical-evidence group，且免训练",
+      "闭式 group-removal score 与 anchored evidence token 融合，无需对每个候选重复 decoder 前向",
+      "spatial-aware redundancy pruning 兼顾语义相似度、查询必要性与 3D 距离，保护空间不同的实例"
+    ],
+    "limits": "仅在两款 3D-VLM 骨干（Video-3D-LLM、VLM-3R）与 ScanQA/SQA3D 等基准上验证，依赖跨视图空间对齐与文本侧注意力的可访问性；在 2.5% 级别的极端压缩下性能余量更小。",
+    "relation": "相关方向：3D-VLM 的免训练 token 压缩与推理加速，可叠加在现有多视图 3D-VLM 推理链路上。",
+    "repro": "项目页与源码 https://qiaomu0516.github.io/Q3DPress/；实验环境为 Python 3.10.20、PyTorch 2，使用公开 3D-VLM 骨干与基准。",
+    "action": "部署 3D-VLM 且视觉 token 预算紧张时接入 Q3DPress 的 QGS+AGF+SRP，调用前确认可获取文本侧注意力权重。",
+    "tags": ["3D-VLM", "visual token compression", "training-free", "query-aware", "spatial redundancy pruning"]
+  },
+  "2612.18685": {
+    "zh": "Mosaic4D：射线锚定的 4D 网格生成",
+    "slug": "mosaic4d-ray-anchored-4d-mesh-generation",
+    "one": "提出 Mosaic4D，在每帧相机射线锚定的紧致框内生成几何并联合求解所有框的放置，用 box token 推断每帧相对尺度，统一单图、多视图与动态生成，在 ActionBench 与新建的 Mosaic4DBench 上取得最优 4D 网格质量。",
+    "problem": "从视频生成高质量 4D 网格要求每帧图像证据与生成几何精确对应；现有 4D 生成器把整段序列生成在一个 canonical box 中，在大幅平移与形变下损失分辨率与质量。",
+    "method": "逐帧 ray-anchored box：每帧沿相机射线在紧致框内生成，联合求解所有框放置使几何精确投影回像素，帧间经全局注意力交换信息。框的唯一自由参数是尺度 s_t=d_t/z̄_t；训练对齐深度中点，推理由 box token 预测相对中位数 log-scale λ_t，沿射线移动框恢复深度，测试用 ray-anchored box optimization 收紧框。用 Hadamard RoPE（H-RoPE）区分帧，另含 fixed-topology fitting 与 4D 场景分解。",
+    "results": [
+      "在 ActionBench 与新建的 Mosaic4DBench（含大形变与 orbit 设置）上优于 Pixal3D、ActionMesh、Sculpt4D、Mesh4D、SS4D 等基线，取得最优 4D 几何与时序对齐",
+      "框消融（M4DB orbit，Transl.）：ray-anchored box + scale head 的 CD-3D/CD-4D 为 0.048/0.150，优于 sequence box 的 0.051/0.246 与 per-frame cube 的 0.060/0.325；Size>30% 子集为 0.048/0.183",
+      "box optimization（M4DB static）：对 pad p*>1.8 的帧做 K=4 次重裁剪，CD-3D/CD-4D 由 fixed 的 0.062/0.137 降至 0.049/0.093",
+      "fixed-topology fitting（M4DB static，Mosaic4D）：加 our fit 使 CD-4D 0.106→0.094、EPE 7.79→5.22 px、PCK@8 66.2%→76.4%（对比加 ActionMesh）"
+    ],
+    "contrib": [
+      "逐帧射线锚定框 + 联合框位姿求解，摆脱共享 canonical box，在大平移与形变下保持分辨率",
+      "box token 预测相对尺度以恢复深度，并配合测试时的 ray-anchored box optimization",
+      "H-RoPE 的无顺序帧编码使视频、无位姿多视图与刚性多视图共用一个模型，统一单图/多视图/动态生成并可分解生成 4D 场景"
+    ],
+    "limits": "box token 只能恢复相对尺度（整体差一个全局尺度）；依赖逐帧 pad 设定与多帧联合优化，长片段与大形变需额外处理，且训练与评测以合成/刚性数据集为主。",
+    "relation": "新增方向：4D 网格与动态资产生成，可与图像/视频到 3D 生成基础模型结合。",
+    "repro": "未声明代码；文中给出训练与评测细节、基线检查点配置，并构建了更具挑战性的 Mosaic4DBench。",
+    "action": "做 4D 资产生成时可采用 ray-anchored box + box token + H-RoPE 组合，并在 Mosaic4DBench 的大形变子集上评测对比。",
+    "tags": ["4D mesh generation", "ray-anchored boxes", "box token", "H-RoPE", "dynamic scene generation"]
+  }
+}

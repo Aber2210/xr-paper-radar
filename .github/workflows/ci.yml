@@ -1,0 +1,46 @@
+# 代码质量门（B1）。与 deploy-pages.yml 分离：部署出错不等于代码有问题，反之亦然。
+#
+# 为什么只跑 unittest + health，而不装 pytest/ruff：
+# 本机（Windows 沙箱）无法访问 PyPI，安装过的东西无法验证；未经验证的门禁等于没有门禁。
+# 两个步骤都只用标准库，任何机器 `git clone` 后即可复现。
+# 之后若要加 ruff，需先在有网环境验证一遍 `ruff check` 的基线（当前 F 规则会有 62 个
+# 历史文件命中未使用导入，见 data/health_baseline.json 的 unused_import_files）。
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 口径与解析的回归。含两条反向保障：
+      #   * 改 grade_caliber 的阈值 → test_grade_caliber 变红
+      #   * 改 parse 的分节/列映射 → test_parse 的合成样例变红
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      # 技术债基线。任一指标比 data/health_baseline.json 劣化 >10% 且增量 ≥1 → exit 1。
+      # 有意增加债务时，用 `python scripts/tools/health.py --update` 更新基线并在提交信息里说明。
+      - name: Tech-debt baseline
+        run: python scripts/tools/health.py

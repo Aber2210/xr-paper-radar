@@ -1,0 +1,186 @@
+{
+  "2512.15160": {
+    "zh": "EagleVision：BEV定位思维链的双阶段空间智能框架",
+    "slug": "eagle-vision-bev-cot",
+    "one": "EagleVision 用 SPF-DPP 选几何多样关键帧，并以 BEV 平面位姿查询驱动主动看帧的迭代空间思维链，在 VSI-Bench 上以 63.5 分成为开源 VLM 最佳，SQA3D 达 60.3% EM@1。",
+    "problem": "现有多模态大模型只消费固定数量的均匀采样帧，推理开始后无法请求新视角，容易缺失可靠空间判断所需的几何视差线索。同时，人工标注多步空间推理轨迹代价高，模型必须仅靠答案级监督学会何时、向哪里查询新视角。",
+    "method": "双阶段框架。宏观感知用 SPF-DPP：由 SLAM 重建 BEV 地图，构建稀疏视角图并扩散为视角核，与 query 校准的语义分数组成质量矩阵 Q，以 L=Q·K_view·Q 的 L-ensemble 核在固定 token 预算下选关键帧。微观验证做空间 MCoT：每步输出文本，或在 BEV 平面预测位姿并检索最近真实帧注入上下文，形成 hypothesize–look–verify 闭环。查询策略仅用 GRPO 与空间接地奖励训练，无需人工 CoT。",
+    "results": [
+      "VSI-Bench 平均 63.5、开源 VLM 最佳：较 Qwen3-VL-8B 基座 59.4 提升 +4.1，较带 3D 重建编码器的 VLM-3R-7B（60.9）高 +2.6",
+      "SQA3D 达 60.3% EM@1，领先 Struct2D +1.8%、Spatial-MLLM +4.4%、SpatialMind +14.0%",
+      "消融：MCoT 得 61.9、加 BEV 得 62.7、再加 SPF-DPP 得 63.5；SPF-DPP 几何单用 63.2（+0.5）、语义单用 63.0（+0.3）、两者融合 63.5（+0.8）",
+      "鲁棒性：位姿加噪 5%/5° 时 63.1（−0.4），10%/10° 时 62.9（−0.6）；Vipe 换 VGGT 后端为 63.2（−0.3）"
+    ],
+    "contrib": [
+      "语义–视角融合的 SPF-DPP：以扩散视角核与语义质量在固定 token 预算下联合选帧",
+      "BEV 接地的主动位姿查询空间思维链，检索最近真实帧形成 hypothesize–look–verify 闭环",
+      "仅用带空间接地奖励的 GRPO 训练查询策略，不需人工推理轨迹监督"
+    ],
+    "limits": "依赖现成 SLAM 的 BEV 与位姿预处理，位姿噪声与后端更换会影响结果；奖励消融显示 Tool 项贡献 +1.9，而 Spatial 项仅 +0.5，且只在 VSI-Bench/SQA3D 两项基准上验证。",
+    "relation": "库内 2612.17323（3D 接地空间证据）与 2612.13006 HS-CVR（假设引导视角搜索）同属视频空间推理，EagleVision 把主动寻视角推进到 RL 训练的 BEV 查询闭环，属同方向改进。",
+    "repro": "未声明开源代码；项目主页 https://wallelwan.github.io/EagleVision 。基于 Qwen3-VL-8B 微调，GRPO 训练 80 cycles、H20 GPU，每批 256 prompts×16 rollouts，最多 6 次工具调用。",
+    "action": "可先复现 SPF-DPP 关键帧选择作为低成本基线，再评估 BEV 查询闭环在自有视频空间问答数据上的增益。",
+    "tags": ["spatial reasoning", "vision-language model", "chain-of-thought", "reinforcement learning", "BEV grounding", "keyframe selection"]
+  },
+  "2612.18012": {
+    "zh": "VGTT：面向6G沉浸通信的前馈视觉几何Token传输",
+    "slug": "vgtt-geometry-token-6g",
+    "one": "VGTT 把 VGGT 的跨视角几何特征选双锚点后经 JSCC 过信道、接收端单次前馈预测位姿深度点云，CBR=0.435 时点云 Acc 达 73.22%（VPTT 62.34%），接收端时延 0.36 s（VPTT 1.97 s）。",
+    "problem": "6G 数字孪生需要收发两端同步共享 3D 几何，但 occupancy-unit 范式只发点云等单一格式的 3D 原语，pixel-feature 范式只发压缩 2D 视图、把几何恢复留给接收端。在带宽与信道约束下，带宽效率、低时延、几何保真、信道鲁棒性与任务多样性难以兼得。",
+    "method": "VGTT 复用 VGGT 的 DINOv2 tokenizer 与 24 层 Alternating-Attention 主干做跨视角几何编码。DPT 头需要四层特征，只传深锚 z23 与浅锚 z11：LARA 依 SNR γ 与 CBR ρ 经三层 MLP 分配两锚点码率；DLCM 对双级特征逐锚点调制保护；CLIS 由已恢复锚点反推 z17、z4。训练分两阶段：先冻结教师做信道感知自蒸馏，再解冻深层 AA 块与预测头做几何 forcing，损失含特征 MSE 与相机、深度、点云项。",
+    "results": [
+      "ScanNet++（SNR=−2 dB，域内）点云重建 4/8/16 视角：20/32、16/27、13/24，优于 SwinJSCC+VGGT 的 17/28、12/23、9/19",
+      "跨域 ETH3D（SNR=4 dB）为 24/36、20/31、16/27；域外 Tanks&Temples（SNR=10 dB）为 21/33、20/32、19/31",
+      "CBR=0.435 时点云 Acc 73.22%、深度 AbsRel 0.0206、位姿 AUC@10° 94.33，高于 VPTT 的 62.34%/0.0238/85.81；接收端时延 0.36 s 对 1.97 s",
+      "零样本单目深度 AbsRel 最低到 0.088（KITTI）、0.066（NYU）、0.501（Sintel）；AUC@30° 较 SwinJSCC 分别提升 7.14、6.18、7.60 点"
+    ],
+    "contrib": [
+      "以几何感知语义 token 作为统一表示，替代 occupancy-unit 与 pixel-feature 两类割裂范式，一次前馈预测多种 3D 属性",
+      "LARA、DLCM、CLIS 三个信道感知模块端到端联合优化带宽分配、信道保护与缺失层恢复",
+      "两阶段训练（信道感知自蒸馏 + 几何 forcing）使传输 token 兼顾特征保真与几何判别性"
+    ],
+    "limits": "实验限于 AWGN/Rayleigh 仿真信道与 NVIDIA A800 平台，未给出真实空口或端到端 6G 时延实测；传输仅两锚点层，CLIS 推断质量受层间相似性假设约束。",
+    "relation": "库内仅 2612.13701 Twin-in-the-Loop 涉及数字孪生，尚无 JSCC 语义通信类工作，VGTT 是 XR 传输底座方向的新增。",
+    "repro": "未声明开源代码；公共项目页 https://qin-jingyun.github.io/VGTT 。实验在 NVIDIA A800（40 GB）上完成，Stage I/II 分别 200/100 epoch，输入帧最长边 518 像素。",
+    "action": "其双锚点选层与 CLIS 恢复思路可迁移到边缘–头显带宽受限的几何回传，但落地前需自建真实信道与端到端时延实测。",
+    "tags": ["6G", "joint source-channel coding", "digital twin", "3D reconstruction", "VGGT", "token transmission"]
+  },
+  "2612.18211": {
+    "zh": "ObsOcc：面向具身场景的观测结构化高斯占据预测",
+    "slug": "obsocc-gaussian-occupancy",
+    "one": "ObsOcc 用射线解码器建模同像素候选间关系并配合免训练 Dirichlet 体素流式更新，在 Occ-ScanNet 达 66.96 IoU/61.74 mIoU、EmbodiedOcc-ScanNet 达 63.31 IoU/57.12 mIoU，均为 SOTA。",
+    "problem": "现有射线式高斯占据方法把同一像素采出的候选独立回归，忽略了这些候选之间的关系。流式建图时，稠密高斯记忆表示未知空间代价高，稀疏变体又无法区分空体素与未知区域。",
+    "method": "ObsOcc 保留观测投影结构：以 VGGT 预测表面深度 d_u 与扩展尺度 s_u，沿射线生成 K=16 候选并提升为几何锚定高斯查询；Ray Decoder 将同像素查询组成查询组，先做 ray self-attention 组内交互，再做可变形交叉注意力按查询提取多尺度特征（2 层、每层 4 采样点）。单帧解码后泼溅得语义占据；流式阶段把帧高斯变换到固定世界体素网格后丢弃，仅在占据端点加相机到端点路径的更新范围内做免训练 Dirichlet 类别累积，范围外体素保持未知。",
+    "results": [
+      "单帧 Occ-ScanNet：IoU 66.96、mIoU 61.74，超过 GPOcc（63.14/56.19）与 TGSFormer（64.42/54.73）",
+      "流式 EmbodiedOcc-ScanNet：IoU 63.31、mIoU 57.12，高于 GPOcc（61.41/55.39）与 EmbodiedOcc++（52.20/43.60）",
+      "同 10 epoch 消融：独立解码 63.56/56.12 → 加 SA+DCA（2 层 4 点）65.95/59.63；固定预测器时流式更新从 Gaussian Merge 59.02/54.60 提到 Dirichlet 端点+路径 63.31/57.12",
+      "持久状态每场景峰值均值仅 2.70 MiB，比高斯合并少 14.4 倍、比 EmbodiedOcc 少 8.6 倍；每场景峰值 GPU 显存 5.70 GiB，对 GPOcc 的 22.29 GiB"
+    ],
+    "contrib": [
+      "观测结构化公式：Ray Decoder 以同像素查询组做射线级自注意力与查询特定可变形跨注意力",
+      "帧高斯即用即弃的免训练 Dirichlet 体素更新，端点+路径范围区分有支撑空体素与未知区域",
+      "固定体素网格提供精确跨帧对应，无需学习式时序精化，并显著降低持久状态与显存"
+    ],
+    "limits": "仅面向静态场景，更新范围依赖预测端点、误差会传播；单目输入存在固有歧义，且在 EmbodiedOcc-ScanNet 多数类别领先但 TVs 类未占优。",
+    "relation": "库内已有 2612.14840 DUO（在线语义高斯主动建图）、2612.17158 Dwell3R 与 2612.12324 Seen2Map，ObsOcc 补上语义占据预测与轻量流式记忆一支，属相关方向新增。",
+    "repro": "代码已开源 https://github.com/lurrrt/ObsOcc ；硬件 6× RTX 3090（24 GiB），训练约 72 小时；VGGT 主干、K=16 深度查询、单帧模型训练 16 epoch、流式免序列训练。",
+    "action": "可直接拉取仓库在 EmbodiedOcc-ScanNet 复现流式指标，并评估其 5.70 GiB 显存配置用于机器人或头显端侧建图。",
+    "tags": ["semantic occupancy", "3D Gaussian", "streaming mapping", "embodied AI", "Dirichlet update"]
+  },
+  "2612.18458": {
+    "zh": "AnchorWorld：最优传输驱动的空间可控3D世界生成",
+    "slug": "anchorworld-optimal-transport",
+    "one": "AnchorWorld 以免训练方式复用冻结 TRELLIS 生成器，用空间加权 Wasserstein 重心建立文本锚点特征对应，5×5 基准总耗时 350.6±65.9 s、显存峰值 7.19 GiB，但相对基线的质量增益未达统计显著。",
+    "problem": "从稀疏文本锚点生成可探索 3D 世界时，多提示空间控制困难：现有融合策略要么假设序列位置一一对应语义，要么直接混合各自独立算出的预测；重叠区域的局部分码还会造成高斯参数不一致与边界伪影。",
+    "method": "AnchorWorld 免训练。冻结 CLIP ViT-L/14 把每个提示编码为 T=77、d=768 的 token 序列并视为经验分布；每个重叠窗口按锚点到窗口中心的地面距离算高斯权重 w_jk，求空间加权 Wasserstein 重心 ν_j 作窗口条件。SS 阶段用传输条件、SLAT 阶段用预测混合，窗口共同更新共享世界状态；可选草图模块组合结构。Coordinated Gaussian Decoding 按世界体素与高斯槽对齐输出，在非线性转换前池化预测并重分配不透明度。",
+    "results": [
+      "3×3 基准（每法 144 个 case–seed）：OB 的 AC 0.2124、RS 0.5756、总时长 146.6 s，对比 BB 的 0.2120/0.5872/175.9 s 与 Linear–B 的 0.2111/0.5686/150.1 s",
+      "统计检验：OB−BB 的 AC 差 0.0004 [−0.0022, 0.0029]、RS 差 −0.0116 [−0.0397, 0.0165]，所有 95% 区间含零，质量优势未确立",
+      "解码头消融：池化 D−A 使边界跳变 +2.7944、细节 +129.52；C−B 边界 −0.9320、细节 +29.94；E−D 细节 +130.22 但边界 +0.4238、解码 +85.74 s",
+      "5×5 基准 36 对：OB 总时 350.6±65.9 s、GPU 峰值 7.19 GiB、PLY 808.2 MiB，优于 BB 的 422.9±99.2 s/7.61 GiB/939.9 MiB"
+    ],
+    "contrib": [
+      "把提示 token 视为经验分布，用空间加权 Wasserstein 重心建立特征级锚点对应，替代按序列位置假设",
+      "SS 传输条件、SLAT 预测混合的分阶段融合，以及重叠窗口对共享世界状态的更新",
+      "按世界体素与高斯槽池化并在非线性转换前重分配不透明度的协调高斯解码"
+    ],
+    "limits": "作者自报 OB 相对 BB/Linear–B 的 AC 与 RS 差异 95% 区间均含零，锚点保真与语义区分度优势未确立；免训练复用冻结生成器也意味着质量上限受教师模型限制。",
+    "relation": "与库内 2612.16406 WorldWithin（场景寄存器原生 3D 生成）、2612.14469 NaviCraft（原生 3D 潜空间编辑）同属可控 3D 场景生成，AnchorWorld 以训练无关的锚点最优传输对应为差异点。",
+    "repro": "未声明代码；基于冻结 TRELLIS 文本/图像大模型，两阶段均 25 步积分、ζ=3、CFG 7.5，运行于 NVIDIA RTX 4090 24G，无场景级训练或解码器微调。",
+    "action": "若用于生产需先扩大案例验证锚点保真显著性，或仅在需要低成本局部可控拼接时试用其 token 传输与协调解码模块。",
+    "tags": ["3D world generation", "optimal transport", "Wasserstein barycenter", "text anchors", "Gaussian splatting", "training-free"]
+  },
+  "2612.18467": {
+    "zh": "MyoFLAME：给FLAME拟合人脸加逆物理肌肉激活层的生物力学伴随模型",
+    "slug": "myoflame-muscle-activation",
+    "one": "MyoFLAME 为任意 FLAME 人脸输出 42 个命名肌肉激活坐标、颅骨网格与皮肤表面，代理模型相对逆物理标签 MAE 0.002601、激活推断约 0.8 ms，但 FACS 肌肉召回仅约 18%。",
+    "problem": "FLAME 等参数化人脸模型只描述表面如何变形，不说明由哪些解剖结构产生：一个微笑无法区分是 Zygomaticus Major 还是 Risorius，也无法判断激活在肌肉空间是否双侧对称。作者希望不改 FLAME 接口，为任意 FLAME 拟合结果加一层解剖解释。",
+    "method": "以受限逆物理投影把 FLAME 表面位移投到下颌条件化的混合肌肉响应基上：骨到皮肌肉用线弹性有限元响应柱，括约肌用解析环收缩响应，在规范模板上构建一次并沿标定下颌网格预计算。身份系数 β 到个体颅骨与肌肉附着点的映射为闭式线性变换，无需学习式身份–解剖模块。逐样本逆物理优化再摊销为紧凑残差代理 g_phi，与解析先验 W_ph 相加，以 ℓ1、20 对双侧对称项与平均激活项联合训练；最终输出 42 个肌肉坐标（36 个活跃通道）及与 FLAME 对齐的颅骨、皮肤网格。",
+    "results": [
+      "代理保真（242 个未见过身份、52,756 样本）：MAE 0.002601–0.002927、nMAE 0.1937–0.2180，优于 Linear-only 的 0.004637/0.3454；三 seed 均值 0.002803±0.000177",
+      "几何误差未单调改善：Linear-only 的 QP 前向几何误差 0.2301 mm，低于各学习 seed 的 0.3553–0.6747 mm",
+      "FACS 一致性（144 个完整映射表情，τ=0.05）：R@.05 17.73%–18.17%、F1@.05 20.02%–20.54%，高于 Linear-only 的 14.85%/16.95%，低于 QP labels 的 18.92%/21.22%",
+      "推理：单张 L40S、batch 1 下代理网络约 0.8 ms（两进程均值 0.751/0.806 ms，不含主机传输与几何组装）"
+    ],
+    "contrib": [
+      "混合肌肉响应基（线弹性有限元 + 解析括约肌环收缩）与闭式身份到解剖线性映射",
+      "把逐样本逆物理优化摊销为残差代理网络，实现交互速率肌肉激活坐标推断",
+      "保持 FLAME 接口端到端不变，可作为任意 FLAME 拟合结果的 biomechanical 伴随层"
+    ],
+    "limits": "作者明确这些坐标是逆物理投影而非在体测量，生理或临床解读需表面 EMG 标定；36 列基仅解释 48.60% 总目标能量，FACS 召回率仅约 18%，且无时序模型。",
+    "relation": "库内 2612.14733 EMMA 做 4D 高斯头部化身风格化，尚无肌肉级解剖解释层，MyoFLAME 是面部与化身可解释解剖方向的新增。",
+    "repro": "未声明代码，仅项目页 https://vilab-group.com/project/myoflame/ ；每次运行用 1× NVIDIA L40S、80 epochs，数据涉及 D3DFACS、LYHM 与 FaMoS。",
+    "action": "适合作为面部捕捉或化身管线的解释性后处理，若用于临床或表情驱动控制需先用 EMG 或 4D 扫描标定并提升通道可辨识性。",
+    "tags": ["FLAME", "muscle activation", "biomechanics", "inverse physics", "3D face", "FACS"]
+  },
+  "2612.18615": {
+    "zh": "DECODE：长自回归视频生成中解耦不可预测内容与漂移的自蒸馏",
+    "slug": "decode-drift-self-distillation",
+    "one": "DECODE 以漂移嫁接、目标投影监督与内容根锚把不可预测内容从漂移中解耦，在 VBench-Long 240 s 设置下把 Self Forcing 从 82.16 提到 83.68、LongLive 从 83.79 提到 84.07，并把成像质量漂移从 1.44/0.76 降到 0.58/0.38。",
+    "problem": "自回归视频生成在长时 rollout 中误差累积导致严重漂移。现有 on-policy self-distillation（OPSD）直接回归教师输出，但漂移与自然运动变化共存，教师与学生的历史差异包含学生无法预测的内容，回归损失取条件均值会使输出变模糊。",
+    "method": "DECODE 从数据与训练两侧解耦不可预测内容与漂移。Drift Grafting：教师以真实片段为干净历史 h_C，学生在线 rollout 得 h_S(T)，把偏差按 λ 嫁接到干净历史：h_D = h_C + λ(h_S(T) − h_R(T))。Target Projection Supervision：EMA 教师在 h_D 上预测 v_B，取 v_T 低频并用 v_B 补高频，v* = v_B + P(v_T − v_B)，P 为盒式低通滤波。Content-root Anchor 保持开篇干净。",
+    "results": [
+      "240 s：Self Forcing 82.16 → +DeCoDe 83.68，成像质量漂移 1.44→0.58、ΔE 9.43→4.96、Sharp 0.96→0.89；LongLive 83.79→84.07、漂移 0.76→0.38",
+      "60 s：Self Forcing 83.48→84.38（ΔE 7.91→4.37），LongLive 84.46→84.68（漂移 0.50→0.31、ΔE 6.17→4.49）",
+      "对比基线：Clean Forcing 在 240 s/60 s 分别跌至 73.30/74.44（漂移 2.60/9.24）；OPSD-V 仅小幅升至 82.62（240 s）",
+      "消融（240 s）：不含组件的 Base 80.67 → 仅 Grafting 82.08（漂移 0.63）→ 仅投影监督 81.97 → Grafting+投影 83.63 → 加 Root Anchor 83.68"
+    ],
+    "contrib": [
+      "指出现有 OPSD 失败的根因是与漂移共生的不可预测内容，并给出解耦原则",
+      "Drift Grafting：用学生相对真实视频的偏差构造带漂移但不引入内容错配的学生历史",
+      "Target Projection Supervision：教师只在低频段监督，高频由自身在嫁接历史上的预测补全；辅以 Content-root Anchor"
+    ],
+    "limits": "效果仍依赖为每个 base 模型单独训练 LoRA 适配器，且 240 s 下 Sharp 从 0.96 略降至 0.89；评测集中在 VBench-Long 与自定义漂移指标，更长时长与不同骨干的泛化仍待验证。",
+    "relation": "库内 2612.13043 RayMem、2612.16990 PersistentMem、2612.12341 ARMem 都在处理长视频生成的漂移或记忆问题，DECODE 是首个把 OPSD 目标拆成低频漂移纠正的自蒸馏方案，属同方向改进。",
+    "repro": "代码 https://github.com/shawksliang/DECODE ，项目页 shawksliang.github.io/DECODE ；LoRA 适配器在 2× H100 上训练 300 步（AdamW，lr 1e-5，每 GPU batch 1）。",
+    "action": "可在 Self Forcing/LongLive 已发布权重上做 300 步 LoRA 适配复现，重点核查 240 s 下 ΔE 与成像质量漂移。",
+    "tags": ["autoregressive video", "self-distillation", "drift", "long video generation", "flow matching"]
+  },
+  "2612.18661": {
+    "zh": "从扩散到实时：将音频驱动说话头视频蒸馏为小型自回归化身的角色无关配方",
+    "slug": "real-time-talking-head-distill",
+    "one": "该配方把扩散教师 InfiniteTalk 的渲染蒸馏成 6.6M 参数自回归步进模型，单 GPU 约 13 倍实时、TensorRT 编译后 H200 可并发 56 路实时流，4 个全配方角色的唇形同步置信度均超过教师。",
+    "problem": "InfiniteTalk 等音频驱动视频扩散模型生成每 1 秒输出需数个 GPU 秒，无法驱动交互式化身；现有人脸检测器类口型方法换角色常需人工干预，且缺乏覆盖写实、合成、CGI 与动漫角色的统一配方。",
+    "method": "配方对每个角色一致：用教师渲染的少量小时级数据训练 5 latents/s 的自编码器（编码器看 5 帧窗口）；头部经 Lanczos 稳定化 warp 后训练 L1 自回归步进模型（6.6M，自由运行）；口型专家以唇同步与感知损失训练且不写回历史；参考解码器以冻结 DINOv3 特征为判别器做对抗训练；另有 25 fps 五帧窗口编码器与自动区域划分。推理因果并保留 0.6 s 音频前瞻，TensorRT 下步进模型与口型专家 INT8、解码器与音频编码器 FP16。",
+    "results": [
+      "4 个新角色全配方：口型专家把平均 Sync 从 0.622 提到 0.744，四个角色均高于各自教师",
+      "参考解码器把面部细节从教师的 0.60 提到 0.87，FID 从 16.0 降至 7.6、FD_DINO 1.82→0.40，ID 提至 0.990",
+      "速度与部署：TensorRT 下每 latent 3.5–3.9 ms（H200，4 帧/latent），RTX A6000/H200 并发 44/56 路实时流；PyTorch H200 的 RTF 0.074，教师约 7.5",
+      "消融：逐角色训练把 FID 从联合训练 71.4 降到 22.6（Man）、119.5 降到 22.1（Anime）；五帧窗口编码器把口型运动速度从教师的 0.70 提到 0.82"
+    ],
+    "contrib": [
+      "角色无关蒸馏配方：同一流程覆盖 6 个角色（含动漫画风），无需 landmarks、3D 模型或逐角色调参",
+      "解耦稳定 rollout 与口型专家，并以冻结 DINOv3 判别器的参考解码器显著提升面部细节",
+      "6.6M 自回归步进模型达约 13 倍实时，TensorRT INT8/FP16 下支持多路并发"
+    ],
+    "limits": "每个角色仍需单独训练学生模型并依赖教师数小时渲染数据；PSNR/SSIM 对自由生成细节几乎不敏感（跨阶段变化 ≤0.2 dB/0.012），且与开源口型方法的对比非同任务，不能当排名。",
+    "relation": "库内 2612.15958 AnchorPoser（噪声可穿戴信号实时生成室内化身视频）与 2612.11880 EdenLive 同属实时化身，本文专注音频驱动说话头且覆盖动漫角色，属相关方向新增。",
+    "repro": "原文称「Code and an end-to-end training pipeline accompany the paper」但未给出链接；硬件为单张 H200（部分用 RTX A6000），自编码器训练 6 h、SyncNet 3 h，每角色独立训练。",
+    "action": "产品化前可先用自有角色 5–10 分钟教师渲染做蒸馏验证，重点检查跨语言与动漫角色的口型稳定性及多路并发资源占用。",
+    "tags": ["talking head", "distillation", "autoregressive", "real-time avatar", "lip synchronization", "TensorRT"]
+  },
+  "2612.18693": {
+    "zh": "LiveSpace：在线空间记忆与实时推理的流式空间智能",
+    "slug": "livespace-online-spatial-memory",
+    "one": "LiveSpace 以免训练方式在线构建 3D 物体实例空间记忆并按 query 规划检索证据，在 UCS-Bench 把冻结 Qwen3.5-9B 的 41.3 提到 46.8、OVO-S-Bench 从 46.0 提到 53.88，回答时延 1.25 s/0.98 s。",
+    "problem": "可穿戴助手与具身机器人需从连续视频流回答空间问题（含已离开视野的物体与地点），逐 query 处理全部历史不现实，均匀采样又会漏掉相关观测。仅检索视觉证据不足以提供跨时间和视角变化所需的持续空间信息。",
+    "method": "免训练框架。在线建记忆：Depth Anything 3 估深度位姿，YOLOE-26 检物体、CLIP 提 crop 特征，Qwen3.5-2B 生成每秒描述，Qwen3-VL-Embedding 编码帧与描述；目标反投影到首帧相机锚定的共享 3D 坐标系，按空间邻近、外观与类别匹配为持久实例，记录带时间戳位置与停留段，并维护轨迹、地点与时序索引。查询时冻结 MLLM 先生成证据计划（target/when/objects/use），再检索时间窗证据与空间记忆读出，在 12k token 预算内作答。",
+    "results": [
+      "UCS-Bench：均匀 32 帧 41.3 → 检索 32 帧 45.1 → LiveSpace 46.8（+1.7）；平均输入 7.1k token、时延 1.25 s",
+      "OVO-S-Bench：均匀 32 帧 46.0 → 检索 47.35 → LiveSpace 53.88（+6.5），其中 L4 空间地图 +15.1、L3 泛化推理 +9.1；3.8k token、0.98 s",
+      "流式基线 Stream3D-VLM 为 39.34%、DirectMe 为 36.61%；较 Qwen3.5-9B-online 准确率提升 5.5/7.9 点，时延 0.47/0.35 s 增至 1.25/0.98 s",
+      "在线建记忆开销（单 H200，4 条共 5,608 s 视频）：DA3 0.64 s/s、YOLOE-26 0.11、CLIP 0.02、Qwen3.5-2B 0.17、Qwen3-VL 嵌入 0.23，各模块并行"
+    ],
+    "contrib": [
+      "免训练在线空间记忆：并行构建持久 3D 物体实例、位置历史、相机轨迹与时序索引",
+      "plan–retrieve–answer 查询感知推理，按问题类型选择时间检索或空间记忆读出，在有限 token 预算内组装上下文",
+      "验证时间证据检索与持久空间记忆互补：固定检索帧后加空间记忆在 UCS/OVO 分别再 +1.7/+6.5"
+    ],
+    "limits": "系统串联多个冻结模型（DA3、YOLOE、CLIP、Qwen3.5-2B、Qwen3-VL 嵌入），地图渲染本身耗时 0.8–0.9 s 且随累积点数增长；作者列出标签错误与几何误差两类失败模式。",
+    "relation": "与库内 2612.14510 GazeMem（第一人称长视频物体记忆）、2612.17232 EfficientStream（移动端流式视频理解）同属流式空间记忆方向，LiveSpace 补上了在线 3D 实例记忆加免训练 MLLM 推理的组合。",
+    "repro": "未声明开源代码，仅有项目主页 https://youngbeomyoo.github.io/LiveSpace/ ；推理与评测在单张 H200、batch 1 上完成，全流程免训练。",
+    "action": "可作为冻结 MLLM 的前置空间记忆插件原型复现，先核验自家场景下 DA3 深度位姿与实例匹配精度，再评估地图渲染时延。",
+    "tags": ["spatial memory", "streaming video", "3D scene understanding", "vision-language model", "training-free", "online reasoning"]
+  }
+}

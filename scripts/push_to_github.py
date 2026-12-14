@@ -157,6 +157,7 @@ def batch_blobs(shas):
         input=("\n".join(shas) + "\n").encode("ascii"),
         stdout=subprocess.PIPE,
         check=True,
+        timeout=300,
     )
     out = p.stdout
     result = {}
