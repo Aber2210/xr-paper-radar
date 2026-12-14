@@ -371,17 +371,31 @@ OVERRIDE = {
 }
 
 
+# §3.3 裁决表优先于关键词计分：标题已明确为 SLAM/里程计或几何重建时，
+# 「目标跟踪与运动估计」不得认领（2026-12-14 修：该桶 44 条里 11 条违反方案明文规则，
+# 典型是 TFD-SfM「无轨迹」——英文 Trackless 含 track，反向命中）。
+TRACK_RULE = ("空间感知与建图定位", "目标跟踪与运动估计")
+SUPPRESS_TRACK = re.compile(
+    r"slam|里程计|odometry|\bvio\b|\blio\b|视觉惯性|视觉-惯性|立体-惯性|立体惯性|激光雷达|lidar|"
+    r"表面重建|点云上采样|上采样|upsampl|运动恢复结构|\bsfm\b|稠密重建|"
+    r"trackless|无轨迹|无对应|correspondence-free|无匹配", re.I)
+
+
 def score_rules(title, body, allowed, prior):
     scored = []
     title_hit_l1 = set()
     for idx, (l1, l2, kws) in enumerate(RULES):
         if l1 not in allowed:
             continue
+        if (l1, l2) == TRACK_RULE and SUPPRESS_TRACK.search(title):
+            continue
         th = [k for k in kws if k in title]
         if th:
             title_hit_l1.add((l1, l2))
     for idx, (l1, l2, kws) in enumerate(RULES):
         if l1 not in allowed:
+            continue
+        if (l1, l2) == TRACK_RULE and SUPPRESS_TRACK.search(title):
             continue
         th = [k for k in kws if k in title]
         bh = [k for k in kws if k in body]
