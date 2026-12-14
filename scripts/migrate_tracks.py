@@ -414,6 +414,19 @@ def score_rules(title, body, allowed, prior):
     return scored
 
 
+# 载入数据文件形式的人工裁决（2026-12-14 起）：registry 里有 277 条 l2_conf=manual，
+# 而硬编码 OVERRIDE 只有 50 条 —— 直接 --apply 会把差额 227 条人工判断按规则重算覆盖。
+# 文件优先、硬编码兜底，使 --apply 变为幂等安全。导出见 scripts/export_overrides.py。
+_OVR_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "track_override.json")
+if os.path.exists(_OVR_JSON):
+    try:
+        with open(_OVR_JSON, encoding="utf-8") as _f:
+            for _k, _v in json.load(_f).items():
+                OVERRIDE[_k] = (_v[0], _v[1])
+    except Exception as _e:
+        print("WARN: 载入 track_override.json 失败（沿用硬编码）：%s" % _e)
+
+
 def classify(r, note):
     old = r.get("track", "")
     if old == NONXR:
