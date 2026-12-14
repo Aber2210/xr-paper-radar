@@ -487,12 +487,10 @@ def classify(r, note):
     comp = [x for x in scored[1:] if x[3] != best[3]]
     second = comp[0][0] if comp else 0
     margin = best[0] - second
-    if margin >= 3:
-        conf = "high"
-    elif margin >= 1:
-        conf = "medium"
-    else:
-        conf = "low"
+    # 2026-12-14 实测（以 289 条人工裁决为金标准）：margin>=6 时与人工一致 74%；
+    # 3–6 仅 25%；1–3 仅 3%；margin=0（并列）反而 41%——margin 不能当连续置信度。
+    # 故只二分：>=6 记 high；其余一律 medium（=未经人工核验），不再用「3 分即 high」。
+    conf = "high" if margin >= 6 else "medium"
     return dict(l1=best[2], l2=best[3], score=best[0], margin=round(margin, 2),
                 conf=conf, hits=",".join(best[4]), alt=alt)
 

@@ -39,7 +39,7 @@ def main():
         if r.get("l2_conf") in ("manual", "fixed"):
             continue
         c = mt.classify(r, notes.get(r["id"].replace("arXiv:", ""), ("", "")))
-        if (c["l1"], c["l2"]) != (r.get("l1"), r.get("l2")):
+        if (c["l1"], c["l2"], c["conf"]) != (r.get("l1"), r.get("l2"), r.get("l2_conf")):
             changed.append((r, c))
 
     print("将改 %d 条：" % len(changed))

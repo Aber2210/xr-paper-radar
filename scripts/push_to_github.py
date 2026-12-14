@@ -313,7 +313,17 @@ def ensure_deploy_run(sha):
         if total:
             print(f"   deploy: 已有 {total} 个 run 对应 {sha[:8]}", flush=True)
             return
-        print("   deploy: 未发现对应 run（O-14），手动触发 deploy-pages.yml …", flush=True)
+        # push 触发的 run 常在数秒后才出现；直接触发会与它撞车（concurrency 会 cancel 一个，
+        # 12-14 实测 4 分钟内出现「cancelled + success」成对）。先等最多 20s。
+        import time as _t
+        for _ in range(4):
+            _t.sleep(5)
+            out2 = _sp.run(["gh", "api", f"repos/{OWNER}/{REPO}/actions/runs?head_sha={sha}"],
+                           capture_output=True, text=True, timeout=60)
+            if out2.returncode == 0 and _json.loads(out2.stdout).get("total_count", 0):
+                print(f"   deploy: 等待 {(_+1)*5}s 后出现 run（push 已触发），不再手动出发", flush=True)
+                return
+        print("   deploy: 等待 20s 仍无对应 run（O-14），手动触发 deploy-pages.yml …", flush=True)
         t = _sp.run(["gh", "workflow", "run", "deploy-pages.yml", "--ref", "main"],
                     capture_output=True, text=True, timeout=120)
         print("   已触发" if t.returncode == 0 else f"   触发失败：{t.stderr.strip()[:120]}", flush=True)
