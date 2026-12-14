@@ -379,6 +379,16 @@ SUPPRESS_TRACK = re.compile(
     r"slam|里程计|odometry|\bvio\b|\blio\b|视觉惯性|视觉-惯性|立体-惯性|立体惯性|激光雷达|lidar|"
     r"表面重建|点云上采样|上采样|upsampl|运动恢复结构|\bsfm\b|稠密重建|"
     r"trackless|无轨迹|无对应|correspondence-free|无匹配", re.I)
+# 合取条件（2026-12-14 补）：标题含「重建/amodal」且**不含**任何跟踪类词时，
+# 也应归重建而非跟踪。只加"重建"会误伤「重建与跟踪」这类双主题稿，故用合取。
+GEOM_ONLY = re.compile(r"重建|reconstruct|amodal", re.I)
+TRACK_TOKENS = re.compile(r"跟踪|追踪|对应|场景流|运动分割|track|matching|correspondence", re.I)
+
+
+def _suppress_track(title):
+    if SUPPRESS_TRACK.search(title):
+        return True
+    return bool(GEOM_ONLY.search(title)) and not TRACK_TOKENS.search(title)
 
 
 def score_rules(title, body, allowed, prior):
@@ -387,7 +397,7 @@ def score_rules(title, body, allowed, prior):
     for idx, (l1, l2, kws) in enumerate(RULES):
         if l1 not in allowed:
             continue
-        if (l1, l2) == TRACK_RULE and SUPPRESS_TRACK.search(title):
+        if (l1, l2) == TRACK_RULE and _suppress_track(title):
             continue
         th = [k for k in kws if k in title]
         if th:
@@ -395,7 +405,7 @@ def score_rules(title, body, allowed, prior):
     for idx, (l1, l2, kws) in enumerate(RULES):
         if l1 not in allowed:
             continue
-        if (l1, l2) == TRACK_RULE and SUPPRESS_TRACK.search(title):
+        if (l1, l2) == TRACK_RULE and _suppress_track(title):
             continue
         th = [k for k in kws if k in title]
         bh = [k for k in kws if k in body]

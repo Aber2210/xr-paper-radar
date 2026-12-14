@@ -292,7 +292,33 @@ def incremental_push(api, branch, entries, msg):
         {"sha": new_commit["sha"], "force": False},
     )
     print(f"✅ 增量推送完成 {OWNER}/{REPO}:{branch} -> {new_commit['sha'][:8]}", flush=True)
+    ensure_deploy_run(new_commit["sha"])
     return True
+
+
+def ensure_deploy_run(sha):
+    """O-14 兜底：Git Data API 推送后，push 事件偶发不生成 workflow run（12-03 实测）。
+    这里直接查该 sha 是否已有 run；没有就手动触发一次，避免「推了但没部署」的静默失败。
+    只告警、不改判定：失败不影响推送结果本身。
+    """
+    import json as _json
+    import subprocess as _sp
+    try:
+        out = _sp.run(["gh", "api", f"repos/{OWNER}/{REPO}/actions/runs?head_sha={sha}"],
+                      capture_output=True, text=True, timeout=60)
+        if out.returncode != 0:
+            print("WARN: 无法查询 workflow run（gh api 失败），请手动核验部署", flush=True)
+            return
+        total = _json.loads(out.stdout).get("total_count", 0)
+        if total:
+            print(f"   deploy: 已有 {total} 个 run 对应 {sha[:8]}", flush=True)
+            return
+        print("   deploy: 未发现对应 run（O-14），手动触发 deploy-pages.yml …", flush=True)
+        t = _sp.run(["gh", "workflow", "run", "deploy-pages.yml", "--ref", "main"],
+                    capture_output=True, text=True, timeout=120)
+        print("   已触发" if t.returncode == 0 else f"   触发失败：{t.stderr.strip()[:120]}", flush=True)
+    except Exception as e:
+        print(f"WARN: 部署兜底异常（不影响推送）：{e}", flush=True)
 
 
 def main():
