@@ -32,28 +32,15 @@ jobs:
       - name: Audit guard check
         run: python3 scripts/check_audit_guard.py
 
-      # 双模式：仓库内已提交 web/xr-paper-hub.html 则直接使用；
-      # 否则（大文件未入仓库时）在构建时从 WorkBuddy 托管链接拉取，保证两渠道同源。
-      - name: Prepare hub page
+      # B5（2026-12-15）：产物改为在 CI 现场构建，不再依赖「仓库里提交一份 10MB 的 html」。
+      # 与本地构建同一份代码（scripts/build_frontend.py，纯标准库），产物由源码决定。
+      - name: Build hub page
         run: |
-          mkdir -p web
-          if [ -f web/xr-paper-hub.html ] && grep -Eq 'id="hub-data"' web/xr-paper-hub.html; then
-            echo "using committed hub: $(wc -c < web/xr-paper-hub.html) bytes"
-          else
-            echo "hub not committed, fetching from WorkBuddy hosting..."
-            URL="https://xr-paper-hub.app.workbuddy.host/xr-paper-hub.html"
-            ok=0
-            for i in 1 2 3 4 5; do
-              if curl -fsSL --retry 3 --connect-timeout 20 --max-time 120 "$URL" -o web/xr-paper-hub.html; then
-                ok=1; break
-              fi
-              echo "fetch attempt $i failed, retrying in 15s..."; sleep 15
-            done
-            if [ "$ok" != "1" ]; then echo "::error::hub fetch failed"; exit 1; fi
-            if ! grep -Eq 'id="hub-data"' web/xr-paper-hub.html; then echo "::error::fetched file is not the hub"; exit 1; fi
-            echo "hub fetched: $(wc -c < web/xr-paper-hub.html) bytes"
-          fi
+          python3 scripts/build_frontend.py
+          test -f web/xr-paper-hub.html
+          grep -Eq 'id="hub-data"' web/xr-paper-hub.html
           cp web/xr-paper-hub.html web/index.html
+          echo "hub built: $(wc -c < web/xr-paper-hub.html) bytes"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
