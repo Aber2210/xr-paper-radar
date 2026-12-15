@@ -325,6 +325,15 @@ for _b in batches:
     _b["headline"] = _head
     _b["runDetail"] = _detail
     _b["dateText"] = _date or _b["key"]
+    # 短标签：表格「批次」列与下拉用；长 label（含整段运行说明）只进悬浮层，
+    # 原先直接把 1,188 字符的 label 当列值，货格行高被撑到两百像素（2026-12-15 发现）。
+    _dt = _b["dateText"]
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", _dt or ""):
+        _b["shortLabel"] = (_dt + " · " + _head) if _head else _dt
+    elif (_head or "").lower().startswith("backfill"):
+        _b["shortLabel"] = _head
+    else:
+        _b["shortLabel"] = (_b["key"] + " · " + _head) if _head else _b["key"]
 # _sort 保留在 JSON 中：前端「每日解读」排序需要（backfill 需依附 10-09 批次之后）
 
 # ---------------- facets / trend ----------------
@@ -340,14 +349,15 @@ for n in notes:
         facets["noteL2"][n["l2"]] = facets["noteL2"].get(n["l2"], 0) + 1
 for b in batches:
     xr_in_reg = sum(1 for p in papers if p["batch"] == b["key"] and p["track"] != NONXR)
-    facets["batches"].append({"key": b["key"], "label": b["label"], "n": xr_in_reg})
+    facets["batches"].append({"key": b["key"], "label": b.get("shortLabel") or b["label"], "n": xr_in_reg})
 
 trend = [{"label": b["label"].split(" · ")[0], "count": b["count"], "avg": b["avg"]}
          for b in batches if b["count"] > 0]
 
 # 批次中文标签只序列化一次（key → label）：此前每篇论文各带一份 ~280 字符的
 # batchLabel 副本，2040 篇合计 571K 字符、98% 冗余（84 个唯一值重复 2040 次）。
-batch_labels = {p["batch"]: BATCH_LABELS.get(p["batch"], p["batch"]) for p in papers}
+_short_by_key = {b["key"]: (b.get("shortLabel") or b["label"]) for b in batches}
+batch_labels = {p["batch"]: _short_by_key.get(p["batch"], p["batch"]) for p in papers}
 
 data = {
     "papers": papers, "notes": notes, "batches": batches, "trend": trend,
