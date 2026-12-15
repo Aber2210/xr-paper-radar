@@ -16,3 +16,7 @@ _tpir/
 *.bak-*
 *.bak-2026*
 .DS_Store
+
+# B5（2026-12-15）：产物由 CI 现场构建（deploy-pages.yml），不再入库；本地构建仍会写出该文件
+web/xr-paper-hub.html
+web/index.html
