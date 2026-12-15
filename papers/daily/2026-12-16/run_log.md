@@ -42,4 +42,7 @@
 - **门③ 险过**：`today_max=4.57` 高于均分 4.530，`heavy_day_raw=true`，但 `margin=+0.040 < 0.05` → `blockbuster=false`、`s_awarded=false`；7 篇达 4.20 线仅记 A†，**不得称 S**。
 - 残差率 2.75%（23/837），高于 12-15 批 2.2%（9/417），仍在 12% 阈值内；残差采纳 23 篇占主批 28.4%，提示词表覆盖仍有缺口。
 - 12-16 组 02:30 尚未释放（早于 08:00 北京时间），下批处理 12-16 组；上一公告组 12-14 复采 451 篇未入馆全部已处置 → 0 漏网。
-- 前端重建、发布与渠道核验由后续步骤执行（本脚本不触碰前端、不发布）。
+- **发布核验（主会话回填）**：`build_frontend.py` verified 2169/1708/108 + `BATCH_LABELS` 补 2026-12-16 / backfill-1216；内联 script `node --check` OK；`smoke_hub.mjs` 端口 9621 **PASS**（DATA=DISK、lastThree 含 12-16、零页面异常）；`check_release.py` **PASS**（28 批）。
+- 渠道②（GitHub Pages）：commit `ff9b23d` → 增量 162 blob（未变 4,203、删除 0）→ main `02088d6a` → deploy run `49623064170` success → 线上 206 / 10,893,592 bytes / DATA 2169-1708-108 / 12-16 卡 81；CI 构建改写 `meta.generated`，归一化后 md5 `32969f59…` 与本地判等。
+- 渠道③（资料库 Page）：复用 node `0eBD76vDhz62bdyUlDMgqj` 覆盖导入 + 发布 → 链接 200、产物 10,895,596 bytes（平台注入 +2,004）、DATA 段 6,629,033 相同且 JSON 判等 True。
+- 后续文档推送（`c66ac03` → `6d759f40` run `49623854289`、`502e7193` run `49624189170`）均 success，页面内容不变。
