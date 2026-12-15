@@ -510,6 +510,7 @@
 | 链接核验 | `curl -L` → **200**（6327 bytes 外壳） |
 | 产物核验 | 产物 10,895,596 bytes（比本地 +2,004 为平台注入 `data-page-node-id` 属性与 `inject.js`）；`DATA` 段长 **6,629,033 = 本地相同**、`DATA` JSON **判等 True**、三计数 2169/1708/108 一致、含 12-16 卡（`count=81 / avg=3.617 / max=4.57`） |
 
+- **文档回填的二次推送**：commit `c66ac03` → main `6d759f40`（增量 5 blob）→ deploy run `49623854289` **success**；仅改报告 / STATUS / 核验脚本，页面内容不变（线上复测 10,893,592 bytes、`DATA` 2169/1708/108、`meta.generated` 变为 `2026-12-15 19:10`，归一化后 md5 仍 `32969f59…`）。**由此固化**：CI 现场构建下 `meta.generated` 随每次部署变化，线上与本地只能以「字节数 + 归一化 md5 + DATA 三计数」判等。
 - 编辑态链接：`https://www.workbuddy.cn/space/d/0eBD76vDhz62bdyUlDMgqj`；发布态链接：`https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`。
 
 ### 7.4 认知更新（发布侧）
