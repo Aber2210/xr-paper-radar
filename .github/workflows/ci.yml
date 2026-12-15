@@ -40,6 +40,11 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s tests -v
 
+      # 结构/口径规则门（B3）：R1 新增脚本不得写 4.20/3.60；R2 不得再定义 get/parse_page；
+      # R3 scored 里的 grade_note 必须已进 registry。历史文件走 data/rules_baseline.json 白名单（只减不增）。
+      - name: Rules guard
+        run: python scripts/tools/check_rules.py
+
       # 技术债基线。任一指标比 data/health_baseline.json 劣化 >10% 且增量 ≥1 → exit 1。
       # 有意增加债务时，用 `python scripts/tools/health.py --update` 更新基线并在提交信息里说明。
       - name: Tech-debt baseline

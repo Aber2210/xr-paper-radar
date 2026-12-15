@@ -8,7 +8,6 @@
 """
 import json, sys
 sys.path.insert(0, "scripts")
-from grade_caliber import assign_grade
 
 W = {"IMP": .20, "NOV": .20, "TEC": .15, "EXP": .15, "PER": .15, "TRL": .08, "REP": .07}
 MMDD, DAY = "1124", "2026-11-24"
