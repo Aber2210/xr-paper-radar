@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 from lib.config import NONXR  # noqa: E402
-from lib.parse import base_id, parse_daily_table, parse_note  # noqa: E402
+from lib.parse import base_id, parse_daily_table, parse_note, split_label  # noqa: E402
 
 HDR = ("| # | arXiv | 标题 | 赛道 | IMP | NOV | TEC | EXP | PER | TRL | REP | 总分 | 等级 | 新入馆 | 证据 |\n"
        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
@@ -33,6 +33,25 @@ class BaseId(unittest.TestCase):
         self.assertEqual(base_id("arXiv:2612.12345"), "2612.12345")
         self.assertEqual(base_id("arXiv:2612.12345v2"), "2612.12345")
         self.assertEqual(base_id("2612.12345v3"), "2612.12345")
+
+
+class SplitLabel(unittest.TestCase):
+    """批次标题切分：结论上卡头、说明进悬浮层（B4 卡片重设计）。"""
+
+    def test_full(self):
+        d, h, t = split_label("2026-12-15 · 12-14 周一合并公告批次（39 篇 · 0 S，门① 0.500）")
+        self.assertEqual((d, h, t), ("2026-12-15", "12-14 周一合并公告批次", "39 篇 · 0 S，门① 0.500"))
+
+    def test_no_parens(self):
+        self.assertEqual(split_label("2026-09-20 · 基线建库"), ("2026-09-20", "基线建库", ""))
+
+    def test_bare_date(self):
+        self.assertEqual(split_label("2026-09-21"), ("2026-09-21", "", ""))
+
+    def test_backfill_without_date(self):
+        d, h, _t = split_label("backfill · 11-03 公告 RSS 混入旧稿再公告")
+        self.assertEqual(d, "")
+        self.assertIn("backfill", h)
 
 
 class DailyTableSynthetic(unittest.TestCase):

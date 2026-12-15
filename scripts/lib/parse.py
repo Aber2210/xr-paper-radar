@@ -20,6 +20,29 @@ from lib.config import DIMS, NONXR
 from lib.paths import ROOT, read_text
 
 
+def split_label(label):
+    """把批次 label 拆成 (日期, 一句结论, 运行说明)。
+
+    label 形态：'2026-12-15 · 12-14 周一合并公告批次（39 篇 · 0 S，门① …）'
+      → ('2026-12-15', '12-14 周一合并公告批次', '39 篇 · 0 S，门① …')
+    早期批次 label 可能只有日期（'2026-09-21'）或没有括注 → 结论回退为空串，说明回退为空串。
+    """
+    lab = (label or "").strip()
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})\s*·\s*(.*)$", lab, re.S)
+    if not m and re.match(r"^\d{4}-\d{2}-\d{2}$", lab):
+        return lab, "", ""          # 只有日期的早期批次：无结论、无说明
+    date = m.group(1) if m else ""
+    rest = m.group(2).strip() if m else lab
+    k = rest.find("（")
+    if k < 0:
+        return date, rest, ""
+    head = rest[:k].strip()
+    detail = rest[k + 1:]
+    if detail.endswith("）"):
+        detail = detail[:-1]
+    return date, head, detail.strip()
+
+
 def base_id(full_id):
     """arXiv id 归一：去 arXiv: 前缀与 vN 后缀。全库唯一实现。"""
     return full_id.split(":")[-1].split("v")[0]

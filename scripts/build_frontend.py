@@ -15,7 +15,7 @@ import json, os, re, glob, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # ---- 解析层已抽到 scripts/lib/（B1）：本文件只保留调用，不再新写解析实现 ----
 from lib.config import DIMS, NONXR, WEIGHTS          # noqa: E402
-from lib.parse import base_id, parse_daily_table, parse_note   # noqa: E402
+from lib.parse import base_id, parse_daily_table, parse_note, split_label   # noqa: E402
 from lib.paths import read_text                       # noqa: E402
 
 DIM_DEFS = {
@@ -315,6 +315,16 @@ for key in sorted(os.listdir(daily_root)):
         "_sort": _sort_key(key),
     })
 batches.sort(key=lambda b: b["_sort"])
+
+# 卡片标题口径（B4 之后）：把 label 拆成「一句结论 + 运行说明」，结论上标题、说明进悬浮层。
+# 早期批次 label 只有日期 → 结论回退成「入选 N 篇 / 无新稿」，保证每张卡都有可读标题。
+for _b in batches:
+    _date, _head, _detail = split_label(_b["label"])
+    if not _head:
+        _head = ("入选 %d 篇" % _b["count"]) if _b["count"] else "无新稿"
+    _b["headline"] = _head
+    _b["runDetail"] = _detail
+    _b["dateText"] = _date or _b["key"]
 # _sort 保留在 JSON 中：前端「每日解读」排序需要（backfill 需依附 10-09 批次之后）
 
 # ---------------- facets / trend ----------------
