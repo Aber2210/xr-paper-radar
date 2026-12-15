@@ -1,0 +1,360 @@
+{
+  "2410.05044": {
+    "zh": "PPReg：低重叠场景的先验引导3DGS光度配准",
+    "slug": "ppreg-low-overlap-3dgs-registration",
+    "one": "PPReg借视觉与3D基础模型的互补先验，在最小重叠下实现多3DGS场景融合，显著优于经典与近期基线并开源代码。",
+    "problem": "机器人需要既准确又好懂的全局环境表示，但多个智能体常从不相交视角各自构建局部3DGS场景。把这些3DGS融合为一张一致地图的问题尚未解决，低重叠时既无可靠几何对应也无充分外观重叠。",
+    "method": "PPReg把融合拆成匹配—尺度—光度三段。先用DINOv2(ViT-S/14)的CLS嵌入算余弦相似矩阵S=V1V2^T，取top-K0候选后施加视角多样性过滤，得到粗匹配集。对选定相机帧(c1,c2)，用DUSt3R预测相对位姿的旋转与平移，与训练位姿T组合给出候选映射((T_o1^c1)^-1∘T_c2^c1∘T_o2^c2)，但尺度s仍未知。尺度由两组内部尺度一致的距离比D_k/D̄_k作为未知全局尺度的含噪观测，做最大似然估计。最后用置信度感知的光度优化联合细化全部变换参数，保证低重叠下的稳定性。整体依赖视觉基础模型的语义一致性与3D基础模型的几何合理性互补。",
+    "results": [
+      "在基准数据集与多机器人实机实验上均显著优于经典与近期基线（摘录未给具体数值）",
+      "多阶段图像匹配中先top-K0再视角多样性过滤，尺度由D_k/D̄_k比值的最大似然估计得出（摘录未列误差表）",
+      "代码已开源：github.com/ziweny11/PhotoRegCodes"
+    ],
+    "contrib": [
+      "用视觉基础模型语义先验+3D基础模型几何先验互补求解低重叠3DGS配准",
+      "由距离比做最大似然尺度估计，解决DUSt3R只给R,t不给s的问题",
+      "置信度感知光度优化联合精修，兼顾低重叠稳定性",
+      "开源代码并给出多机器人验证"
+    ],
+    "limits": "摘录未给出量化误差与耗时，性能上限依赖DINOv2/DUSt3R先验质量；极端低重叠、弱纹理或大尺度差异下匹配与尺度估计可能失效。",
+    "relation": "与同批ScaRF-SLAM、CamTrace同属基础模型先验+几何求解路线，可作多机3DGS协同建图的后端融合模块。",
+    "repro": "代码在GitHub公开，需自备DUSt3R与DINOv2权重；摘录未列数据集清单与超参。",
+    "action": "复现代码并在自有低重叠多机数据上测成功阈值与耗时，评估作为协同建图后端的可行性。",
+    "tags": ["3dgs", "registration", "multi-robot", "foundation-models", "slam"]
+  },
+  "2606.00307": {
+    "zh": "ScaRF-SLAM：前馈模型与经典视觉SLAM的尺度一致重建",
+    "slug": "scarf-slam-scale-consistent-mapping",
+    "one": "经典特征SLAM跟踪+几何基础模型仅做建图的解耦设计，在自建楼宇级数据集上取得约2cm/10m重建误差，精度较现有方法提升10%–20%。",
+    "problem": "直接用几何基础模型(GFM)预测做跟踪对模型能力和不确定性极敏感，预测里的几何误差会反过来污染位姿。已有统一SLAM+GFM的方案难以兼顾鲁棒跟踪与高质量、尺度一致的稠密重建。",
+    "method": "ScaRF-SLAM采用解耦框架：经典特征SLAM负责低延迟鲁棒跟踪，GFM只用于建图，且建图锚定在SLAM输出的位姿上。系统从多个带位姿关键帧构建子图，通过轻量的帧级与子图级尺度优化在深度尺度上优化，强制跨子图尺度一致。子图内做基于投影的点云融合，并随特征SLAM的轨迹更新在线更新子图。该设计把GFM不精确性隔离在位姿估计之外，同时仍用GFM给重建施加几何约束。为评测还采集了回环丰富的楼宇级室内数据集，配精确传感器轨迹与LiDAR真值。",
+    "results": [
+      "建筑级室内数据集每10m分块重建误差约2cm，较现有方法精度提升10%–20%",
+      "大规模户外每30m分块误差10cm（w.r.t LiDAR）",
+      "相对DepthAnything3全局精度提升+3.67%至+25.9%（如+3.67%、+20.0%、+25.9%）",
+      "重建误差表：Ours 0.0198–0.0216，对比VGGT-SLAM2 0.1513–0.1954、DA3-Long 0.0359–0.0582"
+    ],
+    "contrib": [
+      "跟踪与建图解耦，避免GFM误差回传位姿",
+      "帧级/子图级尺度优化+投影点云融合的在线一致重建",
+      "回环丰富、带LiDAR真值的楼宇级室内数据集",
+      "EuRoC与户外大规模上轨迹与重建双优"
+    ],
+    "limits": "依赖SLAM初始化与跟踪质量，EuRoC上ATE(0.0206起)仍略逊单目ORB-SLAM3；子图分解与GFM推理开销、动态/低纹理场景未展开。",
+    "relation": "与同批PPReg（多机3DGS融合）和CamTrace（生成器位姿读出）互补，同属基础模型几何先验路线；其ScaRF数据集可作批内共享基准。",
+    "repro": "自建ScaRF数据集并给出评测协议；摘录未声明代码仓库，复现需向作者索取。",
+    "action": "优先获取ScaRF数据集作GFM建图一致性评测基准，并记录其尺度优化超参以便复用。",
+    "tags": ["slam", "visual-slam", "feed-forward-3d", "reconstruction", "scale-consistency"]
+  },
+  "2612.19132": {
+    "zh": "LightningHead：运动-外观变形+DiT的实时单样本人像动画",
+    "slug": "lightninghead-realtime-talking-head",
+    "one": "运动-外观变形加KL正则运动流形上的音频条件DiT，实现单图、实时、任意时长全双工说话头生成，单张L4达27.4 FPS。",
+    "problem": "扩散式肖像动画生成力强但算力开销大，难以在消费级GPU上做实时、单样本、任意时长的交互式数字人，更不支持说/听全双工行为。",
+    "method": "LightningHead先按LivePortrait协议训练运动-外观变形模型，把头像视频分离成外观特征与运动潜变量。运动编码器加KL正则(λkl=1e-4)，使运动潜变量落在平滑、运动结构化的流形上；这是让扩散模型能做运动合成的关键。随后训练音频条件DiT（8个transformer块、隐维512、30万步、单张H100、batch 32、lr 1e-4）在该流形上生成时间一致的运动潜变量。推理流式化靠Contextual Audio Queuing：只对当前时间窗计算特征，同时保留长程音频上下文。另加潜空间对比同步损失改善音频-口型对齐，并支持聆听态的响应行为。作者构建LightningBench(in-the-wild视频)作补充评测。",
+    "results": [
+      "单张NVIDIA L4上实时27.4 FPS（摘要），表1在RTX 4090上124.7 FPS",
+      "HDTF：Sync-C 7.699 优于FlashHead 7.388，FVD 89.55，FID 22.56（FlashHead 20.08更优）",
+      "LightningBench：FID 21.06、FVD 69.87、CSIM 0.896，优于实时基线Ditto(22.83/104.49)与FlashHead(93.94 FVD)",
+      "变形模型8×H100训练，DiT 1×H100 30万步"
+    ],
+    "contrib": [
+      "KL正则的运动结构化流形+音频条件DiT流式运动合成",
+      "Contextual Audio Queuing长上下文音频流式编码",
+      "潜空间对比同步损失改善唇形对齐",
+      "LightningBench基准与全双工听/说行为"
+    ],
+    "limits": "HDTF上FID仍逊于FlashHead与非实时方法，属局部指标取舍；长时身份漂移与极端姿态仅以75s片段CSIM示意，跨域泛化待验。",
+    "relation": "与同批EHR（高帧率几何重建）、AutoHuman（资产创建）、EgoWrist同属人体化身方向；EHR提供运动真值、本作负责高保真外观与口型生成。",
+    "repro": "训练配置（GPU数、步数、批大小、损失权重）较完整，但摘录未声明代码/权重开放；LightningBench为自建。",
+    "action": "把CAQ与潜空间对比同步损失抽为可移植模块，评估接入自有实时数字人管线。",
+    "tags": ["portrait-animation", "diffusion-transformer", "real-time", "streaming", "talking-head"]
+  },
+  "2612.19776": {
+    "zh": "Spatial-VCD：视角补偿增量实现高效空间多模态理解",
+    "slug": "spatial-vcd-view-compensated-delta",
+    "one": "关键帧全量编码、中间帧用紧凑delta token做视角补偿，视觉token从3136降到1708，VSI-Bench均分65.1居首且吞吐更高。",
+    "problem": "现有空间MLLM要么依赖外部3D/2.5D输入，要么在视觉token预算内只采少量完整RGB帧，丢掉可能揭示新物体、新表面与几何关系的中间观测；空间理解本质需要多视角证据。",
+    "method": "Spatial-VCD提出View-Compensated Delta：仅对均匀采样关键帧做完整2D视觉编码，中间帧几何用紧凑delta token表示。具体是从相邻帧的位姿表示预测结构化仿射参数，再用它条件化参考几何token，按得分保留高得分目标token外加一个残差token。关键帧与delta表示一起送进MLLM，token更少但观测更密。ScanNet 32帧设置取S_k=4、S_Δ=7、K=32，构成四组1+7；用匹配SFT与GRPO对照隔离delta建模本身的贡献。",
+    "results": [
+      "VSI-Bench平均65.1，为已报告最高，超过GS-Reasoner-8B的64.7",
+      "Scan2Cap B-4 48.5、Rouge 69.8、Meteor 32.8，为视频输入方法最佳",
+      "视觉token 3136→1708、延迟1.26→0.82 s/scene、吞吐6.35→9.76 scenes/s（8×A100 profiling）",
+      "观测4+28帧（32帧设置）对比基线16完整帧"
+    ],
+    "contrib": [
+      "以delta token补视角的视觉token高效空间表示",
+      "位姿条件化的仿射参数预测与基于得分的delta token选择",
+      "密集观测下token更少、延迟更低、吞吐更高",
+      "SFT/GRPO匹配对照证明增益不止来自强化学习"
+    ],
+    "limits": "VSI-Bench增益仅+0.4分属小幅领先；依赖相邻帧位姿表示质量，S_Δ与K的选择敏感度和跨数据集泛化需更多验证。",
+    "relation": "同批唯一空间MLLM工作，走纯RGB token效率路线，与PPReg/CamTrace显式3D先验路线互补；可与4DCodeArena的空间重建评估对照。",
+    "repro": "代码开源(github.com/ZhenyuLU-Heliodore/Spatial-VCD)，8×A100训练、AdamW与离线GRPO细节给出。",
+    "action": "复用delta token压缩长视频输入给空间/世界模型，在自有数据上先验证token-精度曲线。",
+    "tags": ["spatial-mllm", "token-efficiency", "video-understanding", "view-compensation", "grpo"]
+  },
+  "2612.20534": {
+    "zh": "ARM-RSPA：实时摘要与空间回放的AR会议助手",
+    "slug": "arm-rspa-ar-meeting-assistant",
+    "one": "把Whisper/CLIP/LLaVA-Next与RAG多智能体编排做成AR会议助手，N=11受控实验中信息回忆3.90 vs 2.81（p=0.019）且认知负荷更低。",
+    "problem": "AR会议沉浸但认知负荷高：语音、视觉上下文和3D空间操作都是瞬时的，事后难回看。作者要验证实时摘要加空间回放能否改善同步AR协作中的理解，并缓解AR-only会议的分心效应。",
+    "method": "ARM-RSPA同步用户专属视角、记录交互事件，并把语音→文本、视觉→语义对齐起来。助手模块用Whisper转写语音，CLIP做视觉-语言对齐，LLaVA-Next做多模态理解，RAG从用户自然语言查询检索相关会议片段。系统用自建User Event Logger记录3D物体操作事件，从而重建操作历史并做上下文空间回放。整体是应用专用多智能体编排：预处理→摘要生成→回放日志检索的分工流水线，并附理论延迟分析。对照条件为传统视频会议与AR-only会议。",
+    "results": [
+      "后测回忆准确率：ARM-RSPA M=3.90(SD 0.82) vs AR-only M=2.81(SD 1.16)，t=-2.78，p=0.019，r=0.44",
+      "Video条件M=3.45高于AR-only的2.81，作者以Split-Attention效应解释",
+      "NASA-TLX：挫败感显著低于AR-only(t=2.67,p=0.023,r=0.38)，努力度显著低于Video(t=2.35,p=0.04)",
+      "被试N=11"
+    ],
+    "contrib": [
+      "AR会议中实时摘要与3D空间回放结合的助手架构",
+      "User Event Logger驱动的3D操作重建与查询式回放",
+      "Whisper/CLIP/LLaVA-Next/RAG的应用专用多智能体编排",
+      "受控用户研究给出回忆提升与认知负荷降低的证据"
+    ],
+    "limits": "N=11、单任务，统计效力有限且依赖大模型；回放延迟只有理论分析，空间回放保真度与长期记忆可用性未量化。",
+    "relation": "与同批SoloXR同为XR头显应用系统但侧重认知辅助；与视障空间学习一文的听觉辅助思路同源，可共享语音优先的交互设计。",
+    "repro": "系统组件与流水线描述较完整，但未声明代码/数据开源，重建实验需自搭AR会议场景。",
+    "action": "作为AR会议助手基线，重点借鉴事件日志+检索式空间回放；引用前建议扩样本复验。",
+    "tags": ["ar-meeting", "summarization", "spatial-playback", "multi-agent", "user-study"]
+  },
+  "2612.20969": {
+    "zh": "EHR：事件与帧融合的高速人脸与人体三维重建",
+    "slug": "ehr-events-frames-human-reconstruction",
+    "one": "RGB关键点由事件神经点跟踪器传播再拟合参数化模型，头部网格误差较事件帧合成降14%、较线性插值降44%，并开源代码与两套事件人体数据集。",
+    "problem": "常规相机帧率限制了人脸与身体重建：快速转头、踢腿或眨眼时，帧间盲区信息丢失，导致严重时间混叠。作者要突破帧率瓶颈，同时补足事件相机评测数据稀缺的问题。",
+    "method": "EHR把RGB相机与事件相机结合：先用事件神经点跟踪器把RGB关键点传播到高频时刻，得到连续轨迹。再把参数化头/体模型拟合到这些轨迹。核心是新的网格导出对比度最大化目标：以网格运动预测事件，最大化事件 warp 后的一致性来精修网格与运动。应用到身体时沿用同一套跟踪-拟合-精修流程，仅替换模型。作者构建EventHead（头部多序列S1–S4说话/微笑/眨眼/下颌与R1–R4快速动作）和eNeRSemble（身体）两套事件流与RGB同步的数据集，并做stride、分割与消融分析。",
+    "results": [
+      "头部网格误差较事件帧合成降14%、较线性插值降44%（摘要）",
+      "stride 8网格误差：EHR 3.84mm vs 无事件6.84mm vs CBMNet+SHeaP 4.44mm；stride 32：11.99 vs 29.27mm",
+      "身体关节误差较无事件降15%、较最佳events-only方法降20%",
+      "EventHead stride 8平均关键点误差8.29px vs CBMNet+fit 10.67px；快速转头R2为10.26 vs 44.42px"
+    ],
+    "contrib": [
+      "事件+帧的高时间分辨率人脸/身体重建框架",
+      "网格导出对比度最大化损失，直接用网格运动精修",
+      "事件神经点跟踪器传播RGB关键点",
+      "EventHead与eNeRSemble数据集及开源代码"
+    ],
+    "limits": "stride 24–32时网格误差(9.62/11.99mm)已接近CBMNet+fit(8.94/11.18mm)，极端遮挡与眼睑/虹膜细节仍受限。",
+    "relation": "与同批EgoWrist（头/腕多视手部重建）、LightningHead（生成式说话头）互补，可提供高速姿态与眨眼几何真值或驱动信号。",
+    "repro": "代码与数据集开放(github.com/uzh-rpg/EHR)，EventHead/eNeRSemble均含同步事件流与RGB。",
+    "action": "下载EventHead/eNeRSemble作高帧率人体真值，并把对比度最大化损失接到自有事件相机管线。",
+    "tags": ["event-camera", "human-reconstruction", "parametric-model", "contrast-maximization", "dataset"]
+  },
+  "2612.21056": {
+    "zh": "CoReGen：耦合规划与分层修正的楼宇级可交互场景生成",
+    "slug": "coregen-building-scale-scene-generation",
+    "one": "耦合规划与自适应分层修正让建筑几何与家具布置联合演化，人类偏好率83%，单物体时间与token较Codex降约90%，并发布CoReWorld数据集。",
+    "problem": "具身仿真需要建筑几何与物体布置共同支持同一活动，但现有管线先固定建筑几何再做平面布置和家具，物体重排后仍有交互冲突。要生成多楼层、物理可交互的楼宇级场景。",
+    "method": "CoReGen是语言驱动的agentic框架，含两个互补机制。耦合规划：从共享3D几何导出的2D房间布局，反向用房间需求修订跨楼层的建筑几何，不是先冻结建筑。自适应分层修正：用几何检查与物理仿真判断该改物体、改房间还是改建筑组件，并保留未受影响部分，避免整场景重来。多智能体分工设计、审查、执行，靠持久化状态与路由反馈协作。生成结果支持下游具身任务，团队还发布CoReWorld：约1000栋可交互建筑、12000房间、100万物体实例。",
+    "results": [
+      "人类评价在真实感、需求满足与美感上领先，整体偏好率83%",
+      "单物体生成时间1.07s vs Codex 11.93s，输出token 278→31（约90%↓，摘要口径）",
+      "CoReWorld：约1000栋建筑、12000房间、约100万物体实例",
+      "100例中3h预算下有16例无合格布局，显示长时预算与失败率仍需关注"
+    ],
+    "contrib": [
+      "几何↔布局双向修正的耦合规划",
+      "以几何检查+物理仿真驱动的自适应分层修正，保留未改动部分",
+      "CoReWorld大规模建筑级可交互数据集",
+      "质量、偏好与成本（时间/token）三方面同时优于Codex基线"
+    ],
+    "limits": "物理仿真范围有限，未覆盖动态物体与人；语言驱动依赖LLM，100例中16例无合格布局、部分结果随预算漂移。",
+    "relation": "可作为同批SoloXR/CoReGen类具身数据采集的场景来源；与4DCodeArena共同关注可执行场景与时间演化的评估。",
+    "repro": "CoReWorld数据集公开发布(约1000建筑)，评估协议在附录S1–S3给出；代码开源情况摘录未声明。",
+    "action": "获取CoReWorld用于具身场景训练评测，并复现分层修正以对照Codex成本基线。",
+    "tags": ["scene-generation", "building-scale", "agentic", "physics-simulation", "dataset"]
+  },
+  "2612.21138": {
+    "zh": "DMF：面向在线3D人体反应生成的双动力学MeanFlow",
+    "slug": "dmf-dual-dynamics-human-reaction",
+    "one": "把反应生成拆成自驱动流与伙伴驱动流，与ARMFlow相比FID相当而FLOPs降3倍以上、速度提升2倍。",
+    "problem": "在线3D人体反应生成要求效率与质量并重，现有方法把反应者自身历史与伙伴运动揉成一个条件，预测下一姿态。作者指出二者角色不同、纠缠后两者都利用不充分，质量-效率折衷变差。",
+    "method": "DMF把任务重述为双动力学建模：内在动力学是反应者自身历史的强时间依赖，外在动力学是伙伴运动作为外部刺激。任务被拆成两个更简单的子问题，各由一个flow求解。self-driven flow只吃自身历史，生成基运动，捕获内在动力学；partner-driven flow以伙伴运动为条件，把基运动细化为最终反应，建模外在动力学。两者基于MeanFlow架构实现，形成divide-and-conquer流程。附录给出Transformer层成本的定量推导，对比特征维融合与时间轴交织两种纠缠方案，并做文本/伙伴运动消融与η调度分析。",
+    "results": [
+      "InterHuman与InterX上FID与ARMFlow相当，FLOPs降>3×、提速2×（摘要）",
+      "InterHuman FID 1.977、CSR 0.78、PS 0.06（表S4）；去除伙伴运动后FID升至6.2、CSR降至0.52",
+      "η=0（完全去掉伙伴细化）时FID由约2.0升至6.0（w/ text）与10.0（w/o text），R-Prec@1由0.44降至0.35/0.10",
+      "文本消融：去掉/固定/随机错配文本下FID为2.0/2.1/2.0"
+    ],
+    "contrib": [
+      "把在线反应生成重述为双动力学任务",
+      "self-driven与partner-driven双flow解耦架构",
+      "解耦带来计算量下降的理论论证（Transformer层成本推导）",
+      "在效率大幅提升下保持SOTA级FID，并开源代码"
+    ],
+    "limits": "仍属多步flow采样范式，端侧实时性与长时滚动累积误差主要靠假设论证；文本条件的增量收益有限。",
+    "relation": "与同批LightningHead、EHR、EgoWrist同属人体/化身方向，可为它们提供实时反应合成；与SoloXR构成采集→生成的具身数据链。",
+    "repro": "代码开源(github.com/zhouyuan888888/DMF)，使用公开InterHuman/InterX，效率测量协议写于附录B。",
+    "action": "复现InterHuman FID与FLOPs，并把双流解耦思路迁移到其他实时条件生成任务。",
+    "tags": ["human-reaction", "flow-matching", "meanflow", "efficiency", "3d-motion"]
+  },
+  "2612.21482": {
+    "zh": "AutoHuman：从单段手机视频全自动创建MetaHuman",
+    "slug": "autohuman-metahuman-from-smartphone",
+    "one": "把光照去除、几何与材质重建、MetaHuman创建整合为全自动管线，仅需野外单段智能手机视频即可获得可动画、可重新打光的个性化角色（摘录未含量化指标）。",
+    "problem": "用手机视频制作个性化MetaHuman通常需大量手工，并且要在受控光照下拍摄。作者希望把流程自动化、放宽布光要求，使个性化数字人创建更易规模化。",
+    "method": "摘录较短，可确认的架构是统一工作流：先做光照去除（illumination removal），从野外视频里分离照明影响，得到适合重用的标准光照观感；再做geometries与material maps的个性化重建。然后把重建、去光照与MetaHuman创建串成一条流程，把重建结果转成Unreal管线里的MetaHuman资产。输出角色可驱动动画，并可在不同光照下渲染，从而验证材质与几何的可复用性。摘录未给出各模块的网络结构与损失细节，故此处不复述。",
+    "results": [
+      "摘要仅定性声称减少手工工作量、放宽布光要求（摘录未给数值）",
+      "结论/附录列出评价维度：速度、重建完整度、附加眼部约束、动画真实感（未见对应数字）",
+      "项目页与代码链接：yxuhan.github.io/AutoHuman"
+    ],
+    "contrib": [
+      "把去光照、重建、MetaHuman创建统一为全自动流程",
+      "野外单段手机视频输入，放宽受控布光依赖",
+      "面向Unreal/MetaHuman产业管线的可动画、可重打光输出",
+      "项目页代码公开"
+    ],
+    "limits": "摘录信息量小，无重建精度、材质误差、处理耗时等量化证据；单目野外视频对强光、眼镜、毛发等难例的鲁棒性未知。",
+    "relation": "与同批LightningHead、EHR构成数字人资产创建—高帧率重建—驱动生成的不同环节；本作面向MetaHuman产业资产而非生成模型。",
+    "repro": "有项目页与代码链接，但摘录缺环境依赖与配置细节，复现需补齐Unreal/MetaHuman环境。",
+    "action": "列为低成本数字人资产管线备选，低优先级；建议先读全文拿量化指标再决定投入。",
+    "tags": ["metahuman", "digital-human", "material-reconstruction", "illumination", "avatar"]
+  },
+  "2612.21736": {
+    "zh": "RefSift-GS：强光照下3DGS新视角合成的参考筛选",
+    "slug": "refsift-gs-reference-sifting-3dgs",
+    "one": "RefGuard估计参考像素可靠性、PG-Trust渲染跨视图信任场，Mip-NeRF360-varying均值PSNR 21.57dB，比Luminance-GS高2.75dB。",
+    "problem": "强光/弱光下的新视角合成存在监督冲突：挑战光照观测的外观线索不完整或不一致，而单独采集、位姿对齐的正常曝光参考图虽补外观，却可能含不匹配内容。直接密集监督会把参考独有的遮挡物、瞬态物或局部变化写进共享高斯。",
+    "method": "作者先形式化为latent clean-reference risk，承认参考监督的空间有效性未知，再在图像空间与高斯空间双边筛选。图像侧RefGuard融合三项线索：分位自适应RGB残差、冻结DINOv2特征的语义一致性、参考级校准，输出像素可靠性。高斯侧PG-Trust把高/低可靠像素当监督种子，学每个高斯的trust值，再渲染成跨视图trust场，只在RefGuard仍不确定处保守地衰减监督。得到的可靠性用来加权重构建模项，并构造stop-gradient替代目标，不改基础渲染器即可插拔。评测集为LOM、Mip-NeRF360-varying与自采手持RealRef-15。",
+    "results": [
+      "Mip-NeRF360-varying(严重参考污染,7k迭代)均值PSNR 21.57 vs Luminance-GS 18.82（+2.75 dB），SSIM 0.756 vs 0.720，LPIPS 0.232 vs 0.267",
+      "kitchen场景PSNR 25.93 vs 19.94；room场景PSNR反降0.12 dB",
+      "LOM低光污染：30%覆盖均值PSNR 28.83 vs Dense 27.20；10%覆盖29.11 vs 28.07",
+      "提出RealRef-15真实手持数据集"
+    ],
+    "contrib": [
+      "latent clean-reference risk视角形式化参考监督冲突",
+      "RefGuard多线索像素可靠性估计",
+      "PG-Trust可微渲染的跨视图trust场，保守衰减不确定监督",
+      "不改渲染器的即插即用加权，并在受控与真实污染下验证"
+    ],
+    "limits": "room场景PSNR略降0.12dB，参考覆盖只有10%时增益收窄；依赖DINOv2先验且需额外采集对齐的参考图。",
+    "relation": "同批PPReg/ScaRF涉及3DGS与重建，本作聚焦神经渲染的鲁棒监督；其可靠性加权思路可用于生成式场景的光照重渲染与数据清洗。",
+    "repro": "自建RealRef-15数据集与污染协议在附录给出；摘录未声明代码开源，校准细节需读附录D–E。",
+    "action": "把RefGuard+PG-Trust的监督重加权模块引入自有采集光照差的3DGS流程做A/B测试。",
+    "tags": ["3dgs", "novel-view-synthesis", "illumination", "reference-supervision", "robustness"]
+  },
+  "2612.21798": {
+    "zh": "面向视障学生的快速三维重建空间学习",
+    "slug": "audible-navigation-for-visually-impaired",
+    "one": "单目视频经前馈重建、A*路径规划、全景渲染与Qwen3-VL地标生成听觉导航材料，三场景600条路线中88.33%完全正确。",
+    "problem": "视障学生需提前做空间学习以准备独立出行，但无障碍学习材料制作人工成本高。任务是从单段单目室内视频自动生成听觉空间学习材料，描述可行走路线、转向、空间关系与地标。",
+    "method": "流程分三层。先做快速前馈3D重建并估计可通行区域，得到可通行性图。再在图上做A*几何路径搜索，配路径平滑与转角分析，确定需要渲染的关键路点。在路点渲染RGB-D全景图，把Qwen3-VL当作地标/线索提取器，输出候选环境线索。最后把几何导出的动作序列与语义线索做规则化组合与一致性检查，生成自然语言指令。设计上刻意把几何导航约束与语义描述分离，保证描述不偏离实际路线。评测含三场景模型式验证与12名蒙眼正常视力成人的初步用户研究。",
+    "results": [
+      "600条路线中530条完全正确=88.33%（Wilson 95% CI 85.52%–90.66%）",
+      "单位级错误率：SceneA 0.234%、SceneB 0.428%、SceneC 0.189%，共9223原子单元、24显式错误、117证据不足",
+      "三场景完全正确率90.50%/81.50%/93.00%",
+      "12名蒙眼正常视力成人：初/复次的条件内配对检验多数p>0.05（如turn-order recall 83.33→91.67，p=0.250）"
+    ],
+    "contrib": [
+      "单目视频到听觉导航材料的端到端自动流程",
+      "几何导航约束与语义描述解耦的指令生成，带一致性检查",
+      "A*路径+全景关键路点+Qwen3-VL地标提取的组合",
+      "三场景600路线+12人初步用户研究"
+    ],
+    "limits": "仅3个室内场景、12名蒙眼正常视力者而非真实视障用户；多项配对检验不显著，模型式验证不等同真实导航成功。",
+    "relation": "与同批ARM-RSPA同属语音/听觉辅助XR应用；可借Spatial-VCD类空间理解模型提升地标提取，与SoloXR的室内场景重建思路呼应。",
+    "repro": "流程依赖公开的前馈3D重建与Qwen3-VL，细节较完整，但摘录未声明代码/数据开源，用户研究材料在附录A。",
+    "action": "若要引用应先补真实视障用户试验并公开代码；作为空间辅助选题的低成本原型参考。",
+    "tags": ["accessibility", "auditory-navigation", "3d-reconstruction", "route-planning", "user-study"]
+  },
+  "2612.21978": {
+    "zh": "SoloXR：面向人形机器人数据采集的简化XR遥操作",
+    "slug": "soloxr-xr-teleop-data-collection",
+    "one": "头显原生指令加碰撞感知复位让单人完成采集，单回合45.7→21.5s、人力时间降4.3倍、存储295→90MB，900次复位零碰桌。",
+    "problem": "XR头显本可复用为高自由度双臂/人形机器人的遥操作接口，但把实时遥操作变成可规模化的数据采集仍是瓶颈：常需第二操作员在键盘启停与保存回合，操作员还须每回合把手臂开回原位，回合变长且有撞工作台风险。",
+    "method": "SoloXR是面向机载(onboard)的开源XR采集管线。核心是三件：一是头显原生回合指令，用手柄与头势在头显内完成开始/保存/丢弃；二是直接目视的相对手腕控制，减少重定向依赖；三是碰撞感知复位，在回合间用规划器安全回到固定ready姿态。系统模块化、机器人-框架无关，只改低层遥操作与重定向即可从夹爪迁移到五指灵巧手。实验在Unitree G1上对照官方XR-Teleoperate，并做900回合复位测试、ACT策略训练与硬件部署闭环。",
+    "results": [
+      "单操作员替代双人：单成功回合45.7→21.5s(2.1×)，人力时间91.5→21.5s(4.3×)，机上存储295→90MB(3.3×)",
+      "900回合碰撞感知复位全部避开桌面；右臂接近满伸展比例70.2%→0%",
+      "五指灵巧手+手部跟踪约37s/回合；101回合(36min)夹爪数据在录完2.3h后首次ACT成功rollout，105回合(61min)手部数据3.4h后成功",
+      "新夹爪任务从首次演示到策略上机部署<3小时；105回合策略rollout 8/11成功(73%)"
+    ],
+    "contrib": [
+      "头显内原生回合指令+碰撞感知复位，实现单操作员闭环",
+      "机器人/框架无关的模块化开源实现，夹爪到灵巧手低成本迁移",
+      "给出采集→训练→部署当天闭环的端到端证据",
+      "大量回合的系统级统计（900次复位、存储与时延指标）"
+    ],
+    "limits": "只保护自动复位，实时遥操作中的碰撞不拦截；官方系统对比仅10回合、单操作员、单任务，规划器只建模机器人与固定桌面。",
+    "relation": "与同批CoReGen（可交互场景）可拼成场景→遥操作数据→策略的具身数据管线；属XR系统落地的工程型工作，与ARM-RSPA同属头显应用。",
+    "repro": "声明开源、组件模块化且硬件适配细节清楚；具体仓库与数据链接摘录未列。",
+    "action": "高优先级复用于自有XR遥操作采集台，先落地碰撞感知复位与头显原生回合指令。",
+    "tags": ["xr-teleoperation", "humanoid", "data-collection", "collision-avoidance", "open-source"]
+  },
+  "2612.22282": {
+    "zh": "CamTrace：从图生3D生成器的涌现对应恢复相机位姿",
+    "slug": "camtrace-emergent-camera-pose",
+    "one": "体素图生3D生成器的交叉注意力已隐含2D-3D对应，免训练读出后相机旋转误差较最强外部估计器降11%–35%，单物体CPU 0.5–0.6s。",
+    "problem": "TRELLIS等体素式图像到3D生成器在自己坐标系里产出完整物体，物体在输入场景中的摆位未解决。摆位需要相机位姿，但生成器并不显式输出对应关系。",
+    "method": "CamTrace的出发点是生成器交叉注意力已编码相机位姿：部分注意力头自发学出把生成3D体素链接到其输入图像投影的映射，且无显式对应监督。流程上先做标签无关的头搜索：按各注意力头的链接与单一相机投影一致程度排序，每个生成器只做一次，约20张图即可、不需位姿标签。生成时跨flow步骤聚合top-rank头的2D-3D对应，用PnP-RANSAC恢复相机。再用互过滤去掉自遮挡体素的噪声链接并结合深度处理(3D↔2D)，最后可得纯剪影CamTrace-S变体。整个过程无渲染需求，单CPU线程0.5–0.6s/物体，适用于大规模或端侧。",
+    "results": [
+      "ADT上CamTrace ADD-S@0.1 0.817、ICP-Rot 19.9°、3D IoU 0.533，优于MegaPose(0.689/30.4°)、GigaPose(0.751/24.7°)、FoundationPose、SAM-6D，也优于SAM 3D训练出的位姿输出(0.925/11.5°→CamTrace同对象0.946/10.3°)",
+      "摘要口径：相对最强外部估计器旋转误差降11–35%；在SA-3DAO与ADT上每个指标、每个生成器都胜出",
+      "跨5种体素生成器有效（TRELLIS、TRELLIS.2、Amodal3R、Hi3DGen、SAM 3D等）",
+      "CPU单线程0.5–0.6s/物体，外部估计器需6.0–333s GPU"
+    ],
+    "contrib": [
+      "发现生成器内涌现的2D-3D对应可解读为相机位姿",
+      "无训练、无位姿标签的头排序读出，约20图即可标定每个生成器",
+      "PnP-RANSAC+互过滤+深度处理的通用读出，跨5种生成器",
+      "CPU高效，优于SAM 3D的显式位姿监督输出"
+    ],
+    "limits": "需要固定3D位置latent token的体素生成器；严重自遮挡物体与pitch/yaw最难，SA-3DAO 5个生成seed中有1个未胜出。",
+    "relation": "与同批PPReg(DUSt3R位姿先验)、ScaRF-SLAM(GFM位姿)同属挖掘基础模型内部几何知识；可直接服务于AR虚实对齐与生成式场景物体摆位。",
+    "repro": "推理期读出，依赖TRELLIS/SAM 3D等公开权重，附录A给出对应正确率定义；摘录未声明代码开源。",
+    "action": "在自有TRELLIS管线接入CamTrace，用于图像条件3D资产的自动摆位与虚实配准，并复测ADT指标。",
+    "tags": ["image-to-3d", "camera-pose", "cross-attention", "training-free", "correspondence"]
+  },
+  "2612.22525": {
+    "zh": "EgoWrist：从头戴与双腕视频重建世界坐标手部交互",
+    "slug": "egowrist-head-wrist-hand-reconstruction",
+    "one": "头+双腕同步RGB、MVHT可变视图融合与接触头，在EgoWristReal上取得PA-MPJPE 5.88mm（头戴WiLoR 7.25mm）与最优接触F1/AP。",
+    "problem": "第一人称手部重建多只用头戴视频，但手在指部与接触区常被遮挡或出视场；机器人示教又普遍用头+腕相机采集。需要从头戴与双腕同步RGB重建世界坐标手部运动并估计稠密手-物接触。",
+    "method": "EgoWrist由数据与方法两部分组成。数据侧EgoWristSynth提供基于动捕的合成监督，EgoWristReal是裸手真实录像，用多视角拟合标注评估。方法核心是Multi-View Hand Transformer(MVHT)：以预训练单视图手部先验为底，用交叉注意力融合数量可变的头/腕/外视角做逐帧姿态估计。共享融合特征送入contact head预测稠密接触。世界坐标运动则先用前馈3D transformer初始化相机轨迹，再用图像观测与腕相机附着约束精化手部位姿。训练含姿态与接触两头，并做多视、腕视角、遮挡程度与消融分析。",
+    "results": [
+      "EgoWristReal：PA-MPJPE 5.88mm vs 头戴WiLoR 7.25、HaWoR 8.11；WA-MPJPE 54.37 vs 64.71；W-MPJPE 84.10 vs 100.05",
+      "遮挡分组(High，11–21关节被遮)：PA-MPJPE 6.87mm，仍低于头戴基线的8.95–9.82mm",
+      "MVHT多视PA-MPJPE：ARCTIC 4.99/4.54mm(3/8视) vs WiLoR 6.52/6.11；HO3D 5.76/5.60；OakInk 4.42/4.01",
+      "接触估计(%，F1/AP，EgoWristReal)：基线HACO头+腕为F1(All) 61.7、AP 58.1，EgoWrist取得所评测管线最高F1与AP（摘录未列其全部数值）"
+    ],
+    "contrib": [
+      "头+双腕同步采集框架与EgoWristSynth/EgoWristReal两套数据",
+      "MVHT以单视图先验适配可变视角数量融合",
+      "contact head稠密手-物接触估计",
+      "前馈3D transformer+腕相机附着约束的世界坐标轨迹精化"
+    ],
+    "limits": "单腕视角受图像截断与掠射角限制，遮挡重时误差升至6.87mm；真实标注靠多视拟合，代码与数据开放情况摘录未确认。",
+    "relation": "与同批EHR（事件高速人体）、DMF（反应生成）、SoloXR（腕相机示教采集）强相关，可补充SoloXR类数据的腕视角手部标注。",
+    "repro": "两个数据集、采集硬件与标注环节在附录详述，训练超参在附录B；摘录未明示代码仓库。",
+    "action": "以EgoWristReal为腕视角手部评测，移植MVHT变视图融合到自有头+腕采集流程。",
+    "tags": ["egocentric", "hand-pose", "multi-view", "contact-estimation", "dataset"]
+  },
+  "2612.22564": {
+    "zh": "4DCodeArena：可执行4D世界建模的编码智能体基准",
+    "slug": "4dcodearena-executable-4d-benchmark",
+    "one": "158任务、4233条原子检查分离世界构建与世界演化，前沿系统最高88.30分，中低档系统普遍出现重建弱于动画的C<T倒挂。",
+    "problem": "编码智能体能写程序合成3D场景与动画，但视觉落地的4D世界建模不只是对上单视角或「脚本化运动」：要重建观测到的3D场景再朝新目标演化。现有基准多测静态程序建模、回放输入已有运动或纯文本仿真。",
+    "method": "4DCodeArena含158任务：79个图像条件、79个视频前缀，覆盖7场景域与6任务族。智能体拿到视觉参考与目标导向的英文规范，在隔离容器内最多工作4小时，构建可编辑Blender场景并渲染演化。视频任务还须把完整观测前缀重建成3D，并跨观测边界延续，保持身份、运动相位与已有状态变化。评分是密封混合评审：4233条原子检查拆成World Construction(C)与World Transition(T)两维，结合确定性Blender程序检查与固定多视图视觉评审。聚合为父级加权平均，C取三子维均，T按0.1T1+0.3T2+0.3T3+0.3T4，总分为(C+T)/2。",
+    "results": [
+      "8个系统总成绩区间44.46–88.30：GPT-6.2-Astra 88.30、GPT-6.2-sol 84.58、DeepSeek V4.1 Flash 44.46",
+      "顶级系统C>T（GPT-6.2-sol 84.19/84.19同分），中低档C<T 1.7–4.3分（GLM-5.4 51.62 vs 55.37，Qwen4-35B-A3B 45.08 vs 48.19）",
+      "放宽主要缺陷学分：顶级仅降1.2分，中低档降7.1–12.4分（GLM-5.4 −10.45，Qwen4-35B-A3B −12.37）",
+      "任务耗时中位85–207min，单任务成本约$1.38–$18.67"
+    ],
+    "contrib": [
+      "首个面向可执行4D世界建模的基准（158任务、7域6任务族）",
+      "World Construction/Transition解耦的密封混合评审与4233原子检查",
+      "揭示运行但结构崩塌的失败模式与C/T倒挂规律",
+      "固定容器与Blender 4.0.2运行时保证可复现"
+    ],
+    "limits": "任务绑定Blender程序化环境与特定模型-框架配置，固定多视图视觉judge可能引入偏差；单次4小时上限与高成本限制规模化滚动评测。",
+    "relation": "为同批CoReGen等生成式场景工作补上可执行+时间演化的评估维度；与Spatial-VCD的空间理解评测互补，属评测与数据集track。",
+    "repro": "固定容器环境、评分公式与检查数、模型-框架配置均在附录C给出；摘录未见数据/代码托管链接。",
+    "action": "取视频前缀子集做自有4D生成模型诊断，重点关注C/T倒挂与主要缺陷扣分敏感度。",
+    "tags": ["benchmark", "4d-world-modeling", "coding-agent", "blender", "evaluation"]
+  }
+}

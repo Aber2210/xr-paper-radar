@@ -1,0 +1,17 @@
+{
+  "2410.05044": {"zh": "PPReg：低重叠场景的先验引导3DGS光度配准", "gist": "融合视觉与3D基础模型先验，经多阶段图像匹配、最大似然尺度估计与置信度感知光度优化，实现低重叠多机3DGS地图融合。", "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 4, "REP": 4}},
+  "2606.00307": {"zh": "ScaRF-SLAM：前馈模型与经典视觉SLAM的尺度一致重建", "gist": "经典特征SLAM低延迟跟踪、几何基础模型专司建图并做帧/子图尺度优化；建筑级数据集重建误差约2cm/10m，精度提升10%–20%。", "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 5, "PER": 4, "TRL": 3, "REP": 3}},
+  "2612.19132": {"zh": "LightningHead：运动-外观变形+DiT的实时单样本人像动画", "gist": "KL正则运动流形上的音频条件DiT配合上下文音频队列，实现单图实时全双工说话头生成，单张L4 GPU达27.4 FPS。", "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 5, "PER": 3, "TRL": 3, "REP": 3}},
+  "2612.19776": {"zh": "Spatial-VCD：视角补偿增量实现高效空间多模态理解", "gist": "关键帧全量2D编码+中间帧紧凑delta token，token 3136→1708、吞吐6.35→9.76 scenes/s，VSI-Bench均分65.1居首。", "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 3, "TRL": 3, "REP": 4}},
+  "2612.20534": {"zh": "ARM-RSPA：实时摘要与空间回放的AR会议助手", "gist": "融合Whisper、CLIP、LLaVA-Next与RAG多智能体编排，N=11实验中信息回忆3.90 vs 2.81（p=0.019），NASA-TLX负荷降低。", "scores": {"IMP": 3, "NOV": 3, "TEC": 3, "EXP": 3, "PER": 3, "TRL": 3, "REP": 2}},
+  "2612.20969": {"zh": "EHR：事件与帧融合的高速人脸与人体三维重建", "gist": "事件神经点跟踪传播RGB关键点并以网格导出对比度最大化精修，头部网格误差较事件帧合成降14%、较线性插值降44%。", "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 3, "REP": 4}},
+  "2612.21056": {"zh": "CoReGen：耦合规划与分层修正的楼宇级可交互场景生成", "gist": "耦合规划+自适应分层修正生成多楼层可交互场景，整体人类偏好83%，单物体耗时与token较Codex降约90%，发布CoReWorld数据集。", "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 5, "TRL": 3, "REP": 4}},
+  "2612.21138": {"zh": "DMF：面向在线3D人体反应生成的双动力学MeanFlow", "gist": "把在线3D人体反应生成拆为自驱动流与伙伴驱动流，InterHuman/InterX上FID与ARMFlow相当，FLOPs降3倍以上、提速2倍。", "scores": {"IMP": 3, "NOV": 4, "TEC": 4, "EXP": 3, "PER": 4, "TRL": 3, "REP": 4}},
+  "2612.21482": {"zh": "AutoHuman：从单段手机视频全自动创建MetaHuman", "gist": "把去光照、几何与材质重建及MetaHuman创建整合为全自动流程，仅需野外单段手机视频即可生成可驱动、可重打光的数字人。", "scores": {"IMP": 3, "NOV": 3, "TEC": 2, "EXP": 2, "PER": 2, "TRL": 3, "REP": 3}},
+  "2612.21736": {"zh": "RefSift-GS：强光照下3DGS新视角合成的参考筛选", "gist": "分位自适应RGB残差+DINOv2语义筛像素，PG-Trust建信任场；Mip-NeRF360-varying PSNR 21.57dB，较Luminance-GS高2.75dB。", "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 3, "REP": 3}},
+  "2612.21798": {"zh": "面向视障学生的快速三维重建空间学习", "gist": "单目视频经前馈重建、A*路径规划、全景渲染与Qwen3-VL地标提取生成听觉导航材料，600路线中88.33%完全正确。", "scores": {"IMP": 3, "NOV": 3, "TEC": 3, "EXP": 3, "PER": 3, "TRL": 3, "REP": 2}},
+  "2612.21978": {"zh": "SoloXR：面向人形机器人数据采集的简化XR遥操作", "gist": "头显原生指令与碰撞感知复位让单人完成采集：单回合45.7→21.5s、人力时间4.3倍降、存储295→90MB，900回合无误碰。", "scores": {"IMP": 4, "NOV": 3, "TEC": 4, "EXP": 4, "PER": 5, "TRL": 4, "REP": 4}},
+  "2612.22282": {"zh": "CamTrace：从图生3D生成器的涌现对应恢复相机位姿", "gist": "免训练地从体素图生3D生成器交叉注意力读出涌现2D-3D对应并经PnP-RANSAC定位姿，旋转误差较最强外部估计器降11%–35%。", "scores": {"IMP": 4, "NOV": 5, "TEC": 4, "EXP": 4, "PER": 4, "TRL": 3, "REP": 3}},
+  "2612.22525": {"zh": "EgoWrist：从头戴与双腕视频重建世界坐标手部交互", "gist": "头+双腕多视图Transformer融合可变视角，EgoWristReal上PA-MPJPE 5.88mm（WiLoR 7.25mm），稠密接触F1/AP最优。", "scores": {"IMP": 4, "NOV": 4, "TEC": 4, "EXP": 5, "PER": 4, "TRL": 3, "REP": 3}},
+  "2612.22564": {"zh": "4DCodeArena：可执行4D世界建模的编码智能体基准", "gist": "158个任务、4233条原子检查分离世界构建与世界演化，前沿系统最高分88.30，中低档系统普遍重建弱于动画。", "scores": {"IMP": 4, "NOV": 5, "TEC": 4, "EXP": 4, "PER": 3, "TRL": 3, "REP": 4}}
+}

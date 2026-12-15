@@ -1,0 +1,437 @@
+{
+  "2610.32381": {
+    "zh": "UniWorld：面向视觉世界模型的有状态深度条件流式渲染与同步续接",
+    "slug": "uniworld-stateful-streaming-renderer",
+    "one": "提出 UniWorld，一个面向视觉世界模型的有状态窗口级因果流式渲染器：统一滚动深度接口解耦几何与外观，四向同步续接协议加免训练 BC 引导抑制跨窗接缝；VBench 5s 质量分 80.89 高于 H3 的 80.40，960×544 整轨迹生成 13.665 FPS。",
+    "problem": "把物理仿真器与视频扩散耦合起来做交互式世界模型，需要一个把演化几何转成时间连贯视频的有状态渲染器。现有深度引导生成器多是无状态离线渲染：假定完整深度轨迹与辅助 RGB 点轨迹事先给定，中途控制变化要么被忽略、要么整段重渲染改写已提交历史、要么重置片段造成可见跳变。",
+    "method": "UniWorld 是窗口级因果流式渲染器：统一 canonical rolling-depth 接口把场景几何与参考外观解耦，物理引擎、机器人仿真器、合成世界、录制视频都能增量驱动一个 few-step 扩散渲染器。已提交的视觉历史在位级锁定（bitwise），因此可在运行时做轨迹分支，并在相同几何下零样本替换外观。跨窗口边界用四向同步续接协议约束有界工作内存：逐 step 历史投影对齐、共享全局 flow noise、read-once 滚动深度、仅对后缀做潜变量解码；再叠加免训练的 Boundary Clean-Latent (BC) Guidance，不增加去噪步。方法含机制分析与消融（每条协议项），并给出 DiT 吞吐与内存分析。",
+    "results": [
+      "VBench 5s：H3/VDN DMD8 Quality 80.89、Aesthetic 54.06、Imaging 62.31，对比 H3 50-step 的 80.40 / 52.77 / 60.93（n=100）",
+      "VBench 14s：DMD8 Quality 80.18、Aesthetic 55.08、Imaging 64.71，H3 50-step 为 79.34，LongVie2 77.96",
+      "整轨迹吞吐：960×544 平均 13.665 FPS、RTF@24fps 1.759、池化稳态 14.451 FPS；672×384 为 19.183 FPS",
+      "逐窗口耗时（960×544）：初始 345 新帧 21.144s、全续接 306 帧 21.175s、裁剪尾部 69 帧 10.455s"
+    ],
+    "contrib": [
+      "统一滚动深度接口：几何与外观解耦、已提交历史 bitwise 锁定、支持运行时轨迹分支与同几何零样本外观替换",
+      "四向同步续接协议（历史投影 / 共享噪声 / read-once 深度 / 仅后缀解码）与免训练 BC 引导，不增加去噪步",
+      "覆盖交互物理仿真、机器人操作、多域续接与长时滚动的系统级验证，并给出吞吐与资源分析"
+    ],
+    "limits": "VBench 质量增益幅度小（+0.49 分，个别子项如主体一致性并非最高）；960×544 仅约 13.7 FPS 且依赖 A800 级算力，长时滚动仍受窗口误差累积影响，BC 引导只是抑制接缝。摘录未声明开源代码。",
+    "relation": "属“有状态流式世界模型 / 长视频续接”线，直接对标 H3、LongVie2、LongVie、VDN；与同批 2612.21326（状态空间记忆）互补：本文管窗口接缝与历史一致性，后者管跨视角长期空间记忆。",
+    "repro": "摘录未给代码链接；仅报告 8×A800 训练、4×A800 生成与 10,000 次 bootstrap 评测，协议细节较充分。",
+    "action": "做交互式世界模型或长视频续接时，可把四向同步续接协议与 BC 引导当作窗口拼接的工程基线，并先复测自身分辨率下的 FPS。",
+    "tags": [
+      "world model",
+      "video diffusion",
+      "streaming rendering",
+      "depth conditioning",
+      "long video"
+    ]
+  },
+  "2612.19307": {
+    "zh": "Free360Head：基于 3D 感知引导的连续视角全头生成",
+    "slug": "free360head-free-view-head-video",
+    "one": "提出 Free360Head，把身份与轨迹显式解耦：任意视角参考肖像只定身份，身份无关深度序列独立控轨迹，基于 Open-Sora 做 reference-prefixed latent injection；PanoHead 测试集 PSNR 20.11 优于相机条件 18.48，RenderMe-360 衍生集 14.47 优于 13.45。",
+    "problem": "从单张肖像生成完整头部的连续自由视点视频，需要补全未见区域、保持身份、精确控制轨迹并维持跨视角一致。3D 重建路线渲染一致但受单图重建质量限制；生成式路线细节真实但在大视角变化下几何与身份容易漂移。",
+    "method": "核心是把身份与轨迹解耦：任意视角的参考肖像只提供身份、不定义任何输出视角；一条身份无关的深度序列（可由深度估计或渲染得到）独立控制目标轨迹。相比相机位姿条件，深度序列给出逐帧对齐的投影轮廓、可见面与深度序线索，实现细粒度几何控制，属于 reference-independent 的 3D-aware 轨迹控制框架。模型构建在预训练 Open-Sora 视频扩散 Transformer 上，用 reference-prefixed latent injection 把身份特征前缀注入并在整个深度引导生成中传播。训练与推理见 3.3–3.4；消融比较 camera-only、silhouette、depth 三种引导输入，并测试训练未见 pitch 的插值/外推。",
+    "results": [
+      "PanoHead 合成测试集引导消融：Depth PSNR 20.11 / SSIM 0.525 / LPIPS 0.285，优于 Camera-only 18.48 / 0.490 / 0.301 与 Silhouette 19.36",
+      "RenderMe-360 衍生测试集：Depth 14.47 / 0.582 / 0.328 优于 Camera-only 13.45 / 0.559 / 0.359，FID 77.81 vs 80.50",
+      "表 1 八视角平均 PSNR：SphereHead 16.10、DiffPortrait360 16.00、HyPlaneHead 17.31、FaceLift 9.96 等作对比",
+      "测试训练轨迹中未出现的 pitch 级别（±5°、±15° 插值与外推）以验证轨迹泛化"
+    ],
+    "contrib": [
+      "首个 reference-independent 的 3D-aware 轨迹控制框架：参考图身份与深度轨迹完全解耦",
+      "以身份无关深度序列替代相机位姿条件，提供逐帧密集的轮廓、可见面与深度序几何线索",
+      "在 Open-Sora 上设计 reference-prefixed latent injection，使身份沿深度引导扩散全程传播"
+    ],
+    "limits": "依赖单图重建/深度估计先验，定量评测集中在 PanoHead 合成集与 RenderMe-360 衍生集，真实场景与极端大角度未充分验证；摘录未声明代码开源。",
+    "relation": "同批中与 2610.32381 同属深度条件视频生成/世界模型，但本文面向化身（全头）而非场景；与本库 3DGS 人头重建路线互为生成式替代。",
+    "repro": "无代码链接；给出 PSNR/SSIM/LPIPS/FID/CSIM 与消融，依赖 Open-Sora 与 PanoHead 数据，复现需自建深度管线。",
+    "action": "做单图数字人或头部自由视角时，用深度序列引导 + 身份前缀注入替代相机位姿条件，并先在自采数据上验证身份保持与 pitch 外推。",
+    "tags": [
+      "head avatar",
+      "free-view synthesis",
+      "video diffusion",
+      "depth guidance",
+      "identity preservation"
+    ]
+  },
+  "2612.19799": {
+    "zh": "FullDexArt：铰接物体的全身灵巧操作管线",
+    "slug": "fulldexart-body-dexterous-manipulation",
+    "one": "提出 FullDexArt：解析抓取搜索（铰接感知可操作场 + 手腕舒适度模型）、学习到的身体姿态/运动先验与可变形手仿真组成的全身灵巧操作管线；ParaHome 仿真回放成功率 87%，最佳基线 30%，并生成 6.8 小时/2,566 物体的 FullDexArt-Synth。",
+    "problem": "合成人与铰接物体的交互需要同时协调全身运动和对可动部件的灵巧操作；现有管线难以同时保证接触物理真实性与操作成功率，且缺少覆盖铰接物体全身操作的交互数据。",
+    "method": "管线分三段。抓取合成：构建 articulation-aware affordance field 描述部件上可抓区域，结合学习到的 wrist comfort model 打分，并以解析搜索（含抓取放置评分与优化）生成抓取。身体运动合成：先规划交互，再用学习到的姿态先验取关键身体姿态、用运动先验生成全身动作序列。手部：可变形手模型做仿真，提供真实接触力与手-物相互作用，输出可回放的动力学/运动学轨迹。用该管线在 HSSD 场景 + Artiverse 物体上生成 FullDexArt-Synth：6.8 小时、3,950 条 HOI 轨迹、2,566 物体、36 类，每条轨迹配第一/第三人称 RGB、深度与分割视频。下游验证包括用合成数据训练任务，以及把抓取合成适配到真实机器人抓取规划。",
+    "results": [
+      "ParaHome 仿真回放成功率 87%，最佳基线 CoDA 19%、GPT-6 Astra (high) 30%",
+      "接触质量：仿真中手在目标部件上 95%，手-部件穿透 1.0mm、身体-场景 0.1mm，轨迹误差 TE 9.5（GT 为 26.8）",
+      "FullDexArt-Synth：6.8 小时、3,950 条轨迹、2,566 个物体、36 类、3,369 个部件；手-场景穿透 0.6mm、身体-场景 0.9mm",
+      "对比 GT 运动学：回放成功率 38%、TE 26.8；本管线回放成功率 87%、TE 9.5"
+    ],
+    "contrib": [
+      "铰接感知可操作场 + 手腕舒适度模型的解析抓取搜索，替代纯学习式抓取",
+      "学习到的全身姿态/运动先验与可变形手仿真结合，把接触力与手-物耦合带入 HOI 合成",
+      "FullDexArt-Synth 合成数据集，并证明其可作下游训练数据、抓取合成可迁移到真实机器人抓取规划"
+    ],
+    "limits": "主指标是仿真回放成功率而非真实机执行，定量比较集中在 ParaHome；管线环节多、计算与工程成本高，真实机器人仅验证抓取规划而非完整操作闭环。",
+    "relation": "同批中与 2612.20198（触觉标签）、2612.21962（机器人视角合成）同属具身数据/感知线；可作为本库 HOI 与接触标签生成管线的参考。",
+    "repro": "摘录未给代码仓库；数据 FullDexArt-Synth 以本管线生成并用于下游训练，但可用性/发布链接未在摘录中出现。",
+    "action": "需要铰接物体操作数据时，可复用“抓取搜索 + 姿态先验 + 手部仿真”分解；落地前在自有场景复测重定向误差与穿透指标。",
+    "tags": [
+      "articulated objects",
+      "dexterous manipulation",
+      "motion synthesis",
+      "human-object interaction",
+      "synthetic dataset"
+    ]
+  },
+  "2612.20198": {
+    "zh": "AlignTac：稀疏标签下的高精度接触几何与位姿学习",
+    "slug": "aligntac-sparse-label-contact-pose",
+    "one": "提出 AlignTac，用每物体约 25 次标定触觉（原标签量的 8%）配合物体网格扰动位姿训练对齐器，把对齐后的网格转为深度、法线与位姿伪标签；重新安装后接触 IoU 0.892 超过全量标签的 0.878，加入 909 张无标签重装图像把 2° 内直接位姿成功率从 24.5% 提到 39.5%，测试时复用对齐器达 91.6%。",
+    "problem": "视触觉传感器能分辨接触深度、表面法线与物体位姿，但监督需要同等精度的标签；常规标定靠已知网格与机器人运动学，成本高且会被运动学误差或更换/重装传感器破坏，导致换机后监督失效。",
+    "method": "把少量标定触觉放大为跨 session、跨物体的监督：每个带标定的触觉图像与对应物体网格的多个扰动位姿配对，训练一个 aligner（ImageNet 预训练 ResNet-18，4 通道输入=触觉 RGB+网格深度）恢复已知接触状态。对齐后的网格无需再标定运动学即可提供深度、法线与平面位姿标签。由于小的配准误差对接触重建的伤害大于位姿估计，监督采取非对称策略：位姿用所有对齐触觉监督，深度与法线只在渲染触觉与观测触觉足够一致时监督。跨传感器（GelSlim 5.0/4.0）与跨安装场景下，用无标签重装图像做 adaptation（伪标签 909 张、在 464 张共享 held-out 上比较），推理时重复调用 aligner（TTA）。",
+    "results": [
+      "重装（S2）后 K=25 每物体：训练接触 IoU 0.892、旋转误差 4.58°，优于仅用标签的 0.878 / 12.65°",
+      "直接位姿成功率（旋转误差<2°）：仅 24.5% → 加入 909 张无标签重装图像 adaptation 后 39.5% → 测试时复用 aligner 达 91.6%",
+      "跨传感器：Sensor A GelSlim 5.0 用 300 标定标签（K=25 为 8%）、1,813 个 S2 接触；Sensor B GelSlim 4.0 单独测试，另做 3 个 held-out 物体实验",
+      "标签效率扫描 K∈{10,25,50,100}，3 seeds；强加偏移时过期运动学标签在 0.5mm 处学生 IoU 即低于仅标签基线"
+    ],
+    "contrib": [
+      "以网格扰动对齐把少量标定触觉放大为大规模接触几何/位姿伪标签，免去运动学再标定",
+      "按“渲染-观测一致性”门控深度/法线监督、位姿全量监督的非对称监督策略",
+      "测试时复用 aligner 的自对齐推理，显著提高跨重装直接位姿成功率"
+    ],
+    "limits": "依赖已知物体网格与触觉渲染器，换新物体需要网格；实验规模仍小（每条件 464–1,813 个接触），硬件只覆盖两种 GelSlim，未报告与在线强化学习等闭环任务的结合。",
+    "relation": "同批 2612.22514 研究视觉深度在透明物体上的“自信错误”，本文研究触觉标签的稀疏化，二者共同指向“传感器监督质量”；与 2612.19799 的手部接触仿真互补（仿真接触 vs 真实触觉标签）。",
+    "repro": "代码承诺接收后发布；协议细节充分（3 seeds、传感器型号、标定/无标签接触量、扰动 ±8°、8000 步），但数据未公开。",
+    "action": "有视触觉平台时可用“每物体约 25 次标定 + aligner 自标注 + 测试时 TTA”替代全量运动学标定；上线前核对目标物体网格与真实一致。",
+    "tags": [
+      "tactile sensing",
+      "contact geometry",
+      "pose estimation",
+      "sparse labels",
+      "sim-to-real"
+    ]
+  },
+  "2612.20218": {
+    "zh": "EgoShift：约束视觉语言模型自我中心空间更新中的纯动作捷径",
+    "slug": "egoshift-egocentric-spatial-shortcut",
+    "one": "提出 EgoShift 基准（12,786 题，三任务），用相机几何计算每个转角的捷径可达上界并据此配平题量，把纯动作捷径钉在 45.90%（504/1,098）；36 个系统中转向 90°/180° 时无前沿配置超过 50%，而旧版数据下仅看转向即可得 72.3%。",
+    "problem": "机器人与 AR 需在相机移动时跟踪物体，但现有自我中心空间推理基准每模型只报一个汇总准确率，并用答案均衡、人类参考、纯文本对照防猜。然而题目问“相机转后物体在哪”，所述转向本身就能排除部分答案，模型可不用图像靠转向得分，汇总分掩盖了这种失败。",
+    "method": "在模拟室内场景中建三任务基准：跨两视角匹配同一物体、判断转向后物体位置、判断其可见/出视野/被遮挡。核心贡献是捷径检验：每个转角的候选答案集 S(z) 由相机几何决定，捷径可达到的最高分是 ceil(n_z/|S(z)|)；作者据此逐转角设计题量，使 held-out 集上“最常见答案”恰好覆盖该上界（504/1,098 = 45.90%，10/10 行匹配）。另设 Task A 1,192 题子集、Task B 1,098 题全 held-out、Task C 1,200 题整组三元组子集；对 36 个系统（含前沿配置、开源权重、空间微调 checkpoint）评准确率，并报告纯转向输入、无图像对照及受过训练的标注者参考。",
+    "results": [
+      "12,786 题；Task B held-out 1,098 题，纯动作捷径上界 45.90%（504/1,098），各转角行上界与最常见答案覆盖数逐行吻合",
+      "旧版 EgoShift 数据看似均衡，但仅看所述转向的系统已能得 72.3%",
+      "36 个系统中转向 90°/180° 时无前沿配置超过 50%，多数给出与无图像时相同的答案；准确率不随转角增大而下降",
+      "Task B（主臂）上 12 个前沿配置高于该规则线、4 个开源权重系统低于；百分比随机分别为 50.0/25.0/33.3"
+    ],
+    "contrib": [
+      "指出并形式化 action-only shortcut：仅凭题面动作即可在汇总指标上取高分",
+      "基于几何可达上界逐转角配平题量的基准构造法，把捷径上限精确钉住（45.90%）",
+      "12,786 题/三任务基准 + 36 系统评测 + 标注者人类参考，并给出旧版 72.3% 的反例对照"
+    ],
+    "limits": "场景为模拟室内、物体与布局多样性有限；180° 转向样本少（各 28 题）统计效力弱；测的是单轮 VQA，不等价于机器人闭环导航或持续跟踪能力。",
+    "relation": "同批 2612.21962 讨论 exo→ego 视角转换的单步/多步边界，本文是 VLM 自我中心空间更新的评测侧；可与本库 VLM 空间推理/具身评测线直接对照，补充“汇总分虚高”的证据。",
+    "repro": "给出数据集 splits、许可、数据表与 36 系统逐类结果，补充材料完整；摘录未见代码仓库链接。",
+    "action": "用空间推理基准评 VLM 前，先算“仅动作可达上界”；也可借用 EgoShift 的几何配平方法自造反捷径测试集。",
+    "tags": [
+      "benchmark",
+      "egocentric spatial reasoning",
+      "vision-language models",
+      "shortcut analysis",
+      "evaluation"
+    ]
+  },
+  "2612.21326": {
+    "zh": "从像素到结构：视频世界模型的紧凑状态空间记忆",
+    "slug": "state-space-memory-video-world-models",
+    "one": "为扩散视频世界模型引入状态空间记忆以紧凑编码跨视角共享环境结构，并做两阶段学习；OASIS TURN 上 PSNR 从 16.619 升至 19.434（width 4096）、DreamSim 从 0.2020 降至 0.0860，但参数量从 608.99M 增至 1,233.21M。",
+    "problem": "预测智能体视角的视频世界模型需要对空间形成有效记忆，但过去帧各只覆盖局部视角，模型须抽取各视角共享的布局、外观与几何；现有 DiT 世界模型缺少针对这种“天然紧凑”结构的记忆机制。",
+    "method": "引入 state-space memory：用状态空间（Mamba 式）模块把跨视角观测累积压缩为隐式记忆表示，与上下文帧的视觉证据并行地条件化扩散世界模型——上下文帧提供细节，记忆负责共享环境结构。采用两阶段学习：先训练记忆/预测模块学到累积表示，再与生成目标衔接。设计细节包括记忆宽度（128–4096）、额外投影、层选择等变体；效率分析表给出总参数、每步训练时间与推理 fps。另做 probing 与解释性研究，检验生成是否真的读取了记忆，并附 Memory Maze 的层消融与 revisit MSE 分析。",
+    "results": [
+      "OASIS TURN（w/o Mamba-DF 配置）：PSNR 16.619→17.866（width 512）→19.434（4096）；DreamSim 0.2020→0.0860；参数 608.99M→1,233.21M，推理 1.4257→1.2772 fps/GPU",
+      "Memory Maze 层消融：Normal PSNR 26.70、SSIM .9104，跳过 L1 为 25.63，跳过 L4 为 24.29（DreamSim 0.1163→0.1766）",
+      "Revisit MSE（K=64，随机游走）：Local 0.287 → Local+Mamba 0.156；K=4 时 5.58e-4 → 2.78e-4",
+      "训练 8×A800、FP16、global batch 16；生成吞吐用 4×A800、DDIM10、240 条轨迹、4 个 GPU 测得"
+    ],
+    "contrib": [
+      "状态空间记忆作为跨视角共享环境的紧凑结构先验，与视觉上下文并行条件化 DiT 世界模型",
+      "两阶段学习方案，使记忆能先学到可累积表示再服务生成",
+      "探针/解释性分析与宽度、层、投影消融，定位性能来源与代价"
+    ],
+    "limits": "主要增益来自把记忆宽度加到 2048–4096，参数量近翻倍、训练变慢、推理略降；论文自己也指出证据更支持“从持久世界召回”而非“推断未观测结构”，且未声明代码。",
+    "relation": "同批 2610.32381 解决流式窗口接缝，本文解决跨视角长期记忆，二者可组合为“流式渲染 + 持久空间记忆”；属世界模型效率化记忆线，对标 OASIS、Memory Maze 基线。",
+    "repro": "摘录无代码链接；训练与吞吐配置（A800 数量、FP16、batch、DDIM10、240 轨迹）写得具体。",
+    "action": "预算有限时先用 width 128–512（收益约 +0.8–1.3 PSNR、参数增幅小），并用 probing 确认记忆被消费；若要复现 19.4 PSNR 需准备翻倍的参数与训练成本。",
+    "tags": [
+      "world model",
+      "state space model",
+      "memory",
+      "diffusion transformer",
+      "mamba"
+    ]
+  },
+  "2612.21400": {
+    "zh": "Better Starts/Better Splats：重思 3D 密化初始化",
+    "slug": "better-starts-3dgs-densification-init",
+    "one": "指出 3DGS 密化时新老高斯因中心重合产生“优化冗余”，提出 Gaussian Navigator 分离二者中心（保持质心）并用 Update Calibrator 以位置更新次数校准 Adam 偏差校正；13 个场景高梯度像素 RGB MSE 较 3DGS 降 13.63%、较 3DGS-MCMC 降 5.65%，Mip-NeRF 360 PSNR 28.24→28.31。",
+    "problem": "3DGS 在难重建区域不断添加新高斯，但新高斯往往难以拟合局部细节：当新高斯与参考高斯中心重合，同一批像素同时主导两者的位置梯度，分离后这些结构像素仍继续主导两者更新，附近细节对新高斯影响很小，作者称之为 optimization redundancy。",
+    "method": "把空间初始化与后续位置更新协调起来。Gaussian Navigator 用邻域高斯中心分布估计局部更“空”的方向，将参考与新高斯沿该方向分开但保持二者质心不变，使附近细节像素能对新高斯的位置更新施加影响。Update Calibrator 记录每个新高斯/回收高斯自最近一次初始化以来的位置更新计数，用该计数参与 Adam 的偏差校正，从而压低早期位置更新步长，使每个高斯按自身优化历史响应图像梯度。两者都是即插即用模块，接入 3DGS 与 3DGS-MCMC 的密化流程，使用相同的 opacity 学习率调度。",
+    "results": [
+      "13 个场景高梯度像素 RGB MSE 相对 3DGS 降 13.63%、相对 3DGS-MCMC 降 5.65%；分数据集（vs MCMC）：Mip-NeRF 360 4.44%、Tanks & Temples 6.44%、Deep Blending 10.28%",
+      "全场景 RGB MSE：3DGS 6.823、MCMC 6.168、Ours 5.919（×10^-3）",
+      "消融 PSNR（Mip-NeRF 360）：基线 28.24 → 仅 Calibrator 28.24 → 仅 Navigator 28.26 → 两者 28.31；Tanks & Temples 24.58→24.80",
+      "像素级位置梯度重叠分析与超参敏感性、密化后早期拟合分析见 4.4–4.6"
+    ],
+    "contrib": [
+      "诊断并命名 3DGS 密化中的 optimization redundancy，用逐像素位置梯度重叠给出证据",
+      "Gaussian Navigator：基于邻域中心分布估局部空向，保质心分离新老高斯",
+      "Update Calibrator：用更新计数做 Adam 偏差校正，使新高斯早期步长与优化历史匹配"
+    ],
+    "limits": "绝对质量增益小（PSNR +0.07 dB 量级），主要收益集中在高梯度细节像素；需改动 Adam 状态与密化逻辑，与其它 3DGS 变体叠加的兼容性摘录未充分给出。",
+    "relation": "属 3DGS 密化/优化改进线（基准为 3DGS、3DGS-MCMC、Mip-NeRF 360、T&T、Deep Blending）；与同批 DAMN-GS、MambaSplat-4D、ShinySDF 同处神经渲染但改造点不同，可作其余 3DGS 方法的通用前置改进。",
+    "repro": "代码已开源：https://github.com/qinqinzi779977/3DGS。",
+    "action": "想在 3DGS 上低成本提细节，可直接加装 Navigator+Calibrator，并先在自身场景复测高梯度像素 MSE 是否有 5–14% 下降。",
+    "tags": [
+      "3d gaussian splatting",
+      "densification",
+      "initialization",
+      "adam optimizer",
+      "novel view synthesis"
+    ]
+  },
+  "2612.21955": {
+    "zh": "SemBrick：可编辑 LEGO 装配体的积木级语义定位",
+    "slug": "sembrick-brick-level-semantic-grounding",
+    "one": "提出 SemBrick，用 Brick Text Encoding 把 LEGO 装配的几何、接触与支撑关系变成 VLM 可读且带可执行选择器的接口，VLM 选候选后经校验与图执行解析为 brick-ID 集；6,144 查询/1,425 装配上 Macro IoU 0.6552、精确匹配 0.4989，远超开放词表投影类基线（最高约 0.075）。",
+    "problem": "用语言编辑 LEGO 装配，必须找出实现所述部件/结构的那些具体积木；给出一个“看起来对”的图像区域不够——多选一块会改变物体，漏选则编辑不完整。因此需要把自由形式部件查询 grounding 到装配体中持久存在的积木身份上。",
+    "method": "核心是把精确装配结构暴露为语言可读接口。Brick Text Encoding (BTE) 描述积木几何、接触与支撑关系，并给出带可执行选择器的结构候选；VLM 在候选中做语义选择，随后由校验与图执行（graph execution）把计划解析成可复现的 brick-ID 集合。得到的积木集合可直接在源装配中执行重着色、删除、搬移。评测用 Anchor GT 的固定测试划分：1,425 个 LDraw 装配、6,144 条查询，name-free、query-level 协议；对比 CLIPSeg、GroundingDINO+SAM 等开放词表投影到积木的基线，以及让 VLM 直接输出 ID 的做法；消融拆解视觉证据、记录组织、图信息与执行链的贡献（901 题子集、200 个测试模型）。",
+    "results": [
+      "主基准（6,144 查询）：Macro IoU 0.6552、Macro F1 0.6966、S@0.5 0.6727、Exact 0.4989、Empty 0.0633、Invalid 0.0000",
+      "基线：CLIPSeg+积木投影 M-IoU 0.0709、GroundingDINO+SAM 0.0753、OpenMask3D 式 0.0700；VLM 直接输出 ID 的 Qwen3-VL-8B 仅 0.0012",
+      "消融（Qwen3-VL-8B，901 查询）：w/o image 0.5351、plain records 0.5961、Raw Records 0.4855、BTE Records Only 0.1662、BTE+Candidates 0.5874，Full 为 0.6556",
+      "成本代理：Empty 0.0633 对比 Direct VLM 的 0.6194–0.9909、Invalid ≤0.1985"
+    ],
+    "contrib": [
+      "Brick Text Encoding：把装配结构（几何/接触/支撑）编码为语言可读、带可执行选择器的积木表示",
+      "VLM 语义选择 + 校验 + 图执行的确定性落地流程，把语义计划解析为可复现 brick-ID 集合",
+      "Anchor GT 基准（1,425 装配 / 6,144 查询）与 name-free、query-level 评测协议，并支持重着色/删除/搬移编辑"
+    ],
+    "limits": "领域狭窄（仅 LDraw/LEGO 装配体），精确匹配仍不过半（0.4989）且约 6.3% 输出空集；性能依赖 VLM 在候选中的选择质量，跨积木体系（如真实积木照片、非 LEGO 部件库）未验证。",
+    "relation": "同批 2612.22103（VGGM-Nexus）做稠密几何重建，本文做离散部件级语义定位与可编辑结构，属 3D 编辑/part grounding 一侧；可作本库“语言驱动结构编辑”的参考实现。",
+    "repro": "摘录给出基准、评测协议与消融细节（附录 S1–S3），但未见代码链接；依赖 LDraw 公开模型库。",
+    "action": "做语言驱动 3D 装配编辑时，可采用“文本化结构 + 受约束候选 + VLM 选择 + 确定性执行”，并先在自有部件集上搭 name-free 评测。",
+    "tags": [
+      "lego",
+      "part grounding",
+      "vision-language model",
+      "structured editing",
+      "benchmark"
+    ]
+  },
+  "2612.21962": {
+    "zh": "重访机器人中的 Exo2Ego：单步与多步空间视角合成",
+    "slug": "exo2ego-single-vs-multi-step-synthesis",
+    "one": "系统比较直接残差预测、条件流匹配与扩散在 exo→ego 视角合成上的表现，发现无遮挡映射近乎确定、单步已足够；RH20T 上 1 步流匹配 SSIM 0.6159 / LPIPS 0.2449 / PSNR 17.23 / FID 79.61，优于对比方法 1 步的 0.5647 / 0.2854 / 16.93 / 129.48，只有在遮挡或歧义时多步生成才提升感知指标。",
+    "problem": "人机协作常需把场景渲染成人的视角，近期方法默认采用扩散等多步生成；但文献很少检验 exo→ego 映射本身究竟是高度歧义还是大体确定，因此不知道迭代生成何时真正必要、何时只是浪费计算。",
+    "method": "在仿真与真实机器人数据集上对照直接预测与条件流匹配/扩散（不同 NFE）。模型是紧凑 U-Net：输入 64×64 条件图，3→128 卷积后四级下采样（每级两个残差块，宽度 128→128→256→256），上采样镜像并带 skip，最后输出 Δx，以 x_cond+Δx 得目标视角；采用残差预测以便 skip 保留边缘纹理、卷积块只建模视角相关变化。流匹配变体输入插值 x_t=(1-t)ε+t x1、时间 t 与条件图，并训练预测残差。另给出高分辨率下的 latent flow-matching 变体。评估覆盖像素指标（PSNR/SSIM/LPIPS）与感知指标（FID），并区分按帧级（存在时序泄漏、偏乐观）与按任务级的划分。",
+    "results": [
+      "RH20T 任务级：fm_uniform 1 步 SSIM 0.6159、LPIPS 0.2449、PSNR 17.23、FID 79.61，优于 Spisak et al. 1 步的 0.5647 / 0.2854 / 16.93 / 129.48",
+      "fm_uniform 16 步：SSIM 0.6167、LPIPS 0.2325、PSNR 16.84、FID 56.96；Spisak 16 步 FID 77.12，等 NFE 下本文仍更优",
+      "单步残差模型（ours）：SSIM 0.6295、LPIPS 0.2436、PSNR 17.15、FID 78.5",
+      "结论：无遮挡时单步/直接预测已准确，多步细化冗余；有遮挡或歧义时多步能生补缺失细节，感知指标改善而像素指标变化很小"
+    ],
+    "contrib": [
+      "把“exo→ego 映射是近乎确定还是高度歧义”作为研究问题，质疑机器人视角合成默认多步扩散的做法",
+      "给出单步残差 + 流匹配的强基线，在任务级划分上以更少 NFE 优于现有生成方法",
+      "提出实用准则：结构精确、近确定映射用单步；遮挡/歧义场景才用多步生成细化"
+    ],
+    "limits": "评测以 RH20T 等少量机器人数据为主，结论是经验性指引而非自适应选 NFE 的机制；感知指标提升来自生成器补细节，可能不改善几何正确性；摘录未声明代码或数据发布。",
+    "relation": "与同批 2612.20218（EgoShift）形成对照：一个测 VLM 自我中心空间更新中的捷径，一个测像素级视角合成的生成步数边界；同属 XR/机器人视角转换与评测。",
+    "repro": "摘录给出网络结构、流匹配公式、损失与评测划分，细节足以复现；未见代码仓库。",
+    "action": "机器人视角合成先跑单步残差/流匹配基线，仅在有遮挡或语义歧义的场景启用多步扩散，并同时报告像素与感知指标。",
+    "tags": [
+      "viewpoint synthesis",
+      "exo-to-ego",
+      "flow matching",
+      "diffusion models",
+      "human-robot interaction"
+    ]
+  },
+  "2612.22103": {
+    "zh": "VGGM-Nexus：统一的视觉几何基础模型",
+    "slug": "vggm-nexus-unified-geometry-grounded",
+    "one": "提出统一静态 3D 与动态 4D 重建的视觉几何模型 VGGM-Nexus：以 root query 预测目标时刻的一块 3D 点、用 point-to-patch 扩张加 target attention 的稀疏到稠密预测头；在公开数据上 Bonn AbsRel 0.0294、KITTI 0.0334 为最优，ETH3D 0.0174 次优，并报告计算效率领先。",
+    "problem": "视觉几何基础模型以前馈方式重建静态三维场景，是空间感知的强底座，但多数只针对静态场景、无法做动态重建；已有的动态扩展在点跟踪或高分辨率稠密重建上计算低效。",
+    "method": "新的查询式范式：从一个 root query 在指定目标时间预测一片 3D 点。Sparse-to-Dense Prediction Head (SDP) 含两机制：point-to-patch expansion 逐层把稀疏查询上采样为稠密点场（k=4 root 15×15 查询 → k=3 7×7 → k=2 3×3 → k=1 7×7，最后每查询经线性投影+ pixelshuffle 输出 3×3 点块，441 个预测落在 225 个像素上，每个点带置信度并重叠监督）；target attention 从选定观测中检索时间特定证据。配合 Steered-Ray Lifting 处理静态与新视角。仅在公开数据集上训练，评测覆盖 3D 点跟踪、相机位姿估计、多视角重建与深度估计，并含效率专节与附录 C。",
+    "results": [
+      "单目/多视深度：Bonn AbsRel 0.0294 / δ<1.25 99.11，ETH3D 0.0174 / 99.72，KITTI 0.0334 / 98.90；对比 VGGT-Ω 0.0328 / 0.0155 / 0.0349、DA3 0.0380 / 0.0305 / 0.0452、VGGT 0.0528 / 0.0480 / 0.0537",
+      "点跟踪（附录数值）：CoTracker3+Ω 16.3、SpatialTrackerV2 8.3、TrackEverything 16.5 等作对比，本文在动态点跟踪给出领先 APD",
+      "SDP 头与特征金字塔逐层对齐：token 面积 16/8/4/4 对 query 面积 15/7/3/3，保证每查询有中心像素",
+      "效率：正文 §4.2 与附录 C 给出计算量对比，声称精度与效率同时领先并保持对专用方法竞争力"
+    ],
+    "contrib": [
+      "统一静态 3D 与动态 4D 重建的查询式视觉几何基础模型",
+      "Sparse-to-Dense Prediction Head：point-to-patch 分层扩张共享计算 + target attention 取时间证据",
+      "4 类任务（点跟踪、相机位姿、多视重建、深度）上的系统验证与效率分析"
+    ],
+    "limits": "精度提升多为小幅（如 Bonn 相对 VGGT-Ω 约好 10%，ETH3D 的 δ 指标不及 0.0155）；依赖 VGGT-Ω/DA3 类大骨干；稠密预测存在重叠候选需置信度融合，摘录未声明代码。",
+    "relation": "位于几何基础模型/前馈 4D 重建线（VGGT、VGGT-Ω、DA3、Any4D 等）；与同批 2612.22321（动态高斯场景表示）互补：一个输出点云级 4D 几何，一个面向可渲染的显式表示。",
+    "repro": "只用公开数据集训练与评测，附录给出效率与消融；摘录未见代码链接。",
+    "action": "若需同时覆盖静态与动态的几何底座，可复用 SDP head 作为 VGGT 类模型的高效稠密化方案，复现前核对骨干许可与显存。",
+    "tags": [
+      "visual geometry",
+      "foundation model",
+      "4d reconstruction",
+      "point tracking",
+      "depth estimation"
+    ]
+  },
+  "2612.22321": {
+    "zh": "DAMN-GS：解耦外观与运动的非刚性高斯泼溅",
+    "slug": "damn-gs-decoupled-appearance-motion",
+    "one": "提出 DAMN-GS，用 Quad（可变形矩形父原语 + 其局部坐标中的嵌套高斯）把运动与外观密度解耦：每个父原语每帧只查一次形变场、四个角点控制解析局部 warp；D-NeRF PSNR 42.26 超过 Grid4D 41.96，形变查询从 171k 降到 12.6k（约 13.5 倍更少）。",
+    "problem": "动态高斯泼溅靠稠密高斯捕捉外观细节，但每帧为每个高斯查询形变场使运动计算随外观密度线性增长；同时可编辑动态表示在部件重摆后容易产生伪影，缺乏能让表面拉伸弯曲的局部非刚性机制。",
+    "method": "DAMN-GS 由 Quads 组成：每个 Quad = 一个可变形矩形父原语 + 在其局部坐标系初始化的一组细高斯。先用父原语重建粗几何，再在父原语局部框架里初始化子高斯。每帧每个父原语只做一次形变场查询得到刚体运动，四个学习到的角点控制定义空间变化的局部 warp，子高斯按解析方式跟随该 warp。同一 warp 机制让训练好的场景可无重训编辑：重摆某部件时，周围 Quad 跟随，每个 Quad 靠角点 warp 吸收残余非刚体运动，允许表面拉伸与弯曲。紧凑部署时，训练后可用拟合的三次 B 样条全局轨迹替换形变场。",
+    "results": [
+      "D-NeRF：PSNR 42.26（Grid4D 41.96）；形变查询 12.6k vs 171k；帧时间 4.21ms vs 5.82ms；模型 88.4MiB vs 90.8MiB（同高斯数 166k vs 171k）",
+      "拟合 B 样条替换形变场：PSNR 41.89（平均降 0.36dB），模型降至 58.0MiB，帧时间 3.98ms；摘要称存储较被替换的形变场少 2.5 倍",
+      "实时场景（HyperNeRF vrig）均值：Ours 25.95 / MS-SSIM 0.862，4D-GS 25.2 / 0.845，Grid4D 25.51 / 0.853；Neu3D 均值 PSNR 31.62",
+      "消融：冻结角点 warp 的时间项平均降 5.69dB；完全去掉 warp 重训仍降 0.47dB"
+    ],
+    "contrib": [
+      "Quad 层级表示把运动复杂度与外观密度解耦：父原语一次查询、子高斯解析跟随",
+      "四角点控制的局部 warp 同时提供非刚性形变与无重训运动编辑",
+      "训练后 B 样条轨迹替换，显著压缩存储且精度损失有限"
+    ],
+    "limits": "质量相对 Grid4D 仅小幅提升（+0.30dB），优势主要在效率与可编辑；HyperNeRF/Neu3D 等真实场景增益有限；强拓扑变化（断裂、分离）可能超出可变形矩形参数化能力。",
+    "relation": "属动态 4D 高斯泼溅线（4D-GS、Grid4D、SC-GS、D-MiSo 等）；与同批 2612.22444（MambaSplat-4D 对 4DGS 序列做分类）构成“表示生成 vs 序列理解”的互补。",
+    "repro": "有项目页（https://mahtaabdn.github.io/damn-gs-page/，含代码），基准 D-NeRF、HyperNeRF、Neu3D 均为公开数据。",
+    "action": "做可编辑或实时动态高斯时可采用 Quad 共享形变解耦；部署阶段用拟合 B 样条换掉形变场，以约 0.36dB 精度换显著存储下降。",
+    "tags": [
+      "dynamic gaussian splatting",
+      "non-rigid deformation",
+      "motion editing",
+      "4d reconstruction",
+      "real-time rendering"
+    ]
+  },
+  "2612.22444": {
+    "zh": "MambaSplat-4D：高斯泼溅序列的旋转不变 4D 分类",
+    "slug": "mambasplat-4d-rotation-invariant",
+    "one": "提出 MambaSplat-4D，直接处理 14 参数前馈 3DGS（位置、四元数、尺度、不透明度、DC 颜色）：Gaussian Lifting → Vector Neuron Transformer → VN-In 等变到不变桥 → Mamba 时序编码；旋转扰动下视频级准确率 61.6% 而 Mamba4D 仅 5.8%，达到 VNStdFeature 精度时桥参数少 75 倍。",
+    "problem": "前馈 3DGS 已能近实时逐帧重建，使高斯泼溅时间序列成为动态场景建模的实用表示，但其时空理解潜力未被挖掘：现有方法要么只用点云，要么缺乏有保证的旋转不变性，要么无法处理时序。",
+    "method": "三阶段。Gaussian Lifting 把每个高斯的 14 个系数映射到等变特征空间；Vector Neuron Transformer 在等变空间建模高斯间关系。VN-In 桥位于空间-时序边界，是学习到的等变框架投影，把等变特征转为旋转不变标量（池化特征满秩时最多恢复 3C-3 个独立 SO(3) 不变量）；由于投影对任意学习到的框架都成立，预测对任意逐帧 SO(3) 旋转在构造上不变。最后 Mamba 状态空间模型以线性时间编码时序动态并做分类。为评测自建含时序变体的 AeroSplat-4D，并在真实深度点云 MSR-Action3D（xyz-only，N=2048，T=24）上验证泛化。",
+    "results": [
+      "AeroSplat-4D（E(X)）：旋转相关协议列上 80.7±1.2，对比 Mamba4D 42.6±1.5、P4Transformer 38.8±1.7；在未扰动的 z/z 列 Mamba4D 为 82.6±1.3 略高",
+      "MSR-Action3D：MambaSplat-4D 61.6%（z/SO(3) 等旋转列），Mamba4D 仅 5.8%、P4Transformer 4.8%；非扰动列 64.2 vs 65.5 基本持平",
+      "桥参数效率：VN-In 用 27,270 参数达 80.1±6.6，匹配预算的 VNStdFeature 为 69.4±5.1；VN-In 2,048,924 参数时 84.2±0.4 对 VNStdFeature 80.7±2.8",
+      "计算成本（N=512, T=16, RTX 5090）：E(C) 1.85M 参数 / 8.39 GFLOPs / 3.2ms；E(X) 1.88M / 19.51 GFLOPs / 3.9ms；对比 Mamba4D 109.77M / 101.58 GFLOPs / 44.6ms"
+    ],
+    "contrib": [
+      "直接消费 14 参数前馈 3DGS 而非点云，保留完整高斯属性并形成时序表示",
+      "VN-In 桥：对任意学习框架成立的 SO(3) 不变投影，以极少参数实现有保证的旋转不变性",
+      "Gaussian Lifting + 等变 Transformer + Mamba 线性时序编码的组合，并发布 AeroSplat-4D 评测基准"
+    ],
+    "limits": "整体分类精度并非全面超越此前 SOTA（非扰动 z/z 列略低于 Mamba4D），核心卖点是旋转不变性与参数效率；AeroSplat-4D 为自建合成基准，真实 4DGS 序列数据稀缺、MSR 仅为点云动作识别。",
+    "relation": "属 3DGS“表示理解/4D 场景理解”方向，与同批 2612.22321（DAMN-GS 表示生成）互补，对标 Mamba4D、P4Transformer 点云时序模型及 VNStdFeature。",
+    "repro": "基准 AeroSplat-4D 为合成随机输入无需外部数据，另用公开 MSR-Action3D；摘录未声明代码。",
+    "action": "若下游要消费动态高斯序列（动作/状态识别），可用 VN-In 桥替换 VNStdFeature 类不变层以显著降参；注意在无旋转扰动场景下的精度取舍。",
+    "tags": [
+      "4d scene understanding",
+      "gaussian splatting",
+      "rotation invariance",
+      "state space model",
+      "action recognition"
+    ]
+  },
+  "2612.22514": {
+    "zh": "诊断透明物体上的静默深度失败",
+    "slug": "glassbench-silent-depth-failures",
+    "one": "提出 GlassBench 评分区分“正确 / 缺失 / 自信错误”深度并量化方向，4,510 张真实图、3 款 RealSense 上自信错误像素 ≥99.8% 为“过远”，L515 返回深度 68.6% 是错的；DFNet 在自有 TransCG 场景把错误份额 13.2% 降到 6.2%，但在 ClearGrasp D415 上从 13.8% 升到 39.0%。",
+    "problem": "深度相机在玻璃上返回空洞（missing）其实比返回“看似合理却错误”的深度更好处理；但商用深度相机在透明物体上有多大比例落入后者、错误方向如何，缺少量化。现有加深度补全可能把缺失填入错误值，且把“缺失”与“自信错误”混为一谈。",
+    "method": "GlassBench 评分把每个像素归为正确、缺失、自信错误，并量化自信错误值的方向（过远/过近）与幅度、以及过远比例等指标。在 ClearGrasp 与 TransCG 的 4,510 张真实图上统计 3 款 RealSense（D415、D435、L515）的表现，提出“相机对焦到远表面”的物理解释。随后评测深度补全基线（DFNet、经对齐的 DepthAnything V2）与以 RGB 作深度提议的变体，用分域/跨域以及预注册的 held-out 协议；对透明掩码内 5% 容差下的 Corr./Miss./Wrong/Too far/Err. 等给出细表，并形式化评测规格。",
+    "results": [
+      "4,510 张真实图像、3 款 RealSense；自信错误像素中至少 99.8% 方向为“过远”",
+      "ToF L515 在玻璃上返回的深度值 68.6% 是错的（TransCG L515 原始 Wrong 65.6%、Too far 100%）",
+      "DFNet 在自有 TransCG D435 测试场景把自信错误份额 13.2%→6.2%；在 ClearGrasp D415 上错误份额由 13.8% 升至 39.0%（跨域负迁移）",
+      "基线从 ClearGrasp D435 图像去掉约 14.6%、从 52 场景 TransCG 测试划分去掉 28.6% 的错误像素；标定把 held-out 损失由 88.9→54.8（D435）、97.2→38.4（D415）、43.3→7.4（L515）"
+    ],
+    "contrib": [
+      "揭示并量化“自信错误/静默失败”这一被混同于缺失的失效模式，给出方向性发现（几乎总偏过远）",
+      "GlassBench 评分与指标集，可区分正确、缺失与自信错误并刻画错误值分布",
+      "覆盖 3 相机 × 2 数据集 × 补全基线的系统诊断，并论证仅靠深度难以显著提升，附预注册评测协议"
+    ],
+    "limits": "属于诊断/评测类工作，不提可部署方法，其自有 RGB 提议基线甚至未达预设标准；样本集中在少数商用 RealSense 型号与两个数据集，跨相机/材质外推需谨慎。",
+    "relation": "同批 2612.20198（触觉稀疏标签）与本文同属“传感器监督/失效诊断”；为透明物体深度补全线（ClearGrasp、TransCG、DFNet、DepthAnything V2）提供评测警示，与 XR 中玻璃抓取/遮挡处理相关。",
+    "repro": "使用公开数据集，附预注册 held-out 协议与可复现性说明（附录 A、B）；摘录未见代码链接。",
+    "action": "透明物体抓取或 AR 深度管线应把“错误深度”与“缺失”分开报告并对玻璃像素过滤过远偏置，不要直接信任域外补全网络的填充值。",
+    "tags": [
+      "depth sensing",
+      "transparent objects",
+      "silent failure",
+      "evaluation",
+      "structured light"
+    ]
+  },
+  "2612.22592": {
+    "zh": "ShinySDF：各向异性反射的神经表面渲染",
+    "slug": "shinysdf-anisotropic-neural-surface",
+    "one": "提出可解释的 ASG 各向异性反射编码（经预训练 ASG2vMF 转成紧凑 vMF 混合）并耦合由粗到细 SDF，实例化为 ShinyNeRF 与 ShinySDF；合成与真实各向异性物体上渲染与几何指标整体最一致，摘要称“most consistent overall performance”。",
+    "problem": "各向异性反射材质的外观同时依赖表面几何、局部切框朝向与空间变化的镜面属性；基于密度的神经渲染能表现视角相关效果，但体几何常导致表面模糊、法线不稳，难以精确重建各向异性材质。",
+    "method": "外观表示用 Anisotropic Spherical Gaussian (ASG) 方向编码，由切线朝向、镜面集中度与各向异性强度参数化；预训练 ASG2vMF 模块把每个 ASG 瓣近似为紧凑的 von Mises-Fisher 混合，使方向编码高效，并可直接调节高光朝向、锐度与拉伸。该表示同时兼容密度式（ShinyNeRF）与表面式渲染。ShinySDF 将共享外观模型耦合到由粗到细 SDF：粗 SDF 提供平滑几何锚，残差 SDF 恢复细尺度细节；法线由细化后的 SDF 导出，与预测切线朝向共同定义相干的局部反射坐标系，把各向异性外观绑到重建几何上。训练损失含 L1/L2、mask、eikonal、opacity、specular、dist、entropy 等项。",
+    "results": [
+      "摘录称在合成与真实各向异性物体上渲染与几何指标整体最一致（含法线/轮廓类），但摘录未包含具体对比数值表",
+      "训练配置：ShinyNeRF batch 6000 rays、初始 lr 5e-4、2500 步 warm-up、主优化后再 40000 步；多种损失项权重与注意力相关 λ_curv 0→1e-3、λ_ori 0.01→0.001",
+      "前 500 步线性 warm-up 至目标 lr 的 1%，之后指数衰减到 10%，DHUB 上仅把几何学习率降到 5e-5",
+      "已知失败案例：DHUB 门把手场景因互反射产生伪影"
+    ],
+    "contrib": [
+      "可解释的 ASG 参数化各向异性反射表示，兼容密度式与表面式两类神经渲染",
+      "用预训练 ASG2vMF 把 ASG 瓣转为紧凑 vMF 混合，实现高效方向编码与高光朝向/锐度/拉伸的直接控制",
+      "与由粗到细 SDF 耦合，由细化法线+切线朝向得到相干反射坐标系（ShinySDF）"
+    ],
+    "limits": "强互反射场景（如金属门把手）会失效；每个数据集需专门调损失权重并做 40000 步续训，训练成本高；摘录没有可核对的定量增益，且未声明代码。",
+    "relation": "属神经隐式表面 + 各向异性 BRDF 重建路线，与同批神经渲染的 3DGS 系（2612.21400、2612.22321）路线不同；可与本库逆渲染/URDF 材质重建线互相参照。",
+    "repro": "摘录无代码声明；附录对网络结构、渐进 hash-grid 编码、SDF→opacity 转换与损失权重写得极详，可按以复现但需自行调参。",
+    "action": "做各向异性材质重建/逆渲染时可把 ASG2vMF 作为可解释方向编码；直接复用前先在含互反射的金属场景评估失效风险与训练预算。",
+    "tags": [
+      "neural surface rendering",
+      "anisotropic reflectance",
+      "sdf",
+      "spherical gaussian",
+      "inverse rendering"
+    ]
+  },
+  "2612.22608": {
+    "zh": "从摆拍到自发：HMD 遮挡下情绪识别的真值上限",
+    "slug": "hmd-occlusion-spontaneous-fer",
+    "one": "在 N=20 的受试者内诊断研究中固定模型，摆拍表情识别 macro-F1 0.44 远高于自发表情，跨域迁移仅把自发 F1 从 0.12 提到 0.21（7 类随机≈0.143）；自评显示 7 类中 3 类塌缩为同一未分化厌恶反应，故真值歧义构成与架构无关的上限，EDA 无增量判别力。",
+    "problem": "VR 中 HMD 遮挡上半脸，而上半脸承载重要情绪信息；先前研究报告下半脸视频与上半脸 EMG 的多模态融合可在“摆拍”表情上克服遮挡。但该范式能否推广到自发表情、以及 EDA 是否带来额外判别价值，未被检验。",
+    "method": "受试者内设计 N=20，三部分：模仿 NimStim 人脸（摆拍，35 试次）、观看 NAPS 情绪场景图（自发，35 试次）、对同一批图片做 SAM 自评（1–5 价态/唤醒）。同步记录三路视频、面部 EMG 与 EDA，取刺激后 1–6s 窗、按 1s 窗 0.25s 步长切片。识别模型为三流融合：下半脸视频特征、上半脸 EMG 肌电特征、EDA 自主唤醒特征，经融合网络分类 7 类情绪；固定模型做 posed→spontaneous 跨域评估，并在冻结融合权重的设置下比较各模态增益。分析包括混淆矩阵（与面部动作单元相似性对应）以及与 NAPS 常模坐标系/主观 SAM 的价态-唤醒空间距离比较。",
+    "results": [
+      "摆拍 macro-F1 0.44，显著高于自发；跨域迁移仅把自发 F1 从 0.12 提到 0.21，仍接近 7 类随机水平（≈0.143）",
+      "摆拍各类召回：Surprise 75%、Happiness 58%、Fear 49%、Disgust 47%、Neutral 40%、Anger 32%、Sadness 16%；自发对应 20–34% 区间",
+      "自发条件下模型系统性偏向预测 Fear（部分情绪 22–44% 试次，非 Fear 类平均 33%）；联合训练后 macro recall 23% vs 22% 基本不变",
+      "自评与刺激意图不一致：7 类中 3 类塌缩到单一厌恶反应；加入 EDA 流无额外判别信息"
+    ],
+    "contrib": [
+      "诊断性贡献：证明基于摆拍表情的 FER 评测范式会系统性高估真实（自发）情绪识别能力",
+      "给出“刺激意图标签 ≠ 主观体验”的真值歧义证据（3/7 类塌缩），构成与模型架构无关的准确率上限",
+      "在同一受试者内设计中检验并否定 EDA 融合的增量价值，并量化 posed→spontaneous 迁移缺口"
+    ],
+    "limits": "样本量小（N=20，单中心），刺激集与七类标签体系有限；整体 F1 偏低，无法完全区分模型能力与任务本身不可分；只提供诊断，没有提出改进方法或可部署系统。",
+    "relation": "与同批 2612.20218（EgoShift 汇总分掩盖失败）、2612.22514（GlassBench 静默失败）同属“评测诊断/揭示虚高”路线，服务 XR 情绪计算；可与本库 VR 多模态感知（HMD 遮挡）线对照。",
+    "repro": "数据集可依申请获取（受数据保护限制）；协议图与方法细节给出但无代码声明，N=20 的统计效力有限。",
+    "action": "在 VR 做 FER 不要只报摆拍数据指标，应采集自发刺激 + 自评真值再评；EDA 投入前先验证增量价值。",
+    "tags": [
+      "affective computing",
+      "vr emotion recognition",
+      "hmd occlusion",
+      "diagnostic study",
+      "multimodal fusion"
+    ]
+  }
+}

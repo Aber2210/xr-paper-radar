@@ -1,0 +1,201 @@
+{
+ "mmdd": "1216",
+ "n_scanned": 837,
+ "n_verdicts": 837,
+ "n_flagged": 23,
+ "rate": 0.0275,
+ "by_track": {
+  "化身与人体": 5,
+  "空间感知与建图定位": 4,
+  "评测与数据": 3,
+  "生成与世界模型": 6,
+  "三维表征与渲染": 5
+ },
+ "flagged": [
+  {
+   "id": "2612.19307",
+   "n": 85,
+   "title": "Free360Head: Continuous-View Full-Head Generation via 3D-Aware Guidance",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "单张人像生成连续自由视角的完整头部视频，属三维感知引导的虚拟人头生成。"
+  },
+  {
+   "id": "2612.19402",
+   "n": 107,
+   "title": "VIREO: Visual-Inertial-based Reconstruction with Euclidean-Distance Optimization",
+   "cat": "cs.CV",
+   "track": "空间感知与建图定位",
+   "why": "在线视觉惯性三维重建框架，用欧氏距离优化消解尺度歧义并支持实时位姿估计。"
+  },
+  {
+   "id": "2612.19511",
+   "n": 129,
+   "title": "From Scenes to Semantics: PersianClevr for Bilingual 3D Visual Reasoning",
+   "cat": "cs.CV",
+   "track": "评测与数据",
+   "why": "面向三维场景理解的双语评测基准，覆盖五类三维空间推理能力。"
+  },
+  {
+   "id": "2612.20116",
+   "n": 269,
+   "title": "Cone-LIO: Cone Casting for Dynamic Point Removal in LiDAR-Inertial Odometry in Urban Environments",
+   "cat": "cs.RO",
+   "track": "空间感知与建图定位",
+   "why": "面向动态城市场景的 LiDAR-惯性里程计，先剔除动态点再做位姿估计。"
+  },
+  {
+   "id": "2612.20237",
+   "n": 289,
+   "title": "Dirtflow: Adapting 3D Generative Models for Minecraft World Editing",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "将三维生成模型用于 Minecraft 体素世界的文本驱动结构化编辑。"
+  },
+  {
+   "id": "2612.20341",
+   "n": 310,
+   "title": "PowerCAR: Power Diagrams for Convex Approximate Reconstruction",
+   "cat": "cs.CV",
+   "track": "三维表征与渲染",
+   "why": "用幂图凸单元将三维形状重建为非重叠凸块集合，属三维几何表征。"
+  },
+  {
+   "id": "2612.20635",
+   "n": 367,
+   "title": "ArtiLogic: Manual-Grounded Generation of 3D Appliances with Physically Executable Logic",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "按说明书生成带关节与可执行物理逻辑的三维家电资产，用于具身仿真互动。"
+  },
+  {
+   "id": "2612.20641",
+   "n": 368,
+   "title": "Birdseye: Full 3D Rally Reconstruction from Monocular Badminton Video",
+   "cat": "cs.CV",
+   "track": "三维表征与渲染",
+   "why": "从单目比赛转播视频重建球员与羽毛球的比赛坐标系三维轨迹。"
+  },
+  {
+   "id": "2612.20801",
+   "n": 403,
+   "title": "Seeing Is Not Repairing: Benchmarking Feedback for 3D Programs",
+   "cat": "cs.CV",
+   "track": "评测与数据",
+   "why": "评测编码智能体构建与修正三维物体程序时反馈信号的基准。"
+  },
+  {
+   "id": "2612.20963",
+   "n": 432,
+   "title": "Dust: Small Open Models That Write 3D Assets as Code",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "训练小模型以代码形式编写三维资产程序，属三维资产生成。"
+  },
+  {
+   "id": "2612.20969",
+   "n": 434,
+   "title": "High-Speed Human Reconstruction with Events and Frames",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "用事件相机与普通帧进行高速人脸与人体三维重建，面向化身采集。"
+  },
+  {
+   "id": "2612.21038",
+   "n": 444,
+   "title": "StyleMV: Towards High-Quality Stylized Multi-View Image Generation",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "面向数字内容创作的高质量风格化多视角图像生成，服务三维资产创作。"
+  },
+  {
+   "id": "2612.21056",
+   "n": 449,
+   "title": "CoReGen: Coupled Planning and Hierarchical Revision for Physically Interactive Building-Scale Scene Generation",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "为具身仿真生成建筑尺度、几何与家具布局可交互的三维场景。"
+  },
+  {
+   "id": "2612.21138",
+   "n": 458,
+   "title": "DMF: Dual-Dynamics Modeling for Online 3D Human Reaction Generation",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "在线生成三维人体对伙伴动作的反应动作，属虚拟人动作合成。"
+  },
+  {
+   "id": "2612.21482",
+   "n": 532,
+   "title": "AutoHuman: Automatic MetaHuman Creation from a Smartphone Video",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "从单段手机视频自动重建几何与材质并生成个性化 MetaHuman 化身。"
+  },
+  {
+   "id": "2612.21639",
+   "n": 574,
+   "title": "Survey on Compositional 3D Indoor Scene Generation",
+   "cat": "cs.GR",
+   "track": "生成与世界模型",
+   "why": "组合式三维室内场景生成的综述，梳理对象关系与空间布局建模。"
+  },
+  {
+   "id": "2612.21651",
+   "n": 579,
+   "title": "PanoOVM: Open-Vocabulary Object-Centric 3D Mapping from Sparse 360$^\\circ$ RGB-D Observations",
+   "cat": "cs.CV",
+   "track": "空间感知与建图定位",
+   "why": "从稀疏 360 度 RGB-D 观测做开放词表、以对象为中心的三维建图。"
+  },
+  {
+   "id": "2612.21955",
+   "n": 651,
+   "title": "SemBrick: Brick-Level Semantic Grounding for Editable LEGO Assemblies",
+   "cat": "cs.CV",
+   "track": "三维表征与渲染",
+   "why": "面向可编辑 LEGO 装配体的积木级语义定位，支撑三维结构的语言编辑。"
+  },
+  {
+   "id": "2612.22103",
+   "n": 682,
+   "title": "VGGM-Nexus: Unified Visual Geometry-Grounded Model",
+   "cat": "cs.CV",
+   "track": "三维表征与渲染",
+   "why": "统一视觉几何基础模型，前馈重建静态与动态三维场景。"
+  },
+  {
+   "id": "2612.22564",
+   "n": 760,
+   "title": "4DCodeArena: Benchmarking Coding Agents for Executable 4D World Modeling",
+   "cat": "cs.CL",
+   "track": "评测与数据",
+   "why": "评测编码智能体以可执行程序完成四维世界建模与场景演化的基准。"
+  },
+  {
+   "id": "2612.22573",
+   "n": 761,
+   "title": "360{\\deg}-JEPA: Latent Prediction Is All You Need",
+   "cat": "cs.CV",
+   "track": "三维表征与渲染",
+   "why": "在 360 度全景等距柱状投影上以潜空间预测学习球面相机旋转几何表征。"
+  },
+  {
+   "id": "2612.22597",
+   "n": 765,
+   "title": "Pianoid: 3D Pianist Body Motion Generation from MIDI",
+   "cat": "cs.GR",
+   "track": "化身与人体",
+   "why": "由 MIDI 生成钢琴演奏者全身三维身体动作，属人体动作生成。"
+  },
+  {
+   "id": "2612.22760",
+   "n": 800,
+   "title": "RelScan: Open-Vocabulary Object Relations for 3D Scans with Query-Time Semantic Cracking",
+   "cat": "cs.CV",
+   "track": "空间感知与建图定位",
+   "why": "面向室内外三维扫描场景的开放词表对象关系查询与空间感知。"
+  }
+ ],
+ "note": "只报警清单：入馆须另行走全文抓取→评分→产物，本文件不改变 registry"
+}

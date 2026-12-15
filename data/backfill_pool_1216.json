@@ -1,0 +1,101 @@
+{
+ "2410.05044": {
+  "cat": "cs.RO",
+  "title": "PPReg: Prior-Guided Photometric Registration of 3D Gaussian Splats in Low-Overlap Scenes",
+  "abstract": "Robots require environment representations that are both accurate for planning and intuitive for human operators. Recent advances in 3D Gaussian Splatting (3DGS) provide such capability, offering lightweight yet photorealistic reconstructions that can be rendered in real time. However, fusing multiple 3DGS scenes into a single coherent map remains unsolved. This challenge is central to robotics: teams of agents often build separate local scenes from disjoint viewpoints, and robust fusion is essential for creating a global map that supports navigation, coordination, and human inspection. To address this challenge, we propose PPReg, a framework that leverages the inherent biases of visual and 3D foundation models: the former favoring semantic consistency from large-scale image data, the latter enforcing geometric plausibility from 3D prediction tasks. PPReg aligns these biases through multi-stage image matching, maximum-likelihood scale estimation, and confidence-aware photometric refinement, producing high-quality fused 3DGS models even under minimal overlap. We validate PPReg on benchmark datasets and multi-robot experiments, demonstrating significant improvements over classical and recent baselines. Code is available at https://github.com/ziweny11/PhotoRegCodes.",
+  "announce": "replace",
+  "published_rss": "2026-12-15",
+  "l1": "空间感知与建图定位",
+  "l2": "SLAM与里程计",
+  "l2_conf": "manual",
+  "why": "低重叠场景 3DGS 光度配准（先验引导）"
+ },
+ "2512.22819": {
+  "cat": "cs.CV",
+  "title": "Depth Anything in $360^\\circ$: Towards Scale Invariance in the Wild",
+  "abstract": "Panoramic depth estimation captures the complete 360$^\\circ$ scene geometry, essential for robotics and AR/VR applications. While perspective depth models have achieved remarkable zero-shot generalization via large-scale training, panoramic methods lag behind, especially for open-world scenes, due to data scarcity. To bridge this gap, we introduce DA360, a panoramic-adapted version of Depth Anything V2. Our key insight is that the base DAV2 model, trained on perspective images to predict affine-invariant disparity, already exhibits good zero-shot performance on panoramas. Building on this, we design a lightweight adaptation framework that (i) learns a per-image shift from the ViT class token with scale-invariant supervision, transforming affine-invariant disparity into scale-invariant disparity that directly yields well-formed 3D point clouds, and (ii) integrates circular padding into the DPT decoder to eliminate seam artifacts, ensuring spatial coherence. Fine-tuned on a combination of synthetic indoor and outdoor panoramic data, DA360 is evaluated on standard real-world indoor benchmarks and our newly curated outdoor dataset, Metropolis. Results show that DA360 not only outperforms the original DAV2 by over 50\\% and 11--18\\% relative error reduction indoors and outdoors, but also surpasses prior specialized methods like PanDA by about 25--35\\% across all tests, establishing state-of-the-art zero-shot panoramic depth estimation.",
+  "announce": "replace",
+  "published_rss": "2026-12-15",
+  "l1": "空间感知与建图定位",
+  "l2": "三维重建与几何",
+  "l2_conf": "manual",
+  "why": "360° 全景深度估计野外尺度不变性"
+ },
+ "2603.14686": {
+  "cat": "cs.CV",
+  "title": "MVHOI: Bridge Multi-view Condition to Complex Human-Object Interaction Video Reenactment via 3D Foundation Model",
+  "abstract": "Human-Object Interaction (HOI) video reenactment aims to transfer the interaction dynamics of a source video to a novel target object while preserving realistic hand-object coordination. Existing methods typically rely on sparse 2D motion controls and monocular references, which are insufficient for complex out-of-plane motion and large viewpoint changes. We present MVHOI, a two-stage framework combining implicit motion extraction, 3D-aware multi-view reasoning, and video generation. In the first stage, a motion extractor encodes object dynamics into implicit motion descriptors. Conditioned on these descriptors, our Motion-Driven Object Prior (MDOP) module queries a 3D foundation model over multi-view references of the target object and autoregressively predicts coarse object anchors, a sequence of images that track the object's evolving orientation and appearance under the source motion without any explicit pose estimation. In the second stage, a DiT-based video generation model uses these anchors as structural guidance and the multi-view references as appearance guidance. We further reuse cross-view attention from MDOP as a soft attention bias to reduce reference-view confusion. For long videos, a cross-iterative inference strategy refreshes subsequent object priors using refined video outputs. Experiments show that MVHOI outperforms state-of-the-art methods on most metrics and receives the highest user-study ratings for motion consistency, visual quality, and interaction realism.",
+  "announce": "replace",
+  "published_rss": "2026-12-15",
+  "l1": "化身与人体",
+  "l2": "动作生成与运动合成",
+  "l2_conf": "manual",
+  "why": "多视角条件 3D 手-物交互视频重演"
+ },
+ "2606.00307": {
+  "cat": "cs.RO",
+  "title": "ScaRF-SLAM: Scale-Consistent Reconstruction with Feed-Forward Models and Classical Visual SLAM",
+  "abstract": "Recent works have explored unifying SLAM with geometric foundation models (GFMs). However, directly using GFM predictions for tracking is highly sensitive to model capability and uncertainty, as geometric inaccuracies in the predictions can adversely affect pose estimation. To address this limitation, we propose a decoupled framework that integrates classical feature-based SLAM with GFMs, which achieves higher quality and more consistent dense reconstruction. In brief, we use classical visual SLAM for robust low-latency tracking and use GFMs exclusively for mapping. By anchoring mapping to poses produced by the SLAM module and optimizing across depth scales, the proposed design avoids propagating inaccuracies from GFM predictions into pose estimation while imposing geometric constraints on the reconstruction. The system builds submaps from multiple posed keyframes and enforces scale consistency via lightweight frame and submap scale optimization. It also performs projection-based point cloud fusion within each submap, and updates submaps online to reflect trajectory updates from the feature-based SLAM. To evaluate tracking and reconstruction of our method, we introduce a loop-rich, building-scale indoor dataset with accurate sensor trajectories and LiDAR ground-truth. Experiments show that our approach achieves superior trajectory accuracy while improving reconstruction precision by 10%-20% over existing methods, with about 2 cm reconstruction error per 10 m chunk on building-scale dataset. On large-scale outdoor datasets, it attains 10 cm error per 30 m chunk (w.r.t LiDAR ground-truth models). Code and dataset: https://ori-drs.github.io/ScaRF-SLAM",
+  "announce": "replace",
+  "published_rss": "2026-12-15",
+  "l1": "空间感知与建图定位",
+  "l2": "SLAM与里程计",
+  "l2_conf": "manual",
+  "why": "尺度一致前馈几何模型+经典视觉 SLAM 解耦框架"
+ },
+ "2607.11500": {
+  "cat": "cs.CV",
+  "title": "HyperGS: Fast and Generalizable Gaussian Video Representation",
+  "abstract": "Gaussian Splatting has emerged as an effective representation for video, but existing methods rely on per-video optimization. This leads to slow encoding and limits generalization across videos. To amortize this optimization, we propose HyperGS, a feed-forward network that predicts per-frame 2D Gaussian representations of a video in a single forward pass. HyperGS pairs a factorized spatiotemporal Transformer that extracts video tokens with a learnable query-based Transformer that decodes them into 8-parameter Gaussians for each frame. We find that naively predicting Gaussians across diverse videos induces a needle-like degeneration that collapses training, and address this with a rank-based geometric regularizer whose strength adapts dynamically to stabilize optimization. By amortizing optimization over training, HyperGS encodes orders of magnitude faster than per-video 2D Gaussian Splatting optimization at competitive PSNR, trading the peak fidelity of fully converged per-video optimization for speed, while generalizing to out-of-distribution videos. Against prior INR-based hypernetwork encoders, HyperGS improves PSNR by 2.9--3.1\\,dB on K400, SSv2, and UCF101 while using fewer parameters to represent each video. By predicting explicit 2D Gaussians in a single forward pass, HyperGS combines the fast, flexible rendering of Gaussian Splatting with the speed and generalization of feedforward prediction, advancing Gaussians as a practical direction for fast and generalizable video representation. The code and models are released at https://github.com/fzohra/HyperGS.",
+  "announce": "replace",
+  "published_rss": "2026-12-15",
+  "l1": "三维表征与渲染",
+  "l2": "场景表示与重建质量",
+  "l2_conf": "manual",
+  "why": "HyperGS：快速泛化高斯视频表示"
+ },
+ "2607.29106": {
+  "cat": "cs.CV",
+  "title": "Forwardrobe: Garment-Aware Gaussian Avatars from a Single Image",
+  "abstract": "Reconstructing animatable 3D human avatars from a single image remains particularly challenging for loose garments, whose geometry and motion cannot be adequately represented by body-aligned topology and skinning. We present Forwardrobe, a feed-forward framework for reconstructing garment-aware Gaussian avatars from a single image. Forwardrobe explicitly separates clothing from the body in canonical Gaussian space and equips the garment layer with continuity-aware geometry and skinning initialization, pose-conditioned non-rigid deformation, and appearance adaptation. These designs improve garment reconstruction and visual quality during animation, particularly for skirts and dresses. The separated garment layer additionally forms an independently controllable 3D asset, enabling garment editing, transfer, and 3D virtual try-on. Experiments demonstrate improved garment reconstruction quality and greater flexibility in garment manipulation compared with existing single-image avatar reconstruction methods.",
+  "announce": "replace",
+  "published_rss": "2026-12-15",
+  "l1": "化身与人体",
+  "l2": "化身生成与驱动",
+  "l2_conf": "manual",
+  "why": "Forwardrobe：单图服装感知高斯化身"
+ },
+ "2608.01492": {
+  "cat": "cs.CV",
+  "title": "GaussianSelector: Lightweight Human-Guided Object Selection in 3D Gaussian Splatting with Graph Optimization",
+  "abstract": "Selecting a complete 3D object from a reconstructed scene with minimal user effort is essential for practical scene editing and embodied interaction. Existing 3DGS-based methods either retrain the Gaussian representation to embed per-object labels, or build dense multi-view SAM observations, both requiring heavy computation and dense viewpoint coverage that is rarely available in practice. We present GaussianSelector, a training-free framework for interactive 3D object selection from sparse views and sparse scribble guidance. Operating directly on native Gaussian primitives, we coarsen dense Gaussians into geometrically coherent superpoints and construct a continuity-weighted graph using appearance and spatial cues. Sparse user scribbles are lifted into 3D via visibility-aware transmittance coverage, and selection is solved as a global graph-cut energy minimization that propagates sparse evidence to a complete 3D object. This design naturally supports multi-round refinement, where users iteratively correct the selection from additional viewpoints to progressively improve the result. Experiments demonstrate that GaussianSelector achieves competitive selection quality against state-of-the-art multi-view SAM-based methods, while requiring significantly fewer interaction views and substantially lower computational overhead. These properties make it well suited for human-in-the-loop 3D scene editing and 3D asset extraction in real-world deployment scenarios.",
+  "announce": "replace",
+  "published_rss": "2026-12-15",
+  "l1": "三维表征与渲染",
+  "l2": "场景表示与重建质量",
+  "l2_conf": "manual",
+  "why": "GaussianSelector：轻量人工引导 3DGS 物体选择"
+ },
+ "2610.32381": {
+  "cat": "cs.CV",
+  "title": "UniWorld: Stateful Depth-Conditioned Rendering and Synchronized Continuation for Visual World Models",
+  "abstract": "Coupling structured physical simulators with photorealistic video diffusion to build interactive visual world models requires a stateful neural renderer that translates evolving scene geometry into temporally coherent video streams. Most depth-guided video generators operate as stateless offline renderers that assume complete depth trajectories, and often auxiliary RGB point tracks, upfront. Mid-stream control changes therefore either go ignored, trigger full re-rendering that rewrites committed history, or reset clips with visible boundary jumps. We present \\method{}, a stateful window-level causal streaming renderer for visual world models. A unified canonical rolling-depth interface decouples scene geometry from reference appearance, allowing physics engines, robotic simulators, synthetic worlds, and recorded videos to drive a few-step diffusion renderer incrementally; it locks committed visual history bitwise during live trajectory branching and supports zero-shot appearance swapping across runs from identical geometry. To control cross-window boundary seams within bounded working memory, a four-way synchronized continuation protocol aligns per-step history projection, shared global flow noise, read-once rolling depth, and suffix-only latent decoding, paired with training-free Boundary Clean-Latent (BC) Guidance at no extra denoising step. Experiments across interactive physics simulation, robotic manipulation, multi-domain continuation, and long-horizon rollouts show that \\method{} reduces cross-window seam discontinuities over rolling depth-only baselines, improves continuation-half reference fidelity over same-backbone block-causal rendering, and reaches strong visual and geometric fidelity without offline RGB tracks. Project page: https://zephipage.github.io/UniWorld",
+  "announce": "replace",
+  "published_rss": "2026-12-15",
+  "l1": "生成与世界模型",
+  "l2": "世界模型",
+  "l2_conf": "manual",
+  "why": "UniWorld：有状态深度条件渲染与同步延续世界模型"
+ },
+ "2610.38405": {
+  "cat": "cs.RO",
+  "title": "Space Track: How Multimodal Agents Perceive, Update, and Act in Changing 3D Worlds",
+  "abstract": "Can multimodal agents keep track of a space as it changes and act on what they learn? We introduce Space Track, a closed-loop benchmark of five first-person 3D worlds in which agents renovate rooms, navigate a non-Euclidean floor, evade a pursuer, interpret instructions across reference frames, and traverse moving obstacles. Its 59 tasks span tens to hundreds of steps and include 15 counterfactual controls that each isolate one source of difficulty. An oracle verifies every test seed, and an isolated server audits each episode. Across 885 episodes and 46,332 actions, GPT-6 Astra and Gemini 4 Argon achieve success rates of 55% and 54%. The other seven models reach at most 42%, and six of the nine fail every task in the detective's office. Trajectories reveal a gap between recognizing change and acting on it. Agents accurately describe a looping stairwell, yet in 15 of 18 failures on two topology-dependent tasks they declare a reachable goal impossible. On those tasks, success rises from 40% on the non-Euclidean floor to 80% on an ordinary floor. Agents also declare unfinished renovations complete in 48% of renovation episodes. A writable workspace improves six of nine models. Across the 44 main tasks, providing the true map raises success from 25% to 47% and eliminates 75% of baseline corridor failures. Adding a correct verbal plan raises overall success to 55%. These results identify two persistent challenges: revising plans in light of observed changes and judging when a task is complete or impossible",
+  "announce": "replace",
+  "published_rss": "2026-12-15",
+  "l1": "评测与数据",
+  "l2": "数据集与采集基准",
+  "l2_conf": "manual",
+  "why": "Space Track：动态 3D 世界多模态智能体基准"
+ }
+}
