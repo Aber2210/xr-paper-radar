@@ -196,6 +196,8 @@ table.tb tr.detail>td{background:#101728;padding:14px 18px}
 .tip-pop b{color:var(--text);font-weight:600;margin-right:4px}
 .tip-pop .tipd{margin-top:4px;color:var(--text2)}
 .tip-pop .links{margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+.bcard.folded{padding:10px 17px}
+.bcard .bfold{font-size:11.5px;color:var(--text3)}
 .more-row{display:flex;justify-content:center;padding:10px 0 4px}
 .batch-grid{display:flex;flex-direction:column;gap:12px}
 </style>
@@ -265,10 +267,10 @@ function debounce(fn,ms){var t;return function(){var a=arguments,c=this;clearTim
 function loadDailyHidden(){try{const v=JSON.parse(localStorage.getItem("xrhub.daily.hidden")||"{}");return (v&&typeof v==="object")?v:{}}catch(e){return{}}}
 function saveDailyHidden(){try{localStorage.setItem("xrhub.daily.hidden",JSON.stringify(state.daily.hidden))}catch(e){}}
 const state={tab:"overview",
-  lib:{q:"",track:"",grade:"",ev:"",batch:"",top10:false,flag:false,nonxr:false,sort:"value",limit:200},
-  dim:{q:"",track:"",grade:"",batch:"",nonxr:false,limit:200},
+  lib:{q:"",track:"",grade:"",ev:"",batch:"",top10:false,flag:false,sort:"value",limit:200},
+  dim:{q:"",track:"",grade:"",batch:"",limit:200},
   note:{q:"",track:"",sel:null,limit:200},
-  daily:{sort:"date-desc",hidden:loadDailyHidden(),limit:40},trend:{days:30},built:{}};
+  daily:{sort:"date-desc",hidden:loadDailyHidden(),limit:40,expanded:{}},trend:{days:30},built:{}};
 
 /* ---------- tabs ---------- */
 document.getElementById("tabs").addEventListener("click",e=>{
@@ -422,7 +424,7 @@ function renderOverview(){
   const evs={};P.forEach(p=>evs[p.evidence]=(evs[p.evidence]||0)+1);
   const kpi=(v,k,sub)=>'<div class="kpi"><div class="v">'+v+(sub?'<small>'+sub+'</small>':'')+'</div><div class="k">'+k+'</div></div>';
   let h='<div class="kpis">'+
-    kpi(xr.length,"XR 核心收录","/ 含非XR "+P.length)+
+    kpi(xr.length,"XR 核心收录","/ 共记录 "+P.length+" 条")+
     kpi(DATA.notes.length,"原子笔记")+
     kpi(full,"全文精读","L0/L1")+
     kpi(DATA.batches.length,"调度批次")+
@@ -454,7 +456,7 @@ function renderOverview(){
      '</table></div>';
   h+='<div class="panel"><h3>数据口径说明</h3><ul style="margin-left:18px;font-size:12.8px;color:#cfd8ec;line-height:2">'+
      '<li>数据源：arXiv RSS（7 分类）+ API submittedDate 双通道去重，经关键词与人工判读筛选。</li>'+
-     '<li>「'+esc(NONXR_TRACK)+'」'+nonxr+' 篇为关键词命中但判读为非 XR 的留存条目（默认不计入核心统计，可切换显示）。</li>'+
+     '<li>另有 '+nonxr+' 条早期「关键词命中但判读为非 XR」的留存记录仅存于 registry 备查，默认不展示、不计入核心统计（该分类自 2026-10-02 起不再产生）。</li>'+
      '<li>证据等级：FULL=全文精读；PARTIAL=正文不完整；ABSTRACT_ONLY=仅摘要评分（可信度受限）。</li>'+
      '<li>分类口径：2026-12-11 起采用两级体系——8 个 L1 大类（当前「赛道」列）+ 32 个 L2 子类；子类带 <b style="font-weight:500">?</b> 表示自动判定置信度低（low/none），建议人工复核。旧 12 赛道保留在 registry 的 <code>track</code> 字段。</li>'+
      '<li>带 ⚠️ 标记的论文存在局限或路线落后风险，详见各篇笔记与论文库详情。</li>'+
@@ -524,6 +526,8 @@ function refreshDailyChrome(){
 function bcardHTML(b){
   const all=(b.papers||[]);
   const hid=!!state.daily.hidden[b.key];
+  const empty=all.length===0;
+  const folded=empty&&!state.daily.expanded[b.key];   /* 无新稿日默认折叠，点「展开」看前沿参考 */
   const top=all.slice(0,5);
   const rest=all.slice(5);
   const g=["S","A","B","C"].map(g=>b.grades[g]?'<span class="chip '+g+'">'+g+' '+b.grades[g]+'</span>':"").join("");
@@ -551,10 +555,11 @@ function bcardHTML(b){
     ('<button class="btn" data-exp="ref-'+esc(b.key)+'" data-label="文献库前沿参考 '+b.refPapers.length+' 篇 ▾" style="margin-top:6px">文献库前沿参考 '+b.refPapers.length+' 篇 ▾</button>'+
      '<div class="pfull" id="pf-ref-'+esc(b.key)+'" hidden>'+b.refPapers.map((p,i)=>prow(p,i)).join("")+'</div>'):"";
   const head='<header class="bh"><h3 class="bd">'+esc(b.headline||b.key)+'<span class="bdate">· '+esc(b.dateText||b.key)+'</span></h3>'+
-    '<span class="bh-r">'+runTip+noteTip+'<span class="bn">'+(all.length===0?"0 新稿":"XR 新稿 "+all.length)+'</span>'+
+    '<span class="bh-r">'+runTip+noteTip+(empty?'<button class="tb" data-fold="'+esc(b.key)+'" title="'+(folded?"展开前沿参考":"收起")+'">'+(folded?"展开 ▾":"收起 ▴")+'</button>':"")+'<span class="bn">'+(all.length===0?"0 新稿":"XR 新稿 "+all.length)+'</span>'+
     '<button class="eye" data-hide="'+esc(b.key)+'" title="'+(hid?"显示该抓取日":"隐藏该抓取日")+'">'+(hid?"▷":"◁")+'</button></span></header>';
-  return '<div class="bcard'+(all.length===0?" empty":"")+(hid?" hidden":"")+'">'+head+
+  return '<div class="bcard'+(empty?" empty":"")+(folded?" folded":"")+(hid?" hidden":"")+'">'+head+
     (hid?'<div class="vhint">内容已隐藏（'+all.length+' 篇'+(b.avg!=null?' · 均分 '+fmt(b.avg):'')+'）· 点击 ◁ 重新显示</div>':
+     folded?'<div class="bfold">无新稿 · 前沿参考 '+(b.refPapers?b.refPapers.length:0)+' 篇（默认折叠，点「展开」查看）</div>':
      '<div class="stats">'+g+(b.avg!=null?'<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">均分 '+fmt(b.avg)+'</span>':'')+
      (b.max!=null?'<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">最高 '+fmt(b.max)+'</span>':'')+'</div>'+
      body+refBody)+'</div>';
@@ -578,7 +583,7 @@ function renderDaily(){
 
 /* ---------- library ---------- */
 function libFiltered(){
-  const f=state.lib;let P=DATA.papers.filter(p=>f.nonxr||isXR(p));
+  const f=state.lib;let P=DATA.papers.filter(isXR);
   if(f.q){const q=f.q.toLowerCase();P=P.filter(p=>(p.title_zh+" "+p.title+" "+p.id+" "+p.track).toLowerCase().includes(q));}
   if(f.track)P=P.filter(p=>p.track===f.track);
   if(f.grade)P=P.filter(p=>p.grade===f.grade);
@@ -606,14 +611,14 @@ function renderLibrary(){
    '<option value="id"'+(f.sort==="id"?" selected":"")+'>按 ID</option></select>'+
    '<label><input type="checkbox" id="libTop10"'+(f.top10?" checked":"")+'> 仅 Top10</label>'+
    '<label><input type="checkbox" id="libFlag"'+(f.flag?" checked":"")+'> 仅带警示</label>'+
-   '<label><input type="checkbox" id="libNonXR"'+(f.nonxr?" checked":"")+'> 含非 XR</label>'+
+
    '<span class="count" id="libCount" aria-live="polite"></span></div>'+
    '<div class="tw"><table class="tb"><caption class="sr-only">论文库（可筛选与排序；点击任一行展开七维详情）</caption><thead><tr><th>ID</th><th>中文题名</th><th>赛道</th><th>档</th><th>加权</th><th>七维</th><th>批次</th><th>证据</th><th>Top10</th></tr></thead>'+
    '<tbody id="libBody"></tbody></table></div>';
   const bind=(id,key,ev)=>{const el=$("#"+id);if(!el)return;el.addEventListener(ev||"input",debounce(()=>{f[key]=el.type==="checkbox"?el.checked:el.value;renderLibBody();},140));};
   bind("libQ","q");bind("libTrack","track","change");bind("libGrade","grade","change");bind("libEv","ev","change");
   bind("libBatch","batch","change");bind("libSort","sort","change");bind("libTop10","top10","change");
-  bind("libFlag","flag","change");bind("libNonXR","nonxr","change");
+  bind("libFlag","flag","change");
   renderLibBody();
   state.built.library=true;
 }
@@ -711,18 +716,18 @@ function renderDim7(){
    '<select id="dimTrack">'+'<option value="">全部赛道</option>'+tracks.map(v=>'<option'+(f.track===v?" selected":"")+'>'+esc(v)+'</option>').join("")+'</select>'+
    '<select id="dimGrade">'+'<option value="">全部等级</option>'+grades.map(v=>'<option'+(f.grade===v?" selected":"")+'>'+v+'</option>').join("")+'</select>'+
    '<select id="dimBatch"><option value="">全部批次</option>'+DATA.facets.batches.map(b=>'<option value="'+esc(b.key)+'"'+(f.batch===b.key?" selected":"")+'>'+esc(b.label)+'（'+b.n+'）</option>').join("")+'</select>'+
-   '<label><input type="checkbox" id="dimNonXR"'+(f.nonxr?" checked":"")+'> 含非 XR</label>'+
+
    '<span class="count" id="dimCount" aria-live="polite"></span></div>'+
    '<div class="axis-legend">'+DIMS.map(d=>'<span><b>'+d.k+'</b> '+d.zh+' · 权重 '+d.w.toFixed(2)+'</span>').join("")+'</div>'+
    '<div class="tw"><table class="tb"><caption class="sr-only">七维对比表（按加权分降序）</caption><thead><tr><th>#</th><th>ID</th><th>中文题名</th><th>赛道</th><th>档</th><th>加权</th>'+
    DIMS.map(d=>'<th title="'+d.zh+'">'+d.k+'</th>').join("")+'<th>批次</th><th>证据</th></tr></thead><tbody id="dimBody"></tbody></table></div>';
   const bind=(id,key)=>{const el=$("#"+id);el.addEventListener(el.tagName==="SELECT"?"change":"input",debounce(()=>{f[key]=el.type==="checkbox"?el.checked:el.value;renderDimBody();},140));};
-  bind("dimQ","q");bind("dimTrack","track");bind("dimGrade","grade");bind("dimBatch","batch");bind("dimNonXR","nonxr");
+  bind("dimQ","q");bind("dimTrack","track");bind("dimGrade","grade");bind("dimBatch","batch");
   renderDimBody();
   state.built.dim7=true;
 }
 function renderDimBody(keepLimit){
-  const f=state.dim;let P=DATA.papers.filter(p=>f.nonxr||isXR(p));
+  const f=state.dim;let P=DATA.papers.filter(isXR);
   if(f.q){const q=f.q.toLowerCase();P=P.filter(p=>(p.title_zh+" "+p.title+" "+p.id).toLowerCase().includes(q));}
   if(f.track)P=P.filter(p=>p.track===f.track);
   if(f.grade)P=P.filter(p=>p.grade===f.grade);
@@ -871,6 +876,15 @@ document.addEventListener("click",e=>{
 
 /* ---------- daily: 排序 / 隐藏 / info ---------- */
 document.addEventListener("click",e=>{
+  const fd=e.target.closest("[data-fold]");
+  if(fd){
+    const k=fd.dataset.fold;
+    if(state.daily.expanded[k])delete state.daily.expanded[k];else state.daily.expanded[k]=1;
+    const b=DATA.batches.find(x=>x.key===k);
+    const card=fd.closest(".bcard");
+    if(b&&card)card.outerHTML=bcardHTML(b);
+    return;
+  }
   const eye=e.target.closest("[data-hide]");
   if(eye){
     const k=eye.dataset.hide;

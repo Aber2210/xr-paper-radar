@@ -330,7 +330,8 @@ for _b in batches:
 # ---------------- facets / trend ----------------
 facets = {"tracks": {}, "batches": [], "noteTracks": {}, "l2": {}, "noteL2": {}}
 for p in papers:
-    facets["tracks"][p["track"]] = facets["tracks"].get(p["track"], 0) + 1
+    if p["track"] != NONXR:          # 非 XR 留存条目不再作为可选赛道（UI 层已去掉该分类）
+        facets["tracks"][p["track"]] = facets["tracks"].get(p["track"], 0) + 1
     if p["track"] != NONXR and p.get("l2"):
         facets["l2"][p["l2"]] = facets["l2"].get(p["l2"], 0) + 1
 for n in notes:
