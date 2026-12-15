@@ -19,7 +19,7 @@ GitHub Pages 由 `.github/workflows/deploy-pages.yml` 自动部署：仓库内�
 ## 目录结构
 
 ```
-web/xr-paper-hub.html      前端归纳页（自包含单文件，约 4.4 MB，随批次增长）
+web/xr-paper-hub.html      前端归纳页（自包含单文件，由 build_frontend 生成；2026-12-15 起**不再入库**，CI 构建，约 10 MB）
 papers/
   library/registry.jsonl   文献库总账（每篇一行：7 维评分/档位/证据等级/批次/l1/l2/track）
   notes/                   原子笔记（每篇一篇：结论/方法/实验/创新/局限）
