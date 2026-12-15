@@ -479,6 +479,39 @@
 - 硬件显示侧（波导/可变焦/近眼光学/Maxwellian/光场器件）连续多批 0 篇器件级工作；本批 `器件触觉与系统` 3 篇为触觉/力反馈与透明物体深度诊断（AlignTac / PHABS / 透明物体深度失败诊断），非显示器件。
 - 本批主题集中：空间感知与建图定位 19 / 三维表征与渲染 16 / 化身与人体 16 / 生成与世界模型 13 / 评测与数据 5 / 人机交互与界面 5 / 感知与认知 4 / 器件触觉与系统 3；空间感知与建图定位 19 篇为第一大 L1。
 
-## 七、发布记录
+## 七、发布记录（本批实测）
 
-（发布后回填）
+> 口径（2026-12-15 起生效）：渠道①（WorkBuddy 站点托管）已停用，不再调用、不再测 403、不记挂账；发布渠道固定为**渠道②（GitHub Pages）+ 渠道③（资料库 Page，复用同一 node）**，两端均推送并核验通过才算「发布完成」。
+
+### 7.1 前端构建与自检
+
+- `scripts/patch_frontend_label_1216.py` → `BATCH_LABELS` 补 `2026-12-16` 与 `backfill-1216` 两条中文标签（锚点唯一）。
+- `scripts/build_frontend.py` → `verified: {'papers': 2169, 'notes': 1708, 'batches': 108}`，与磁盘三计数一致；`web/xr-paper-hub.html` 10,893,592 bytes。
+- 内联 `<script>` 抽出后 `node --check` → **OK**（`hub_script_0.js` 为 JSON 数据块 6,629,033 字符，不参与 JS 语法校验；`hub_script_1.js` 291 字符、`hub_script_2.js` 43,706 字符均通过）。
+- `scripts/smoke_hub.mjs`（端口 **9621**、独立 `--user-data-dir`）→ **SMOKE: PASS**：`DATA` = `DISK` = 2169/1708/108，`lastThree` = 2026-12-16 / 12-15 / 12-14，7 档排序单调、隐藏与弹层恢复、`PAGE_ERRORS: none`。
+- `scripts/check_release.py` → **VERDICT: PASS**：G1 2169/1708/108 PASS；G2 四字段齐 + 窗口三项 PASS；G3 本批授予 S=False / backfill 记 S=0 / 泄漏 0 PASS；R 残差 23/837 = 2.8% OK；G5 批次表行 / 最后更新行 / 明细段均在 OK；G6 清单 1,935 / .txt 1,935 一一对应 + 单调性 1,845→1,935 OK；自动记账 `data/verdicts.jsonl` 共 **28 批**。
+
+### 7.2 渠道②（GitHub Pages）—— 已发布并核验
+
+| 项 | 值 |
+|---|---|
+| 本地提交 | `ff9b23d`（2026-12-16：12-15 公告批次，主批 81 篇 + backfill-1216 9 篇） |
+| 增量推送 | `push_to_github.py --incremental`：变更/新增 **162**、删除 0、未变 4,203（远端 4,208 文件）；blob 162/162；远端 main → **`02088d6a`** |
+| 部署 | deploy-pages.yml run **`49623064170`** **success**（19:06:18Z → 19:06:49Z） |
+| 线上核验 | Range 分块 11 段取回 → **HTTP 206 / 10,893,592 bytes**（与本地字节数相同）、含 `id="hub-data"` 与 `const DATA`、`DATA` **2169/1708/108** 与磁盘一致、12-16 卡 `count=81 / avg=3.617 / max=4.57 / refPapers=0` |
+| md5 | CI 现场构建改写 `meta.generated` 时间戳（线上 `2026-12-15 19:06` vs 本地 `2026-12-16 03:01`）→ 原文 md5 `f843c156…` ≠ 本地 LF 归一化 `a6bf4970…`；把 `"generated":"…"` 归一化后双方均为 `32969f59f46a1a67bc46c2aacd9a3dc5`，**其余逐字节一致** |
+
+### 7.3 渠道③（资料库 Page，复用 node）—— 已发布并核验
+
+| 项 | 值 |
+|---|---|
+| 覆盖导入 | `import_html.py web/xr-paper-hub.html --node-block-id 0eBD76vDhz62bdyUlDMgqj` → `KS_IMPORT_OK`（**未新建节点**，链接恒定） |
+| 发布 | `publish_page.py --node-id 0eBD76vDhz62bdyUlDMgqj` → `KS_PAGE_PUBLISH https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj` |
+| 链接核验 | `curl -L` → **200**（6327 bytes 外壳） |
+| 产物核验 | 产物 10,895,596 bytes（比本地 +2,004 为平台注入 `data-page-node-id` 属性与 `inject.js`）；`DATA` 段长 **6,629,033 = 本地相同**、`DATA` JSON **判等 True**、三计数 2169/1708/108 一致、含 12-16 卡（`count=81 / avg=3.617 / max=4.57`） |
+
+- 编辑态链接：`https://www.workbuddy.cn/space/d/0eBD76vDhz62bdyUlDMgqj`；发布态链接：`https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`。
+
+### 7.4 认知更新（发布侧）
+
+- **渠道② 自本批起不再逐字节等于本地**：`web/xr-paper-hub.html` 已移出仓库、由 CI 现场 `build_frontend.py` 构建，而构建脚本把当前时间写入 `meta.generated` → 线上与本地的 md5 必然不同。**核验口径改为：字节数相等 + `"generated"` 归一化后 md5 判等 + `DATA` 三计数与批次卡一致**（本批已按此核验通过）。
