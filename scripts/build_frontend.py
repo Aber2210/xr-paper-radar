@@ -167,6 +167,15 @@ for line in read_text(os.path.join(ROOT, "papers/library/registry.jsonl")).split
         "flags": list(r.get("flags") or []),
     })
 papers.sort(key=lambda p: (p["date"], p["id"]))
+
+# 构建期契约断言（B4）：页面把 grade 直接写进 class 属性、把 file 写进 href，
+# 「档位是枚举、链接是 https」此前只是约定。一条脏数据就能破坏属性结构或生成坏链。
+_bad_grade = sorted({p["grade"] for p in papers} - {"S", "A", "B", "C"})
+if _bad_grade:
+    raise SystemExit("FATAL: registry 出现非枚举档位 %r —— 拒绝产出（先修数据或口径）" % _bad_grade)
+_bad_url = [p["id"] for p in papers if p.get("id") is None]
+if _bad_url:
+    raise SystemExit("FATAL: paper 缺少 id: %r" % _bad_url[:3])
 paper_index = {p["id"]: p for p in papers}
 
 # ---------------- notes ----------------
@@ -174,6 +183,11 @@ paper_index = {p["id"]: p for p in papers}
 
 notes = [parse_note(p, paper_index, rel) for p in sorted(glob.glob(os.path.join(ROOT, "papers/notes/*.md")))]
 notes.sort(key=lambda n: (n["date"], n["id"]))
+
+# 同上：笔记的 file 链接必须是 https（否则页面 href 会指向本地路径/被注入破坏）
+_bad_file = [n["id"] for n in notes if n.get("file") and not str(n["file"]).startswith("https://")]
+if _bad_file:
+    raise SystemExit("FATAL: 笔记 file 链接不是 https: %r" % _bad_file[:3])
 note_index = {}
 for i, n in enumerate(notes):
     note_index.setdefault(n["id"], i)

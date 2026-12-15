@@ -62,6 +62,7 @@ table.tb td{padding:7px 9px;border-bottom:1px solid var(--border);vertical-align
 table.tb tr.row{cursor:pointer}
 table.tb tr.row:hover{background:#1a2440}
 table.tb tr.detail>td{background:#101728;padding:14px 18px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .chip{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11px;font-weight:650;line-height:1.5;
   border:1px solid transparent;white-space:nowrap}
 .chip.S{background:rgba(245,197,66,.14);color:var(--s);border-color:rgba(245,197,66,.4)}
@@ -340,7 +341,8 @@ function l2Chip(p){
     ';border-color:#263353" title="子类（置信度 '+esc(p.l2Conf||"—")+'）">'+esc(p.l2)+
     (low?' <b style="font-weight:500">?</b>':'')+'</span>';
 }
-function gradeChip(g){return '<span class="chip '+g+'">'+g+'</span>';}
+function safeGrade(g){return (g==="S"||g==="A"||g==="B"||g==="C")?g:"C";}
+function gradeChip(g){g=safeGrade(g);return '<span class="chip '+g+'">'+g+'</span>';}
 function evChip(e){
   const cls=e==="FULL"?"ev":(e==="PARTIAL"?"ev PARTIAL":"ev ABSTRACT_ONLY");
   const zh=e==="FULL"?"全文":(e==="PARTIAL"?"部分":"摘要");
@@ -406,13 +408,13 @@ function renderOverview(){
 function prow(p,i){
   const ni=DATA.noteIndex[p.id];
   const badges=[];
-  if(p.top10)badges.push('<span class="chip top10" style="transform:scale(.82)">TOP10</span>');
+  if(p.top10)badges.push('<span class="chip top10">TOP10</span>');
   if(p.evidence)badges.push(evChip(p.evidence));
-  if(p.outdated||(p.flags&&p.flags.length))badges.push('<span class="chip warn" style="transform:scale(.82)" title="'+esc((p.flags||[]).join("；")||"方法路线落后")+'">⚠️</span>');
+  if(p.outdated||(p.flags&&p.flags.length))badges.push('<span class="chip warn" title="'+esc((p.flags||[]).join("；")||"方法路线落后")+'">⚠️</span>');
   if(ni!=null)badges.push('<button class="btn" data-gonote="'+ni+'">📖 笔记</button>');
   return '<div class="prow"><span class="rk">'+(i+1)+'</span>'+
     '<a class="pname" href="https://arxiv.org/abs/'+p.id+'" target="_blank" title="'+esc(p.title_zh)+'">'+esc(p.title_zh)+'</a>'+
-    '<span class="chip '+p.grade+'" style="transform:scale(.82)">'+p.grade+'</span>'+
+    gradeChip(p.grade)+
     '<span class="mono pv">'+fmt(p.value)+'</span>'+
     '<span class="pbadges">'+badges.join("")+'</span></div>';
 }
@@ -465,10 +467,10 @@ function bcardHTML(b){
   const note=b.statusNote?'<div class="note">'+b.statusNote+'</div>':"";
   const merged=b.note?'<div class="tt2">※ '+esc(b.note)+'</div>':"";
   const links=[
-    b.links.report&&'<a href="'+b.links.report+'" target="_blank">解读报告</a>',
-    b.links.moc&&'<a href="'+b.links.moc+'" target="_blank">MOC</a>',
-    b.links.table&&'<a href="'+b.links.table+'" target="_blank">7维表</a>',
-    b.links.log&&'<a href="'+b.links.log+'" target="_blank">运行日志</a>'].filter(Boolean).join("");
+    b.links.report&&'<a href="'+esc(b.links.report)+'" target="_blank">解读报告</a>',
+    b.links.moc&&'<a href="'+esc(b.links.moc)+'" target="_blank">MOC</a>',
+    b.links.table&&'<a href="'+esc(b.links.table)+'" target="_blank">7维表</a>',
+    b.links.log&&'<a href="'+esc(b.links.log)+'" target="_blank">运行日志</a>'].filter(Boolean).join("");
   const body=all.length?
     ('<div class="top">'+top.map(prow).join("")+'</div>'+
      (rest.length?'<button class="btn" data-exp="'+esc(b.key)+'" data-label="展开全部 '+all.length+' 篇 ▾" style="margin-top:6px">展开全部 '+all.length+' 篇 ▾</button>'+
@@ -529,8 +531,8 @@ function renderLibrary(){
    '<label><input type="checkbox" id="libTop10"'+(f.top10?" checked":"")+'> 仅 Top10</label>'+
    '<label><input type="checkbox" id="libFlag"'+(f.flag?" checked":"")+'> 仅带警示</label>'+
    '<label><input type="checkbox" id="libNonXR"'+(f.nonxr?" checked":"")+'> 含非 XR</label>'+
-   '<span class="count" id="libCount"></span></div>'+
-   '<div class="tw"><table class="tb"><thead><tr><th>ID</th><th>中文题名</th><th>赛道</th><th>档</th><th>加权</th><th>七维</th><th>批次</th><th>证据</th><th>Top10</th></tr></thead>'+
+   '<span class="count" id="libCount" aria-live="polite"></span></div>'+
+   '<div class="tw"><table class="tb"><caption class="sr-only">论文库（可筛选与排序；点击任一行展开七维详情）</caption><thead><tr><th>ID</th><th>中文题名</th><th>赛道</th><th>档</th><th>加权</th><th>七维</th><th>批次</th><th>证据</th><th>Top10</th></tr></thead>'+
    '<tbody id="libBody"></tbody></table></div>';
   const bind=(id,key,ev)=>{const el=$("#"+id);if(!el)return;el.addEventListener(ev||"input",debounce(()=>{f[key]=el.type==="checkbox"?el.checked:el.value;renderLibBody();},140));};
   bind("libQ","q");bind("libTrack","track","change");bind("libGrade","grade","change");bind("libEv","ev","change");
@@ -543,6 +545,7 @@ function renderLibBody(keepLimit){
   if(!keepLimit)state.lib.limit=PAGE;
   const L=Math.min(P.length,state.lib.limit||PAGE);
   $("#libCount").textContent="共 "+P.length+" 篇"+(L<P.length?"（已显示前 "+L+"）":"");
+  const openIds=keepLimit?Array.from(document.querySelectorAll('#libBody tr.detail:not([hidden])')).map(x=>x.dataset.d):[];
   $("#libBody").innerHTML=P.slice(0,L).map((p,i)=>{
     return '<tr class="row" data-pid="'+p.id+'"><td class="mono">'+p.id+'</td>'+
      '<td><div class="tt">'+esc(p.title_zh)+'</div><div class="tt2">'+esc(p.title)+'</div></td>'+
@@ -552,6 +555,13 @@ function renderLibBody(keepLimit){
      '<td>'+(p.top10?'<span class="chip top10">TOP10</span>':"")+(p.flags&&p.flags.length?' <span class="chip warn" title="'+esc(p.flags.join("；"))+'">⚠️</span>':"")+'</td></tr>';
   }).join("")+
     (L<P.length?'<tr><td colspan="9" style="padding:14px 10px;text-align:center"><button class="btn" data-more="lib">显示更多（剩余 '+(P.length-L)+' 篇）</button></td></tr>':"");
+  /* 「显示更多」会重建 tbody：把此前展开的详情行按 id 恢复（F-3） */
+  openIds.forEach(function(pid){
+    const r=document.querySelector('#libBody tr.row[data-pid="'+pid+'"]');
+    if(!r)return;
+    const d=ensureDetail(r);
+    if(d)d.hidden=false;
+  });
 }
 function libDetail(p,noteIdx){
   const flagHtml=(p.flags&&p.flags.length)?'<div class="banner warn">⚠️ 警示：'+p.flags.map(esc).join("；")+'</div>':"";
@@ -574,6 +584,20 @@ function libDetail(p,noteIdx){
       '<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">抓取 '+esc(p.level)+'</span>'+
       (p.top10?'<span class="chip top10">TOP10</span>':"")+'</div>'+flagHtml+noteHtml+sc+btns+'</div></div>';
 }
+/* 详情行按需构建（含雷达图与 7 条评分条；2040 篇预渲染会把 DOM 撑到 22 万节点） */
+function ensureDetail(row){
+  const pid=row.dataset.pid;
+  let d=document.querySelector('tr.detail[data-d="'+pid+'"]');
+  if(d)return d;
+  const p=PIX[pid];
+  if(!p)return null;
+  d=document.createElement("tr");
+  d.className="detail";d.dataset.d=pid;d.hidden=true;
+  d.innerHTML='<td colspan="9">'+libDetail(p,DATA.noteIndex[pid])+'</td>';
+  row.parentNode.insertBefore(d,row.nextSibling);
+  return d;
+}
+
 document.addEventListener("click",e=>{
   const more=e.target.closest("[data-more]");
   if(more){
@@ -583,18 +607,8 @@ document.addEventListener("click",e=>{
   }
   const row=e.target.closest("tr.row[data-pid]");
   if(row){
-    const pid=row.dataset.pid;
-    let d=document.querySelector('tr.detail[data-d="'+pid+'"]');
-    if(!d){                                  /* 按需构建：详情行含雷达图与 7 条评分条，
-                                                2040 篇预渲染会把 DOM 撑到 22 万节点 */
-      const p=PIX[pid];
-      if(!p)return;
-      d=document.createElement("tr");
-      d.className="detail";d.dataset.d=pid;d.hidden=true;
-      d.innerHTML='<td colspan="9">'+libDetail(p,DATA.noteIndex[pid])+'</td>';
-      row.parentNode.insertBefore(d,row.nextSibling);
-    }
-    d.hidden=!d.hidden;
+    const d=ensureDetail(row);
+    if(d)d.hidden=!d.hidden;
     return;
   }
   const gn=e.target.closest("[data-gonote]");
@@ -617,9 +631,9 @@ function renderDim7(){
    '<select id="dimGrade">'+'<option value="">全部等级</option>'+grades.map(v=>'<option'+(f.grade===v?" selected":"")+'>'+v+'</option>').join("")+'</select>'+
    '<select id="dimBatch"><option value="">全部批次</option>'+DATA.facets.batches.map(b=>'<option value="'+esc(b.key)+'"'+(f.batch===b.key?" selected":"")+'>'+esc(b.label)+'（'+b.n+'）</option>').join("")+'</select>'+
    '<label><input type="checkbox" id="dimNonXR"'+(f.nonxr?" checked":"")+'> 含非 XR</label>'+
-   '<span class="count" id="dimCount"></span></div>'+
+   '<span class="count" id="dimCount" aria-live="polite"></span></div>'+
    '<div class="axis-legend">'+DIMS.map(d=>'<span><b>'+d.k+'</b> '+d.zh+' · 权重 '+d.w.toFixed(2)+'</span>').join("")+'</div>'+
-   '<div class="tw"><table class="tb"><thead><tr><th>#</th><th>ID</th><th>中文题名</th><th>赛道</th><th>档</th><th>加权</th>'+
+   '<div class="tw"><table class="tb"><caption class="sr-only">七维对比表（按加权分降序）</caption><thead><tr><th>#</th><th>ID</th><th>中文题名</th><th>赛道</th><th>档</th><th>加权</th>'+
    DIMS.map(d=>'<th title="'+d.zh+'">'+d.k+'</th>').join("")+'<th>批次</th><th>证据</th></tr></thead><tbody id="dimBody"></tbody></table></div>';
   const bind=(id,key)=>{const el=$("#"+id);el.addEventListener(el.tagName==="SELECT"?"change":"input",debounce(()=>{f[key]=el.type==="checkbox"?el.checked:el.value;renderDimBody();},140));};
   bind("dimQ","q");bind("dimTrack","track");bind("dimGrade","grade");bind("dimBatch","batch");bind("dimNonXR","nonxr");
@@ -688,9 +702,9 @@ function noteFiltered(){
 function noteItemHTML(nt,i,sel){
   return '<div class="nitem'+(i===sel?" sel":"")+'" data-ni="'+i+'">'+
    '<div class="nt">'+esc(nt.title_zh||nt.title)+'</div>'+
-   '<div class="nm"><span class="chip '+nt.grade+'" style="transform:scale(.82)">'+nt.grade+'</span>'+
+   '<div class="nm">'+gradeChip(nt.grade)+
    '<span class="mono">'+nt.id+'</span><span>'+fmt(nt.value)+'</span>'+
-   (nt.flags&&nt.flags.length?'<span class="chip warn" style="transform:scale(.82)">⚠️</span>':"")+'</div></div>';
+   (nt.flags&&nt.flags.length?'<span class="chip warn">⚠️</span>':"")+'</div></div>';
 }
 /* 只重建列表与命中数：搜索框/下拉留在壳内不重建。
    旧实现在 input 回调里 renderNotes() 重建整个 #tab-notes（含 input 自身），
@@ -702,6 +716,17 @@ function renderNoteList(){
   const box=document.getElementById("noteItems");
   if(box)box.innerHTML=list.length?list.map(o=>noteItemHTML(o.nt,o.i,state.note.sel)).join(""):
     '<div class="placeholder">无匹配笔记</div>';
+  /* 选中项被筛掉时不得继续展示旧详情（F-2）：给占位说明，筛回来再恢复 */
+  const det=document.getElementById("noteDetail");
+  const sel=state.note.sel;
+  if(det&&sel!=null){
+    const present=list.some(function(o){return o.i===sel});
+    if(!present){
+      det.innerHTML='<div class="placeholder">当前筛选下不含已选笔记（<span class="mono">'+esc(DATA.notes[sel]?DATA.notes[sel].id:"")+'</span>）<br><span style="font-size:12px">清空搜索词或切换赛道即可恢复</span></div>';
+    }else if(!det.querySelector("h2")){
+      det.innerHTML=noteDetail(DATA.notes[sel]);
+    }
+  }
 }
 function renderNotes(){
   const n=state.note;
@@ -712,7 +737,7 @@ function renderNotes(){
    '<select id="noteTrack" style="background:#0a0f1c;border:1px solid var(--border2);color:var(--text);border-radius:7px;padding:6px 9px;font-size:12.5px;outline:none;width:100%">'+
    '<option value="">全部赛道（'+DATA.notes.length+'）</option>'+
    tracks.map(t=>'<option'+(n.track===t?" selected":"")+'>'+esc(t)+'（'+DATA.facets.noteTracks[t]+'）</option>').join("")+'</select>'+
-   '<span class="tt2" id="noteHit">命中 0 篇</span></div>'+
+   '<span class="tt2" id="noteHit" aria-live="polite">命中 0 篇</span></div>'+
    '<div class="nitems" id="noteItems"></div></div>'+
    '<div class="ndetail" id="noteDetail">'+
    (n.sel!=null&&DATA.notes[n.sel]?noteDetail(DATA.notes[n.sel]):'<div class="placeholder">← 从左侧选择一篇原子笔记开始精读<br><span style="font-size:12px">共 '+DATA.notes.length+' 篇结构化笔记（一句话结论 / 方法详解 / 实验与结果 / 创新点 / 局限 / 复现性）</span></div>')+
@@ -738,7 +763,7 @@ function noteDetail(nt){
     '<div style="display:flex;flex-direction:column;gap:6px">'+
     '<a class="btn" href="https://arxiv.org/abs/'+nt.id+'" target="_blank">arXiv 原文</a>'+
     (p&&p.top10?'<span class="chip top10">TOP10 入选</span>':"")+
-    (nt.file?'<a class="btn" href="'+nt.file+'" target="_blank">原笔记 .md</a>':"")+'</div></div>';
+    (nt.file?'<a class="btn" href="'+esc(nt.file)+'" target="_blank">原笔记 .md</a>':"")+'</div></div>';
   return head+flagHtml+gradeNote+secs;
 }
 document.addEventListener("click",e=>{
