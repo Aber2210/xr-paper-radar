@@ -1,0 +1,57 @@
+{
+ "2508.04078": {
+  "cat": "cs.GR",
+  "title": "RLGS: Reinforcement Learning-Based Adaptive Hyperparameter Tuning for Gaussian Splatting",
+  "abstract": "Hyperparameter tuning in 3D Gaussian Splatting (3DGS) is a labor-intensive and expert-driven process, often resulting in inconsistent reconstructions and suboptimal results. We propose RLGS, a plug-and-play reinforcement learning framework for adaptive hyperparameter tuning in 3DGS through lightweight policy modules, dynamically adjusting critical hyperparameters such as learning rates and densification thresholds. The framework is model-agnostic and seamlessly integrates into existing 3DGS pipelines without architectural modifications. We demonstrate its generalization ability across multiple state-of-the-art 3DGS variants, including Taming-3DGS and 3DGS-MCMC, and validate its robustness across diverse datasets. RLGS consistently enhances rendering quality. For example, it improves Taming-3DGS by 0.7dB PSNR on the Tanks and Temple (TNT) dataset, under a fixed Gaussian budget, and continues to yield gains even when baseline performance saturates. Our results suggest that RLGS provides an effective and general solution for automating hyperparameter tuning in 3DGS training, bridging a gap in applying reinforcement learning to 3DGS. Source code at https://gtk-lab-sw.github.io/RLGS/",
+  "announce": "replace",
+  "published_rss": "2026-12-16",
+  "l1": "三维表征与渲染",
+  "l2": "场景表示与重建质量",
+  "l2_conf": "manual",
+  "why": "RLGS：强化学习自适应 3DGS 超参调优"
+ },
+ "2512.09617": {
+  "cat": "cs.CV",
+  "title": "FROMAT: Tri-Stream Feature Routing for Material Appearance Transfer in Generative Novel View Synthesis",
+  "abstract": "We present Tri-Stream Feature Routing, a lightweight adaptation framework that enables precise appearance control, including textures, materials, and lighting, within 3D-consistent novel view synthesis (NVS) diffusion models. As generative models increasingly produce frame sequences along complex camera trajectories, the ability to manipulate an object's appearance without compromising its underlying structure becomes critical. Existing frame-based diffusion approaches struggle to decouple appearance from identity, often yielding distorted geometries or failing to reflect visual cues from an appearance exemplar. Our method addresses these limitations through a self-attention-based adaptation mechanism that learns to route appearance features from a reference image and identity features from the input object, fusing them via a lightweight optimization. This guides the diffusion model to generate faithful, 3D-consistent images of a target object with the desired appearance. Notably, our method learns this generalized routing mechanism from only a few positive examples and generalizes to novel objects and materials. We demonstrate high-quality visual outputs with complex appearance modifications when integrated with state-of-the-art NVS models such as Stable Virtual Camera and Era3D.",
+  "announce": "replace",
+  "published_rss": "2026-12-16",
+  "l1": "三维表征与渲染",
+  "l2": "材质光照与重打光",
+  "l2_conf": "manual",
+  "why": "FROMAT：三流特征路由生成式新视角合成材质迁移"
+ },
+ "2604.03730": {
+  "cat": "cs.RO",
+  "title": "What Should the Operator See? Evaluating Visualization Modalities for XR Robot Teleoperation",
+  "abstract": "Robot teleoperation is critical for applications such as remote maintenance, fleet robotics, search and rescue, and data collection for robot learning. Recent general-purpose XR frameworks have made immersive, point-cloud-based teleoperation broadly accessible, yet a central design question remains open: what should the operator actually see? In particular, the practical effect of different XR visualization strategies on manipulation performance remains insufficiently understood under a real control loop. We address this question with a VR telepresence system tailored to contact-rich manipulation: geometry from three RGB-D cameras is fused into a workspace-aligned point cloud, semantic filtering concentrates the point budget of a standalone headset on task-relevant geometry, and a wrist-mounted RGB stream supplies high-resolution local detail where point-cloud fidelity is limited. In a controlled within-subject study with 31 participants, we compared four visualization configurations - multi-view RGB streams (RGBs), fused point cloud (PC), point cloud with wrist-mounted RGB (PC+RGB), and ego-centric stereo video (OpenTeleVision, OT) - across cup insertion, T-shape assembly, and wire-loop placement. Failed trials were assigned the 120 s task limit in the primary completion-time analysis. PC+RGB yielded the lowest overall mean completion time (44.13 s), compared with PC (51.66 s), OT (56.54 s), and RGBs (70.26 s), and achieved the highest observed success rate (97.31%). Workload, usability, and preference results also favored the point-cloud-based configurations. These findings support combining global 3D scene structure with high-resolution local RGB detail in the tested leader-follower teleoperation setup.",
+  "announce": "replace",
+  "published_rss": "2026-12-16",
+  "l1": "人机交互与界面",
+  "l2": "XR应用与用户研究",
+  "l2_conf": "manual",
+  "why": "XR 机器人遥操作可视化模态评估"
+ },
+ "2609.40222": {
+  "cat": "cs.CV",
+  "title": "LOCI: Spatial Linear Memory for Streaming World Models",
+  "abstract": "When a camera revisits a previously observed region, a video world model should reproduce what was there before. This requires both remembering past observations and retrieving the right one for the current viewpoint. Key-value caches preserve visual detail but grow with video length; recurrent memory is compact but compresses history into a fixed-size state, making individual past observations no longer directly accessible. We introduce LOCI, a hybrid spatial-memory architecture that maintains both representations. In half of the transformer blocks, main attention keeps a key-value cache of past observations; in the other half, it is restricted to the current chunk and complemented by a recurrent linear-attention memory whose reads and writes are conditioned on projective camera geometry (PRoPE, parameter-free), so that viewpoint enters both memory addressing and stored content. Recurrent readouts flow into subsequent cache-backed blocks, supplying their queries with accumulated scene context. On the public MIND memory benchmark and on held-out recorded trajectories, LOCI reproduces revisited content more faithfully than representative world models and a same-recipe full-softmax model, a gain we attribute to the complete hybrid design; with full history, it lowers peak memory at equal length by about 30% relative to full softmax. With a bounded bank of retained observations, which keeps memory constant, it streams long videos and remains more faithful than full softmax under the same budget. Project page: https://xiaji2021.github.io/LOCI/",
+  "announce": "replace",
+  "published_rss": "2026-12-16",
+  "l1": "生成与世界模型",
+  "l2": "世界模型",
+  "l2_conf": "manual",
+  "why": "LOCI：流式世界模型空间线性记忆"
+ },
+ "2611.20518": {
+  "cat": "cs.CV",
+  "title": "What the Averages Hide: Monocular Metric Depth Models Still Fail in Everyday Scenes, Mostly on Scale",
+  "abstract": "Zero-shot monocular metric depth models promise distances in metres from a single image, and their high mean accuracy on standard benchmarks makes the problem look nearly solved. We propose an evaluation that goes beyond the mean. It is built on per-image results and adds two quantities that standard evaluation discards: the factor that best rescales each prediction to the truth, which separates errors of scale from errors of structure, and the number of models that fail each image, which separates failures shared by most models from those specific to one or two models. Applied to 12 recent models on the 7 everyday-scene benchmarks of MoGe-2, it shows that the problem is not solved. Even the best of the 12 models in the main comparison gets the metric depth badly wrong, with fewer than half of the pixels within a factor of 1.25 of the truth, on 7.7\\% of images. These failures are not broken shapes. In 79.3\\% of them, the structure of the scene is right, and only its overall size is wrong: on one empty table, every model places the scene 1.3 to 5.1 times too far. The open problem is therefore mainly recovering scale, not structure. The failures are also largely shared. A small set of images from a few scenes, failed by most models, carries over a third of the error of the strongest models; removing it leaves the top group of models in place, but their order within that group is not resolvable. Larger models and ground-truth intrinsics reduce failures but do not remove them: the latest of the 12 models, Depth Pro 2, still fails on 5.1\\% of images at ViT-H+ with the true intrinsics. We release the evaluation code, the per-image results, and a shared-failure label for every image.",
+  "announce": "replace",
+  "published_rss": "2026-12-16",
+  "l1": "评测与数据",
+  "l2": "评测指标与协议",
+  "l2_conf": "manual",
+  "why": "单目度量深度均值之外：日常场景尺度失效分析"
+ }
+}

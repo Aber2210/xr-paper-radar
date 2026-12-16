@@ -1,0 +1,992 @@
+{
+ "2612.25140": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Tour the World Using Internet Photos",
+  "abstract": "Rendering smooth flythroughs from a few Internet photos is hard: the photos cover the scene sparsely and vary in lighting, weather, and transient content. Reconstruction methods are faithful to the observed views but require dense view coverage, while generative models produce sharp frames but can hallucinate. We present WorldTour, a method that generates long, camera-controlled videos in the appearance of a chosen reference photo, without per-scene optimization. We fine-tune a pretrained video world model to condition on the reference photo, the supporting photos, and its own generated frames, using both point-cloud projections and a spatial memory. The model takes scene structure from all photos, appearance from the reference, and temporal continuity from the generated frames. To learn these roles, we train on multiview captures, editing the supporting photos to vary lighting, weather, season, and transient objects while keeping the reference and target video unchanged. On MegaScenes, WorldTour produces coherent flythroughs, including full 360-degree orbits. On both the NeRF-OSR and Wild DL3DV datasets, WorldTour achieves favorable results compared with state-of-the-art methods.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.25016": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "IDEdit: IDentity-Preserving Post-Training for Faithful Video Editing",
+  "abstract": "Instruction-based video editing requires executing the desired transformation while preserving the underlying content, structure, and motion of the source video. However, existing evaluation and reward signals struggle to distinguish intended edits from unintended changes. Vision-language models often overlook subtle spatial and temporal distortions, while pixel-based metrics penalize legitimate appearance transformations. To address these limitations, we introduce IDEdit, a task-aware, 4D-informed preservation score that explicitly evaluates regional appearance preservation and spatiotemporal structural consistency. By leveraging spatial masking, monocular depth estimation, and optical flow, IDEdit provides preservation signals that remain reliable under substantial appearance transformations. Moreover, beyond evaluation, we leverage these signals to improve video editing through preservation-guided data curation and reinforcement fine-tuning (RFT), where our 4D preservation score serves as a reward alongside instruction-following feedback. Across roughly 2,000 edited videos, IDEdit achieves the highest preservation failure detection AUROC among automatic metrics (0.835 overall), while showing stronger alignment with human preservation judgments across local and global edits. At the same training budget of 200K video pairs, filtering with IDEdit raises Kiwi-Edit's FiVE-Bench editing accuracy from 42.4% to 58.2% and reduces perceptual error in unedited regions. As an RFT reward, IDEdit nearly halves structure distance relative to base Kiwi-Edit (85.48 to 43.57). Human evaluators also favor the resulting edits for preservation, with a net preference margin of 35.8 percentage points over the base model.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.25006": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "TokenGeo: Dense Differential Token Matching for Zero-Shot UAV-Satellite Geo-Localization",
+  "abstract": "Cross-view geo-localization is commonly learned by matching independently encoded global representations from paired training data, an approach that breaks down in a strictly zero-shot setting where no paired UAV-satellite images of the target region are available. To address this, we propose TokenGeo, a fully training-free framework that reformulates UAV-satellite retrieval as dense token-field matching over frozen foundation model features. First, a frozen feed-forward 3D model canonicalizes multi-frame UAV observations into a weak bird's-eye view, geometrically aligning the UAV token field with satellite imagery without any view synthesis training. Second, we construct a signed Differential Token Field (DTF) from final-layer DINO patch tokens, capturing locally distinctive semantic-textural changes that suppress the ambiguity caused by repetitive visual content. Finally, Reciprocal Correspondence Verification (RCV) and Neighborhood Displacement Consensus (NDC) are proposed to filter spurious matches, converting the dense affinity field into a reliable image-level retrieval score. Extensive experiments on University-1652, SUES-200, and UAV-VisLoc benchmarks demonstrate that TokenGeo achieves performance competitive with, and in several settings surpassing, fully supervised methods, while generalizing directly across datasets without retraining.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24861": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "JODY: Joint Dynamic Actor Graph and Scene Reconstruction",
+  "abstract": "Dynamic scene reconstruction requires the reconstruction and tracking of dynamic objects. The first must aggregate observations of each actor over time while tracking determines which observations are fused, where the actor is placed and when it should be visible. This factorization is fragile: fragmented identities, missing actor states, and biased poses split observations of the same actor across multiple assets, blur dynamic objects, and let image reconstruction optimize an incorrect actor graph. Since reconstruction can be used to correct the tracks that determine the scene factorization, the two problems should be solved jointly. We therefore introduce Joint Dynamic Actor Graph and Scene Reconstruction (JODY), a method that jointly reconstructs dynamic Gaussian scenes and optimizes their actor graphs. JODY treats input $3$D tracks as hypotheses of latent physical actors rather than fixed supervision. It consolidates compatible track fragments into persistent actor roots and uses renders to verify associations, optimize temporally coupled trajectories, and recover missing lifecycle states. Across noisy human tracks, controlled corruptions, and automatically generated pseudo-tracks, JODY improves dynamic PSNR by over 4dB, recovers 42.6% of missing observations, reduces translation and yaw errors by 47.6% and 68.0%, and improves identity consistency by 51.3 IDF1 points. JODY thus enables scalable dynamic reconstruction without assuming reliable actor graphs.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24835": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Anneal: Hand Pose, Camera Trajectory, and Action Language from a Single World Model for Egocentric Video",
+  "abstract": "Scaling dexterous robot manipulation from human egocentric video requires converting raw RGB recordings into frame-aligned supervision: metric 3D poses for both hands and the head camera, paired with per-hand action language on the same timeline. Existing multi-model pipelines chain independent detectors, SLAM, depth estimators, and VLMs that compound occlusion dropouts, scale drift, and cross-modal desynchronization. We present Anneal, a unified egocentric video annotator built by parameter-efficient adaptation of a single frozen Cosmos 3 Mixture-of-Transformers (MoT) world model to predict action language, bimanual 3D hand pose, and metric head-camera trajectory at once across monocular and synchronized stereo RGB streams. Processing a video clip at a time in one pass amortizes the 15.2B backbone into 6.7 s per 16-second clip on one GPU via deterministic single-forward action readout, while bidirectional temporal context and pretrained world priors provide implicit infilling against occlusion without any hand detector. The generation tower regresses continuous 3D hand skeletons and metric camera motion with camera-intrinsics conditioning; the understanding tower emits untimed macro activities interleaved with dual-slot per-hand timelines. Across ARCTIC, HOT3D, and EgoStandard, Anneal achieves 1.000 / 0.992 / 1.000 hand frame accuracy, 15.33 / 15.22 / 9.19 mm penalized 3D pose error (MP-p), and native metric camera trajectories (0.941 / 0.987 arc-length ratio; 14.4 and 13.3 mm translation RPE with lightweight KLT bundle adjustment). We introduce AnnealBench (49 egocentric manipulation clips), where Anneal scores 69.33 overall (+7.47 over unadapted Cosmos 3, comparable to GPT-6.3 Astra at 72.39, with top 0.820 transition precision). Scaling training data to 20,000 hours cuts wrist error by 61% (57.9 to 22.5 mm) and finger error by 48% (12.7 to 6.6 mm) log-linearly without saturation.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24706": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "PNFSurf: Gaussian Surface Reconstruction Guided by Projective Normal Fields",
+  "abstract": "Recovering coherent surfaces from 3D Gaussian representations remains challenging when weak texture, occlusion, and uneven camera coverage leave local geometry ambiguous. We introduce PNFSurf, a projective normal field framework for multi-view surface reconstruction. A visibility- and appearance-guided graph aggregates normal-axis evidence across compatible Gaussians, while Gaussian-aware anchors combine covariance-derived axes with neighborhood geometry. A rendering term aligns alpha-composited field tensors with normal projectors derived from the current rendered depth, incorporating image-space geometric consistency into field inference. With geometry and rendering evidence fixed and positive anchoring weights, the field objective is strongly convex and admits a unique global minimizer. We alternate field inference with Gaussian optimization, using the inferred field to guide orientations and positions while enforcing depth-normal and cross-view consistency. Experiments span object benchmarks (DTU and NeRF-Synthetic), indoor benchmarks (Replica, ScanNet++, and MuSHRoom), and mixed indoor/outdoor benchmarks (Tanks and Temples and Mip-NeRF 360). Integrations with PGSR and AmbiSuR improve surface reconstruction quality over their respective backbones, while rendering evaluations show competitive performance. These results demonstrate the benefits of normal-field guidance across different Gaussian reconstruction pipelines. Our project page is available at https://elezou.github.io/PNFSurf/.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24560": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "On-the-Fly S3D: Online Open-Vocabulary Semantic 3D Reconstruction from UAV Imagery",
+  "abstract": "Online semantic 3D reconstruction from UAV imagery is vital for time-critical applications, yet existing methods struggle to balance geometric precision, 3D semantic accuracy, and computational efficiency for large-scale UAV images. In this paper, we present On-the-Fly S3D, an online, near real-time framework for open-vocabulary semantic 3D reconstruction from UAV RGB images. Our approach first employs online SfM constraints to align monocular depth predictions into a global unified scale, enabling incremental TSDF fusion for online dense reconstruction. Concurrently, each newly incoming image's 2D semantic score maps derived from an open-vocabulary segmentation model are projected onto the reconstructed 3D geometry. By enforcing depth consistency and local visibility constraints during multi-view semantic fusion, we effectively suppress noise from depth errors and occlusions. Evaluated on three large-scale STPLS3D scenes, our On-the-Fly S3D achieves significantly superior semantic accuracy and higher processing speeds compared to existing online baselines. Project page: https://on-the-fly-s3d.pages.dev/.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24485": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Product-Level RPC Refinement from Sparse Local Bundle Adjustment for High-Resolution Remote Sensing Imagery",
+  "abstract": "Bundle adjustment is commonly used to refine Rational Polynomial Coefficients (RPCs) in optical satellite imagery. However, the large size of modern satellite products makes exhaustive correspondence extraction across the full image footprint computationally expensive, particularly when using modern learned matchers. Processing products as a dense collection of smaller crops makes individual matching problems tractable, but still requires correspondence extraction throughout the image footprint. Moreover, inaccurate initial RPCs and challenging viewing geometries can result in poor overlap between corresponding crops, further complicating local matching. In this work, we propose a spatially sparse RPC refinement framework that recovers a single corrected RPC model for each satellite product without requiring exhaustive correspondence extraction. We first estimate a global shift-and-scale correction to improve cross-product alignment and ensure sufficient overlap between local regions. Bundle adjustment is then performed independently at a sparse set of spatial locations. We reconcile the gauge ambiguity between the resulting local solutions to obtain spatially consistent geometric corrections, providing a single refined RPC model for each product. Experiments demonstrate that our method handles inaccurate initial RPCs and challenging viewing geometries while achieving accuracy comparable to dense crop-based refinement with a $2.5\\times$ reduction in runtime. Our code is available at \\textcolor{blue}{\\hyperlink{https://github.com/AMIAD-Research/sat-bundleadjust/} {https://github.com/AMIAD-Research/sat-bundleadjust/}}.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24454": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Geometry-Gated Selective Curation at the Edge: A Deployed Multi-Camera Pipeline for Smart Road-Infrastructure Surveys",
+  "abstract": "Smart-city road-infrastructure monitoring depends on imagery gathered by survey vehicles, yet a rig that records continuously yields terabytes per day of which almost nothing is useful. A conventional NVIDIA DeepStream pipeline compounds this: it batches every sensor through continuous inference, writes every detection to disk, and reads frames only after the on-screen display has burned bounding boxes into the buffer. We instead move selection into the acquisition loop at the edge. A foveated cross-camera trigger uses a wide field-of-view detector to fire a co-mounted narrow-view 4K camera only when a target is fully framed and large enough, decoding it on 1.2 percent of frames rather than saturating the GPU. A four-stage curation cascade stores 35.5 percent fewer images than per-detection saving. A dual-branch graph tapped before the overlay yields clean, geotagged pixels. Deployed on a Jetson AGX Orin, the system curated 2,714 anomaly records into 1,750 images at 43- 58 W.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24441": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "EgoAhead: Egocentric Human Motion Understanding with Joint Video-Motion Prediction",
+  "abstract": "Understanding and anticipating human motion from egocentric observations is a key task for proactive AR/XR and embodied assistants. Existing egocentric behavior understanding models are typically trained only to describe the current motion, while methods that narrate the wearer's future motion rely on precomputed 3D environment scene features, limiting their applicability in real-world settings. To address this gap, we introduce EgoAhead, a unified multimodal model trained jointly for motion narration and future video and pose prediction. EgoAhead extends a unified multimodal backbone with wearable pose and inertial inputs and a future-pose generation pathway, so that predicting future video frames and poses co-supervises a shared representation alongside language-based motion narration during training. At inference, the model can output language descriptions without generating video or pose tokens, preserving inference efficiency. EgoAhead outperforms baseline models on both current- and next-motion narration on the Nymeria benchmark and in zero-shot evaluation on Ego-Exo4D. Our findings demonstrate that multimodal generation supervision provides an effective way to strengthen egocentric behavior anticipation for wearable AI assistants.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24290": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Embodied-AD: Industrial Anomaly Detection through Robotic View Acquisition",
+  "abstract": "Industrial anomaly detection is an important component of industrial automation because it can identify defects after learning only from defect-free products. Most existing methods are nevertheless designed for fixed viewpoints or isolated object scans, which do not reflect how a robot observes products from reachable viewpoints in a cluttered factory scene. We introduce RoboIAD-40, a 40-category simulated benchmark in which a 7-DoF manipulator with a controllable wrist-mounted camera observes industrial objects with subtle defects in a conveyor environment. We further introduce Embodied-AD, a unified framework for passive and active robotic inspection that conditions a 2D feature-reconstruction detector on pose-aligned normal references rendered from 3D Gaussian templates, combining 3D viewpoint consistency with the sensitivity of 2D features to subtle appearance defects. Its passive mode aggregates anomaly evidence across acquired views, while its active mode reuses the same perception stack and additionally selects reachable views through coverage-aware control, pose-conditioned score calibration, and evidence-guided refinement. The passive mode achieves the strongest average performance on four established multi-view benchmarks and leads all evaluated metrics on RoboIAD-40, including 0.899 object AUROC and 0.530 pixel AP, while the active mode reaches 0.919 object AUROC using roughly one third as many views.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24275": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "StepGauss: Reconstructing Evolving 3D Scenes from Egocentric Videos",
+  "abstract": "Reconstructing evolving 3D scenes from egocentric videos remains challenging, as frequent human-object interactions under rapid camera motion not only introduce transient dynamics, but also continuously alter the surrounding environment. Foreground-background decomposition methods tackle unannotated monocular videos by decoupling transient motion into a deformable foreground and assigning persistent geometry to a 3D background, enabling both distractor-free scene reconstruction and coherent dynamic modeling. However, existing decomposition methods assume a single time-invariant background shared across the entire video, overlooking how the 3D scene evolves as objects are rearranged. Because a time-invariant background cannot reconcile conflicting states of an evolving scene across different timestamps, geometry from distinct moments simultaneously lingers in the background, compromising accurate scene reconstruction and foreground-background motion separation. To this end, we propose StepGauss, which reconstructs evolving 3D scenes within a unified foreground-background decomposition framework by modeling a temporally fine-grained 3D background. Building on the observation that human interactions transition an evolving environment between discrete static states, StepGauss pairs a camera-frame deformable foreground with a temporally fine-grained background that captures each static state. Each background Gaussian retains time-independent geometry and color to maintain multi-view consistency, modulating only its opacity across globally shared adaptive step boundaries. Extensive experiments on egocentric videos from HOI4D and EPIC-KITCHENS demonstrate that StepGauss outperforms state-of-the-art methods in held-out scene reconstruction, temporally fine-grained background fidelity, and foreground-background decomposition.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24222": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "DeCo: Training-Free Basis Maps for Depth Correction",
+  "abstract": "Feed-forward models can now predict dense depth directly from images, either from a single image (monodepth) or multiple views (feed-forward reconstruction). While robust, the predicted depth maps are not always multi-view consistent. The common approach of correcting them with an affine transform per image is often insufficient as depth errors depend nonlinearly on depth and vary across image regions. Alternatives either refine the depth densely, with millions of parameters per image, or train a dedicated network to predict a low-dimensional depth basis. We show that such a basis can instead be extracted from off-the-shelf depth networks without any training. Since these networks typically predict log depth as a linear combination of the features entering their last layer, dimensionality reduction on these features yields a compact, spatially varying depth parameterization, which we call DeCo. We evaluate DeCo on depth completion using several monodepth models and integrate it into EPO, MP-SfM, and BLASt3R, improving depth accuracy with only a few parameters per image.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24132": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Discrete-to-Continuous Latent Mapping for Autoregressive Text Rendering",
+  "abstract": "Autoregressive (AR) models have emerged as a unified framework for vision-language understanding and generation, demonstrating strong semantic planning and instruction-following capabilities. However, AR models remain less reliable than diffusion models in text rendering. Discrete visual tokenizers discard local details during vector quantization (VQ), while prior work mainly addresses this issue by designing stronger tokenizers, which typically requires retraining or adapting the AR backbone when the tokenizer interface changes. We take a fundamentally different route: mapping internal VQ-domain features into a continuous VAE latent space for more faithful reconstruction. Specifically, we propose Discrete-to-Continuous Latent Mapping (D2CM), a plug-and-play latent mapping framework that alleviates the tokenizer-side reconstruction bottleneck without modifying the pretrained AR model or tokenizer. D2CM injects complementary VQ-domain features into a frozen diffusion backbone through a ControlNet-style residual pathway, leveraging its latent generative prior without finetuning the backbone. Since only the post-hoc mapping branch is trained, D2CM substantially reduces the training cost compared with AR retraining or training a new tokenizer. Experiments across Janus Pro, TAR-7B, and Lumina-mGPT with LlamaGenVQ and ChameleonVQ show that D2CM consistently improves OCR-oriented text fidelity while preserving reconstruction quality. For example, D2CM improves OCR accuracy from 56.62% to 80.10% on StyledTextVisionBlend with fine-tuned Janus Pro at 512 resolution, and from 35.72% to 50.06% on StyledTextSynth with fine-tuned Lumina-mGPT at 1024 resolution.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24126": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "NavHumans: Safety-Critical Pedestrian Scenarios for Post-Training and Closed-Loop Evaluation",
+  "abstract": "End-to-end driving planners are trained and evaluated on real-world logs recorded under safe, everyday driving, which rarely contain safety-critical scenarios such as a pedestrian stepping out from behind a parked vehicle or crossing outside a marked crosswalk. In NAVSIM v1, only 3.5% of training sequences contain a pedestrian crossing event, and a much smaller percentage happen outside of designated locations such as crosswalks---too few to provide a reliable training signal for high-risk contexts. We introduce NavHumans, a benchmark and data generator for pedestrian-ego conflicts in photorealistic closed-loop simulation. The benchmark contains 277 scenes, scored with a closed-loop protocol on general driving (PDMS) and pedestrian collision avoidance. The data generator procedurally inserts pedestrians into 3D Gaussian Splatting reconstructions of real driving scenes in a way that ensures a collision along the recorded trajectory while leaving sufficient response time to prevent it. This approach produces safety-critical training scenarios at scale for both RL and supervised fine-tuning. Training on generated scenes reduces pedestrian-collision rates from 28.9% to 7.2% for VADv2 and from 47.3% to 20.1% for DriveVLA-W0, while improving driving scores and maintaining performance on the original scenes without inserted pedestrians.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24048": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "PointDPS: Diffusion Posterior Sampling for Point Cloud Inverse Problems",
+  "abstract": "Diffusion posterior sampling solves inverse problems by guiding a pre-trained diffusion prior with a measurement likelihood. For point clouds, however, this formulation breaks down. Permutation invariance and cardinality-changing measurements render the standard element-wise residual ill-defined. We propose PointDPS, an operator-flexible diffusion posterior sampling framework for zero-shot point cloud inverse problems under explicit forward measurement operators. First, a forward-backward decoupled routing strategy fixes the discrete selection as a routing state during differentiation, propagating routing-conditioned measurement gradients through the coordinates retained by a cardinality-changing operator. Second, we define a permutation-invariant measurement likelihood based on the Energy Distance, whose global attraction toward the measurement set and self-repulsion among predicted points encourage well-distributed reconstructions. Experiments on ShapeNet and real-scanned USSPA show strong gains over zero-shot inverse-problem baselines across multiple measurement operators.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24039": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "ScatterFoam: Relightable 3D Shape Reconstruction of Translucent Objects with Subsurface Scattering on Voronoi Tessellations",
+  "abstract": "We present ScatterFoam, a physically-based approach for reconstructing and relighting translucent objects from multi-view images under known point lights. Translucent appearance depends on light scattering inside the material, so an opaque reconstruction mistakes the scattered light for shape, while neural rendering methods learn the appearance without modeling light transport or recovering accurate geometry. ScatterFoam represents the object as a signed distance field on an adaptive centroidal Voronoi tessellation, whose cells both define the geometry and discretize light diffusion inside the object. While the surface forms, the scattered light is a diffusion of the irradiance along the surface cells, and the image loss is back-propagated through this diffusion to the SDF; on the recovered shape, the same cells become the finite-volume mesh of the volumetric diffusion equation, through which a physical material is fitted without any network. Geometry, material and illumination are explicitly separated, so the object is relit under unseen point lights and environment maps without retraining. Experiments show that ScatterFoam recovers surfaces several times more accurate than those fused from relightable Gaussian splatting and generalizes better to new lighting.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23969": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "FlexAvatar++: Reconstructing Animatable Gaussian Head Avatars from a Single Image",
+  "abstract": "Building practical avatar creation systems from casually captured portraits remains challenging, as they must reconstruct photorealistic and animatable 3D head avatars while jointly satisfying identity fidelity, flexible acquisition, efficient creation without per-subject optimization, and real-time animation under limited input observations. To address these challenges, we present FlexAvatar++, a practical single-image avatar creation framework that reconstructs animatable Gaussian head avatars from a casually captured portrait and supports real-time driving on mobile devices. Our key idea is to convert under-constrained single-image reconstruction into better-conditioned multi-view reconstruction through a reconstruction-oriented multi-view synthesizer (RMS), which generates same-expression views under controlled cameras. A feed-forward reconstruction model aggregates these views into a UV-aligned latent representation and decodes a static Gaussian avatar. A lightweight UV-space dynamic branch then predicts position-map-guided expression residuals and decodes dynamic Gaussians for mobile real-time driving. We further build a large-scale hybrid data engine by combining captured 3D data with generated pseudo-4D data under hybrid supervision, improving identity diversity and robust generalization. Extensive experiments show that FlexAvatar++ achieves a strong balance among reconstruction fidelity, single-image usability, cross-identity generalization, and animation efficiency, outperforming existing methods in visual quality, 3D consistency, and real-time drivability. Project page: https://pengc02.github.io/flexavatarpp/.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23932": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Fuse-to-Imagination: Geometrically Grounded Progressive Spatial Reasoning",
+  "abstract": "Multi-view spatial reasoning requires integrating partial observations of a scene and interpreting spatial relationships across viewpoints. Recent work has explored using unified multimodal models (UMMs) to interleave textual reasoning with generated views. However, intermediate views generated directly from partial observations may distort scene geometry or fail to reveal the spatial relationships needed to answer the question, especially when the relevant evidence is spread across input views. We propose METHOD, a geometrically grounded reasoning paradigm that couples progressive scene fusion with task-adaptive viewpoint imagination in UMMs. The model integrates complementary observations into fused scene views, using earlier fused views as context for subsequent fusion steps. When the question calls for a specific viewpoint, the model uses the scene context to imagine a target view from that perspective. It interleaves these visual states with textual planning and interpretation to derive the answer. To internalize this paradigm into UMMs, we construct approximately 31K interleaved reasoning trajectories using a pipeline that plans task-specific camera poses and uses reconstructed 3D geometry to guide view synthesis and verify candidate views. Fine-tuned on these trajectories, BAGEL-7B-MoT achieves a mean accuracy of 47.9 across multiple spatial reasoning benchmarks, an 18.9 relative improvement over the strongest baseline, demonstrating the effectiveness of our paradigm for robust multi-view spatial reasoning.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23870": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "LargeGS: Efficient Gaussian Splatting Training for Large-Scale UAV Scene Reconstruction",
+  "abstract": "Aerial surveys acquired by unmanned aerial vehicles (UAVs) can contain thousands of overlapping photographs. Reconstructing a large scene from these images with 3D Gaussian splatting enables interactive inspection from new viewpoints, but training can exceed the memory of a single graphics processing unit (GPU). Keeping appearance parameters and optimizer states in host memory alleviates this constraint at the cost of frequent data transfers and repeated copying. We propose LargeGS, a view-adaptive training pipeline that uses the Gaussians selected for each camera to organize appearance transfers and size temporary rendering buffers. Within this pipeline, a factored spherical harmonic gradient representation allows the host optimizer to update 48 color coefficients per Gaussian from six values per view. During density control, a lineage-based refinement algorithm tracks how Gaussians inherit appearance and rebuilds the higher-order appearance tables only once per refinement event. We evaluated LargeGS on two real UAV surveys from Mill19 and four synthetic configurations from MatrixCity. LargeGS trained 1.53 to 2.11 times as fast as a baseline using the same host offloading policy. Both systems produced similar image quality on held-out views. On Mill19 Building, training time fell from 59.7 to 28.3 minutes while mean peak GPU memory remained below 4.3 GiB. The number of Gaussians selected for individual cameras varied ninefold within this survey, even at a fixed resolution. This variation helps explain why the total population alone cannot predict the communication required for a view. On the larger synthetic aerial scene, LargeGS trained a model with 29.9 million Gaussians on a workstation where GPU-only training ran out of memory, at the cost of higher host memory use than the offloaded baseline.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23853": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "ReliMVTON: Multi-View Virtual Try-On via Target-Conditioned View Reliability",
+  "abstract": "Recent diffusion-based virtual try-on methods have made rapid progress, yet they still rely on restrictive garment inputs: a single frontal image or, at most, a predefined front-back pair. These settings fall short in realistic multi-view scenarios, where garment views can be unordered, incomplete, variable in number, and unevenly relevant to the target pose. We study a more general multi-view virtual try-on setting, in which the model synthesizes a try-on image from a variable-size set of available garment views. The central challenge is view reliability: identifying which regions from which views should guide generation. We introduce ReliMVTON, a reliability-aware diffusion framework for this more general multi-view setting. Rather than uniformly aggregating all garment views, ReliMVTON predicts target-conditioned reliability heatmaps for each view and regularizes them with weak correspondence cues. The resulting reliability maps guide both global semantic fusion and spatial multi-view attention inside the denoising network, enabling selective use of complementary garment evidence while suppressing target-irrelevant view features. On DeepFashion, ReliMVTON reduces paired/unpaired FID from 6.65/8.79 to 4.76/7.70, showing clear gains over the strongest multi-view baseline. It also achieves strong results on VITON-HD and DressCode, suggesting that view-reliability modeling improves multi-view synthesis while preserving competitiveness in single-view try-on.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23706": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Oral3R: Feed-Forward 3D Dental Surface Reconstruction From Five Intra-Oral Photos",
+  "abstract": "Routine five-view intra-oral photographs document dental anatomy during orthodontic treatment but lack 3D surface geometry for assessing spatial relationships and morphological changes. Recovering 3D surfaces of both dental arches and adjacent gingiva remains challenging due to sparse and uncalibrated views, weak enamel texture, and specular reflections. Existing methods either rely on predefined shape statistics that may constrain patient-specific geometric detail, or generative priors that would introduce anatomically unfaithful geometry. We present Oral3R, the first feed-forward framework for joint reconstruction of both dental arches and adjacent gingiva from five intra-oral photographs without camera parameters or test-time geometric optimization. To recover both coherent arch geometry and fine crown morphology, its hierarchical architecture combines multi-view point-map global prediction with local occlusal enhancement. We train our model on both synthetic renderings from intra-oral scans (IOS) and real clinical photographs paired with IOS. Progressive dual-domain geometry learning sequentially trains the global prediction and local enhancement networks, advancing each from pixel-aligned synthetic supervision to mixed-domain adaptation. On real data, Oral3R achieves Chamfer distances of 0.350 mm for tooth surfaces and 0.618 mm for complete dental surfaces, outperforming competing methods.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23680": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "BLIP-Live-MoD: Learning to See Modalities on Demand for Proactive Streaming Video Understanding",
+  "abstract": "Proactive video understanding models typically operate on fixed visual inputs, overlooking potentially useful information from modalities such as depth and gaze. However, continuously observing all available modalities incurs substantial sensing and computational costs, and can even degrade performance. We propose BLIP-Live-MoD, which enables proactive models to dynamically select which modalities to observe throughout a video stream. BLIP-Live-MoD uses learnable, proactive probes to extract information from intermediate visual encoder features and incorporates these representations into the streaming history. A proactive modality control mechanism jointly predicts whether to respond and which modalities to observe next. We further introduce a two-stage training strategy with Confidence-aware Modality Labeling, which derives modality-selection supervision from ground-truth answer likelihoods without requiring explicit selection annotations. We evaluate BLIP-Live-MoD across five benchmarks spanning egocentric and exocentric viewpoints, and introduce Multimodal Proactive Benchmark (MM-ProBench), an egocentric benchmark of 1,002 human-verified gaze and depth-triggered proactive events. BLIP-Live-MoD achieves 37.0 mean F1 on MM-ProBench, outperforming always-on multimodal perception by 8.8%, and 46.3 PAUC on ProactiveVideoQA-EGO, matching the performance of always-on multimodal perception while observing half as many frames per timestep and consuming an estimated 2.1x less power.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23652": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Synthesizing Congenital Heart Anatomies by Structure-Wise Shape Interpolation",
+  "abstract": "Accurate whole-heart segmentation in three-dimensional Cardiovascular Magnetic Resonance (CMR) remains challenging in Congenital Heart Disease (CHD), where anatomical variability is high and labeled data are scarce. HVSMR-2.0, the first public CMR dataset with whole-heart annotations for CHD, contains only 60 volumes. Synthetic data could expand this limited training set, but plausible congenital anatomies must keep the shape features of their defects and the correct contacts between cardiac structures. This study proposes a method for generating synthetic ground-truth whole-heart label maps (GTs) paired with CMR volumes. GTs are represented as meshes of eight heart structures, each extracted from its smoothed signed distance field. New GTs are generated by interpolating pairs of heart structures between patients with similar clinical labels, aligning and rescaling the target structure to the source and matching their shapes with functional maps. To reassemble a coherent heart, a contact-guided recomposition step restores source anatomical contacts, prevents implausible intersections between non-contacting structures, and regularizes structure positions using an anatomical atlas. The source CMR volume and GT are then warped by a single invertible deformation field derived from these anatomical changes. Evaluated on HVSMR-2.0, the method generates hearts whose shape descriptors are mostly consistent with those of real patients. Adding synthetic pairs to real training volumes improves nnU-Net segmentation of mild and moderate cases and of the great vessels, while synthetic pairs alone approach real-data performance without fully replicating it. These results indicate that structure-wise shape interpolation generates plausible congenital heart anatomies and is a valid form of data augmentation.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23577": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "PivotSplat: Geometrically Accurate Feed-Forward Gaussian Splatting from Dense Views",
+  "abstract": "3D Gaussian Splatting (3DGS) has shown potential for 3D reconstruction and novel view synthesis. Feed-forward 3DGS methods avoid costly per-scene optimization. However, obtaining accurate 3DGS in a single forward pass remains challenging when facing dense unposed images. In this paper, we present \\textbf{PivotSplat}, a geometrically accurate feed-forward 3DGS method designed for dense-view images. PivotSplat uses a frozen visual foundation model (VFM) as the backbone to predict per-view camera parameters, depth maps, and patch tokens, which are then unprojected into 3D tokens. A training-free, similarity-based 3D token merging strategy then aggregates redundant tokens across dense views, so that the number of Gaussian primitives scales adaptively with scene content. Merged tokens are decoded by a geometry-appearance decoupled Gaussian decoder, which injects geometry tokens into appearance decoding. With shared weights and layer-index embeddings, the decoder further supports flexible adjustment of the number of attention layers at inference time. During training, stochastic solid volume rendering enables accurate depth rendering and thus provides stronger geometric supervision. PivotSplat introduces only 112.6M trainable parameters on top of the frozen VFM and requires 60 GPU-hours for additional training. Extensive experiments on Replica, TUM, and DL3DV show that PivotSplat significantly outperforms state-of-the-art methods in RGB-D view synthesis across various numbers of inputs, while effectively controlling the number of Gaussian primitives and GPU memory consumption.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23454": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "TV-GS: Triplane Video-based Dynamic 3D Gaussian Splatting Representation for 2D Video Coding",
+  "abstract": "3D Gaussian Splatting (3DGS) enables high-quality free-viewpoint rendering of volumetric video but transmitting 3DGS information efficiently is challenging. It is difficult to exploit spatial and temporal redundancies in the millions of independent Gaussians, each with separate attributes, that represent dynamic scenes. To address this, we propose Triplane Video-based 3DGS (TV-GS). TV-GS is an anchor-based neural Gaussian framework compatible with 2D video codecs. TV-GS uses anchor positions, triplanes, and lightweight Multi-Layer Perceptrons (MLPs) to represent the appearances and locations of neural Gaussians relative to their anchors. For dynamic scenes, 3DGS information is organized into 2D planes to form triplane videos that capture the scene's structure and motion over time. TV-GS enables spatial and temporal redundancies to be efficiently leveraged using standard 2D video compression, making it a practical and deployable solution for volumetric video streaming.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23448": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "CHASER: Consistent Human-Anchored Metric Reconstruction of People, Scene and Camera with Motion Priors",
+  "abstract": "Jointly reconstructing human motion, scene geometry, and camera trajectories from monocular video in a common metric world frame remains challenging. Despite recent progress, existing methods struggle to simultaneously achieve accurate, metric-scale human-scene reconstruction, plausible motion, and faithful image alignment. The scarcity of jointly annotated human-scene data further motivates effective exploitation of complementary geometric, human, and motion priors. We therefore present CHASER, a two-stage framework designed to preserve the strengths of these priors while leveraging their complementary information to overcome their individual limitations. First, we introduce a human-prompted scene reconstruction module that conditions a frozen scene reconstruction backbone on pretrained human features to improve human-scene relative placement; we further leverage estimated human bodies as metric references to recover scene scale through robust, training-free fitting, avoiding learned scale prediction from limited training data. Second, we incorporate a generative motion prior trained on large-scale motion capture data to recover plausible world-space motion. Finally, a learned fusion mechanism combines generated motion with image-aligned observations, while scene-aware guidance encourages physically plausible human-scene interactions. Our framework recovers humans, scene, and camera in a unified metric world frame, producing a consistent reconstruction that is accurate, temporally plausible, and aligned with the input video. Extensive experiments demonstrate substantial improvements in human motion reconstruction and metric scene accuracy over existing approaches.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23420": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Every Pose That Fits: Registering Close-Range Partial Views",
+  "abstract": "We present an estimator that predicts the set of all poses at which a close-range partial view of an object fits its CAD model, rather than a single pose. Such sets arise when extended reality (XR) headsets anchor virtual content by registering the model to their depth sensor's partial point cloud. Up close, beyond symmetries, which make only the orientation ambiguous, repeated structure can make the location ambiguous too. A flow matching model, trained with labels redrawn from the exact fits of each view, generates pose samples spread over this set, and a short point-to-plane fit makes each one precise. We also introduce a synthetic benchmark of sheet-like objects in which this set is known for every view. On held-out objects, 94% of our samples are valid registrations, against at most 65% for learned baselines and 48% for multi-start ICP, whose wider coverage comes from fits that sensor noise alone admits.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23390": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Anchor Tracking and Prediction with Triplane Channel-to-Spatial Mapping for Dynamic Gaussian Splatting Compression",
+  "abstract": "Triplane-based solutions have emerged to model 3D Gaussian Splatting (3DGS) scenes while emphasizing compactness for practical, real-world deployment. However, existing solutions lack a mechanism to effectively capture temporal motion dynamics in a scene. To address this limitations, we introduce three key contributions: (1) We propose anchor moving which allows the positions of a sparse set of anchors to be adapted based on temporal motion in the scene; (2) We further propose a position prediction scheme to exploit temporal redundancy, improving the compression efficiency of anchor points; and (3) We propose a pixel-shuffle strategy when packing triplane features into YUV video format, better leveraging spatial and temporal correlations for improved 2D video coding performance. These contributions are implemented in a baseline framework, Triplane-Video based Gaussian Splatting (TVGS). The evaluations on various dynamic 3D sequences demonstrate that our approach achieves significant Bj{\\o}ntegaard Delta (BD) bitrate savings over the original TVGS baseline, while also outperforming other prior methods.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23178": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Numbers Matter: Rethinking Numerical Reasoning for CAD Generation",
+  "abstract": "Recent advances in multimodal large language models have enabled the generation of executable parametric CAD programs from images, combining modeling operations with numerical parameters. Yet, knowing which operations to perform is not enough to reconstruct the correct geometry; the numerical parameters determine what these operations actually construct. Unlike ordinary text, CAD numbers are continuous and spatially interdependent, jointly defining the final 3D shape. While existing methods largely focus on planning modeling operations, numerical parameters are still commonly predicted as text tokens, without fully capturing their underlying structure. To address this, we propose NumCAD, which models numerical structure both across parameters and within individual values. First, we propose a Numeric Structure-Aware Loss that incorporates numerical proximity and place-value information into token-level supervision through digit-wise interval distances. Second, we introduce a Numeric Blueprint that establishes the coarse spatial layout of each construction step in a canonical coordinate system, guiding precise parameter generation. Furthermore, we leverage the executability of CAD programs to develop geometry-feedback-guided self-distillation, which selects high-quality construction trajectories through geometric verification and distills them back into the model. Experimental results show that our method outperforms existing approaches conditioned on both multi-view images and point clouds, despite using only a single image as input. Project link: https://tanxserious.github.io/NumCAD/.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24753": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Scene2Flow: Evaluating End-to-End Autonomous Driving Beyond the Ego Vehicle",
+  "abstract": "In closed-loop driving, end-to-end systems shape not only their future observations but also the behavior of surrounding traffic. Yet existing benchmarks focus primarily on ego-centric measures of task completion, safety, and comfort, leaving their effects on traffic efficiency, kinematic fluctuations, and disturbance evolution insufficiently characterized. We present Scene2Flow, a traffic-aware closed-loop evaluation framework that connects visual policy execution with multiscale traffic-impact analysis. Built on a high-fidelity 3D Gaussian Splatting simulator, it combines operationally validated reactive background traffic, unified execution of heterogeneous end-to-end systems, and a matched, phase-aware analysis protocol. This protocol aligns background-vehicle identities and observation windows to quantify local following responses, fleet dynamics, exposure-normalized speed oscillations, and post-collision traffic burden. We evaluate five end-to-end systems across ten scenes spanning five road classes, three traffic-pressure levels, and two longitudinal response models, with additional controlled experiments involving background lane changes. In the main longitudinal-reactor experiments, the tested policies exhibit higher joint ego-change/follower-response rates, larger background acceleration and jerk fluctuations, and higher exposure-normalized speed-oscillation candidate rates than matched rule-based references. Post-collision analysis further reveals excess low-speed and stop time accumulated by surrounding vehicles. Scene2Flow extends closed-loop evaluation beyond ego-centric outcomes, enabling systematic diagnosis of the traffic effects induced by end-to-end autonomous driving systems.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24727": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "LOGIC+: LiDAR-Only Geometric-Intensity Confidence Grids for Drivable Area Estimation",
+  "abstract": "Autonomous vehicles today rely on high-definition maps for navigation and scene understanding. The creation and maintenance of these maps are costly processes that raise the entry bar for the deployment of autonomous driving technologies in the real world. A potential solution to this problem is estimating the drivable area in real time, a capability made possible by recent advancements in sensor technology and particularly relevant for complex urban environments. LiDAR-only methods for detecting drivable area are scarce and typically appear in fusion frameworks with other sensor technologies. Nevertheless, the optimization of single-sensor modalities coupled with flexible fusion solutions are key to unlock the dependencies on high-definition maps that navigation systems have nowadays. In this work we propose LOGIC+: a LiDAR-Only Geometric-Intensity Confidence Grids drivable area estimation algorithm. The approach leverages both local and non-local geometric features of point clouds, using non-parametric techniques for intensity analysis. These features are treated as individual drivability estimations and computed with confidence maps that allow for intelligent fusion in a Linear-Opinion Pool. The fused drivability proposals are combined with occupancy information and input into a Dynamic Occupancy Grid to handle moving obstacles in the environment. The proposed method is tested in the Waymo Open Dataset which includes diverse urban driving scenes where is able to match the performance of state-of-the-art approaches without training or case-by-case parameter tuning.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24575": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "RoboTouch: Benchmarking the Robustness of Visuo-Tactile Manipulation under Tactile Observation Failures",
+  "abstract": "Tactile sensing is essential for precise robotic manipulation, and vision-tactile models have recently made substantial progress on contact-rich tasks. However, tactile sensors operate at the physical contact interface and are prone to wear, contamination, signal delays, and channel misassignment, which often produce no obviously abnormal signals. Existing benchmarks primarily focus on performance under ideal tactile conditions, leaving robustness to tactile failures insufficiently explored. To this end, we introduce RoboTouch, a tactile robustness benchmark for vision-tactile manipulation. Grounded in real sensing and deployment failure mechanisms, RoboTouch defines 14 controlled tactile observation faults spanning four dimensions: Observation Availability, Signal Fidelity, Temporal Integrity, and Contextual Consistency. The faults are injected into the model's tactile input without altering the physical task, and four representative vision-tactile models of different types are evaluated in closed loop under a unified protocol. Across eight manipulation tasks and 406 model-task-fault conditions, tactile faults reduce average success by 8.5-41.2% in relative terms and reveal three key observations: (1) unreliable touch may no longer be beneficial, as two models fall below their no-tactile baselines under faults; (2) sensitivity to fault types varies substantially across models, with the most harmful fault ranging from stream absence to signal saturation to stale frames; (3) degradation concentrates in specific tasks, with one model losing 43% of its success on a lifting task but only 2% on an insertion task. Evaluation under ideal tactile conditions alone therefore cannot reflect model reliability. Interactive examples are available on the project page at https://yanglei18.github.io/RoboTouch-Project/. The open-source code is available at https://github.com/yanglei18/RoboTouch.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24470": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Knowing Where to Go: Generalizing Mobile Manipulation to Unseen Environments from a Single Video",
+  "abstract": "A key limitation of current vision-language-action models (VLAs) for mobile manipulation is that even policies that reliably perform a task in familiar environments often fail to generalize to unseen multi-room layouts. We find that providing these policies with oracle spatial guidance largely prevents this degradation. Motivated by this observation, we propose a hierarchical approach in which a high-level policy infers spatial guidance from a single video tour of an unfamiliar environment, enabling a frozen VLA to reuse its navigation and manipulation skills in new layouts. Specifically, we systematically study how to represent the video tour to enable a vision-language model to predict subtasks and the relative locations of navigation targets. We find that the spatial representations that yield the most accurate in-distribution predictions transfer poorly to new environments, whereas explicitly predicting the 3D structure of the environment yields the strongest generalization. Across ten simulated mobile manipulation tasks, our approach more than doubles the performance of two state-of-the-art VLAs, $\\pi_{0.5}$ and XR-1, in our most challenging unseen layouts. With XR-1 as the low-level policy, our approach increases the task success rate from 4.0% to 18.5% and the fraction of completed object placements from 19.5% to 49.6%, matching oracle spatial guidance and more than doubling that of a zero-shot GPT-6 Astra planner. Videos are available at https://pairlab.github.io/know-where-to-go.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23382": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "SceneFields: Fast Scene Representation for Robotic Manipulation",
+  "abstract": "Robotic manipulation needs low-latency perception that provides detailed object geometry for contact-rich tasks and collision fields for motion planning. We present SceneFields, which combines a unified perception network with a shared geometric map. A compact network with 12 million parameters, trained from scratch using commercially usable data, jointly estimates stereo depth, detects objects, and segments objects and the robot. These predictions are fused across views and time into a sparse, instance-labeled truncated signed distance field (TSDF). The shared map provides object point clouds for grasp generation and task-conditioned Euclidean signed distance fields (ESDFs) for motion planning. Choosing TSDF and ESDF resolutions independently preserves fine object geometry while controlling collision-field update cost. At 848x480, joint network inference takes a median of 4.12ms on an RTX 5090, comparable to LAS2-H's stereo estimation alone. At matched 5mm TSDF and ESDF resolutions, mapping is 3.6x faster than nvblox. Fine TSDF samples achieve grasp scores close to depth-cloud inputs. We demonstrate the integrated pipeline in real-robot pick-and-drop tasks, with an average latency of 9.73ms from available stereo images to a collision distance field on an RTX 6000 Ada. Project website: https://research.nvidia.com/labs/lpr/scenefields/.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24885": {
+  "day": "2026-12-16",
+  "cat": "cs.HC",
+  "title": "Sipping Wine in VR: Enhancing Immersed Product Testing Research with Mixed Reality Interactions",
+  "abstract": "Immersive product testing studies digitally recreate relevant physical environments to understand contextual effects on product experiences. However, they often break immersion by requiring participants to transition out of the virtual environment to allow product interactions and data collection. Immersive methods that combine physical product interactions with data collection are required to minimise these transitions. Moreover, conducting product testing requires facilitation by the researcher running the study, which is problematised by the immersion of the participant. We present a platform that integrates augmented virtuality through passthrough, enabling users to interact with physical objects within virtual environments. This is complemented by custom glassware, which further affords natural wine-drinking behaviours while wearing Head-Mounted Displays. Users completed a semi-self-facilitated study journey through various virtual environments, providing real-time responses via embodied interactions with virtual questionnaire interfaces. We present findings from a qualitative study using this approach to trial wine consumption in virtual contexts. We present lessons for integrating mixed-reality interactions into product testing studies, combining physical consumables with virtual content and introducing in-situ data collection to reduce disruptive transitions.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24266": {
+  "day": "2026-12-16",
+  "cat": "cs.HC",
+  "title": "A Lightweight Standalone VR Environment for Procedural Lunar Gateway Training: Design, Implementation and Preliminary Evaluation",
+  "abstract": "Space exploration missions require astronauts to perform standardized operational procedures under demanding environmental conditions, and VR has therefore become an important component of astronaut training. Many existing solutions, however, rely on high-end hardware and instructor-intensive workflows. This paper presents a lightweight, modular proof-of-concept training environment designed specifically for standalone VR headsets. The system recreates selected Lunar Gateway operational scenarios, including zero-gravity locomotion, emergency response and EVA procedures, with contextual just-in-time instructional support. An initial user study (n=10) with participants without prior spaceflight experience examined user experience, task execution and immediate knowledge recall. Although the~study is exploratory and limited by its sample size, it demonstrates the feasibility of delivering a modular VR environment on resource-constrained standalone hardware and lays the groundwork for future adaptive training environments incorporating continuous human-performance assessment.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23044": {
+  "day": "2026-12-16",
+  "cat": "cs.HC",
+  "title": "From Description to Interactive VR Scene: An LLM Agent for Authoring Immersive Experiences",
+  "abstract": "Authoring interactive immersive scenes for healthcare training and patient education today requires sustained collaboration between developers, 3D-modeling artists, and clinicians, putting immersive medical visualization out of reach for most domain experts. We present an LLM-based multi-module agent that turns a single natural-language description into a fully populated, interactive VR scene, lowering the authoring barrier from code and 3D tooling to natural language commands. A closed loop between a Python reasoning core and a Unity runtime combines a frontier-LLM planner with lightweight VLM critics grounded in three orthogonal screenshots. A separate interaction layer compiles affordances and story logic into a JSON so runtime response is LLM-free. Across fifteen diverse healthcare scenarios (45 trials), the agent recovers the correct object set in every scene at 5.1 frontier-LLM calls and 113 s per trial, and generates coherent multi-beat story lines averaging 5.0 beats per scenario.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23874": {
+  "day": "2026-12-16",
+  "cat": "cs.NI",
+  "title": "Can your glasses \"hear\" your silently mouthed commands?",
+  "abstract": "Silent command input can achieve hands-free control on smart glasses, serving as an important alternative to voice commands when speaking is annoying or may reveal private information. In this paper, we investigate whether the glasses' built-in inertial measurement unit (IMU) can recognize silently mouthed commands, despite its distance from the articulators and the weak motion cues reaching the glasses' frame. Inspired by the theoretical perspective in articulatory phonology and empirical observations, we propose HushCast, a novel silent command recognition system for commercial smart glasses. HushCast models a command as a sequence of motion intervals. It uses two-stage segmentation to locate these intervals and combines axis-weighted waveform and spectral representations with motion statistics within and across intervals. Our preliminary analysis suggests that local motion patterns vary with word context and that their energy spans multiple frequency bands. We implement HushCast on commercial smart glasses and evaluate it on 15,600 recordings from 35 participants, covering separate English and Mandarin command sets with 12 and 10 commands, respectively. With a separate model trained for each participant, HushCast achieves a mean Top-1 accuracy of 95.2 $\\pm$ 2.4% for English and 95.2 $\\pm$ 2.8% for Mandarin. Moreover, HushCast takes approximately 164-188 ms to process a recorded input on-device, excluding acquisition. These results demonstrate that, under the evaluated conditions, motion captured by a commercial glasses frame contains sufficient information to recognize the tested silent commands.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23763": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Multimodal tactile dataset of 1,854 garments under motion-controlled robotic sliding",
+  "abstract": "Friction-induced sound and vibration from stroking a garment are closely related to its tactile properties. They depend on the fabric and on the speed, direction and force of the stroke. However, no public dataset records them across diverse commercial garments, which hinders comparison between garments. Here we present the ZOZO Garment Tactile Dataset, a multimodal tactile dataset of 1,854 second-hand commercial garments under motion-controlled robotic sliding. A robot stroked 2,096 garment surfaces under 80 conditions (eight directions, five speeds, two forces), four times each. The dataset contains frictional sound, triaxial acceleration and normal force from 670,720 strokes, with photographs, surface scans and fiber composition. A frictional-sound classifier identified surfaces in held-out repeats with 98.1% accuracy, indicating that recordings are repeatable and distinguish surfaces. Accuracy fell to 49.3-86.2% when both directions along one sliding line were withheld, indicating that recordings depend on sliding direction. The dataset can help develop technologies that analyze and convey tactile properties of clothing, such as remote tactile communication and fabric design.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24998": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Grounding Dexterous World Action Models in Physical Representations",
+  "abstract": "World action models (WAMs) learn robot policies from the physical priors of video generators by jointly predicting future videos and actions, yet leave the correspondence between the two to be learned implicitly. This suffices for parallel grippers, whose actions translate almost directly into visible motion, but breaks down for dexterous hands, where pixels reflect an action only through hand-object interaction and finger articulation, two processes that images expose only partially. Our key insight is that dexterous video-action correspondence can be physically factorized along these two processes, rather than inferred from underdetermined pixel observations. We present Sage-DexMan, a physically grounded world action model for dexterous manipulation that jointly predicts the chain mediating this correspondence: video, 3D point flow of hand-object interaction, kinematically defined hand topology, and robot actions. Camera projection, local 3D motion, and forward kinematics constrain the three adjacent links, respectively, holding every joint command accountable for the hand and object motion it produces. On 22 simulated and six real-world dexterous manipulation tasks, Sage-DexMan outperforms state-of-the-art VLAs and WAMs, with absolute gains in average success rate over the strongest baseline of 5.6 percentage points in simulation and 16.7 percentage points in real-world experiments.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24933": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "HWM-0 Technical Report: Scaling Robot Learning through Unified World Modeling",
+  "abstract": "Building generalist robots requires learning from diverse world experience beyond robot demonstrations. We introduce HWM-0 (Horizon World Model), a unified world model that integrates embodied understanding, world prediction, and action prediction. By jointly modeling task semantics, visual dynamics, and shared task-space actions, HWM-0 learns from over 100,000 hours of human, robot, and simulated experience. A single checkpoint achieves competitive performance across five robot benchmarks without benchmark-specific post-training. Scaling egocentric experience improves action prediction and closed-loop robot execution. HWM-0 achieves leading performance across multiple robot benchmarks and demonstrates strong instruction following in understanding, prediction, and execution. Real-world experiments further demonstrate generalist manipulation, dexterous adaptation, and agent-guided execution. These results support unified world modeling as a scalable foundation for robot learning.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24864": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Camera is All You Need: Teaching VLA Contact-rich Manipulation without Force Sensors",
+  "abstract": "Vision-language-action models (VLAs) have become remarkably capable at visually guided manipulation, yet they still struggle with contact-rich tasks such as insertion and pressing, which depend on how hard the robot presses as well as where it moves. The usual remedy is to add force/torque sensors or tactile skins and feed their readings to the policy, adding cost and hardware. We argue that the force is already in the demonstrations. On a compliant arm, pressing means commanding a position the arm cannot reach, so the demonstrations record a small contact offset between the commanded and the reached position. We present ExTra (External-Torque Residual Adaptation), which uses this offset to decouple motion from contact: a VLA trained on reached positions predicts where to move from images and language, and a lightweight residual predicts the contact offset from external joint torque, estimated from the robot's own joint motion and motor effort. ExTra needs no force sensors, few demonstrations, and no change to the VLA architecture. On four real-robot contact-rich tasks, it more than doubles the success rate of $\\pi_{0.5}$, from 40% to 85%, improves all three VLAs we tested, and carries over to a second robot with a different compliant controller.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24852": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "FIWARE-Based Internet of Robotic Things (IoRT) Platform for Secure, Scalable, and Remote Clinical Monitoring of Neurodegenerative Patients",
+  "abstract": "The increasing prevalence of neurodegenerative diseases and the aging population demand innovative solutions for continuous patient monitoring and remote healthcare. This paper presents a FIWARE-based Internet of Robotic Things (IoRT) platform designed to enhance real-time patient monitoring, system interoperability, and data security. The proposed architecture integrates wearable sensors, telepresence robotics, and gesture recognition technologies within a modular, scalable, and privacy-preserving framework. The system leverages edge computing and event-driven communication to minimize latency, optimize bandwidth usage, and ensure efficient data exchange across heterogeneous medical devices. A series of virtual simulations replicating real-world healthcare scenarios were conducted to evaluate system performance, measuring key indicators such as latency, data retrieval efficiency, and scalability under stress conditions. Results demonstrate the platform's ability to support real-time monitoring with low latency and high reliability; however, performance degradation was observed under extreme workloads, indicating the need for further optimization. Future work will focus on enhancing scalability, integrating AI-driven predictive analytics, and deploying the platform in assisted living environments to validate its long-term usability and clinical impact. Keywords-FIWARE, Internet of Robotic Things (IoRT), remote monitoring, real-time systems, telemedicine, neurodegenerative diseases.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24847": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Toward Accessible Surgical Robotics Research: Wrist-Mapped Teleoperation of a 7-DoF Industrial Manipulator",
+  "abstract": "Industrial robotic arms could broaden access to surgical robotics research, but whole-arm inverse kinematics can distribute orientation commands across redundant joints, producing undesirable proximal motion in confined multi-robot workspaces. This work compares two wrist-orientation strategies for teleoperation of a seven degrees-of-freedom (DoF) KUKA LBR iiwa 7 R800 using an Omega.7 haptic interface. Both modes use Cartesian differential inverse kinematics for translation. Mode 1 resolves orientation hierarchically within the approximate translational null space, whereas Mode 2 maps master pitch and roll directly to joints J6 and J7. Identical time-stamped master inputs were replayed from the same initial robot configuration. Mode 2 strongly reduced cross-axis and proximal joint motion during isolated rotations and substantially reduced J4 excursion during coupled translation - rotation, at the cost of increased translational tracking error. Hybrid direct mapping therefore provides predictable joint allocation, but sacrifices independent yaw control and automatic redistribution near joint limits. Future work will evaluate Cartesian accuracy, collision clearance, and independent yaw control and apply the system to study surgeon performance in complex teleoperation tasks.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24638": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Learning Motion Priors for Robust Human-Like Path-Conditioned Humanoid Whole-Body Control",
+  "abstract": "Human-like path-conditioned humanoid locomotion presents two challenges. Local path commands underspecify whole-body coordination, and closed-loop policy adaptation can degrade motion priors learned from human demonstrations. We propose a three-stage framework that transfers human locomotion priors to path-conditioned whole-body control. First, a state-conditioned motion encoder and an auxiliary reconstruction objective learn a control-oriented representation that retains whole-body motion information. Second, cross-condition latent distillation transfers this representation to a path encoder. Third, differentiable world-model gradients jointly optimize the path encoder and action decoder on student-visited states, while teacher-student alignment on both offline and online state distributions helps preserve the learned motion prior. We further introduce bounded path augmentation derived from execution residuals to improve robustness to command perturbations. On 100 paired simulation trajectories, closed-loop optimization reduces planar velocity and whole-body position errors by approximately 49% and 58%, respectively, compared with offline distillation. The resulting policy supports multidirectional locomotion and continuous gait transitions without an online motion generator or explicit whole-body references. We deploy the policy on a 29-DoF A3 humanoid at 50 Hz with a mean onboard inference time of 2.286 ms.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24555": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "RSSS: Real-to-Sim-to-Swarm for Scalable Vision-Only Elastic Formation Navigation",
+  "abstract": "Navigating cluttered, changing workspaces requires robot teams to preserve formation while allowing each member to detour autonomously when its nominal position is blocked. Map-based pipelines depend on range sensors and frequent remapping, whereas learning-based visual methods struggle with multi-robot data scarcity, occlusion-induced tracking loss, and poor team-size scaling. We present RSSS, a strictly vision-only Real-to-Sim-to-Swarm framework for scalable elastic formation navigation. Offline, an editable 3D Gaussian Splatting (3DGS) digital twin randomizes obstacle layouts with consistent visual rendering and collision physics for batched multi-agent training. Online, an independent monocular leader guides modular triangular follower units that infer local traversability and inter-robot relative poses from shared visual features without requiring direct line of sight. A single shared policy trained with safe MAPPO coordinates autonomous detours and formation recovery, paired with a direction-preserving cascade brake that resolves peer conflicts solely through speed modulation. Across 678 simulated closed-loop trials, one frozen policy achieves 79.4% success(80.0% on held-out blind layouts, 93.8% on unseen 3D assets) and generalizes zero-shot up to 9 robots.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24436": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Monocular Autonomous Drone Racing From Lab to Field: Lessons From the A2RL x DCL 2025 Championship",
+  "abstract": "Autonomous drone racing has advanced rapidly in research settings as the de facto benchmark for testing autonomous agility, but real competitions remain a major challenge. The A2RL x DCL 2025 drone championship pushed this challenge further by requiring all teams to compete using identical onboard hardware, relying solely on a monocular rolling-shutter camera and the flight controller's embedded IMU, without any external instrumentation. Beyond these sensing and computing constraints, teams also faced operational challenges typical of competitive racing environments, including limited testing opportunities at the venue and strict schedules that had to be followed throughout the race event. Furthermore, the competition took place during a public event, resulting in a largely unconstrained environment with continuously changing backgrounds, moving spectators, and other real-world disturbances. This paper reports the technical details of the race and the lessons learned, and reviews the different approaches of the finalists. We also present the TII Racing system, which placed second in the Grand Challenge, the main time-trial event, and first in the Multi-Drone Race. We focus on the integration choices that enabled reliable high-speed flight in the field. The results show that classical, model-based methods can remain competitive when supported by accurate estimation, low latency, and careful integration.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24210": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Towards Continually Adaptable and Physically Grounded Motion Agents for Extended Reality",
+  "abstract": "Embodied agents in extended reality (XR) should be able to understand and generate movement, respond to complex requests, and acquire new skills from demonstrations. We propose (1) a modular target architecture connecting multimodal capture, an XR application with a reasoning-enabled motion-language AI core, and embodied output, and (2) a demonstration-based personalization workflow for extending the AI core with new motion skills. Building on Motion-Agent, the AI core combines a reasoning model with a motion-language model for motion-to-text and text-to-motion. An initial offline implementation connects kinematic capture and text input to a HumanML3D-pretrained Motion-Agent and a Unity application through the SMPL-X model, supporting general motion classes represented in the training data. Applying the personalization workflow to six recorded Pilates exercises (released as a dataset) exposed a bottleneck before expert training: Motion-Agent's discrete motion representation failed to preserve exercise-specific kinematic details. Exploratory retargeting and physics-based execution tests with recorded demonstrations on a simulated humanoid provide a first step toward physical embodiment, also relevant for humanoid robots. Previous benchmark results support the continual-learning component separately, while end-to-end skill acquisition remains open. These findings motivate investigating continuous motion representations and completing the demonstration-to-deployment learning loop.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24003": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Object-Centric Tactile Sensing for Human-to-Robot Grasp Interaction",
+  "abstract": "Embedding tactile sensing into everyday objects enables the capture of rich hand-object interactions without constraining natural human motion or suffering from the occlusion limitations of vision-based systems. In this paper, we present Smart Tangible Objects (STOs), everyday artifacts instrumented with highly conformable, textile-based piezoresistive tactile skins that provide high-resolution spatiotemporal pressure maps over their surfaces. We first characterize the sensing performance of the proposed interface and then conduct a human study using five representative object geometries to investigate how object shape influences grasp strategies, finger contributions, and contact-pressure distributions. The results reveal distinct fingertip contact patterns during precision grasps and more distributed pressure profiles when palm support is involved. Building on these observations, we use the measured tactile maps as human contact priors and develop a contact-map-guided, optimization-based framework for one-shot cross-embodiment grasp retargeting. The current robot study is a simulation-validated feasibility demonstration: fingertip targets are manually selected from the tactile maps, and the results are assessed through generated Shadow Hand configurations rather than physical-robot success trials. Together, these results establish object-centric tactile sensing as a practical framework for studying natural grasping behavior and provide a clearly scoped foundation for future automated and physical transfer.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23979": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "UViP: Learning Action-Aligned Sensor Utility for Adaptive Visuotactile Manipulation",
+  "abstract": "Effective visuotactile manipulation requires robots to adaptively exploit vision and touch as contact conditions evolve. However, imitation learning supervises what action to take without explicitly supervising which sensory observations are informative for that action. We introduce UViP, a framework that extracts continuous, signed sensor utility from expert demonstrations without additional annotation. UViP measures how masking each sensor group changes a frozen teacher's loss on the demonstrated action. A student policy predicts these window-level utilities from its observation history and uses them to modulate sensory features and guide attention. On ManiFeel, aligning utility targets with their demonstration windows improves mean success by 7 percentage points over shuffling targets within tasks. Conditioning both feature modulation and attention on predicted utility outperforms conditioning attention alone on all nine tasks. UViP improves mean success across three simulation benchmarks spanning three policy architectures, with gains of 11.4 and 22.5 percentage points over Diffusion Policy on ManiFeel and real-world dual-arm tasks, respectively.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23926": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "CROSS 2: Multi-Session Mapping with Change-Robust Relocalization",
+  "abstract": "Relocalization that is robust to changes in illumination, season and scene layout enables map reuse across sessions and rapid recovery from tracking failures, such as those caused by sensor outages or textureless environments. We present CROSS 2, a multi-session mapping system that builds on CROSS, a topological memory that maintains multiple pose hypotheses in $\\mathrm{SE}(3)$ and filters them over time. CROSS 2 estimates relative poses with VGGT-X, a geometric foundation model that we fine-tune for cross-session registration and covisibility prediction, recovers the metric scale of each forward pass from onboard measurements, and verifies each registration statistically before it enters the map. The model proposes registrations where conventional feature matching fails, and temporal verification, which accepts a registration only after it is consistent with the robot's motion and the map, removes most of its confident errors in perceptually aliased environments. On ROVER, across 14 months and at night, CROSS 2 with odometry relocalizes in 95-96% of the trials, compared with 76% with feature matching in the same system, 53% for CROSS and at most 33% for other SLAM systems, and over all real datasets 94-96% of the poses it returns are correct. It also ends every mapping run with one map, whereas nearly half of the ORB-SLAM3 maps become fragmented or fail. In a real robot experiment with a quadruped that mapped 1.5 km of indoor and outdoor routes, it relocalizes in 96-99.5% of 207 trials. Project website https://jiaming.im/CROSS/",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23913": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Cosmos-Latent-Policy: Video Foundation Model is Action Policy Learner in Latent Space",
+  "abstract": "World-action models (WAMs) couple future forecasting with robotic control, but their reliance on large video generators makes training costly and slows inference with iterative future synthesis. Our key insight is that the latent states that condition the generator of a video world model carry the motion priors it needs from the prompt, so a policy can exploit these states without generating videos. We therefore present Cosmos-Latent-Policy, an efficient two-stage framework that trains a lightweight latent gateway through the generator of the world model and learns to act through it, saving training resources while remaining competitive with WAMs. First, learnable queries with only about 1M parameters form the sole conditioning interface between the frozen vision-language reasoner and video generator of Cosmos3-Nano. Trained with the generator's native denoising objective on curated web, egocentric, and robot videos, this gateway matches the original model in video quality and caption following. Second, a lightweight action expert reads task semantics from the query states and spatial details from the visual states without attending to the text, and is midtrained across embodiments with action supervision alone. As a result, Cosmos-Latent-Policy is the most robust to perturbed robot initial states on LIBERO-Plus (88.1%), surpasses all compared WAMs on SimplerEnv, and is on par with the best on LIBERO (99.1%) and RoboTwin 2.0 (90.8%). It also outperforms its 16B base WAM with 9B parameters, 2.7x/1.9x fewer post-training FLOPs/GPU-hours at matched SimplerEnv success, and up to 5x lower action-chunk latency. On five real-world tasks, it reaches 81.0% average success versus 54.5% for the best baseline.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23841": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "CR-Grasp: Dexterous Grasp Optimization via Differentiable Contact Refinement",
+  "abstract": "Recent dexterous grasp planners can predict diverse grasp poses from visual observations. However, perception errors or object motion can lead to a mismatch between planned grasps and actual hand-object contacts. Existing refinement methods use contact feedback during execution, but they regulate finger closure or contact forces without optimizing the grasp pose, require retraining for different hands and sensor layouts, or are limited to predefined contact features or two-finger grasps. To address these limitations, we propose CR-Grasp, a training-free dexterous grasp optimization framework that refines grasp poses using contact feedback during execution. By fixing the binary contact readings within each refinement iteration, CR-Grasp obtains a differentiable contact-based objective through forward kinematics and optimizes the wrist pose and finger joint angles toward force closure. A closed-loop grasping system then executes the optimized grasp and repeats the optimization with updated contacts. Real-robot experiments show that CR-Grasp improves the average success rate over open-loop execution by 34.7 to 39.3 percentage points across three grasp planners, compared with at most 9.3 for a force-regulation baseline with the same sensing. Without retuning, it raises the average success rate on a second dexterous hand from 55.7% to 90.0%, paving the way for reliable dexterous grasping with binary contact sensing.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23701": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "$\\Sigma_0$: From Human Interaction and Motion to Humanoid Loco-Manipulation",
+  "abstract": "Humanoid loco-manipulation requires a robot to preserve a hand-object interaction while adapting its whole-body motion across varying initial states. Collecting synchronized whole-body teleoperation demonstrations is costly, yet egocentric videos offer scalable supervision at different action granularities: fine-grained wrist and fingertip trajectories capture object interaction, whereas sparse skeletal motion describes whole-body coordination. This supervision-execution asymmetry motivates learning the two priors separately and coupling them during robot control. We present $\\Sigma_0$, a vision-language-action framework that learns an interaction prior through hand-action prediction and a coordination prior by jointly reconstructing observed skeletal motion and forecasting its future evolution. During robot-supervised post-training, the policy integrates both priors through proprioception-conditioned serial cross-attention, directly predicting robot-native body and hand actions without retargeting human pretraining trajectories. Across six SIMPLE tasks, $\\Sigma_0$ achieves 92.8% success, surpassing the strongest baseline by 8.1 percentage points. With matched UnifoLM robot post-training, $\\Sigma_0$ achieves 83.3% success using 10 task-specific demonstrations per task, versus 75.0% for the variant without human-prior pretraining using 100. These results support data-efficient humanoid control from complementary human priors.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23528": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "See2Push: Distilling Privileged Policies into Point-Cloud Policies for Non-Prehensile Loco-Manipulation",
+  "abstract": "Goal-directed object rearrangement through non-prehensile loco-manipulation requires learning effective contact interactions across objects with diverse geometries. While existing state-based policies have demonstrated promising performance in this task, they require reliable object state estimation during deployment. To address these challenges, we present See2Push, a framework for learning point cloud-based non-prehensile loco-manipulation policies for a quadrupedal mobile manipulator using onboard sensing. We first train a privileged teacher policy through reinforcement learning using a contact-reset strategy that combines proximal and broad resets through performance-based sampling to improve sample efficiency. We then distill the teacher policy into an egocentric, point cloud-based student policy operating on depth observations from onboard cameras. The student receives supervision from both the teacher's predicted actions and latent object representation. We evaluate See2Push in simulation using a Boston Dynamics Spot equipped with an arm across ten objects with distinct geometries, spanning rigid, wheeled, and articulated swivel categories. Our simulation results demonstrate that the proposed contact-reset strategy improves sample efficiency during teacher training across all three object categories compared with other exploration baselines. Furthermore, incorporating supervision from the teacher's latent object representation improves the student's success rate by 13.5% over action-only distillation, averaged across object categories under position and yaw tolerances of 5 cm and $5^\\circ$, respectively.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.24607": {
+  "day": "2026-12-16",
+  "cat": "cs.AI",
+  "title": "Done or Gone Wrong, at a Glance: An Online Judge for Closed-Loop Embodied Agents",
+  "abstract": "Closed-loop embodied agents that pair a large VLM brain with low-level skills must continuously answer two online questions during execution: is the current subtask complete, and has something gone wrong? Invoking a frontier VLM brain for every check takes seconds or even minutes, failing in dynamic scenes requiring rapid responses. We present Glancer, a fast, policy-agnostic 4B online judge that unifies both checks under a single probabilistic interface, running at 29.0 ms per check (34.5 FPS) on one GPU via streaming inference acceleration. To overcome the scarcity of execution-monitoring data and enable cross-embodiment transfer, we curate a training corpus combining 2.8M subtask-completion queries across 11 robot and egocentric sources with over 50K temporally labeled failure events (more than 30x the scale of prior time-annotated failure datasets) and matched successful rollouts, alongside spatial, causal, and text-only judgment data. Across offline benchmarks, Glancer substantially outperforms frontier decision APIs, large open VLMs, and specialized robot reward models on both in-distribution and unseen robots and tasks without degrading general reasoning on average, and transfers zero-shot to real-robot rollouts with far fewer false alarms. In closed-loop deployment, it bridges slow high-level reasoning and rapid online reaction, delivering substantial gains in Code-as-Policy failure recovery and real-time dynamic manipulation where slow periodic checking fails, showing that fast, high-frequency visual monitoring is essential for reliable closed-loop embodied agents. We will release the model weights, failure dataset, evaluation suite, and accelerated inference code.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23041": {
+  "day": "2026-12-16",
+  "cat": "cs.AI",
+  "title": "Fast Decisions Like Jev: Dissecting System One Modeling for Multimodal Medical Reasoning",
+  "abstract": "Many medical decisions are naturally bounded: selecting among diagnostic alternatives, answering structured clinical questions, or choosing among predefined findings does not require generating arbitrary text. Yet modern vision-language models (VLMs) typically approach these problems through autoregressive (AR) generation, producing an answer token by token before mapping it back to a decision. The emerging System One paradigm like Typesafe's Jev offers a different approach: when the possible outcomes are known, models can make the decision directly. However, these design choices have not been systematically disentangled for multimodal medical decision making under shared backbones, tasks, and evaluation conditions. We present Medical SysOne, a controlled empirical study of this design space across seven medical QA and VQA benchmarks. Rather than treating generation and direct decision models as two endpoints, we progressively examine what is gained by removing autoregressive decoding, learning specifically for decision making, adapting the underlying model, and ultimately moving from autoregressive to non-autoregressive (NAR) decision models. We further investigate how model confidence can support selective answering and abstention at inference time. Our study reveals that moving from generation to direct medical decisions is not a single-step improvement: choices that benefit efficiency do not necessarily produce the best predictions, and choices that improve accuracy do not always yield more reliable confidence. The resulting trade-offs also change across text and vision tasks and between AR and NAR models. These findings challenge the assumption that there is a single best route to System One medical reasoning and instead expose a set of design choices governing when generation can be removed, when decision-specific learning helps, and when a model should answer at all.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.23239": {
+  "day": "2026-12-16",
+  "cat": "cs.LG",
+  "title": "SoloSpec: Turning Any LLM into Its Own Diffusion Drafter",
+  "abstract": "We show that a frozen autoregressive (AR) model can serve as its own speculative drafter. SoloSpec trains only a LoRA on the attention layers: with it on, the model drafts a block bidirectionally in one forward pass; with it off, the same weights verify the block causally, preserving the output distribution. It needs no separate draft model, no extra KV cache (reuses from verifier), and adds up to 19x fewer parameters than released external drafters. SoloSpec introduces (1) a prediction carry that seeds each draft with the verifier's distributions on rejected tokens, (2) a new training objective that maximizes the expected accepted length, (3) LiteTree, a learned head that re-scores draft candidates for tree verification, (4) lossy drafting (lower precision, fewer experts, sparse attention) under exact verification, and (5) a one-pass variant that verifies one block while drafting the next in a single forward pass. Across seven dense, MoE, hybrid, looped, and diffusion-trained targets and three GPUs, it accepts 1.3-2.3x as many tokens per verification as the fastest released drafter and, at batch size one, is up to 3.7x as fast as AR and 1.5x as fast as DFlash.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW"
+ },
+ "2612.25148": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "ReSight: Agentic Tracking for Referring Video Object Segmentation",
+  "abstract": "Referring video object segmentation aims to segment and follow the object described by a sentence throughout a video. A tracker must preserve the target's identity through motion, disappearance, and interactions with similar objects, since a mistaken association can persist across many frames. We present a training-free agentic framework that equips a multimodal large language model with tools to look, track, and reconsider. The agent combines visual inspection, point-based mask editing, track propagation, and editable written memory to follow the original referring expression. Current predictions and a short visual history inform its decisions, while its notes record observations, uncertainty, and plans for subsequent checks. It can review a corrected mask, reconsider its target choice, mark the target as absent, and choose when to inspect again. The tracker produces a mask for every frame between inspections. During inference, the agent uses only current and past observations, receives no annotations, and cannot revise predictions already emitted. Unlike approaches that select evidence from the complete video before answering, our framework allows the agent to reconsider its track as the video unfolds. We evaluate the framework on ReasonVOS, MeViS, and Long-RVOS. The framework achieves 79.6% J&F on ReasonVOS, 88.1% on MeViS, and 77.1% on Long-RVOS. In a controlled study on a set of ReasonVOS videos with Qwen3-VL-8B, later decisions yield an absolute J&F gain of 7.5 percentage points over propagating the same initial selection without further intervention. This result highlights the value of revisiting target identity and acting on new visual evidence throughout a video.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:tracking"
+ },
+ "2612.25056": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Understanding and Computing Spatial Frequency Masks in SASNet",
+  "abstract": "SASNet learns spatial masks that attenuate high-frequency features in smooth regions of an image while retaining them in textured areas. Learning these masks requires evaluating and differentiating a second network at every training step. We propose to compute the input masks once from the target photograph. Since sine layers generate harmonics, lower input bands can reproduce detail beyond their nominal frequency range. We estimate this range from networks fitted to six photographs and use the local amplitude of finer detail to set the gain of each successive band. With the hidden gates held fixed, our masks improve whole-image PSNR over an unmasked backbone by 3.33 dB on Kodak at width 128, compared with 3.74 dB for learned input masks. On 22 held-out images, the average advantage of learning the masks decreases from 0.84 dB at width 128 to 0.08 dB at widths 192 and 256, with greater uncertainty near smooth boundaries. Against the released grid implementation with fixed hidden gates, precomputation reduces GPU time per step by 42% at width 128 and 28% at width 256. Replaying recorded masks suggests that their evolution during fitting contributes to the advantage of joint optimization at width 128.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:spatial"
+ },
+ "2612.24963": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "MASTR: Multi-Relational Adaptive Spatial-Temporal Graph Reasoning for 3D Human Pose Estimation",
+  "abstract": "3D human pose estimation is a fundamental problem in computer vision that requires effective spatial-temporal reasoning. Most existing approaches follow a factorised paradigm that separately models spatial interactions and temporal dependencies of individual joints. However, this paradigm presents two limitations. First, it does not explicitly model cross-joint cross-time (CJCT) correlations, where the state of one joint at an earlier frame may directly influence another joint at a later frame. Factorised approaches require multiple stacked layers to capture such correlations, increasing the risk of over-squashing and diluting important information. Second, existing methods typically use fixed spatial-temporal weighting for all actions, limiting adaptability to action-specific joint dynamics. To this end, we propose a Multi-relational Adaptive Spatial-Temporal graph Reasoning (MASTR) framework. It consists of two components. The Multi-Relational Spatial-Temporal Experts (MRSTE) module introduces three graph-based experts: a spatial expert for joint interaction modelling, a temporal expert that captures temporal dependencies for each joint, and a spatial-temporal expert enabling direct CJCT correlation with one-hop aggregation. Next, we introduce an Adaptive Spatial-Temporal Expert Routing (ASTER) module that performs token-wise routing to adaptively adjust the weights of the three graph experts according to action-specific dynamics. Experiments demonstrate that MASTR achieves strong performance with high computational efficiency.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:spatial,pose estimation"
+ },
+ "2612.24633": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "SCProtoNet: Spatial and Channel Reconstruction Prototype Network for Real Time instance Segmentation",
+  "abstract": "Instance segmentation is a critical computer vision task for applications ranging from autonomous driving to medical imaging, but existing methods struggle to balance high-quality segmentation with real-time performance. While transformer-based approaches achieve state-of-the-art accuracy, they are computationally prohibitive for real-time applications, and lightweight alternatives often sacrifice precision on complex scenes. We propose SCProtoNet, a novel instance segmentation framework that achieves both high accuracy and real-time inference speed. Our key innovations are: (1) a Spatial and Channel Reconstruction Prototype Generation module that dynamically refines feature representations by integrating spatial and channel attention mechanisms, significantly improving boundary precision; and (2) a Simplified Bi-directional Feature Fusion module that adaptively balances semantic information with spatial details, enhancing multi-scale representation with minimal computational overhead. SCProtoNet leverages a Swin Transformer Tiny backbone with shifted window attention to efficiently capture hierarchical features without the quadratic complexity of standard transformers. Extensive experiments demonstrate that SCProtoNet achieves 32.3 Mask AP on COCO at 35.2 FPS, outperforming existing real-time methods by 2.5% in accuracy while maintaining higher inference speed. Further evaluations on Cityscapes, LVIS, and ADE20K confirm our method's strong generalization capabilities across diverse domains, establishing a new efficiency-accuracy paradigm for real-time instance segmentation.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:spatial"
+ },
+ "2612.24557": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "GaMEnhancer: Efficient Diffusion-Based Continuous Space-Time Video Super-Resolution with Content-Adaptive Gaussian Modeling",
+  "abstract": "Diffusion models excel at plausible video generation and restoration, offering a promising approach for space-time video super-resolution (STVSR). However, extending these methods to arbitrary spatiotemporal resolutions remains challenging, as larger upscaling factors require denser target sampling grids, substantially increasing diffusion inference costs. This paper presents GaMEnhancer, a novel diffusion framework for efficient continuous STVSR with content-adaptive Gaussian modeling. Our key insight is to decode dense diffusion latents into a temporally continuous 2D Gaussian representation, enabling rendering at arbitrary spatiotemporal resolutions from shared latents with a fixed diffusion inference cost for a given canonical grid. Specifically, we propose a four-quadrant Gaussian construction mechanism that selects directional slots on a canonical spatiotemporal grid to adapt representation capacity to local content. Within this mechanism, directional offsets enable the adaptive placement of Gaussian centers, while a log-symmetric parameterization regularizes the covariance space for stable Gaussian modeling. To this end, we devise a specialized Gaussian decoder with a time-conditioned motion module that aligns neighboring features according to the relative query time, alongside lightweight branches for Gaussian slot activation and attribute prediction, supporting continuous STVSR. Extensive experiments across diverse benchmarks demonstrate the superiority of GaMEnhancer over state-of-the-art methods, with an inference speedup of over $47\\times$ compared with VEnhancer.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:gaussian"
+ },
+ "2612.24413": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "SSP-DINO-Net: Spatial-Spectral and Polar-Frequency Enhanced DINOv3 Network for UAV-to-Satellite Cross-View Geo-Localization",
+  "abstract": "UAV-to-satellite cross-view geo-localization provides an alternative for autonomous UAV positioning in Global Navigation Satellite System (GNSS)-denied environments. However, disparities in imaging scale and field of view induce shifts in local spatial structures and frequency statistics, while UAV heading variations alter the spatial organization of visual features, degrading cross-view matching accuracy. Moreover, conventional task-specific models often require extensive annotated data and prolonged training. To address these challenges, this paper proposes the Spatial-Spectral and Polar-Frequency Enhanced DINOv3 Network (SSP-DINO-Net). A remote-sensing-pretrained DINOv3 backbone is employed, with parameter updates restricted to its final two Transformer blocks. A Zero-Init Spatial-Spectral Adapter (ZSSA) refines patch-level representations through local spatial interactions and frequency modulation, with zero-initialized residual scaling limiting perturbations to pretrained features during initial adaptation. A Polar-Frequency Aggregator (PFA) organizes local features in radial-angular coordinates and extracts angular Fourier magnitude responses to improve descriptor stability under heading variations. Experiments on UAV-VisLoc and SUES-200 demonstrate that SSP-DINO-Net outperforms most representative state-of-the-art methods across diverse cross-view imaging conditions. Further evaluations demonstrate high retrieval accuracy under limited training samples and reduced training budgets, highlighting its data efficiency and training effectiveness.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:spatial"
+ },
+ "2612.24299": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "CountRnG: Make Every Training Sample Count in Unified 3D Reconstruction",
+  "abstract": "Unified feed-forward 3D models recover complete 3D objects from sparse images by jointly predicting geometry and appearance, yet training them is expensive and 3D data are limited. To use data and compute efficiently, we present CountRnG to make every training sample count in two ways. First, rather than learning appearance from scratch with a dense head, we predict novel views in a pretrained image latent space to incorporate 2D priors. This design lets the network focus on cross-view mapping so each sample contributes more. Second, existing 3D scaling work counts only total training samples at a fixed batch size, whereas we find that not all processed samples contribute equally during training. Based on this finding, we propose the Equivalent-Sample Law to convert batch size and steps into equivalent samples, showing that this single count governs pose, depth, and rendering accuracy. The law predicts final accuracy within 2.6% error up to 3x the fitted budget and transfers to a new resolution or dataset from one short run. Experimentally, CountRnG outperforms leading unified and specialized methods, improving pose accuracy over the second best method by 9%, lowering source- and novel-view depth error by 28% and 25%, reducing LPIPS by 24%, and decreasing 3D reconstruction error by 15%. Project page: https://countrng.github.io/",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:3d reconstruction"
+ },
+ "2612.24114": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "SIGHT-Bench: Diagnosing Reference-Frame Consistency and Global Spatial Reasoning in Multimodal Models",
+  "abstract": "Elevated outdoor observations bring geometry, motion, and connectivity into a common scene, offering a distinctive setting for probing spatial intelligence. We introduce SIGHT-Bench, built from cameras whose centers remain fixed as viewing directions change. This design anchors different views to a shared observation origin: image appearances and coordinates change, while static scene relations remain unchanged. Models must reconcile these observations without the additional variation of camera translation. SIGHT-Bench comprises 2,688 images from 400 cameras and 1,000 independently verified four-choice questions across five dimensions and 12 subtasks. Evaluation of 37 multimodal large language models alongside five human participants reveals sharp capability asymmetries. A leading model achieves 98.5% accuracy on World-Frame Motion but only 20.9% on Relative Position, exposing weak positional judgments alongside near-perfect motion reasoning. Inference-time enhancements yield similarly selective progress: World-Frame Motion accounts for 78.6% of GPT-5.5's net thinking gain, while SpatialClaw-based inference without external perception modules improves motion accuracy but reduces viewpoint and topological accuracy on both evaluated backbones. By bringing complementary spatial demands into a shared observation setting, SIGHT-Bench reveals where strong capabilities coexist with persistent weaknesses and where additional reasoning improves only some spatial abilities.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:spatial"
+ },
+ "2612.24106": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Learning to Understand Specified 3D Coordinate Systems for Spatial Reasoning and Action",
+  "abstract": "Understanding 3D scenes and manipulating objects require specified coordinate systems to express spatial relations and movements. The same physical relations and movements can have different representations across coordinate systems. Our empirical studies show that correct natural-language descriptions do not ensure correct coordinate-based directions, and the same physical manipulation task can succeed or fail under different coordinate systems. Broader evaluations reveal a substantial gap between open-source models and proprietary models, where tasks like numerical prediction and Push-T manipulation remain challenging to both. To evaluate and improve coordinate comprehension, we introduce 3DCoordBench, covering multiple-choice spatial questions, numerical prediction of translation and rotation, and robotic manipulation on the Push-T task. 3DCoordBench covers different coordinate conventions and perturbed variants, encouraging models to follow the specified coordinates when generating geometric answers and manipulation actions. Moreover, we design a training pipeline combining supervised fine-tuning and reinforcement learning with our designed rewards to improve models' robustness across specified coordinate systems. Experiments show that our benchmark improves spatial relation recognition, translation and rotation estimation, and goal-directed object manipulation under specified coordinate systems. Code and data will be released.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:spatial"
+ },
+ "2612.24041": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Frequency-Aware Spatial Alignment for Oriented Object Detection in Remote Sensing Images",
+  "abstract": "Feature Pyramid Networks (FPNs) are widely used for multi-scale oriented object detection in remote sensing images. In the top-down pathway of FPN, deep semantic features are upsampled and fused with shallow features. This design propagates semantic information, but fine object-boundary cues in deep features can be weakened after repeated downsampling. Shallow features retain rich high-frequency boundary details, yet simply injecting them into the pyramid is not reliable in complex aerial scenes. The main difficulty lies in two aspects: object-boundary details from shallow features can be spatially misaligned with deep semantic responses, and background edges or textures can produce strong high-frequency responses that interfere with object localization. To address these problems, we propose Frequency-Aware Spatial Alignment (FASA), which serves as a plug-in enhancement for FPN. FASA first extracts shallow high-frequency details and uses Deformable Wavelet Alignment to align them under deep semantic guidance. It then applies Semantic Gating to suppress background high-frequency responses without object-level support. Finally, Wavelet-Guided Feature Reconstruction generates enhanced pyramid features from the aligned and filtered high-frequency components. Experiments on DOTA-v1.0, DOTA-v1.5, DIOR-R, and HRSC2016 show that our FASA can consistently improve representative detectors under different settings, validating the efficacy of our approach. The code is made publicly available at https://github.com/gcy0423/FASA",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:spatial"
+ },
+ "2612.23843": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Tomori: Constraining Sparse-view Tomography with Geometry-preserving Gaussian Refinement",
+  "abstract": "Unlike RGB imaging, transmissive modalities such as X-ray CT provide no occlusion or depth-ordering cues for localizing scene structure. Under sparse views, reconstruction becomes severely under-constrained, since multiple primitive configurations are equally consistent with the observed projections. We observe, however, that these same sparse projections preserve coarse, low-frequency geometry reliably enough to guide the reconstruction of finer details. Motivated by this observation, we present Tomori, a novel sparse-view CT framework that distributes modeling capacity across structural granularities through multiple resolution levels. Within this representation, fine-scale primitives are anchored to more reliable coarse parents and progressively refined against band-limited projections of increasing bandwidth. We enforce consistency across scales through cross-level geometric constraints, and preserve this structure during adaptive densification and pruning through dedicated modules. Together, these designs restrict physically implausible primitive configurations without reliance on occlusion cues, dense-view measurements or data-driven priors. Across synthetic and captured scenes under multiple scanner geometries, Tomori achieves statistically significant performance gains, suppressing sparse-view artifacts while preserving fine structural detail.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:gaussian"
+ },
+ "2612.23822": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Warrant: The Wearable as Judge for Depth-Based Stress and Craving Sensing",
+  "abstract": "Depth cameras could monitor stress and craving in people recovering from opioid use disorder (OUD), in inpatient care and at home, without identifiable color video or a worn sensor. The task is hard: internal-state effects are subtle and person-dependent, while body shape and position dominate each frame. On a new synchronized depth-wrist corpus of 71 participants (22 with OUD, 49 controls), frozen depth models from different pretraining families detect both states but disagree: the best model varies across people, and depth alone cannot select it. A wrist sensor can be worn during enrollment but not at deployment, making it privileged information, yet distilling its predictions into depth does not help: all six distillation methods we test score below the best depth model they distill into. We introduce Warrant, which uses the wearable as a judge instead. During one unlabeled enrollment block, it weights each frozen depth model by how closely its ranking of the person's windows matches the wearable's. Enrollment is closed-form and training-free; deployment uses depth alone. We show that, under independent sensor errors, each model's agreement with the wearable is its agreement with the true state times a shared factor, so a weaker wearable shrinks the weights without reordering them in expectation. Warrant reaches 0.749 AUC for stress and 0.847 for craving, outperforming all six distillation methods on both tasks and all nine ensemble baselines for stress.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:depth"
+ },
+ "2612.23786": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Enhanced Spatial and Temporal Disruption for Universal Adversarial Attack on SAM2",
+  "abstract": "Universal adversarial attacks against Segment Anything Model 2 (SAM2) aim to induce segmentation failures across video frames using an input-agnostic perturbation. However, our analysis reveals that existing methods achieve limited attack effectiveness due to two limitations. First, existing attacks do not sufficiently disperse cross-attention away from the target object in the mask decoder, leaving spatial localization functional. Second, they do not fully corrupt the target information stored in the object pointers that SAM2 uses for temporal propagation. Based on these observations, we propose an Enhanced Spatial and Temporal Disruption for Universal Adversarial Attack on SAM2, namely ESTD. It decorrelates cross-attention maps to weaken prompt-guided localization and deviates object pointers to disrupt cross-frame propagation. Experiments show that ESTD achieves state-of-the-art attack performance. It attains the lowest average mIoU of 34.15%, much lower than the 50.85% achieved by the strongest baseline. It also improves cross-dataset and cross-model transferability. Our code will be publicly available soon.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:spatial"
+ },
+ "2612.23774": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "3D Feature Interaction: How Local Cross-View Exchange Supports Voxel Reconstruction",
+  "abstract": "We introduce 3D Feature Interaction (3DFI), a modular fusion stage that brings cross-view interaction into the object volume. Shared 3D queries organize image evidence on a canonical grid, where features retain their view identities and exchange information within local 3D neighborhoods before fusion. The module connects a standard image-token interface to a spatial decoder, so it can be integrated into existing reconstruction pipelines. With a general-purpose image encoder, the 3DFI variants lead the compared methods at every evaluated view count on ShapeNet. With four views, 3DFI achieves 80.37% IoU, exceeding the strongest 20-view baseline (80.26%). With 20 views, 3DFI+ reaches 83.21% IoU. The same interaction also improves an existing multi-view stereo system on DTU. Code will be released at https://github.com/...",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:voxel"
+ },
+ "2612.23658": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Construct3R: Constructivist Perception for Long-Sequence 3D Reconstruction",
+  "abstract": "Human perception extends beyond immediate visual observations, enabling us to actively reconstruct a coherent spatial world by integrating current observations with accumulated experiences. Inspired by this constructivist perception theory, we introduce Construct3R for long-sequence 3D reconstruction. Our method reconstructs scenes by progressively building and leveraging an understanding of their spatial structure. Construct3R progressively builds a structured memory atlas by accumulating recognizable spatial memories from local observations. By associating incoming observations with accumulated memories, our method establishes reliable spatial associations across adjacent and revisited subsequences. These associations guide the refinement of global scene geometry and camera poses, while the refined reconstruction continuously updates the memory atlas. Extensive experiments on camera pose estimation, point-cloud reconstruction, and downstream spatial reasoning demonstrate that our system achieves comparable performance to existing baselines, highlighting the effectiveness of constructivist-inspired spatial memory for long-sequence 3D reconstruction and broader spatial understanding tasks.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:3d reconstruction"
+ },
+ "2612.23156": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Beyond Spatial Smoothing: Aligning Transcriptomic Heterogeneity for Gene Expression Prediction from Histopathology",
+  "abstract": "Predicting spatial gene expression from histopathology offers an accessible alternative to spatial transcriptomics, yet preserving transcriptomic heterogeneity remains challenging. Recent methods combine pathology foundation model (PFM) features with contextual modeling to improve expression prediction. However, pretrained features may underrepresent transcriptomic differences between spots, while aggregation of overlapping neighborhood context can further weaken these differences. We introduce FRECKLE, which integrates regionally pooled patch tokens with global CLS embeddings from a frozen PFM to capture fine-grained morphology. Before global contextual aggregation, a KL-divergence objective aligns inter-spot feature similarity distributions with targets derived from measured expression correlations, encouraging transcriptionally meaningful representations. Distance-aware global attention and a regression head then predict the spatial gene expression. Experiments on ST-Net, HER2ST, and SCC demonstrate state-of-the-art gene expression prediction and improved preservation of inter-spot transcriptomic heterogeneity. Experiments across multiple PFMs further support the applicability of FRECKLE beyond a single encoder. Our code is available at https://github.com/MAGIC-AI4Med/FRECKLE.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:spatial"
+ },
+ "2612.24430": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "QR Code Relocalization of Mobile Robots in 2D LiDAR Maps Using Depth-Based SVD Plane Normal Estimation",
+  "abstract": "Mobile robots in large indoor facilities lose their pose after power cycling, repositioning, or odometry drift, and AMCL reconverges slowly in symmetric airport corridors. This paper recovers it in a pre-built 2D LiDAR map from a wall-mounted QR code viewed by an Intel RealSense D435i RGB-D camera. Nine QR feature pixels are deprojected to 3D using the factory-calibrated depth intrinsics reported by the sensor, with a three-direction diagonal spiral search covering depth holes at QR boundaries. Singular Value Decomposition of the point set yields the QR plane normal and atan2 the heading. Reading the heading from a direction in the point set rather than from image reprojection frees it of the marker's metric size and of the two-fold planar ambiguity that affects PnP on small targets. A supervised pass registers the QR map-frame pose; at runtime it gives the robot pose, published on /initialpose to reset AMCL's particle filter without navigation stack changes. In airport terminal deployment on a retrofitted Tennant T7 scrubber, range error stayed under 15 mm across the recommended 0.3-3.0 m envelope, with every trial converging and 60-120 ms latency on a Raspberry Pi 4. A released Monte Carlo evaluation over 2000 trials per condition gives the full error distributions and a monocular PnP baseline.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:depth"
+ },
+ "2612.24035": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Cross-Vehicle Benchmarking of Lateral Path-Tracking Controllers for Autonomous Driving: Tracking Accuracy, Steering Oscillation, and Computational Feasibility",
+  "abstract": "This study investigates lateral path tracking as a low-level control task in embodied intelligence. A simulation benchmark developed in Unity with NWH Vehicle Physics reproduces ten literature-based controllers and evaluates them in 1,680 trials across a pickup and a sports car, seven reference routes, and four target speeds from 30 to 120km/h. The evaluation covers route completion, tracking accuracy, steering oscillation, and controller computation time. The pickup and sports car completed 60.5% and 95.0% of their trials, respectively, and two controllers completed every trial on both vehicles. Some completed trials exhibited pronounced steering oscillations or a 95th-percentile controller-call duration above the 50ms budget. These results highlight the importance of assessing controllers in the context of their vehicle configurations and operating conditions.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:tracking"
+ },
+ "2612.23888": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "INVAR: Randomization-Invariant Visual Representations for Zero-Shot Sim-to-Real",
+  "abstract": "Humans know to act consistently across real and simulated environments because they can abstract away visual appearance to what matters for the task. Can robots achieve similar visual invariance? We present INVAR, a visual representation for zero-shot sim-to-real transfer. While classic sim-to-real methods rely on task-specific domain randomization (DR) to train visual encoders and action policies, INVAR distills diverse simulation randomizations into an invariant visual encoder that is self-supervised and scalable. It leverages self-distillation over an unlabeled corpus of simulated play data and robot rollouts without requiring real-world images during representation learning. A policy trained purely on nominal simulation data with a frozen INVAR encoder transfers zero-shot to the real world. INVAR nearly doubles the success rate of identical policies built on state-of-the-art pretrained encoders trained with standard DR, across both dexterous manipulation (0.61 vs. 0.30 mean success) and parallel-gripper manipulation (0.65 vs. 0.32). These results demonstrate that decoupling visual invariance into a task-agnostic encoder unlocks scalable, zero-shot sim-to-real transfer, similar to humans. Our website is available at https://xinyunsunshine.github.io/INVAR/.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:sim-to-real"
+ },
+ "2612.23479": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "GazeSafe: A Multi-Arm Simulation Benchmark for Gaze-Guided Heavy-Load Assistance",
+  "abstract": "Helping a person hold a heavy load changes standard robot safety. Unlike tabletop tasks where idling is safe, pausing under a suspended battery tray or engine shield drops the part onto the human worker, while early motion pinches hands. Because people look at a fastener before reaching, wearable eye gaze signals when to brace and which arms must wait. We introduce GazeSafe, a physics-based benchmark for gaze-guided multi-arm safety across seven industrial workspaces (two to four arms, 5 to 34 kilogram loads) with 7,000 training demonstrations, 700 unseen trials, perturbations, and camera controls. Across eleven learned policies, wearable eye gaze improves Safe Success on every policy with little speed cost, while fixed head cameras match gaze-free baselines and task-only Success Rate misses many safety failures. Even with 1,000 demonstrations, multi-stage Safe Success stays low, larger vision-language-action models and online reinforcement learning trail top action-chunking and multi-arm policies, three- and four-arm scaling fails from lost load support and wrong arm choice, and most policies remain too slow for real-time closed-loop control.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:gaze"
+ },
+ "2612.25108": {
+  "day": "2026-12-16",
+  "cat": "cs.AI",
+  "title": "Oblivion-Resistant Continual Model Merging via Streaming Subspace Tracking",
+  "abstract": "Continual model merging aims to merge multiple task-specific models in a streaming manner, yielding a merged model that achieves strong overall performance across all tasks. However, existing methods often suffer from the task oblivion issue, where the accuracy on early arrivals collapses as later task-specific models are merged. In this study, we propose an oblivion-resistant continual merging method called Streaming Subspace Tracking (SST) to overcome this issue. In a \"Merging-then-Reconstruction\" framework, SST maintains a shared cumulative task vector and task-specific compact state matrices for each parameter matrix. When a new model arrives, SST updates these rank-$r$ subspaces of the cumulative task vector and transforms all previously stored state matrices so that their represented task-specific components remain consistent with the updated shared components, allowing early task vectors to be reconstructed with lower error. Comprehensive experiments show that SST outperforms existing methods consistently and significantly in continual model merging scenarios.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:tracking"
+ },
+ "2612.24476": {
+  "day": "2026-12-16",
+  "cat": "cs.AI",
+  "title": "Complete Causal Structure Identification with Background Knowledge is NP-hard in the Presence of Latent Variables",
+  "abstract": "Maximal ancestral graphs (MAGs) characterize causal relations in the presence of latent and selection variables, and a partial ancestral graph (PAG) represents a Markov equivalence class of MAGs identifiable from observational data. Background knowledge (BK) can further resolve causal uncertainty by fixing additional marks (tails or arrowheads) in a PAG. Whether all invariant marks determined by a PAG and BK can be identified in polynomial time has remained a long-standing open problem, despite many orientation rules proposed towards it. We resolve this problem by proving that complete identification is NP-hard even for one BK arrowhead. Thus, unless $\\mathrm P=\\mathrm{NP}$, no sound and complete polynomial-time orientation rules exist for general BK. We also introduce two polynomial-time orientation rules that, together with existing rules, provide identification guarantees on partial mixed graphs compatible with local transformations, a class that includes all PAGs. With tail-only BK at any number of vertices, we can identify every invariant mark. With BK at one vertex, we can identify every invariant arrowhead in the graph and every invariant mark on edges containing that vertex. However, once BK specifies two arrowheads at two vertices (one at each vertex), deciding whether a circle at a BK vertex must be an arrowhead is coNP-hard. In computational experiments, the new rules recover additional arrowheads and tails on constructed examples, yet both rule sets still leave a remote invariant tail unresolved on the PAG constructed from the Fano hypergraph.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:presence"
+ },
+ "2612.24115": {
+  "day": "2026-12-16",
+  "cat": "cs.AI",
+  "title": "Redescription of Spatial Representations for Reinforcement Learning",
+  "abstract": "In discrete reinforcement learning with continuous state spaces, coarse representations can hide important local differences, while fine representations increase learning and planning costs. This article studies adaptive state-space redescription for discrete model-based reinforcement learning in continuous, spatially structured tasks. The agent maintains a multiscale quadtree and uses reward-rate evidence to split cells where more detail is useful and merge them where it is not. When the partition changes, uniform transfer redistributes learned nonterminal transition counts over the new states. We compare the adaptive agent with fixed grids from coarse to fine under fixed and relocated rewards, using the same total traveled distance. In the main experiments, the adaptive agent collects more reward than each fixed grid in all 20 matched runs per reward condition. Separate controlled measurements show a lower median episode compute time per meter than the two finest fixed grids. The agent uses fewer active states than the finest grid, and refinement shifts toward the new goal after reward relocation. A supplementary inverse-temperature sweep examines the balance between reward, computation and partition stability. These findings support local adaptation of spatial resolution in the tested navigation task.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:spatial"
+ },
+ "2612.23792": {
+  "day": "2026-12-16",
+  "cat": "cs.AI",
+  "title": "Quantum Range Query for Spatial--Temporal--Semantic Trajectory Data with LLM-Enriched Place Summaries",
+  "abstract": "Efficient range querying is fundamental to large-scale trajectory data analysis, yet classical spatial indexes remain constrained by the cost of identifying and retrieving matching records. Emerging quantum algorithms offer new opportunities for accelerating data retrieval, but their application to multidimensional spatial--temporal--semantic trajectory data remains underexplored. This paper introduces Quantum Range Query (QRQ), a hybrid quantum--classical framework that integrates classical spatial indexing with quantum search and LLM-enriched place semantics. QRQ extends three established index structures, namely KD-tree, packed R-tree, and TB-tree, by combining classical geometric pruning with quantum random-access memory (QRAM) and amplitude amplification to prepare matching records in quantum superposition. An additional semantic layer incorporates hierarchical place categories and LLM-generated place summaries to support spatial--temporal--semantic retrieval. Experiments on four urban trajectory datasets from Beijing, Shenzhen, Rome, and San Francisco demonstrate a median $31.2\\times$ speedup for spatial--temporal queries, with 105 of 108 configurations outperforming classical baselines under the ideal QRAM model. Semantic QRQ further achieves speedups in 83.4\\% of evaluated configurations, although performance varies with semantic selectivity and index structure. Our findings reveal that quantum advantage depends critically on geometric pruning, query selectivity, and the availability of internal-node semantic witnesses. These results establish a foundation for exploring quantum-assisted trajectory databases and more efficient geospatial retrieval, while highlighting the need for practical QRAM implementations and end-to-end validation. QRQ is written C++ and the python implementation is available at https://pypi.org/project/qrange/0.3.0/",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:spatial"
+ },
+ "2612.23609": {
+  "day": "2026-12-16",
+  "cat": "cs.IT",
+  "title": "MDN-based Probabilistic CKM Learning with Spatially Sparse Data in Dynamic and Uncertain Wireless Environments",
+  "abstract": "CKM has emerged as a promising paradigm for environment-aware intelligent wireless networks by providing location-specific prior channel knowledge for wireless communication, localization, and sensing in complex environments. However, conventional deterministic CKM maps from each location to a unique channel-knowledge realization, which is insufficient to capture the stochastic nature of wireless channels in dynamic and uncertain environments. To overcome this limitation, we propose a probabilistic CKM that characterizes channel knowledge at each user location through a location-conditional distribution. Compared with conventional stochastic channel models, the proposed probabilistic CKM is fundamentally different due to the additional conditioning on user location, which leads to lower uncertainty in channel knowledge. Furthermore, we investigate the construction problem of the probabilistic CKM from sparse location-channel paired observations. This problem poses two key challenges: how to effectively represent the potentially complex location-conditional distributions and how to reliably learn them from sparse location-channel pairs. To effectively characterize complex distributions, we adopt a Gaussian mixture model (GMM)-based probabilistic representation with compact and physically interpretable parameters, thereby reformulating CKM construction as learning the mapping from location to distribution parameters. We then develop two learning approaches, namely regression for distribution parameters and mixture density network (MDN)-based learning for minimizing the negative log-likelihood (NLL) of the observed location-channel paired data. Simulation results show that the probabilistic CKM more accurately characterizes channel statistics than conventional stochastic channel models and improves maximum a posteriori (MAP)-based blind channel estimation performance.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:spatial"
+ },
+ "2612.23367": {
+  "day": "2026-12-16",
+  "cat": "cs.CE",
+  "title": "uTECH-Link: Transferable Road-Link Speed Estimation Across Cities Using Spatial Neighborhood and Temporal Information",
+  "abstract": "Estimating network-wide traffic speed profiles in cities with limited or unavailable traffic measurements remains a challenge for transportation modeling and planning. However, the geographic transferability of map-based speed estimators remains insufficiently understood. This paper presents uTECH-Link, a transferable learning framework that integrates road-level attributes, spatial neighborhood characteristics, and graph-based learning to estimate typical hourly traffic speed profiles across cities. The framework is evaluated using August 2024 speed profiles from 20 U.S. cities, comprising 94.6 million observed road segment--hour pairs, through leave-one-city-out validation. Two information scenarios are investigated: estimation from static map attributes alone and next-hour endpoint profile prediction given 12 preceding local profile values. Under the static scenario, incorporating upstream and downstream neighborhood characteristics into gradient-boosted decision trees reduces city-averaged mean absolute error and root mean squared error (RMSE) by 21.4% and 19.5%, respectively, with consistent improvements across all 20 cities. A controlled comparison with equal tree counts and source-city weights retains a 14.8% RMSE reduction, indicating that neighborhood information primarily improves absolute speed estimation rather than within-day temporal variations. Under the second scenario, a residual graph attention network with long short-term memory achieves a city-averaged RMSE of 1.940 km/h on complete endpoint windows, compared with 1.946 km/h for persistence and 1.907 km/h for an exploratory linear correction. These findings clarify the predictive value and limitations of spatial and temporal information in transferable traffic speed modeling and establish a foundation for extending data-driven transportation modeling to cities without comprehensive traffic monitoring infrastructure.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:spatial"
+ },
+ "2612.23217": {
+  "day": "2026-12-16",
+  "cat": "cs.LG",
+  "title": "Bundle Within, Hand Off Across: Decision Ownership for LLM Kernel Optimization",
+  "abstract": "LLM agents can now write GPU kernels, but each of their optimization steps is judged only by a single measured speedup, and the decisions of the optimization have no clear owners. Free-scope agents mix several changes in one edit, so it is unclear which change helped, and the edit history of every kernel is hard to read. Staged agents follow a preset order and cannot track a bottleneck that moves as the kernel is optimized. We propose decision ownership, which gives each of these decisions a clear owner. We implement this principle in MEAKO, Mixture of Expert Agents for Kernel Optimization. Tuning decisions are divided into optimization directions, and each direction belongs to one expert, which bundles the related changes within its direction into one edit, using its own profile filter, playbook, and private memory. Search decisions belong to an LLM router: at each step it reads the profiles and lineages of the candidate kernels, selects one from the dynamic pool, and hands it off across directions to the experts that address its measured bottleneck. A rule-based progress monitor controls the exploration mode. On KernelBench with an NVIDIA A100 GPU, under an evaluation protocol that closes known loopholes, MEAKO reaches a geometric mean speedup of 3.23x over PyTorch across all three levels, 1.28x to 1.54x that of existing agent frameworks, and it also leads them at equal cost.",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "TITLE_EXTRA:hand"
+ },
+ "2612.25011": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "BADAS-3-Edge: A Driving World Model That Runs on the Dashcam",
+  "abstract": "Driving world models learn rich representations of how scenes evolve, and models built on them can anticipate collisions, predict future trajectories and estimate ego-motion from a single dashcam. Their size, input resolution and per-frame window recomputation, however, put them far beyond the inexpensive processors inside production dashcams. We present BADAS-3-Edge, a 29M-parameter causal video transformer that carries all four outputs of the 1.04B-parameter BADAS-3.0 model (collision risk, six candidate trajectories with a selector, ego pose and speed) onto a dashcam with a 1 GB NPU. The student is initialised from an in-domain driving world model and distilled from the teacher. A key-value cache and two phase-shifted, weight-shared streams replace the window recomputation and give one output per frame at 8 Hz; over an hour of sustained operation on the camera no step exceeded the frame period. The student ranks collision risk within a few hundredths of AP of models ten to thirty-six times larger, and selecting one of its candidate plans, rather than averaging them, doubles the number of reconstructed real crashes it passes. Controlled studies show that the in-domain world-model prior matters as much as depth for a model this small, and that training through the cache recovers most of the trajectory accuracy that a window-trained model loses when it streams. The student is offered as a hosted model.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW_COOCC:world model,world models"
+ },
+ "2612.24711": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Navigating Experts, Merging Online: LoRA Retrieval and Fusion for Continual Adaptation in Semantic Segmentation",
+  "abstract": "Open-Vocabulary Semantic Segmentation (OVSS) is a key perception capability for autonomous mobile robots, yet its accuracy degrades under domain shift, especially indoors, where a robot moves frequently between heterogeneous rooms and scenes. Standard continual test-time adaptation methods require costly online fine-tuning and risk overfitting to the current domain. In contrast, model merging methods adapt once before deployment or select experts independently per frame, neglecting the temporal correlation in the robot's data stream. To bridge the gap between them, we propose NEMO (Navigating Experts, Merging Online), a training-free framework for continual test-time adaptation of OVSS models. From a library of domain-specific LoRA experts, NEMO retrieves the most relevant adapters at each frame via multi-descriptor indexing and introduces a continual merging strategy to fuse adapters over time. On ScanNet and ScanNet++, and with two OVSS architectures, NEMO consistently outperforms state-of-the-art model merging baselines. We further validate it on a scene graph generated with data from a real robot-mounted RGB-D camera, demonstrating its effectiveness for real-world deployments of autonomous robots.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW_COOCC:scene graph"
+ },
+ "2612.24587": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "World Models for Visual Fusion: Persistent Scene Estimation under Sensor Degradation",
+  "abstract": "Visual fusion seeks to recover a coherent physical scene from complementary sensors for dependable open-world perception. Existing methods fuse raw observations directly, causing dynamic degradations and multi-frame blackouts to entangle transient sensor faults with scene structure. Because physical scenes evolve under continuous causal dynamics while corruptions fluctuate locally, modeling the underlying world state offers a natural way to decouple reliability from scene representation. From this perspective, we present OmniSpec-World, a visual fusion world model that reframes registered image and video fusion as persistent causal scene estimation. A 2.54B-parameter 3D block-causal world model pairs Continuous Noise-Bridged Diffusion Forcing (CN-BDF) with six-block latent memory, mapping per-sensor reliability into adaptive noise phases to track scene dynamics across videos and stills while predicting missing modalities across blind outages without future frames. Guided by this world state, a modality-asymmetric zero-phase cascade passes clean streams through an exact bypass and restores degraded streams by clearing local interference before global scattering and illumination recovery, followed by signed band-bounded detail readout within source envelopes. Across clean stills, compound corruptions, full-length videos, sensor blackouts, and downstream perception, one unified checkpoint delivers strong fidelity, outage recovery, and semantic utility, while its frozen world encoder with lightweight readouts transfers across multi-focus, multi-exposure, and medical imaging.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW_COOCC:world model,world models"
+ },
+ "2612.23760": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "Invers3R: Streaming Scene-scale Inverse Rendering",
+  "abstract": "Inverse rendering recovers scene geometry and spatially varying reflectance from images. Conventional inverse rendering pipelines first capture all images and then process the collected data to reconstruct geometry and reflectance. This separation makes the results available only after the acquisition session. We address this limitation by proposing Invers3R, the first scene-scale streaming inverse rendering method, which updates reconstruction results as new observations arrive. This allows intermediate results to be inspected during acquisition and enables online applications. Invers3R takes unposed image streams as input and estimates an updated pointcloud with each incoming image, assigning albedo, surface normal, metallicity, and roughness to each 3D point. Invers3R extends a multi-layer 3D memory with appearance features. To train and evaluate Invers3R, we built and released a large-scale, realistic synthetic dataset and collected a real-world evaluation dataset. We found that Invers3R not only estimates accurate reflectance parameters but also improves 3D reconstruction accuracy. Using Invers3R, we demonstrate new applications in future-view relighting and material-aware robotic reasoning.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW_COOCC:3d memory"
+ },
+ "2612.23714": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "EA-IID: Exposure-Aware Intrinsic Image Decomposition for Exposure Correction",
+  "abstract": "Exposure correction aims to recover well-exposed images from under- or over-exposed inputs. Most existing methods directly learn an RGB-to-RGB mapping without explicitly separating exposure-invariant scene properties from exposure-dependent appearance. We revisit exposure correction from the perspective of intrinsic image decomposition and propose Exposure-Aware Intrinsic Image Decomposition (EA-IID), which explicitly separates exposure-invariant albedo from exposure-dependent shading. EA-IID enforces consistent albedo across different exposures of the same scene and calibrates the corresponding shading to reconstruct a canonical exposure. Since ground-truth albedo is unavailable for real scenes, we use pseudo-albedo estimates from a pretrained intrinsic decomposition model with uncertainty-aware supervision, together with cross-exposure consistency regularization. Experiments on intrinsic decomposition and exposure-correction benchmarks show that EA-IID produces more consistent albedo across exposure levels while achieving state-of-the-art exposure-correction performance. The project page is available at https://hyunjun-koh.github.io/EA-IID/.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW_COOCC:revisit"
+ },
+ "2612.23639": {
+  "day": "2026-12-16",
+  "cat": "cs.CV",
+  "title": "GAMES: Hierarchical Graph-Guided Agentic Modeling for Editable Scenes from Multi-View RGB Images",
+  "abstract": "Reconstructing interactive, editable scenes from multi-view RGB images requires accurate object geometry, appearance, and spatial relationships, together with individually manipulable objects. Existing methods often struggle to faithfully recover object shapes and layouts. We present GAMES, an agentic framework that turns spatial dependencies into an explicit reconstruction schedule. Specifically, GAMES combines predicted geometry with multi-view instance evidence to construct a hierarchical scene graph encoding support and attachment relations. We combine procedural modeling with image-to-3D generation to initialize the scene, accommodating both interactive structures and complex geometry. Guided by the hierarchy, the agent refines object geometry and layout against the original observations in parent-to-child order, with subsequent corrections informed by the updated scene context. Geometric corrections take the form of part-parameter edits for procedural assets and control-lattice deformations for generated meshes. The framework further recovers missed objects as independent assets, corrects contact gaps and interpenetration, and alternates material and lighting refinement. The resulting scenes closely match the observed geometry, layout, and appearance. On ScanNet++ and Replica, GAMES achieves lower Chamfer distance and higher F@5cm than all evaluated baselines, and leads on PSNR, SSIM, and LPIPS on held-out views.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW_COOCC:scene graph"
+ },
+ "2612.23210": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "RoboWorld4D: A Coherent 4D World Model Toward Real-Time Scene Forecasting for Robotic Manipulation",
+  "abstract": "Predictive world models for robotic manipulation face a trade-off between computational cost and physical fidelity. While generative video and latent models require heavy computation and lack metric 3D precision, point-based approaches either compute dense flow across static backgrounds or track isolated query points without capturing the coherent motion of interacting scenes. We introduce RoboWorld4D, a 4D world model that predicts metric 3D scene motion at arbitrary query locations in a single feed-forward pass. By separating scene encoding from trajectory decoding, RoboWorld4D focuses computation selectively on interacting bodies. To capture the intrinsic co-motion of the physical world without object masks, we introduce Rigid Motion Coupling (RMC), which estimates pairwise motion affinities and pulls point predictions towards shared rigid motions via differentiable registration. RoboWorld4D integrates physically coherent trajectories as an explicit 3D goal flow to guide a closed-loop action policy. Across simulation benchmarks, RoboWorld4D achieves success rates of 96.1% on LIBERO and 87.2% on ManiSkill3 while running nearly 20$\\times$ faster than Diffusion Transformer-based baselines. On a Franka arm, RoboWorld4D turns coherent 3D scene forecasts into real-time guidance at 10 Hz, outperforming the evaluated real-world baselines in success rate and efficiency, with a success rate exceeding that of the Diffusion-Transformer baseline by over 2$\\times$. Project page: https://cnlintum.github.io/RoboWorld4D/",
+  "announce": "cross",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW_COOCC:world model,world models"
+ },
+ "2612.25144": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "PokeBot: Physics-Ready Digital Twins from a Phone and a Poke",
+  "abstract": "Visual reconstruction tools for real2sim recover object shapes, but appearance alone does not uniquely determine interaction physics properties like friction or mass distribution. We introduce PokeBot, a cheap and accessible framework which turns human-driven pokes with force reading and single-phone captures into simulator assets rich in interaction physics that are useful for real2sim2real manipulation. PokeBot provides the missing interaction measurements: a person pushing objects with a US$20 force probe and a phone/tablet with LiDAR depth. Our key insight is that foundation vision models can now recover object geometry and motion from a phone's color video and depth, while humans can choose informative pushes from our strong object interaction intuitions. Together, these enable system identification with a single force sensor, without motion capture, multi-axis force/torque sensors or robots. PokeBot scales to complex environments and objects. Paired with recent advances in monocular agentic scene-reconstruction methods, PokeBot identifies and produces entire structured scenes with sliding and articulated objects, such as a kitchen counter or an office desk. Across 404 held-out pokes on 35 objects and articulated parts, 21 of them in 3 scanned scenes, the fitted twins reduce the interaction motion prediction error on unseen pokes by 58-72% compared with assets whose physics come from VLM guesses. We also demonstrate sim2real transfer of PokeBot assets in 129 real robot rollouts across three different embodiments.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW_COOCC:articulated,digital twin"
+ },
+ "2612.24271": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "From States to Transitions: Revisiting Representation Alignment in World-Action Models",
+  "abstract": "World-Action Models (WAMs) adapt pretrained video generators for robot manipulation, but pixel-level future prediction entangles action-induced visual changes with scene appearances unrelated to the action, making control brittle under visual distribution shifts. Aligning policies with future static representation, such as semantic or geometric features, offers an alternative source of supervision, but these representations may still retain irrelevant background information. We propose DRAWAM, which disentangles physical dynamics from visual appearance through Dynamic Representation Alignment. DRAWAM uses learnable action queries to predict latent action targets provided by a pretrained Unified Latent Action Model (UniLAM). UniLAM integrates semantic and geometric transitions into a single latent action space for alignment, providing the policy with comprehensive and robust dynamic guidance. Experiments show that DRAWAM achieves strong in-distribution performance on the standard LIBERO benchmark and robust zero-shot OOD generalization on LIBERO-Plus and real-world robot deployments. In particular, DRAWAM attains an 83.7% average success rate on LIBERO-Plus, improving over the Fast-WAM-Joint baseline by 9.7%. Code will be released.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW_COOCC:revisit,revisiting"
+ },
+ "2612.23828": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Worlds Teach, Actions Execute: Decoupled World-to-Action Distillation for Robot Manipulation",
+  "abstract": "World action models improve robot control by learning to predict future scenes alongside robot actions. However, running a large video model during control is costly. Recent methods reduce or skip video generation, but still need to run the video backbone at deployment. We introduce DAWN (Decoupled Action from World kNowledge), which uses a world model only as a training-time teacher and deploys a standalone action model. However, the teacher's future-scene features encode both object and gripper motion and visual appearance, such as background textures. Direct feature matching can therefore divert the action model's capacity toward visual details irrelevant to control. We address this by introducing an auxiliary image-generation branch to model appearance. During training, this branch and the action model jointly reconstruct the teacher's future-scene features, encouraging the action model to focus on changes relevant to manipulation. After training, both the world model and the auxiliary branch are dropped; the action model predicts actions directly from current observations and language instructions. Experiments on LIBERO, LIBERO-Plus, RoboTwin 2.0, and six real-world tasks demonstrate competitive manipulation performance. In our RTX 4090 comparison, DAWN reduces the reported inference latency from 148.5 to 79.6 ms (a 46.4% reduction) in comparison to a variant that always runs the world model, while achieving similar benchmark success rates.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW_COOCC:world model"
+ },
+ "2612.23596": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Super Visual Mimic: Learning Perceptive Humanoid Control in Hours",
+  "abstract": "While recent model-based methods have made learning humanoid whole-body control highly efficient, learning generalist \\textit{perceptive} controllers remains computationally expensive and typically relies on multi-stage training pipelines. We introduce Super Visual Mimic, an efficient model-based learning framework that trains image-conditioned humanoid controllers over challenging terrains in a single stage. Our approach learns a terrain-aware differentiable world model and jointly optimizes a privileged motion tracker and a visual policy with a shared motor decoder. On challenging parkour tasks, our method requires less than 2 GPU-hours to outperform the PHP baseline trained for 41 GPU-hours. With 7 hours of training on a single GPU, Super Visual Mimic learns a generalist perceptive controller capable of executing a diverse repertoire of highly dynamic whole-body motions. The learned policy generalizes to unseen terrains, autonomously selects and composes motor skills without a separate motion generator, and transfers zero-shot across multiple physics simulators.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW_COOCC:world model"
+ },
+ "2612.23185": {
+  "day": "2026-12-16",
+  "cat": "cs.RO",
+  "title": "Human, Meta-Human, Humanoid: One Small Step Toward Scaling Whole-Body Dexterous Humanoid Data from Third-Person Videos",
+  "abstract": "Everyday activities offer a rich source of whole-body manipulation demonstrations for humanoid robots. A single third-person camera can capture how people coordinate their hands, shift their weight, and navigate obstacles as they manipulate objects. What would it take to turn these everyday observations into physically executable humanoid demonstrations? We present Human, Meta-Human, Humanoid, a three-stage framework for monocular video. First, Agent-Guided 4D Reconstruction (A4R) fits human and object motion using contact intervals identified by multimodal agents. Within each stable hold, a shared object-relative wrist pose lets clear frames constrain blurred or occluded ones. Second, Contact-Guided Whole-Body Retargeting (CWBR) maps contact regions to robot wrist targets and optimizes posture and foot placement for balance and clearance. Finally, Differentiable World-Model Control (DWMC) trains residual policies for tracking under load by differentiating through predicted object motion and contact. On 18 InterCap clips, A4R achieves a macro contact F1 of 0.941 versus 0.690 for CARI4D-Wild. Across six tasks, 85 of 125 videos yielded whole-body references. Tracking succeeded in 76.7% of 10,880 randomized MuJoCo trials without mid-episode object resets. Project updates will be posted at https://swjthedad.github.io/hmh/.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW_COOCC:4d reconstruction"
+ },
+ "2612.24276": {
+  "day": "2026-12-16",
+  "cat": "cs.AI",
+  "title": "Action as anchor: Constructing global structure through closed loops from the inside-out",
+  "abstract": "Without an external reference frame, an individual receives only local sensations and its own movements, yet has to form a consistent account of the world while bringing internal modules into agreement. Rather than inferring preset external variables from sensory features, we propose an inside-out paradigm that anchors sensation onto self-generated action. When sensory change conforms to the composition law of action, action can explain sensation, and meeting this condition rests on loop matching: a recurring sensation forms a sensory loop; if the accumulated actions also return to their origin, the sensory and action loops correspond one-to-one to form a unified explanation, whereas if the sensation recurs before the actions return, this discrepancy indicates symmetries in body--environment interaction. Formalizing this principle yields an action-group code in which any starting point serves equally well as reference, a local energy that measures disagreement across transitions, and online relaxation dynamics that bring neighboring estimates into mutual agreement while automatically merging states indistinguishable under interaction. Compared experimentally with outside-in world models, action anchoring composes untraveled routes and aligns modules through group structure, adapts rapidly by re-anchoring new sensations onto unchanged action laws, and represents objects through interaction symmetries to prune futile moves in search.",
+  "announce": "new",
+  "published_rss": "2026-12-16",
+  "in_registry": false,
+  "recall": "KW_COOCC:world model,world models"
+ }
+}
