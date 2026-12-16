@@ -10,6 +10,8 @@
      （应为 `from lib.arxiv_io import get`、`from lib.parse import ...`）。
   R3 判档说明完备：`data/scored_*.json` 里带 grade_note 的论文，registry 必须同样带；
      否则读者无法从台账/页面得知「为什么 4.37 记 A 而 4.50 记 S」。
+  R4 渠道口径一致：最新日报 / 最新 run_log 不得出现已停用渠道①的挂账措辞
+     （「渠道①不可用」「渠道①挂账」「批挂账」）——2026-12-15 起渠道①停用，文档必须一致。
 
 用法：
     python scripts/tools/check_rules.py            # 校验；违规 exit 1
@@ -88,6 +90,28 @@ def grade_note_missing():
     return sorted(k for k in notes if k in in_reg and not in_reg[k].get("grade_note"))
 
 
+def channel1_legacy_mentions():
+    """最新日报 / 最新 run_log 中是否出现已停用渠道①的挂账措辞（R4）。"""
+    cands = []
+    reps = sorted(glob.glob(os.path.join(ROOT, "reports", "XR-Daily-Report-*.md")))
+    if reps:
+        cands.append(reps[-1])
+    daily = os.path.join(ROOT, "papers", "daily")
+    if os.path.isdir(daily):
+        dated = sorted(d for d in os.listdir(daily) if re.match(r"^\d{4}-\d{2}-\d{2}$", d))
+        if dated:
+            rl = os.path.join(daily, dated[-1], "run_log.md")
+            if os.path.exists(rl):
+                cands.append(rl)
+    hits = []
+    for p in cands:
+        txt = io.open(p, encoding="utf-8", errors="replace").read()
+        for bad in ("渠道①不可用", "渠道①挂账", "批挂账"):
+            if bad in txt:
+                hits.append((os.path.relpath(p, ROOT).replace(os.sep, "/"), bad))
+    return hits
+
+
 def load_baseline():
     if not os.path.exists(BASELINE):
         return None
@@ -142,6 +166,11 @@ def main():
     print("R3 判档说明完备: 缺失 %d 条%s" % (len(missing), ("  " + ", ".join(missing[:5])) if missing else ""))
     if missing:
         fails.append("R3")
+
+    legacy = channel1_legacy_mentions()
+    print("R4 渠道口径一致: %s" % ("ok" if not legacy else "违规 %d 处 %s" % (len(legacy), legacy[:3])))
+    if legacy:
+        fails.append("R4")
 
     if fails:
         print("\nFAIL:", "、".join(fails))
