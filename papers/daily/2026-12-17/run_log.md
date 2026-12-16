@@ -44,4 +44,5 @@
 - 12-17 组 02:30 尚未释放（早于 08:00 北京时间），下批处理 12-17 组；本组 12-16 复采 710 槽位 / 588 唯一，主批取走 50 篇、余 538 篇待下批对账复核（12-15 组对账已判 0 漏网）。
 - **发布与前端核验（主会话回填）**：`build_frontend.py` verified **2224/1757/110** + `BATCH_LABELS` 补 `2026-12-17` / `backfill-1217`；内联 JS 块 `node --check` PASS；`smoke_hub.mjs` **PASS**（DATA=DISK、lastThree 含 12-17、40 卡、排序/隐藏/弹层全 true、`PAGE_ERRORS: none`）；`check_release.py` **PASS**（G1 2224/1757/110、G2/G3/G5/G6 PASS，记账 29 批）；unittest 38 例 OK；`check_rules` / `health` PASS。
 - **渠道②**：commit `c205261` → 增量 124 blob（未变 4,366、删除 0）→ main **`d483714c`** → Deploy Pages run `49881300122` success、CI `49881299784` success → 线上 **206 / 11,105,225 bytes**、DATA 2224/1757/110、12-17 卡 50 篇（avg 3.624 / max 4.65）与 backfill-1217 卡 5 篇（avg 3.722 / max 3.95）、归一化 md5 `48a83e34…` 判等。
+- **文档回填推送**：commit `4b1569b`（STATUS/报告/run_log 回填）→ 增量 10 blob → main **`dc20f9f9`** → CI `49882520932` success、Deploy Pages `49882520923` success（`web/xr-paper-hub.html` 未入库，页面内容不变，`DATA` 仍 2224/1757/110）。
 - **渠道③**：node `0eBD76vDhz62bdyUlDMgqj` 覆盖导入 + 发布 → 链接 200、产物 11,107,229 bytes（+2,004 注入）、DATA 段 6,761,307 相同且 JSON 判等 True、三计数一致。
