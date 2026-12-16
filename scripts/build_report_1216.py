@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """生成 reports/XR-Daily-Report-2026-12-16.md（主批 81 篇；backfill 单列，不混入本报告章节）。"""
 import collections, io, json, os, re
+from grade_caliber import S_MIN  # 档位线单一来源（规则门 R1：禁止字面量）
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -29,7 +30,7 @@ l1c = collections.Counter(r["l1"] for r in MAIN)
 rec = collections.Counter(r["recall"].split(":")[0] for r in MAIN)
 ev = collections.Counter(r["evidence"] for r in MAIN)
 mean_v = round(sum(r["value"] for r in MAIN) / len(MAIN), 3)
-ge420 = sorted([r for r in MAIN if r["value"] >= 4.20], key=lambda r: -r["value"])
+ge420 = sorted([r for r in MAIN if r["value"] >= S_MIN], key=lambda r: -r["value"])
 drop = json.load(io.open("data/xr_pool_1216_drop.json", encoding="utf-8"))
 drop_reasons = collections.Counter(v.get("reason", "?") for v in drop.values())
 res_full = json.load(io.open("data/residual_1216.json", encoding="utf-8"))
@@ -42,7 +43,7 @@ assert sum(r["chars"] > 0 for r in ROWS) == 90
 
 
 def dg(r):
-    return "A†" if r["grade"] == "A" and r["value"] >= 4.20 else r["grade"]
+    return "A†" if r["grade"] == "A" and r["value"] >= S_MIN else r["grade"]
 
 
 notes_index = {}

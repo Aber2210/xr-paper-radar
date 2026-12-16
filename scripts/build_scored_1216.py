@@ -178,7 +178,7 @@ top_ids = {t["id"] for t in top}
 for r in rows:
     r["grade"] = assign_grade(r["value"], r["batch"], blockbuster)
     r["in_top10"] = r["id"] in top_ids
-    if r["value"] >= 4.20 and r["grade"] == "A":
+    if r["value"] >= S_MIN and r["grade"] == "A":
         r["grade_note"] = ("达 S 分数线（4.20）但门③ 未判重磅日，按校准口径记 A" if r["batch"] == DAY
                            else "backfill 批次按口径最高记 A")
 

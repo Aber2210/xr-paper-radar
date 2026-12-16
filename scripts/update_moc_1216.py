@@ -5,6 +5,7 @@
 计数按「现有 registry + 尚未追加的 scored 行」预估最终值（registry 2169 / notes 1708 / daily 108 / MOC 54）。
 """
 import collections, io, json, os, re, shutil
+from grade_caliber import S_MIN  # 档位线单一来源（规则门 R1：禁止字面量）
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -21,7 +22,7 @@ MAIN.sort(key=lambda r: (-r["value"], -r["scores"]["IMP"], -r["scores"]["NOV"], 
 BF.sort(key=lambda r: (-r["value"], -r["scores"]["IMP"], -r["scores"]["NOV"], r["id"]))
 TOP = [r for r in MAIN if r["in_top10"]]
 assert [r["id"] for r in TOP] == G["top10"]
-ge420 = sorted([r for r in MAIN if r["value"] >= 4.20], key=lambda r: -r["value"])
+ge420 = sorted([r for r in MAIN if r["value"] >= S_MIN], key=lambda r: -r["value"])
 n_new = sum(1 for r in MAIN if r["announce"] == "new")
 n_cross = sum(1 for r in MAIN if r["announce"] == "cross")
 assert (n_new, n_cross) == (71, 10)
@@ -48,7 +49,7 @@ def note_body(pid):
 
 
 def disp_grade(r):
-    return "A†" if (r["grade"] == "A" and r["value"] >= 4.20) else r["grade"]
+    return "A†" if (r["grade"] == "A" and r["value"] >= S_MIN) else r["grade"]
 
 
 def first_month(pid):

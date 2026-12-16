@@ -7,6 +7,7 @@
 所有数值从 JSON / 日志读取，不手写。
 """
 import collections, io, json, os, re, statistics, sys
+from grade_caliber import S_MIN  # 档位线单一来源（规则门 R1：禁止字面量）
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -53,12 +54,12 @@ ev_main = collections.Counter(r["evidence"] for r in MAIN)
 ev_all = collections.Counter(r["evidence"] for r in ALL)
 lvl_all = collections.Counter(r["level"] for r in ALL)
 ann_main = collections.Counter(r["announce"] for r in MAIN)
-ge420 = [r for r in MAIN if r["value"] >= 4.20]
-ge420_bf = [r for r in BF if r["value"] >= 4.20]
+ge420 = [r for r in MAIN if r["value"] >= S_MIN]
+ge420_bf = [r for r in BF if r["value"] >= S_MIN]
 
 
 def disp_grade(r):
-    return "A†" if (r["grade"] == "A" and r["value"] >= 4.20) else r["grade"]
+    return "A†" if (r["grade"] == "A" and r["value"] >= S_MIN) else r["grade"]
 
 
 def first_month(pid):

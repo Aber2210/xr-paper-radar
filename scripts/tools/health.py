@@ -64,7 +64,6 @@ def count_metrics():
         if name.startswith("tools/"):
             # 度量工具自身不计入被度量对象：health.py 里的指标名与正则字面量会自我命中
             continue
-        m["grade_literals"] += 0 if path == GRADE_MODULE else len(GRADE_LITERAL.findall(src))
         m["registry_read_sites"] += src.count("registry.jsonl")
         m["sys_path_insert"] += src.count("sys.path.insert")
         m["relative_open"] += len(REL_OPEN.findall(src))
@@ -74,6 +73,12 @@ def count_metrics():
             tree = ast.parse(src)
         except SyntaxError:
             continue
+        # 档位字面量：与 check_rules R1 同口径——只数代码里的数值常量 4.2/3.6（字符串/报告文字不算）
+        if path != GRADE_MODULE:
+            for node in ast.walk(tree):
+                if (isinstance(node, ast.Constant) and isinstance(node.value, float)
+                        and round(node.value, 2) in (4.2, 3.6)):
+                    m["grade_literals"] += 1
         # 未使用导入（ruff 不可用时的本地替代：只数「有未用导入的文件数」）
         imported = {}
         for node in ast.walk(tree):

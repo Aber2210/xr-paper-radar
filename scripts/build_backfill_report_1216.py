@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """生成 reports/XR-Backfill-Report-1216.md（backfill-1216 9 篇旧稿 replace 再公告补录）。"""
 import collections, io, json, os, re
+from grade_caliber import S_MIN  # 档位线单一来源（规则门 R1：禁止字面量）
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -18,7 +19,7 @@ gd = collections.Counter(r["grade"] for r in BF)
 l1c = collections.Counter(r["l1"] for r in BF)
 ev = collections.Counter(r["evidence"] for r in BF)
 mean_v = round(sum(r["value"] for r in BF) / len(BF), 3)
-assert len(BF) == 9 and gd.get("C", 0) == 0 and sum(r["value"] >= 4.20 for r in BF) == 0
+assert len(BF) == 9 and gd.get("C", 0) == 0 and sum(r["value"] >= S_MIN for r in BF) == 0
 
 
 def first_month(pid):

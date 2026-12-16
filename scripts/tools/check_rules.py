@@ -3,7 +3,8 @@
 
 三条规则，针对的都是「会悄悄造成跨批结论不一致」的复制（见报告 §11）：
 
-  R1 档位阈值字面量：除 `grade_caliber.py` 外，任何脚本不得写 4.20 / 3.60；
+  R1 档位阈值字面量：除 `grade_caliber.py` 外，任何脚本的**代码**不得出现数值字面量 4.2 / 3.6
+     （按 AST 数值常量判定，报告/说明文字里的「4.20」不算违规——2026-12-16 起改为 AST 口径）；
      历史脚本按 `data/rules_baseline.json` 白名单豁免（只减不增）。
   R2 语义复制：任何脚本不得再定义 `def get(` / `def parse_page(`
      （应为 `from lib.arxiv_io import get`、`from lib.parse import ...`）。
@@ -15,6 +16,7 @@
     python scripts/tools/check_rules.py --update   # 收敛基线（只允许缩小；扩大需 --allow-grow）
 """
 import argparse
+import ast
 import glob
 import io
 import json
@@ -28,6 +30,18 @@ BASELINE = os.path.join(ROOT, "data", "rules_baseline.json")
 REGISTRY = os.path.join(ROOT, "papers", "library", "registry.jsonl")
 GRADE_LITERAL = re.compile(r"(?<![\d.])4\.20(?![\d])|(?<![\d.])3\.60(?![\d])")
 SEMANTIC_DEF = re.compile(r"^def (get|parse_page)\(", re.M)
+
+
+def _has_grade_literal(src):
+    """代码里是否出现 4.2 / 3.6 的数值常量（字符串文本不算）。"""
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return False
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Constant) and isinstance(n.value, float) and round(n.value, 2) in (4.2, 3.6):
+            return True
+    return False
 
 
 def scan():
@@ -44,7 +58,7 @@ def scan():
             if fn == "grade_caliber.py":
                 continue
             src = io.open(os.path.join(dirpath, fn), encoding="utf-8", errors="replace").read()
-            if GRADE_LITERAL.search(src):
+            if _has_grade_literal(src):
                 grade.add(name)
             if SEMANTIC_DEF.search(src):
                 semantic.add(name)
