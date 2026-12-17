@@ -45,4 +45,6 @@
 - **证据 PARTIAL 3 篇**（ar5iv ×2、html ×1 仅落地页 chrome、chars 2,456–5,007）：2612.25203（C 2.40）、2612.25393（C 2.52）、2612.25479（B 3.10）；正文未取到故评分保守，需在摘要/报告中如实标注。
 - 残差率 4.0%（16/401），高于上批 3.07%（15/488）；未连续 3 日 >12%；采纳 16 篇占主批 29.6%。
 - 12-18 组 02:30 尚未释放（早于 08:00 北京时间），下批处理 12-17 组尾部遗留与 12-18 公告组；12-17 组 501 篇唯一已全部处置（池 100 + nonxr 401）。
-- 前端重建、发布与渠道核验由后续步骤执行（本脚本不触碰前端、不发布）。
+- **发布与前端核验（主会话回填）**：`build_frontend.py` verified **2284/1815/112** + `BATCH_LABELS` 补 `2026-12-18` / `backfill-1218`；内联 JS 块 `node --check` PASS；`smoke_hub.mjs` **PASS**（DATA=DISK、lastThree 含 12-18、40 卡、排序/隐藏/弹层全 true、`PAGE_ERRORS: none`）；`check_release.py` **PASS**（G1 2284/1815/112、G2/G3/G5/G6 PASS，记账 30 批）；unittest 38 例 OK；`check_rules` / `health` PASS。
+- **渠道②**：commit `03c8ffa` → 增量 192 blob（未变 4,487、删除 0）→ main **`e03af629`** → Deploy Pages run `50134679611` success、CI `50134679676` success → 线上 **206 / 11,351,659 bytes**、DATA 2284/1815/112、12-18 卡 54 篇（avg 3.86 / max 4.70）、backfill-1218 卡 6 篇（avg 3.608 / max 4.30）、归一化 md5 `96b628eb…` 判等。
+- **渠道③**：node `0eBD76vDhz62bdyUlDMgqj` 覆盖导入 + 发布 → 链接 200（301→www）、产物 11,353,663 bytes（+2,004 注入）、DATA 段 6,912,271 相同且 JSON 判等 True、三计数一致。
