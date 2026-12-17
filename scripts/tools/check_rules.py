@@ -12,6 +12,8 @@
      否则读者无法从台账/页面得知「为什么 4.37 记 A 而 4.50 记 S」。
   R4 渠道口径一致：最新日报 / 最新 run_log 不得出现已停用渠道①的挂账措辞
      （「渠道①不可用」「渠道①挂账」「批挂账」）——2026-12-15 起渠道①停用，文档必须一致。
+  R5 无临时脚本残留：`scripts/` 下不得存在 `_*.py`（一次性 meta/验证脚本在收尾前删除；
+     2026-12-17 清理了 1212–1216 遗留的 5 个，此后由本规则拦截）。
 
 用法：
     python scripts/tools/check_rules.py            # 校验；违规 exit 1
@@ -112,6 +114,18 @@ def channel1_legacy_mentions():
     return hits
 
 
+def temp_scripts():
+    """scripts/ 下遗留的 `_*.py` 临时脚本（R5）。"""
+    out = []
+    for dp, dn, fn in os.walk(SCRIPTS):
+        dn[:] = [d for d in dn if d != "__pycache__"]
+        rel = os.path.relpath(dp, SCRIPTS).replace(os.sep, "/")
+        for f in fn:
+            if f.endswith(".py") and f.startswith("_") and f != "__init__.py":
+                out.append(("/" + rel + "/" + f) if rel != "." else "/" + f)
+    return sorted(out)
+
+
 def load_baseline():
     if not os.path.exists(BASELINE):
         return None
@@ -166,6 +180,11 @@ def main():
     print("R3 判档说明完备: 缺失 %d 条%s" % (len(missing), ("  " + ", ".join(missing[:5])) if missing else ""))
     if missing:
         fails.append("R3")
+
+    temps = temp_scripts()
+    print("R5 无临时脚本残留: %s" % ("ok" if not temps else "残留 %d 个 %s" % (len(temps), temps[:6])))
+    if temps:
+        fails.append("R5")
 
     legacy = channel1_legacy_mentions()
     print("R4 渠道口径一致: %s" % ("ok" if not legacy else "违规 %d 处 %s" % (len(legacy), legacy[:3])))
