@@ -1,0 +1,30 @@
+### 2612.26210 | SceneCompiler: Build Less, See Better for Token-Efficient Spatial Reasoning over Videos [caption] track=感知与认知 cat=cs.CV announce=new level=L0/FULL chars=74893
+[abstract] Answering spatial questions from monocular video requires inferring 3D relationships from a sequence of partial 2D views. The evidence for a question is scattered across
+time and viewpoints, so a model must identify the relevant observations and relate them in a common reference frame. Processing the entire video to gather this evidence consumes a
+large token budget, even though many frames add little new spatial information. We propose SceneCompiler, a training-free framework that answers spatial questions by building only
+the part of the scene that a question needs. Given a question, SceneCompiler selects a few frames that capture the relevant objects and their surroundings, compiles them into a
+simplified executable 3D scene, and renders the scene from viewpoints that expose the queried spatial relationships to a vision-language model (VLM). Across GPT, Gemini, and Qwen
+backbones on ReVSI and MMSI-Video-Bench, SceneCompiler achieves higher accuracy than direct video QA at roughly one third of its end-to-end inference cost. It also matches or
+exceeds the accuracy of the strongest training-free methods evaluated, at a fraction of their cost. [sections] 3.1 Adaptive Frame Sampling | 5 Conclusion | 1 Introduction | 2.1
+Spatial Reasoning from Videos | 2.2 Explicit Spatial Representations and Tools | 2.3 Efficient Evidence and Viewpoint Selection | 3 Method | 3.1 Adaptive Frame Sampling | 3.3
+Question-Conditioned Viewpoint Selection | 0.25 FPS | 0.25 FPS | 4 Experiments | 4.1 Experimental Setup | 4.2 QA Performance and Token Cost | 4.3 Qualitative Analysis of Improved
+Answers | 4.4 Accuracy and Cost Across Other Methods | 4.5 Ablation Studies | 5 Conclusion [numbers] SceneCompiler avoids this trade-off by turning the video into an explicit scene
+representation before answering. Table S4: Per-category results on the ReVSI subset of videos longer than 3 minutes (42 videos, 1,353 questions), using GPT-6-Astra. Numerical tasks
+use mean relative accuracy; multiple-choice tasks use accuracy. All scores are percentages. Direct QA Question type Questions 2 FPS 1 FPS 0.5 FPS 0.25 FPS SceneCompiler Object
+counting 180 90.90 90.01 87.89 80.96 91.35 Object size 188 83.62 83.55 79.12 78.50 83.69 Room size 34 79.72 82.87 75.87 77.07 82.95 Absolute distance 211 74.52 73.51 68.01 62.70
+74.21 Relative distance 332 86.41 85.19 80.60 76.42 88.25 Relative direction 345 82.67 86.82 84.06 76.43 94.78 Route planning 63 87.30 92.06 93.65 84.13 98.41 Overall 1,353 83.59
+84.86 81.31 76.60 87.66 B.2 MMSI-Video-Bench Table  S5 reports per-category accuracy on the 197-question M --- All scores are percentages. Direct QA Question type Questions 2 FPS 1
+FPS 0.5 FPS 0.25 FPS SceneCompiler Object counting 180 90.90 90.01 87.89 80.96 91.35 Object size 188 83.62 83.55 79.12 78.50 83.69 Room size 34 79.72 82.87 75.87 77.07 82.95
+Absolute distance 211 74.52 73.51 68.01 62.70 74.21 Relative distance 332 86.41 85.19 80.60 76.42 88.25 Relative direction 345 82.67 86.82 84.06 76.43 94.78 Route planning 63 87.30
+92.06 93.65 84.13 98.41 Overall 1,353 83.59 84.86 81.31 76.60 87.66 B.2 MMSI-Video-Bench Table  S5 reports per-category accuracy on the 197-question MMSI-Video-Bench long-video
+subset. The categories cover spatial construction, motion understanding, planning, prediction, and cross-video reasoning, and they differ in how much spatial and temporal evidence
+each question requires. Instance Motion and Interactive Motion have no questions in this subset. SceneCompiler reaches --- The world color is ( 0.8 , 0.8 , 0.8 ) (0.8,0.8,0.8) . We
+use orthographic cameras fitted to the projected scene envelope with a margin factor of 1.15. The base camera set contains one top view with XYZ Euler angles ( 0 , 0 , 0 ) (0,0,0)
+and eight oblique views ( 20 , − 20 , θ ) (20,-20,\theta) , where θ ∈ { 0 , 45 , … , 315 } \theta\in\{0,45,\ldots,315\} degrees. Relative-direction questions use these nine
+candidates. Other object-centric tasks add four views ( 45 , 0 , θ ) (45,0,\theta) for θ ∈ { 0 , 90 , 180 , 270 } \theta\in\{0,90,180,270\} , producing thirteen candidates. ---
+Each variant column reports its score followed in parentheses by Δ = S variant − S full \Delta=S_{\mathrm{variant}}-S_{\mathrm{full}} , in points. Backbone Full Uniform sampling
+w/o grouping Direct QA, matched frames Fixed view order GPT-6 Astra 87.66 81.23 ( − 6.43 -6.43 ) 81.16 ( − 6.50 -6.50 ) 80.76 ( − 6.90 -6.90 ) 83.14 ( − 4.52 -4.52 ) Gemini 3.8
+Flash 85.28 79.12 ( − 6.16 -6.16 ) 80.11 ( − 5. [conclusion]  References A Implementation Details A.1 Models and Inference Configuration Detection and appearance. Camera poses and
+sparse geometry. Vision–language models. A.2 Question Parsing and Frame Selection Question parsing. Tracking and visibility peaks. Grouping and final source frames. Semantic
+admission and missing targets. A.3 Scene Specification and Validation A.4 Rendering, View Ranking, and Answering Object-centric rendering. Geometry-only ranking. Room rendering.
+Progressive answering. A.5 Runtime

@@ -1,0 +1,30 @@
+### 2612.27192 | Perceptually Uniform Sliders for 3D Editing [caption] track=内容生成 cat=cs.GR announce=new level=L0/FULL chars=50404 [abstract] Instruction-based methods let users
+edit 3D assets from a text prompt but return a single edited asset, leaving users no control over how strongly the instruction is applied. We present perceptually uniform sliders
+for 3D editing, a training-free method that turns a 3D asset and a text instruction into a continuous sequence of assets, where equal slider steps produce equal perceptual change.
+Our method has two parts. First, an image-guided editor builds the maximum-strength endpoint. We lift the edited render of the asset to 3D and merge with the input, so that only
+the regions touched by the edit are regenerated. Second, we recast 3D morphing as a slider rather than interpolation. Each intermediate asset is generated independently and
+anchored to both endpoints. Reproducing both endpoints exactly preserves object identity and removes jumps between adjacent steps. Because each intermediate asset is generated
+independently of its neighbors, stops can be placed at perceptually uniform intervals. We further introduce the first benchmark for continuous 3D editing, where our sliders show
+improved uniformity and monotonicity over existing methods, while achieving the highest edit fidelity among compared 3D editors. Finally, our sliders are composable, meaning
+several instructions can be combined, and can be easily ported to other 3D generators. [sections] 6 Conclusion | 1 Introduction | 2 Related Work | 3 Method | 3.1 Preliminaries |
+3.2 Problem formulation | 3.4 Morphing as uniform sliders | 4 Benchmark | 5 Experiments | 6 Conclusion [numbers] Table 3 : Our slider on other 3D generators. Metrics are computed
+on renders (appearance). Best result per backbone in bold. Backbone Method Gap ↓ \downarrow Clean ↑ \uparrow Brk% ↓ \downarrow 𝒱 LP ↓ \mathcal{V}_{\text{LP}}\!\downarrow CV LP ↓
+{}_{\text{LP}}\!\downarrow TRELLIS  [ 38 ] MorphAny3D 0.148 0.904 4.2 0.070 0.908 Ours 0.000 0.925 4.0 0.014 0.495 TRELLIS.2  [ 39 ] MorphAny3D 0.089 0.743 21.4 0.094 0.884 Ours
+0.000 0.938 15.2 0.084 0.565 Idol  [ 4 ] Latent lerp 0.000 0.777 19.0 0.010 0.569 MorphAny3D 0.158 0.463 54.2 0.173 1.428 Ours 0.000 0.898 4.8 0.010 0.333 Slider ablation study.
+The bottom rows of Tab. --- 0.000 0.794 19.9 0.056 0.125 0.720 0.703 0.0 0.23 0.129 2.58 1.081 0.420 18.7 – – + blended init. 0.000 0.921 4.0 0.041 0.015 0.688 0.653 0.0 0.08 0.019
+1.38 0.980 0.403 2.8 – – Figure 5 : Qualitative comparison. We compare our method with MorphAny3D  [ 33 ] and SemanticSlider3D  [ 35 ] on transforming a pyramid into the Colosseum.
+All three methods interpolate between the same framed endpoints, the input asset and the asset edited with our method. Our slider produces higher-quality intermediate assets at
+more evenly spaced steps. --- Backbone Method Gap ↓ \downarrow Clean ↑ \uparrow Brk% ↓ \downarrow 𝒱 LP ↓ \mathcal{V}_{\text{LP}}\!\downarrow CV LP ↓ {}_{\text{LP}}\!\downarrow
+TRELLIS  [ 38 ] MorphAny3D 0.148 0.904 4.2 0.070 0.908 Ours 0.000 0.925 4.0 0.014 0.495 TRELLIS.2  [ 39 ] MorphAny3D 0.089 0.743 21.4 0.094 0.884 Ours 0.000 0.938 15.2 0.084 0.565
+Idol  [ 4 ] Latent lerp 0.000 0.777 19.0 0.010 0.569 MorphAny3D 0.158 0.463 54.2 0.173 1.428 Ours 0.000 0.898 4.8 0.010 0.333 Slider ablation study. The bottom rows of Tab. 1 add
+our components one at a time. Anchoring attention to the endpoints instead of the previous frame avoids accumulating errors along the sequence. Initializing from the blended
+endpoint latents brings most of the gain in quality and monotonicity and keeps the unedited regions static. --- 2 Related Work 3D generation and editing. 3D generation has moved
+from slow per-asset optimization  [ 28 ] and feed-forward reconstruction  [ 15 ] to native 3D generators trained on large 3D datasets  [ 44 , 46 , 38 , 39 , 34 , 20 , 4 ] . Among
+them, the SLat of TRELLIS  [ 38 ] has become a common basis for editing. Early editing methods optimized each asset to follow text or 2D edits  [ 13 , 31 ] , and later ones moved
+editing to the latent space of 3D generators  [ 5 ] . Recent methods are either training-free  [ 19 , 42 , 36 , 24 ] , sometimes requiring a 3D mask of the edited region  [ 19 ] ,
+or trained on synthetic pairs of assets  [ 37 , 22 , 18 ] . [conclusion]  Limitations. References License: CC BY 4.0 arXiv:2612.27192v1 [cs.GR] 16 Dec 2026 Perceptually Uniform
+Sliders for 3D Editing David Serrano-Lozano Affiliation: Computer Vision Center Affiliation: Universitat Autònoma de Barcelona Duygu Ceylan Affiliation: Adobe Research Yannick
+Hold-Geoffroy Affiliation: Adobe Research Iliyan Georgiev Affiliation: Adobe Research Javier Vazquez-Corral Affiliation: Computer Vision Center Affiliation: Universitat Autònoma de
+Barcelona Anna Frühstück Affiliation: Adobe Research Abstract Instruction-based methods let users edit 3D assets from a text prompt but return a single edited asset, leaving users
+no control over how strongly the instruction is applied. We present perceptually uniform sliders for 3D editing, a training-free method that turns a 3D asset and a text instruction
+into a continuous sequence of asse

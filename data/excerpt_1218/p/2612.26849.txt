@@ -1,0 +1,23 @@
+### 2612.26849 | LORE: Streaming 3D Reconstruction with Local Recurrent Memory [caption] track=重建与SLAM cat=cs.CV announce=new level=L0/FULL chars=48376 [abstract] Mobile robots
+need to estimate their motion and reconstruct nearby geometry from continuous observation streams while keeping computation and memory use bounded in each time step. Recurrent
+geometry models compress an expanding image observation history into a fixed-size state, but often exhibit drift on long trajectories. While recent methods refine state updates to
+better preserve historical context, we reconsider what the state should retain. We introduce LORE, which uses local geometric supervision to train its recurrent state as observer-
+centric working memory. We demonstrate that the state implicitly re-anchors as the camera moves, retaining nearby geometry while gradually forgetting regions that leave view. In
+our experiments, our method improves long-horizon prediction accuracy over prior recurrent approaches without additional memory-management modules or specialized update rules.
+Project page: https://embodiedvision.github.io/lore/ [sections] 6 Conclusion | 1 Introduction | 2.1 Geometry Foundation Models | 2.2 Streaming Geometry Models | 3 Method | 3.1
+Background on Recurrent Streaming Methods | 3.2 Local Geometric Working Memory | 3.3 Training Objective | 4.1 Setup | 4.2 Camera Pose Estimation | 4.4 Analysis | 4.5 Ablation Study
+| 4.6 Runtime Evaluation | 5 Limitation | 6 Conclusion [numbers] ScanNet val KITTI-360 val Cumulative change M ​ - ​ RPE r ∘ ↓ \mathrm{M\text{-}RPE}_{r}^{\circ}\downarrow RPE r ∘ ↓
+\mathrm{RPE}_{r}^{\circ}\downarrow M ​ - ​ RPE r ∘ ↓ \mathrm{M\text{-}RPE}_{r}^{\circ}\downarrow RPE r ∘ ↓ \mathrm{RPE}_{r}^{\circ}\downarrow CUT3R 105.74 2.81 104.23 1.73 + Local
+supervision 95.57 0.48 103.16 0.76 + L 1 L_{1} transl., geodesic rot. 58.82 0.35 75.79 0.56 + Scale-invariant 47.08 0.34 67.98 0.45 + Five pose queries 46.42 0.33 64.11 0.45 +
+Pose-composition loss 42.19 0.33 62.18 0.40 Table 4 : Streaming efficiency on KITTI-02 under BF16 autocast. LORE consistently achieves the best results. Method Params. (B) FPS ↑
+\uparrow Peak VRAM (GiB) ↓ \downarrow CUT3R 0.793 31.80 4.52 TTT3R 0.793 27.79 5.30 LingBot-Map 1.158 20.99 17.28 HorizonStream 1.211 9.94 10.59 ABot-Recon 1.001 27.24 7.28 LORE
+0.641 33.06 3.66 5 Limitation Prioritizing local geometry comes at the c --- Cited by: §1 , §1 , §2.2 , §3.1 , §3.3 , §4.1 , §4.4 . [40] S. Wang V. Leroy et al. (2024) DUSt3R:
+Geometric 3D Vision Made Easy . --- Represent. , Cited by: §1 , §1 , §2.2 , §3.1 , §3.1 , §4.1 , §4.4 , §4.4 , §5 . [5] Y. Chen L. Chen et al. (2026) Reconsolidatable Streaming 3D
+Reconstruction . --- Note: arXiv preprint arXiv:2608.27529 External Links: 2608.27529 Cited by: §1 , §2.2 , §3.2 , §3.3 , §4.1 , §4.1 , §4.2 , §4.3 . [15] S. Jin and J. C. Ye
+(2026) FILT3R: Latent State Adaptive Kalman Filter for Streaming 3D Reconstruction . [conclusion]  References License: arXiv.org perpetual non-exclusive license arXiv:2612.26849v1
+[cs.CV] 16 Dec 2026 LORE: Streaming 3D Reconstruction with Local Recurrent Memory Haolong Li Joerg Stueckler Affiliation: Intelligent Perception in Technical Systems Affiliation:
+University of Augsburg, Germany Email: {haolong.li,joerg.stueckler}@uni-a.de Abstract Mobile robots need to estimate their motion and reconstruct nearby geometry from continuous
+observation streams while keeping computation and memory use bounded in each time step. Recurrent geometry models compress an expanding image observation history into a fixed-size
+state, but often exhibit drift on long trajectories. While recent methods refine state updates to better preserve historical context, we reconsider what the state should retain. We
+introduce LORE, which uses local geometric supervision to train its recurrent state as observer-centric working memory. We demonstrate that the state implicitly re-anchors as the
+camera moves, retaini

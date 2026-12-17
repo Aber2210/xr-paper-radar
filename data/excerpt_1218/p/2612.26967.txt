@@ -1,0 +1,30 @@
+### 2612.26967 | Efficient Graph-based Tactile Processing with Canonical Marker Coding [caption] track=触觉与多模态 cat=cs.RO announce=new level=L0/FULL chars=45421 [abstract] Graph-
+based processing methods are a natural fit for the discrete marker features of marker-vision-based tactile sensor (marker-VBTS). However, current methods assign each marker an
+index from its previous reference or need a real-time mesh generation, which stands in the way of an efficient single-frame graph-construction strategy. At the same time, graph
+neural networks (GNNs) depend on both node features and edge relations, and this extra layer of data processing has limited their exploration in marker-VBTS applications. To fill
+these gaps, we proposed Canonical Marker Coding (CMC), which decomposes the marker array through local geometric search within $0.67$--$1.69\,\mathrm{ms}$, achieving $100\%$
+success rate under normal large-deformation contact conditions without the need for any frame history. We also proposed TacGNN, a GNN model optimised specifically for marker-VBTS
+processing, which surpasses the accuracy of image-based approaches on the pose estimation tasks using only marker locations. The full TacGNN prediction pipeline from image
+acquisition to predicted contact pose runs at $260$ frames per second (FPS). Overall, our work provides an efficient solution for marker-based tactile sensing and analysis,
+pointing to graph-based processing as an alternative within tactile intelligence. [sections] III Methodology | V Discussion and Conclusion | I Introduction | II Related Work | III
+Methodology | IV Results | V Discussion and Conclusion [numbers] Uniform FC hidden layers Dimensions from 512 to 64. Uniform Aggregation method { add , mean , max }
+\{\mathrm{add},\mathrm{mean},\mathrm{max}\} Uniform Pooling function { add , mean , max } \{\mathrm{add},\mathrm{mean},\mathrm{max}\} Uniform Multi-layer fusion { Residual , Concat
+, None } \{\mathrm{Residual},\mathrm{Concat},\mathrm{None}\} Uniform Activation { ReLU , LeakyReLU , ELU } \{\mathrm{ReLU},\mathrm{LeakyReLU},\mathrm{ELU}\} Uniform L2
+regularisation { 10 − 6 , 10 − 5 , … , 10 − 2 } \{10^{-6},10^{-5},\dots,10^{-2}\} Uniform Dropout coefficient { 0 , 0.05 , 0.1 , … , 0.3 } \{0,0.05,0.1,\dots,0.3\} Uniform Batch
+size { 32 , 64 , 128 } \{32,64,128\} Uniform TABLE III: Baseline hyperparameters are the original configuration used by Tac-VGNN, which are also adopted as the baseline
+configuration for TacGNN. The optimised one is TacGNN’s configuration after hyperparameter optimisation. --- ABB–Edge ABB–Surf UR–Sph UR–Surf CMC (ours) ✗ 100.00 0.66 100.00 0.67
+100.00 1.13 100.00 1.69 DTRC  [ 13 ] ✗ 99.89 2.09 100.00 2.08 100.00 2.84 98.72 4.16 Table  IV reports success rate alongside per-frame processing time for the marker coding
+methods. The proposed CMC method achieved perfect coding accuracy on all evaluated datasets, which showcases perfect robustness while DTRC may fail in some conditions (Fig. 4 ).
+CMC is also the faster of the two, completing in 0.66 ​ ms 0.66\,\mathrm{ms} to 1.69 ​ ms 1.69\,\mathrm{ms} which is almost 3 times faster than DTRC. Compared to the related
+methods, such as sparse optical flow and nearest-neighbour matching, CMC does not rely on past successful tracking, so there will be no accumulation of errors. --- Lepora (2018)
+The tactip family: soft optical tactile sensors with 3d-printed biomimetic morphologies . Soft robotics 5 ( 2 ), pp. 216–227 . Cited by: §I . [5] H. --- IV-B Performance of TacGNN
+IV-B 1 Model comparisons In the comparison of GNN models across four datasets, the proposed TacGNN model, whose example regression plots are shown in Fig. 6 , consistently achieves
+lower MAE than both Tac-VGNN variants (original and optimised) on every pose dimension (Table  V ): on the UR-Surf dataset, for example, its rotational errors for R x R_{x} and R y
+R_{y} are 0.18 ∘ 0.18^{\circ} and 0.17 ∘ 0.17^{\circ} respectively, better than Tac-VGNN-optimised ( 0.27 ∘ 0.27^{\circ} / 0.25 ∘ 0.25^{\circ} ) and Tac-VGNN-original ( 0.35 ∘
+0.35^{\circ} / 0.29 ∘ 0.29^{\circ} ), confirming the stable improvement of the proposed GNN architecture. Compared with the CNN and FCN models, TacGNN trails only in two cases: by
+a small margin behind CNN on the rotation metrics for ABB-Surf ( 0.29 ∘ 0.29^{\circ} / 0.29 ∘ 0.29^{\circ} vs. 0.27 ∘ 0.27^{\circ} / 0.27 ∘ 0.27^{\circ} ), [conclusion]  References
+License: CC BY 4.0 arXiv:2612.26967v1 [cs.RO] 16 Dec 2026 Efficient Graph-based Tactile Processing with Canonical Marker Coding Kaichen Shi Silvia Terrile Wenlong Du Haoran Li
+Nathan F. Lepora Efi Psomopoulou † † thanks: EP and NL were supported by the Horizon Europe research and innovation program under grant agreement No. 101120823 (MANiBOT). EP, KS,
+ST and NL were also supported by the Royal Society International Collaboration Awards (South Korea). NL was also supported by an award from ARIA on ‘Democratising Hardware And
+Control For Robot Dexterity. † † thanks: Kaichen Shi, Wenlong Du, Silvia Terrile, Efi Psomopoulou, and Nathan Lepora are with the School of Engineering Mathematics and Technology,
+and Bristol Robotics Laboratory, University of Bristol, Bristol, U.K. † † thanks

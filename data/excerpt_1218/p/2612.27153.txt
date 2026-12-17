@@ -1,0 +1,30 @@
+### 2612.27153 | SSUP3R: Geometric 3D Vision That Surpasses Its Supervision [caption] track=重建与SLAM cat=cs.CV announce=new level=L0/FULL chars=106687 [abstract] We present a novel
+method for 3D reconstruction, which lifts image features into dense 3D pointmaps and two-view correspondences without relying on 3D ground truth, known camera intrinsics, or pre-
+trained 3D networks. To achieve this, we distill a self-calibrating multi-view solver operating on self-supervised 2D vision features into a two-view 3D reconstruction network. We
+further feed the trained network's correspondences back into the solver to close the loop. Crucially, we show that the resulting model far exceeds its own training signal, enabling
+dense depth reconstruction, two-view pose estimation and pairwise image correspondences with quality surpassing its initial multi-view teacher. Separately, we also show that in a
+wide range of indoor and outdoor benchmarks, classical 3D solvers already match or exceed published appearance-based self-supervised networks when many views are available,
+highlighting a blind spot in previous evaluations. Finally, we demonstrate that our approach yields stronger reconstruction and cross-domain transfer than rendering or photometric
+methods, and that our method outperforms both state-of-the-art self-supervised models and classical solvers by a wide margin, predicting accurate poses and dense depth from just
+two uncalibrated views while scaling with unlabeled video and encoder size. [sections] 5 Conclusion, Limitations, and Future Work | C Additional Ablation Study | 1 Introduction | 2
+Related Work | 3 Closed-Loop Geometric Distillation | 3.1 Self-Calibrating Multi-View Teacher | 3.2 Two-View Student Network | 3.3 Training and Inference | 4 Experiments | 4.1
+Implementation Details | 4.2 Classical Solvers as Self-Supervised Baselines | 4.3 Comparison with Baselines | 4.4 How the Student Surpasses Its Teacher | 4.5 Closed-Loop Refresh
+and Scaling | 5 Conclusion, Limitations, and Future Work [numbers] Teacher Track 2-View Pose (AUC@ 20 ∘ ↑ 20^{\circ}\uparrow ) 10-View Relative Pose (RPA@ 5 ∘ ↑ 5^{\circ}\uparrow )
+Depth (AbsRel ↓ \downarrow ) Frames Densif. Tracks/Clip ↑ \uparrow Tracked Px ↑ \uparrow RE10K ScanNet-1500 DL3DV ScanNet++ 7-Scenes ScanNetv2 NYUv2 4 4 ✓ 4,967 \phantom{0}4{,}967
+18.9 % 18.9\% 58.1 58.1 43.5 † 43.5^{\dagger} 71.4 71.4 29.7 29.7 55.1 55.1 38.7 † 38.7^{\dagger} 0.175 0.175 8 8 ✓ 12,006 12{,}006 28.4 % \mathbf{28.4\%} 63.4 63.4 50.8 †
+50.8^{\dagger} 74.9 74.9 31.5 \mathbf{31.5} 58.5 \mathbf{58.5} 39.8 † 39.8^{\dagger} 0.131 0.131 16 16 ✗ 3,234 \phantom{0}3{,}234 5.9 % \phantom{0}5.9\% 65.1 \mathbf{65.1} 50.7 †
+50.7^{\dagger} 66.0 66.0 22.9 22.9 56.2 56.2 35.4 † 35.4^{\dagger} 0.110 \mathbf{0.110} 𝟏𝟔 \mathbf{16} ✓ 21,206 \mathbf{21{,}206} 27.8 % 27.8\% 64.3 64.3 51.3 †
+\mathbf{51.3}^{\dagger} 75.4 \mathbf{75.4} 29.5 29.5 57.7 57.7 40.4 † \mathbf{40.4}^{\dagger}  --- Depth vs. GT ↓ \downarrow Diff. vs. BA Method / Step Tracked All Tracked Training
+BA labels 0.1029 0.1029 — 0.0000 0.0000 SSUP3R (step 0 0 ) 0.2043 0.2043 0.2197 0.2197 0.2254 0.2254 SSUP3R (step 4 4 k) 0.0649 0.0649 0.0720 0.0720 0.1122 0.1122 SSUP3R (step 12
+12 k) 0.0599 0.0599 0.0682 0.0682 0.1061 0.1061 SSUP3R (step 16 16 k) 0.0588 0.0588 0.0671 \mathbf{0.0671} 0.1053 0.1053 SSUP3R (step 24 24 k) 0.0584 \mathbf{0.0584} 0.0671
+\mathbf{0.0671} 0.1044 0.1044 Denoising on training clips. To verify that the student does not overfit to noise in its BA supervision, we evaluate directly on 512 512 ScanNet
+training clips ( Tab. 10 ). --- SSUP3R rows evaluate correspondences from the XMatch Head . All Pairs Wide ( ≥ 30 ∘ \geq 30^{\circ} ) Method Dirichlet ↓ \downarrow Jac. Flip ↓
+\downarrow Dirichlet ↓ \downarrow Jac. Flip ↓ \downarrow RGB-D GT (ref.) 0.69 \phantom{00}0.69 0.30 % \phantom{0}0.30\% 1.89 \phantom{00}1.89 0.86 % \phantom{0}0.86\% DINOv3 MNN
+116.95 116.95 15.07 % 15.07\% 425.40 425.40 29.99 % 29.99\% SSUP3R (step 0 0 ) 3.11 \phantom{00}3.11 2.90 % \phantom{0}2.90\% 16.69 \phantom{0}16.69 3.44 % \phantom{0}3.44\% SSUP3R
+(step 2 2 k) 0.34 \phantom{00}0.34 0.23 % \phantom{0}0.23\% 1.15 \phantom{00}1.15 0.30 % \phantom{0}0.30\% SSUP3R (step 16 16 k) 0.18 \mathbf{\phantom{00}0.18} 0.016 %
+\mathbf{\phantom{0}0.016\%} 0.39 \mathbf{\phantom{00}0.39} 0.032 % \mathbf{\phantom{0}0.032\%} Table 12 : Robustness to minimal and noisy teacher labels. Left: Stage I teacher
+quality → \to Stage II teacher quality on certified c --- 4.1 Implementation Details Training setup. We train the two-view SSUP3R model on unposed 16 16 -frame 480 × 640
+480{\times}640 clips without known intrinsics K K , 3D ground truth, or pretrained 3D, depth, or flow priors. Our default ViT-H+ model is trained for 16 16 k steps (batch size 32
+32 ) on a 1 : 1 : 1 1{:}1{:}1 mixture of ScanNet  [ 9 ] ,  [conclusion]  References A Method Details A.1 Self-Calibrating Multi-View BA Teacher A.2 Two-View Student Architecture
+A.3 Student Training Losses A.4 Inference B Datasets and Metrics B.1 Training Datasets B.2 Evaluation Benchmarks B.3 Evaluation Metrics We have presented SSUP3R, a 3D
+reconstruction framework trained without relying on external 3D ground truth, know

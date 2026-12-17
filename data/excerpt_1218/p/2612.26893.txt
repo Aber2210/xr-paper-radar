@@ -1,0 +1,26 @@
+### 2612.26893 | From Motion Space to Perception Space: Rendering-Domain Reinforcement Learning for Text-to-Motion Generation [caption] track=化身与人体 cat=cs.CV announce=new
+level=L0/FULL chars=57479 [abstract] Human motion generation aims to synthesize motions that are both physically natural and consistent with textual conditions. Although recent
+diffusion-based approaches achieve promising results, their objectives are mainly defined in the 3D motion space through reconstruction or distribution matching, providing only
+indirect supervision that may be misaligned with the perceptual quality of rendered motions. In this work, we propose a perception-guided post-training framework that optimizes
+motion generation through perceptual feedback from rendered videos. Given a generated motion sequence, we render it into a video and leverage video models with rich visual priors
+to evaluate motion quality beyond local pose- or frame-level criteria. We further introduce a perception-space reward that integrates physical plausibility, temporal coherence,
+visual realism, and text--motion consistency, providing comprehensive feedback for refining the generation policy. Motivated by the same gap between motion-space proximity and
+visual perception, we also design rendering-aware metrics that complement conventional motion-space evaluation and better align with human judgments of individual samples. By
+bridging 3D motion synthesis and video-based perceptual assessment, our framework enables more realistic, coherent, and semantically aligned human motion generation. Quantitative
+and qualitative results demonstrate the effectiveness of our method across multiple motion generation models. [sections]  [numbers] Model level Sample level Metric Faithfulness
+Naturalness Faithfulness Naturalness FID ↓ \downarrow − 0.714 -0.714 − 0.269 -0.269 – – R-Precision ↑ \uparrow 0.816 0.816 0.756 0.756 0.036 0.036 0.042 0.042 MM Dist ↓ \downarrow
+− 0.212 -0.212 − 0.299 -0.299 0.025 0.025 0.014 0.014 Vid-Nat ↓ \downarrow − 0.676 -0.676 − 0.841 \mathbf{-0.841} − 0.394 -0.394 − 0.315 -0.315 Vid-Txt ↓ \downarrow − 0.892
+\mathbf{-0.892} − 0.813 -0.813 − 0.576 \mathbf{-0.576} − 0.343 \mathbf{-0.343} Table 5: Pearson correlations with human ratings. The first three rows report results from prior
+work  ( Voas et al. 2023 ) . Bold and underlined values indicate the best two. MotionRFT Ours Figure 3: Qualitative comparison for the prompt “A person does jumping jacks.” The
+circles highlight foot placement as the legs come together. --- Its rendering-domain metrics are also close to, or slightly better than, those measured on the ground-truth
+sequences, indicating that the generated motions exhibit strong perceptual quality under the adopted external evaluators. Method FID ↓ \downarrow R@1 ↑ \uparrow R@2 ↑ \uparrow R@3
+↑ \uparrow FSR ↓ \downarrow Vid- Nat ↓ \downarrow Vid- Txt ↓ \downarrow GT – 0.511 0.703 0.797 0.992 0.571 0.156 Pre-trained 0.419 0.473 0.663 0.770 1.421 0.951 0.193 EasyTune
+0.132 0.581 0.769 0.855 1.437 0.930 0.189 MotionRFT 0.101 0.593 0.781 0.863 1.305 0.728 0.178 Ours 0.107 0.599 0.787 0.872 1.017 0.556 0.152 Table 1: Post-training from the same
+pretrained MLD on HumanML3D. GT denotes ground truth. Bold and underlined values indicate the best and second-best generator results, respectively. Results across motion
+generators. --- In particular, SALAD equipped with our method achieves the strongest overall FID, contact stability, and video naturalness among the evaluated configurations. These
+consistent improvements across two substantially different base generators demonstrate that our method serves as a general post-training framework rather than a model-specific
+modification. Method FID ↓ \downarrow R@1 ↑ \uparrow R@2 ↑ \uparrow R@3 ↑ \uparrow FSR ↓ \downarrow Vid- Nat ↓ \downarrow Vid- Txt ↓ \downarrow GT – 0.511 0.703 0.797 0.992 0.571
+0.156 MLD 0.419 0.473 0.663 0.770 1.421 0.951 0.193 MLD w/ Ours 0.107 0.599 0.787 0.872 1.017 0.556 0.152 SALAD 0.076 0.581 0.769 0.857 1.132 0.930 0.193 SALAD w/ Ours 0.072 0.611
+0.812 0.855 0.944 0.510 0.159 Table 2: MLD and SALAD before and after post-training on HumanML3D. Bold and underlined values mark the best and second-best generator results,
+respectively. Human prefer --- Vid-Txt shows the strongest correspondence with perceived faithfulness and also captures sample-level naturalness effectively, while Vid-Nat is
+particularly well aligned with model-level naturalness. These results indicate that evaluating rendered vide [conclusion]

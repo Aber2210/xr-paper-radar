@@ -1,0 +1,29 @@
+### 2612.26390 | CoFields: Learning Continuous Co-Membership Fields for 3D Instance Segmentation [caption] track=重建与SLAM cat=cs.CV announce=new level=L0/FULL chars=104662
+[abstract] We introduce CoFields, a new representation that reformulates 3D instance segmentation as learning a continuous co-membership field. Our central idea is to model object
+relations over a continuous edge space, directly predicting whether any two 3D locations belong to the same object. We learn this field from multiview masks using Gaussian basis
+functions, each jointly modeling relations between two spatial neighborhoods. Their endpoint centers are learned independently of the Gaussians used for scene reconstruction,
+allowing the bases to adapt to instance structure and connect spatially separated object parts. Experiments on ScanNet++ and Replica demonstrate that CoFields outperforms prior
+methods in category-agnostic 3D instance segmentation. We further show that the recovered instances, coupled with language features, improve open-vocabulary semantic segmentation
+on both datasets. [sections] 4.1 Experimental Setup | 5 Conclusion | C Additional Quantitative Results | 1 Introduction | 2 Related Work | 3 Method | 3.1 Gaussian Co-membership
+Fields | 3.2 Learning from Multiview Masks | 3.3 Instance Partitioning | 4 Experiments | 4.1 Experimental Setup | 4.4 Ablation Studies | 4.5 Analysis of Learned Relation Bases | 5
+Conclusion [numbers] Once the references and π \pi are fixed, this assignment can be evaluated at arbitrary scene coordinates. Appendix B Evaluation Details Table 5 : The eight
+evaluated scenes from each dataset. ScanNet++ Replica 8b5caf3398 office0 b20a261fdf office1 66c98f4a9b office2 88cf747085 office3 09c1414f1b office4 9071e139d9 room0 a24f64f7fb
+room1 c49a8c6cff room2 Table 6 : Fixed vocabularies for open-vocabulary semantic segmentation. Predictions use all listed classes for each dataset. Scene-level metrics average over
+classes present in the ground truth. --- We vary the cap from 4,096 to 65,536 in powers of two and use the main-paper results for the default cap of 16,384. The 4,096-basis setting
+keeps the basis count fixed throughout training. For the larger caps, we schedule 27 densification steps, one every 500 relation-training steps from step 2,000 through step 15,000.
+At caps of 8,192, 16,384, 32,768, and 65,536, we allow up to 256, 512, 2,048, and 4,096 new bases per densification step, respectively. Instance mIoU increases from 37.72% at 4,096
+bases to 39.18% at the default cap. --- 4 Experiments Table 1 : Category-agnostic 3D instance segmentation on ScanNet++ and Replica. ScanNet++ Replica Method mIoU (%) ↑ \uparrow
+mAcc@0.25 (%) ↑ \uparrow mAcc@0.50 (%) ↑ \uparrow mIoU (%) ↑ \uparrow mAcc@0.25 (%) ↑ \uparrow mAcc@0.50 (%) ↑ \uparrow MaskClustering  [ 33 ] 33.74 53.20 34.50 23.34 40.81 17.99
+GaussianGrouping  [ 34 ] 14.40 19.24 1.23 14.04 21.58 2.96 SAGA  [ 3 ] 25.44 40.29 18.87 17.47 26.96 9.86 OpenGaussian  [ 32 ] 24.09 39.42 10.68 18.12 29.12 5.46 InstanceGaussian 
+[ 16 ] 31.94 46.04 27.03 21.67 32.49 16.21 CoFields (ours) 39.18 61.21 37.26 26.99 44.87 22.61 Figure 3 : Qualitative comparison of category-agnostic 3D instance segmentation on
+ScanNet++. Colors denote individual instances and are matched to ground truth for visualization; gray indicates unassigned vertices. All methods are displayed on the same mesh with
+identical viewpoints and cutaways. Table 2 : --- Instance segmentation (%) Basis cap mIoU mAcc@0.25 mAcc@0.50 4,096 37.72 59.24 32.60 8,192 38.55 62.08 36.12 16,384 39.18 61.21
+37.26 32,768 39.11 60.11 36.85 65,536 38.72 60.53 34.54 Figure 5 : Runtime and instance segmentation accuracy on ScanNet++. The blue line connects the five CoFields settings,
+labeled by basis cap. Hollow markers indicate that runtime was estimated from logs or file timestamps for at least one scene. Figure 6 : Category-agnostic 3D instance segmentation
+on ScanNet++ and Replica. For each method, we match predicted instances to ground-truth instances by overlap in the displayed view and use the same color for each matched pair.
+[conclusion]  References A Implementation Details A.1 Covariance Parameterization Endpoint neighborhoods. Cross-covariance. Numerical evaluation. A.2 Mask Supervision and
+Consistency Precomputing supervision targets. Pair sampling and observation weights. Mask-noise model. Consistency supervision. A.3 Optimization and Densification Optimization.
+Basis initialization. Gradient-based densification. Pruning. A.4 Instance Decoding Reference selection and proposal retention. Region compatibility and merging. B Evaluation
+Details B.1 Datasets and Metrics Datasets and preprocessing. Category-agnostic instance segmentation. Open-vocabulary semantic segmentation. B.2 Baseline Implementation Details
+MaskClustering. GaussianGrouping. SAGA. OpenGaussian. InstanceGaussian. B.3 Open-Vocabulary Evaluation Protocols Language feature extraction. Multiview aggregation and prediction.
+We presented CoFields, a continuous co-membership field for category-agnostic 3D instance segmentation. CoFields models relations over

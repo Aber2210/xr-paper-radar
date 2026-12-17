@@ -1,0 +1,30 @@
+### 2612.25474 | Improving Counterfactual Action Faithfulness for Surgical World Models [caption] track=世界模型与仿真 cat=cs.CV announce=new level=L0/FULL chars=183867 [abstract] SAFE
+(Surgical Action-Faithfulness Evaluation) benchmarks command response in surgical video world models and consequence accuracy where exact outcomes are known. Across five datasets,
+it combines same-frame command edits, tool/tissue tracks, and clinical judgments. Open models retain $50-98\%$ of logged motion under stop commands. We propose SurgVerse, a method
+combining chunk-relative commands, replay pairs, and real failures. It improves stopping on all five datasets while leaving residual motion. Matched ablations show that failure
+data improves grasp/release responses, while replay pairs improve stopping, reach, and return. Thirty-nine blinded clinicians rate command following $1.57$ points higher than the
+fine-tuned baseline (1--5 scale). On appearance-transferred LapGym, replay pairs lower false success from $15.0\%$ to $1.7\%$ on five always-failing policies across two training
+seeds. In SurRoL, they improve tool tracking but predict success in $18/24$ fast grasps that all fail in execution. We believe SAVE and SurgVerse will help researchers build and
+evaluate surgical world models that follow commands faithfully and predict their consequences reliably. [sections] 5 Conclusion | C Training ablations | I Clinical user study | 1
+Introduction | 2 Related Work | 3 SAFE and SurgVerse | 3.1 Setting | 3.2 SurgVerse Method Design | 3.3 SAFE evaluation | 4 Experiments | 4.1 Stopping and logged fidelity | 4.2 Tool
+motion under edited commands | 4.3 Tissue responses and outcome tests | 4.4 Transfer to held-out datasets | 4.5 Blinded AI-judge review | 4.6 Clinical user study | 5 Conclusion | C
+Training ablations [numbers] CH – – – – 0.23 0.23 0.54 0.54 FT 11.1 11.1 0.35 0.35 0.68 0.68 0.63 0.63 0.72 0.72 0.66 0.66 + fail. 9.9 9.9 0.36 0.36 0.66 0.66 0.71 0.71 0.84 0.84
+0.73 0.73 SV-s 5.2 5.2 0.34 0.34 0.70 0.70 0.70 0.70 0.87 0.87 0.76 0.76 + speed 4.9 \mathbf{4.9} 0.35 0.35 0.78 \mathbf{0.78} 0.82 0.82 0.81 0.81 – + reverse 5.5 5.5 0.31 0.31
+0.71 0.71 0.72 0.72 0.91 0.91 0.84 \mathbf{0.84} SurgVerse 6.0 6.0 0.29 \mathbf{0.29} 0.78 \mathbf{0.78} 0.84 \mathbf{0.84} 0.94 \mathbf{0.94} 0.79 0.79 SurgVerse paired
+differences vs. FT − 5.2 ​ ( 13 ) -5.2(13) − .08 ​ ( 3 ) -.08(3) .11 ​ ( 4 ) .11(4) .21 ​ ( 4 ) .21(4) .22 ​ ( 3 ) .22(3) .13 ​ ( 5 ) .13(5) vs. + fail. − 4.4 ​ ( 10 ) -4.4(10) −
+.09 ​ ( 2 ) -.09(2) .12 ​ ( 2 ) .12(2) .12 ​ ( 5 ) .12(5) .10 ​ ( 5 ) .10(5) .06 ​ ( 4 ) .06(4) A.1 Two-seed training ladder We train each joint-ladder rung with two seeds. Main
+Tab. 4 uses the eligible episodes shared by al --- C 0 C_{0} vs. C 1 C_{1} Better/ n n Stop drift (px) − 4.4 ± 1.0 -4.4\pm 1.0 − 6.4 ± 1.5 -6.4\pm 1.5 72/90 Held travel (px) − 1.9
+± 0.6 -1.9\pm 0.6 − 3.9 ± 0.8 -3.9\pm 0.8 48/63 Held/log share − 0.09 ± 0.02 -0.09\pm 0.02 − 0.11 ± 0.03 -0.11\pm 0.03 46/62 Reach ( 3 × 3\times ) + 0.12 ± 0.02 +0.12\pm 0.02 +
+0.13 ± 0.02 +0.13\pm 0.02 24/29 Reach ( 4 × 4\times ) + 0.12 ± 0.05 +0.12\pm 0.05 + 0.15 ± 0.04 +0.15\pm 0.04 27/29 Return, real turn + 0.10 ± 0.05 +0.10\pm 0.05 + 0.17 ± 0.06
++0.17\pm 0.06 22/29 Return, gen. turn + 0.06 ± 0.04 +0.06\pm 0.04 + 0.10 ± 0.06 +0.10\pm 0.06 17/28 The control seeds differ by + 2.1 ± 1.1 +2.1\pm 1.1  px in tip drift, + 0.03 ±
+0.03 +0.03\pm 0.03 in held-arm share, and − 0.01 ± 0.02 -0.01\pm 0.02 / − 0.03 ± 0.03 -0.03\pm 0.03 in 3 × 3\times / 4 × 4\times reach. Real-turn return is 0.835 0.835 for seed 0
+and 0.769 0.769 for seed 1 ( − 0.065 ± 0.039 -0.065\pm 0.039 --- SV-s: SurgVerse -stop. Parentheses give SE in the last digits: .11 ​ ( 4 ) = .11 ± .04 .11(4)=.11\pm.04 . Stop Hold
+Faster ↑ \uparrow Return ↑ \uparrow Model px ↓ \downarrow share ↓ \downarrow 3 × 3\times 4 × 4\times real gen. CH – – – – 0.23 0.23 0.54 0.54 FT 11.1 11.1 0.35 0.35 0.68 0.68 0.63
+0.63 0.72 0.72 0.66 0.66 + fail. 9.9 9.9 0.36 0.36 0.66 0.66 0.71 0.71 0.84 0.84 0.73 0.73 SV-s 5.2 5.2 0.34 0.34 0.70 0.70 0.70 0.70 0.87 0.87 0.76 0.76 + speed 4.9 \mathbf{4.9}
+0.35 0.35 0.78 \mathbf{0.78} 0.82 0.82 0.81 0.81 – + reverse 5.5 5.5 0.31 0.31 0.71 0.71 0.72 0.72 0.91 0.91 0.84 \mathbf{0.84} SurgVerse 6.0 6.0 0.29 \mathbf{0.29} 0.78
+\mathbf{0.78} 0.84 \mathbf{0.84} 0.94 \mathbf{0.94} 0.79 0.79 SurgVerse paired differences vs. --- Realism columns count generated and real clips called real, then correct
+classifications. Judge SV/FT/tie Release Missed Gen. called real Real called real Accuracy Claude Opus 5.5 32/8/38 47/0 92/58 4/8 5/8 9/16 Claude Sonnet 5.5 34/11/33 47/7 96
+[conclusion]  References A Training and reporting A.1 Two-seed training ladder A.2 Per-dataset models B Evaluation controls and additional tests B.1 Optional decoding B.2 Tissue
+responses in real-video experiments B.3 Exact-outcome tests in simulation B.4 Additional real-video controls SAFE makes action faithfulness measurable through same-frame command
+interventions, instrument and tissue tracking, exact simulator outcomes, and independent clinical judgments. SurgVerse improves stopping across five datasets and held-out folds,
+extends UCSD tool reach and return, and stren

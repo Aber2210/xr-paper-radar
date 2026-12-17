@@ -1,0 +1,24 @@
+### 2612.26353 | SyDH: An Audiovisual Speech Corpus of Audio-Driven Digital Humans [caption] track=评估与数据集 cat=cs.HC announce=new level=L0/FULL chars=51380 [abstract] Virtual humans
+are increasingly deployed across different platforms in several domains, yet little is known about how they influence the perception of audiovisual speech. We introduce SyDH, a
+large-scale corpus of audio-driven digital humans designed to address this gap. Our pipeline follows industry-standard workflows for 3D character creation, using Character Creator,
+facial animation with NVIDIA's Audio2Face, and real-time rendering in Unity, ensuring compatibility with practical deployment scenarios. The corpus comprises 27,200 video clips
+(22.6+ hours) from 12 digital humans, with a subset varying lighting, expressiveness, facial symmetry, and temporal smoothing. Quality metrics confirm high fidelity, and automatic
+audiovisual speech recognition experiments demonstrate audiovisual benefit under noise. SyDH enables researchers to investigate how talking digital humans shape human perception
+and communication, informing the design of more effective and naturalistic virtual avatars across multimedia applications. The complete Unity project and the SyDH corpus are
+released for non-commercial use. [sections] 8 Conclusion | 1 Introduction | 2 Related Works | 3.1 Digital Human | 3.2 Facial Animation | 3.3 Rendering | 3.4 Animation Parameters |
+3.4.1 Expressiveness | 3.4.2 Symmetry | 3.4.3 Temporal Smoothing | 3.5 Summary of Talking Head Synthesis | 4 Dataset Design | 4.1 Ablation Study | 4.2 Source Data | 4.3
+Experimental Setup | 4.4 Findings | 4.4.1 Lighting | 4.4.2 Expressiveness [numbers] 58 ( 7 ). External Links: ISSN 0360-0300 , Link , Document Cited by: §1 , §2 , §6.1 , §6.3 . [5]
+N. Quignon, B. Chopin, Y. --- Escudero, M. Tabain, and P. Warren (Eds.) , Canberra, Australia , pp. 2821–2825 . External Links: ISBN 978-0-646-80069-1 Cited by: §4.4.3 . --- 4.4.2
+Expressiveness Table 1: Average WER (%) over all SNRs of the fine-tuned models for the expressiveness parameter values. Expressiveness 0.00 0.25 0.50 0.75 1.00 1.25 1.50 1.75 2.00
+Avg. WER (%) 7.92 2.91 2.31 2.90 2.84 2.29 2.82 2.12 2.55 k = 0.00 k=0.00 (representing a static face) does not provide visual cues, leading to a clear increase in WER at lower
+SNRs. In contrast, all non-zero settings maintain higher robustness, only showing marginal, non-significant differences (see Table 1 ). Although k = 1.75 k=1.75 yields the lowest
+average WER ( 2.12   % 2.12\text{\,}\mathrm{\%} ), manual inspection revealed that the resulting facial movements appeared unnatural. --- Expressiveness (k): The expression
+intensity is evaluated in the range from 0.0   ( CLOSE 0.0\text{\,}\mathrm{(} static) to 2.0   i 2.0\text{\,}\mathrm{i} n increments of 0.25   0.25\text{\,}\, . 3. Symmetry (d):
+The original asymmetric A2F output ( d = 0 d=0 ) is compared with perfectly symmetric animations ( d = 1 d=1 ). 4. Smoothing (s): An exponential moving average is applied with
+smoothing factors of 0.0   ( CLOSE 0.0\text{\,}\mathrm{(} none), 0.3   , 0.3\text{\,}\mathrm{,} 0.6   , 0.6\text{\,}\mathrm{,} and 0.9   0.9\text{\,}\, . [conclusion]  References
+License: arXiv.org perpetual non-exclusive license arXiv:2612.26353v1 [cs.HC] 16 Dec 2026 Pham Wißmann Riegel Reichenbach Kolossa SyDH: An Audiovisual Speech Corpus of Audio-Driven
+Digital Humans Dinh Nam Alexander Jasmin Tobias Dorothea Abstract Virtual humans are increasingly deployed across different platforms in several domains, yet little is known about
+how they influence the perception of audiovisual speech. We introduce SyDH, a large-scale corpus of audio-driven digital humans designed to address this gap. Our pipeline follows
+industry-standard workflows for 3D character creation, using Character Creator, facial animation with NVIDIA’s Audio2Face, and real-time rendering in Unity, ensuring compatibility
+with practical deployment scenarios. The corpus comprises 27,200 video clips ( 22.6 + 22.6\text{\,}\mathrm{+} hours) from 12 d 12\text{\,}\mathrm{d} igital humans, with a subset
+varying lighting, expressiveness, facial symmetry, and temporal smoothing. Quality metrics

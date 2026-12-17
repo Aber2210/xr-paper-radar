@@ -1,0 +1,25 @@
+### 2612.26485 | RASplat: Reliability-Aware Gaussian Splatting for Generalizable Human Novel View Synthesis [caption] track=化身与人体 cat=cs.CV announce=new level=L0/FULL chars=62189
+[abstract] Generalizable human novel-view synthesis aims to generate RGB images of unseen humans from novel viewpoints using RGB observations captured from known views. Existing
+depth-driven human Gaussian Splatting methods typically convert predicted depths directly into Gaussian centers, implicitly assuming reliable geometry. However, depth estimation is
+inherently uncertain, especially in ambiguous regions such as human boundaries and occlusions, causing unreliable geometry to propagate into Gaussian representations and produce
+floaters, surface misalignment, and duplicated structures. To address this issue, we propose \textbf{RASplat}, a reliability-aware human Gaussian Splatting framework that
+establishes an explicit reliability propagation pathway from geometric estimation to Gaussian attribute prediction. RASplat characterizes geometric reliability from multi-candidate
+responses and cross-view consistency, and incorporates this information with primary geometry in a unified 3D space to construct reliability-aware features for Gaussian prediction.
+Experiments on THuman2.0 and THumanSit demonstrate improved novel-view rendering quality, with fewer floating and ghosting artifacts and cleaner human boundaries. Evaluations on
+real-world captures further validate its robustness, particularly around human boundaries and occluded regions. [sections] 2 Jilin University, Changchun, Jilin, China [numbers]
+Using the pixel-to-voxel correspondence, 𝐅 k vox \mathbf{F}_{k}^{\mathrm{vox}} is mapped to the source views to obtain pixel-aligned 3D support features 𝐅 v ​ o ​ x
+\mathbf{F}^{vox} . The resulting features encode geometry, semantics, reliability, and spatial context. This module does not modify Gaussian centers, but provides reliability-aware
+3D support for predicting Gaussian opacity, scale, and rotation. Method THuman2.0 THumanSit Time (ms) ↓ \downarrow PSNR ↑ \uparrow SSIM ↑ \uparrow LPIPS ↓ \downarrow PSNR ↑
+\uparrow SSIM ↑ \uparrow LPIPS ↓ \downarrow GPS-Gaussian 29.05 0.9698 0.0322 29.71 0.9682 0.0348 124 GHG 25.21 0.9464 0.0616 21.25 0.9222 0.0945 816 EVA-Gaussian 29.73 0.9694
+0.0386 27.51 0.9559 0.0581 385 GoRF 28.28 0.9200 0.0907 25.06 0.9310 0.1019 273 RASplat 30.19 0.9727 0.0203 30.04 0.9689 0.0346 157 Table 1: Quantitative comparison on THuman2.0
+and THumanSit at 1024 × \tim --- 2026 ) , and report Chamfer Distance, mIoU, recall, and F1 score in Table  3 . RASplat achieves superior performance across these metrics,
+demonstrating that reliability-aware geometry construction improves not only rendering quality but also the underlying geometric consistency of reconstructed humans. Configuration
+PSNR ↑ \uparrow SSIM ↑ \uparrow LPIPS ↓ \downarrow Full Model 30.19 0.9727 0.0203 w/o RAVS 29.64 0.9713 0.0307 w/o DRC 29.03 0.9690 0.0321 w/o confidence 29.76 0.9718 0.0306 w/o
+margin 29.98 0.9725 0.0268 w/o entropy 29.80 0.9720 0.0305 w/o active ratio 29.85 0.9721 0.0275 w/o LR consistency 29.74 0.9724 0.0302 Table 4: Component ablation on THuman2.0. DRC
+and RAVS denote Depth Reliability Characterization and Reliability-Aware Voxel Support, respectively. The lower part evaluates individual GRD components. --- RASplat is trained in
+two stages. The Depth Reliability Characterization module is pretrained for 100k iterations, followed by 40k iterations of end-to-end optimization where all modules remain
+trainable. Both stages use AdamW with an initial learning rate of 2 × 10 − 4 2\times 10^{-4} and a weight decay of 1 × 10 − 5 1\times 10^{-5} . Comparison Results Tables  1 and  2
+summarize quantitative comparisons at resolutions of 1024 × 1024 1024\times 1024 and 512 × 512 512\times 512 , respectively. RASplat achieves the best rendering quality while
+maintaining competitive inference efficiency, demonstrating that geometry reliability modeling and cross-view 3D support improve feed-forward Gaussian reconstruction. --- (27) The
+resulting voxel feature 𝐠 k \mathbf{g}_{k} jointly models local 3D geometric consistency, human semantic context, and geometry reliability, providing reliability-aware 3D support
+for subsequent Gaussian attribute prediction. Additional Experiments Data Preprocessing Method THuman2.0 → \rightarrow THumanSit THumanSit → \rightarro [conclusion]

@@ -1,0 +1,30 @@
+### 2612.27228 | OpenVGL: Multi-view Pre-training Enables Efficient Visual Geometry Learning [caption] track=重建与SLAM cat=cs.CV announce=new level=L0/FULL chars=91176 [abstract]
+Feed-forward visual geometry models have steadily improved by training on ever-larger 3D-labeled datasets, with recent systems using millions of annotated sequences. However, such
+data is costly to obtain, and often proprietary, making these systems difficult to reproduce and study. We hypothesize that generalizable visual geometry prediction need not rely
+on large-scale 3D supervision, i.e., multi-view representations can be learned from abundant videos without 3D annotations, and then adapted for 3D prediction with a modest amount
+of labeled data. Specifically, we pre-train a multi-view transformer on millions of clips from existing video datasets using dense correspondence prediction as the sole objective,
+and find that the learned features match or outperform those from other pre-training objectives across several downstream tasks e.g. scene flow and robot action prediction. We then
+adapt this backbone using only 50K publicly available 3D-labeled sequences, and the resulting model, OpenVGL, matches or outperforms state-of-the-art models trained on millions of
+3D-labeled sequences. OpenVGL thus provides a fully open and efficient recipe for visual geometry learning, which we hope allows the community to better study and improve these
+models. [sections] 5 Conclusion | 1 Introduction | 2 Related Work | 3 Multi-view Pre-training | 3.1 Setup | 3.2 Controlled Study: Data Scale and Supervision | 3.3 Learning from
+Large-scale Unlabeled Data | 4 Visual Geometry Learning | 4.1 Setup | 4.3 Data-efficient State-of-the-art Reconstruction | 5 Conclusion [numbers] Method 3D labels ScanNet++ CO3Dv2
+7Scenes NRGBD DTU ETH3D #Seq. AUC@3 AUC@30 AUC@3 AUC@30 AUC@3 AUC@30 AUC@3 AUC@30 AUC@3 AUC@30 AUC@3 AUC@30 DéjàView 167K 28.19 85.54 30.84 80.99 21.98 83.10 81.32 96.00 87.81
+98.78 45.13 87.36 MapAnything 180K 35.54 86.74 12.77 69.68 11.77 71.48 39.75 87.32 4.78 72.55 20.51 60.95 CUT3R 240K 11.97 66.61 16.24 76.07 11.28 66.81 34.90 88.49 8.89 76.25 8.43
+48.85 VGGT 400K 5.63 59.63 21.44 77.06 18.40 76.96 70.53 91.90 98.38 99.84 30.26 75.53 π 3 \pi^{3} ≥ \geq 500K 66.00 92.71 50.95 86.99 19.18 81.96 74.65 95.60 67.10 96.58 36.70
+79.08 Flow3r ≥ \geq 520K 58.90 91.50 49.33 86.90 22.88 85.26 73.58 94.81 60.74 95.73 30.71 76.70 π 4 \pi^{4} ≥ \geq 1M 54.39 91.07 56.86 87.98 21.98 83.40 78.11 94.00 71.11 97.04
+53.16 90.28 DA3-Giant 1.2M 19.32 72.32 44.15 87.26 22.06 82.07 88.89 97.43 91.89 99.19 50.60 80.02 VGGT- Ω \Omega 4M 32.00 82.03 56.62 88.42 22.02 81.09  --- Best , second-best ,
+and third-best average ranks in each column are highlighted. Method 3D labels Static camera Dynamic camera Depth Geometry #Seq. AUC@3 AUC@30 AUC@3 AUC@30 AbsRel δ 1.25
+\delta_{1.25} MSE F@5% DéjàView 167K 5.33 4.67 3.67 3.67 6.43 6.86 6.20 6.40 MapAnything 180K 8.67 8.83 9.33 9.33 7.00 5.57 7.00 6.60 CUT3R 240K 9.50 9.33 9.00 9.33 9.14 9.00 9.60
+8.80 VGGT 400K 7.17 7.17 6.33 6.33 7.86 8.14 7.60 8.20 π 3 \pi^{3} ≥ \geq 500K 5.33 5.17 6.67 6.33 3.00 4.14 3.40 3.40 Flow3r ≥ \geq 520K 5.33 5.17 5.67 6.33 3.71 4.14 2.60 2.20 π
+4 \pi^{4} ≥ \geq 1M 3.83 4.17 6.33 5.67 3.57 2.57 4.20 6.20 DA3-Giant 1.2M 4.00 4.17 2.67 3.33 5.43 5.29 5.20 4.60 VGGT- Ω \Omega 4M 3.00 3.50 1.67 1.67 6.43 6.29 6.00 6.20 OpenVGL
+(Ours) 50K 2.67 2.83 3.67 2.67 2.43 3.00 3.20 2.40 Table 11 : Camera pose estimation on static scenes. We report AUC@3 and AUC@30 as percentages. Higher is better. --- Higher is
+better. For TUM RGB-D, we use the sequences with dynamic objects. Best , second-best , and third-best results in each column are highlighted. Method 3D labels Bonn TUM RGB-D
+DyCheck #Seq. AUC@3 AUC@30 AUC@3 AUC@30 AUC@3 AUC@30 DéjàView 167K 17.86 70.79 32.35 77.25 12.96 77.26 MapAnything 180K 6.92 51.56 8.72 58.65 3.33 62.03 CUT3R 240K 5.50 48.83 10.12
+59.93 6.14 63.53 VGGT 400K 14.56 66.35 29.71 74.76 12.75 70.48 π 3 \pi^{3} ≥ \geq 500K 9.86 61.45 24.69 73.47 22.59 81.46 Flow3r ≥ \geq 520K 14.99 69.00 24.28 72.35 25.29 80.88 π 4
+\pi^{4} ≥ \geq 1M 4.87 50.32 31.93 77.12 39.15 86.90 DA3-Giant 1.2M 16.04 70.56 32.02 74.76 51.75 89.50 VGGT- Ω \Omega 4M 17.09 70.70 38.60 78.40 49.47 90.17 OpenVGL (Ours) 50K
+13.68 69.68 35.06 78.89 43.28 88.23 Table 13 : Depth prediction by dataset. --- Method 3D labels Bonn TUM RGB-D DyCheck #Seq. AUC@3 AUC@30 AUC@3 AUC@30 AUC@3 AUC@30 DéjàView 167K
+17.86 70.79 32.35 77.25 12.96 77.26 MapAnything 180K 6.92 51.56 8.72 58.65 3.33 62.03 CUT3R 240 [conclusion]  Acknowledgements. References A Multi-view Pre-training A.1
+Implementation Details Architecture. Training Details. A.2 Feature analysis Camera and geometry prediction. 2D flow. 3D scene flow. Robot action prediction. A.3 Ablation study
+Supervision. Pre-training data scaling. B Visual Geometry Learning B.1 Code Release B.2 Implementation Details B.2.1 Final Model Training Setup Architecture. Optimization. Training
+objective. Input sampling. Confidence prediction. B.2.2 Ablation Training Setup and Additional Results Transformer geometry head. MLP camera head. Camera-derived scale. Anchor-
+based vs. relative-pose supervision.

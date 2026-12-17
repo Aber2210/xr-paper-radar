@@ -1,0 +1,26 @@
+### 2612.26163 | Seeing Rooms as Lines: Online Floorplan Reconstruction from Unposed RGB Streams [caption] track=重建与SLAM cat=cs.CV announce=new level=L0/FULL chars=70496 [abstract]
+Online multi-room layout reconstruction from sequential monocular RGB observations is challenging due to incomplete structural evidence, camera pose errors, and inconsistent depth
+scales. We propose a floorplan-centric framework that incrementally constructs a global vector floorplan without pre-estimated camera poses. Learned structural lines provide
+bearing constraints toward architectural landmarks, while depth-derived wall observations constrain wall orientation and position in a shared gravity-aligned 2D representation.
+These complementary observations are jointly optimized to refine global wall geometry, camera poses, and frame-wise depth scales. For incremental reconstruction, uncertainty-guided
+optimization selectively updates immature walls and their observing camera poses while keeping mature wall orientations and offsets fixed during regular updates. Wall merges or
+newly introduced loop constraints trigger broader optimization with adaptive expansion. After processing the complete sequence, a final global optimization refines the floorplan,
+while both online and final maps are retained. Connected multi-room layouts are recovered from the reconstructed floorplan. Using per-room ground-truth heights for 3D evaluation,
+our method achieves 3D IoUs of 85.7% and 61.8%, with Chamfer distances of 0.276m and 0.49m, on ASE and ScanNet++, respectively. [sections] 7 Conclusion | C Floorplan-level
+Structural Optimization Details | 1 Introduction | 2.1 Room Layout Estimation | 2.2 Floorplan-based Scene Understanding | 3 Method | 3.1 Problem Formulation | 3.2 Line Proposal
+Estimation | 3.3 Floorplan-level Structural Optimization | 3.3.1 Structural Integration | 3.3.2 Joint Structural Optimization | 4 Experimental Setup | 4.1 Datasets | 4.2 Evaluation
+Protocol | 5.1 Room Layout Estimation | 5.2 Ablation on Structural Optimization | 6 Limitations and Future Work | 7 Conclusion [numbers] Time/frame denotes the average processing
+time per frame. All 3D evaluations use per-room ground-truth heights. 3D Recall Pixel-wise Processing Dataset Variant IoU ↑ \uparrow Chamfer ↓ \downarrow Wall ↑ \uparrow Room ↑
+\uparrow Depth ↓ \downarrow Normal ↑ \uparrow Time/frame ↓ \downarrow ASE Full Model 85.7 0.276 57.9 29.7 0.482 84.6 97 ms w/o Final Optimization 83.8 0.314 53.3 23.8 0.502 83.8 95
+ms w/o Re-linking 85.1 0.316 58.0 28.7 0.490 84.2 93 ms w/o Bearing Guard 85.7 0.277 57.8 29.7 0.485 84.4 99 ms ScanNet++ Full Model 61.8 0.49 36.0 1.9 0.472 61.5 113 ms w/o Final
+Optimization 56.1 0.644 25.9 0.0 0.503 55.0 106 ms w/o Re-linking 54.6 0.617 27.5 0.0 0.605 51.1 102 ms w/o Bearing Guard 57.9 0.533 35.9 1.9 0.531 57.6 125 ms * The variant
+without final optimization corresponds to the online map before end-of-sequence global refinement. Tab. 2 evaluates the contributions of final glo --- Dai (2023) ScanNet++: A High-
+Fidelity Dataset of 3D Indoor Scenes . In ICCV , pp. 12–22 . External Links: ISBN 979-8-3503-0718-4 , Document , Link Cited by: Figure 6 , Figure 6 , Appendix D , §4.1 . [32] Y.
+--- 3856–3865 . External Links: ISBN 978-1-6654-6946-3 , Document , Link Cited by: §2.2 . [6] D. DeTone, T. Malisiewicz, and A. --- 15119 , pp. 247–263 . External Links: Document ,
+Link Cited by: Figure 5 , Figure 5 , Appendix D , §1 , §2.1 , §4.1 . [2] N. Carion, L. [conclusion]  References A Line Proposal Details Gravity Refinement. Feature Encoding and
+Candidate Generation. Candidate-wise Refinement. Training Details. Structural Filtering and Semantic Verification. Structural Observation Construction. B Evaluating Structural
+Lines for Single-view Layout Difference from Prior Outputs. Lines to Layout. Evaluation Protocol. Results. Our method reconstructs room layouts online from sequential RGB
+observations, but several limitations remain. First, structural line detection and association can be affected by occlusions and ambiguous boundaries, potentially influencing
+subsequent floorplan integration. Second, although uncertainty-guided optimization selectively updates structural variables, revisiting historical frames and estimating posterior
+uncertainty introduce additional computational costs, particularly for longer sequences. Furthermore, our evaluation primarily covers single-floor environments and uses per-room
+ground-truth heights for 3D evaluation. Comp

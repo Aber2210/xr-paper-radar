@@ -1,0 +1,30 @@
+### 2612.25832 | WorldMax: Agentic Long Video Generation from a Code World [caption] track=世界模型与仿真 cat=cs.CV announce=new level=L0/FULL chars=80498 [abstract] Long-form video
+generation holds immense promise for automated filmmaking. However, existing pipelines propagate cross-shot state primarily through generated visual frames, struggling to maintain
+coherent 3D world evolution across shots, and their parallel scheduling relies on shot dependencies heuristically inferred from text. We present WorldMax, a multi-agent framework
+that automates long-form video generation from script writing and world construction to shot planning and video synthesis with a persistent, executable code world. Our systematic
+exploration shows that coarse proxy videos suffice to convey precise geometric and kinematic constraints, while other information, such as detailed static appearance and semantic
+actions, can be conveyed through reference images and text. Based on these findings, we design specialized agent skills for this tri-channel division of labor. Furthermore,
+WorldMax deterministically derives shot dependencies from shared visible foreground content in the 3D scene. Shots separated by low-overlap cuts can be generated in parallel, while
+higher-overlap cuts require sequential generation with the preceding shot's last frame serving as an appearance reference. Experiments on ViMax-Bench show that WorldMax outperforms
+existing methods in long-horizon consistency, scheduling efficiency, and video quality. The code will be released at https://github.com/jankinf/WorldMax [sections] 5 Conclusion | C
+Additional Experimental Results | 1 Introduction | 2 Related Work | 3.1 Overview and Formulation | 3.2 Tri-Channel Conditioning and Agent Skills | 3.3 Visibility-Based Dependency
+Scheduling | 3.4 Multi-Agent Collaboration and Verification | 4 Experiments | 4.1 Comparison with Existing Systems | 4.2 Impact of Agent Skills on Cost and Quality | 4.3 Human
+Preference Evaluation | 4.4 Scheduling Efficiency and Consistency Trade-off | 5 Conclusion [numbers] Metric Native skills Contract skills ( L 0 L_{0} ) Δ \Delta Total time (min)
+72.6 41.6 − 43 % -43\% Input tokens (M) 17.2 11.5 − 33 % -33\% Output tokens (k) 412.0 277.8 − 33 % -33\% Generated code (LOC) 1,303 965 − 26 % -26\% (b) Blind VLM video preference
+(contract win rate). Dimension Gemini-3.6-F Gemini-4-A Qwen4-M Pooled Physics 4/6 4/6 6/6 78% Semantic 4/6 4/6 3/5 65% Aesthetic 4/6 4/6 4/4 75% Table 4 : Pairwise human
+preference. Majority-vote win rates (%) for WorldMax in pairwise comparisons of cross-scene consistency (CSC), semantic following (SF), and aesthetic quality (AQ). Each story pair
+was independently evaluated by five human raters, with randomized left–right presentation. Results are grouped by story length. --- Whereas the native arm expends code budget on
+fine geometry that video repainting ultimately discards, the contract arm reallocates this budget toward spatial layout, timing, and camera occlusion. Table 3 : Impact of agent
+skills on (a) world-authoring cost and (b) downstream video quality (order-consistent blind VLM preference across three shots). (a) World-authoring cost. Metric Native skills
+Contract skills ( L 0 L_{0} ) Δ \Delta Total time (min) 72.6 41.6 − 43 % -43\% Input tokens (M) 17.2 11.5 − 33 % -33\% Output tokens (k) 412.0 277.8 − 33 % -33\% Generated code
+(LOC) 1,303 965 − 26 % -26\% (b) Blind VLM video preference (contract win rate). Dimension Gemini-3.6-F Gemini-4-A Qwen4-M Pooled Physics 4/6 4/6 6/6 78% Semantic 4/6 4/6 3/5 65%
+Aesthetic 4/6 4/6 4/4 75% Table 4 : Pairwise human preference. --- CSC SF AQ Avg. CSC SF AQ Avg. ViMax [ 10 ] 37.5 37.5 45.8 40.3 30.4 41.3 39.1 37.0 32.9 40.0 41.4 38.1 WorldMax
+62.5 62.5 54.2 59.7 69.6 58.7 60.9 63.0 67.1 60.0 58.6 61.9 Contract skills cut total authoring time from 72.6 to 41.6 min ( − 43 % -43\% ) and both input and output tokens by 33 %
+33\% (Table  3(a) ) through two mechanisms. First, replacing articulated joint hierarchies with the shared cylinder builder reduces initial code volume by 26 % 26\% (from 1,303 to
+965 LOC). Second, because the blockout contract is deterministically checkable, final verification shifts from a costly structural rebuild to a lightweight localized patch,
+reducing verification overhead by nearly an order of magnitude. --- Xia, and C. Huang (2026) ViMax: agentic video generation . Note: arXiv:2606.07649 Cited by: §1 , §2 , §3.3 , §4
+, §4 , §4.3 , Table 2 , Table 2 , Table 4 . [11] O. Kupyn, T. [conclusion]  References A Agent Skills Blockout Skill (World Coder). World Continuity Skill (World Coder). Scale-
+Locked Reference Skill (Reference Assets Agent). Semantic Storyboard Skill (Storyboard Agent). B Visibility-Based Scheduling Algorithm Implementation details. Scheduling
+properties. We present WorldMax, a multi-agent framework for long-form video generation grounded in a persistent, executable 3D world, enabling explicit scene-state management
+beyond reliance on generated 2D frames. Through controlled diagnostic studies, we establish a complementary tri-channel conditioning strategy: coarse, real-scale cylindrical
+proxies encode geometric and kinematic constraints, s

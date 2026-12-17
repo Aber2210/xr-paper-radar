@@ -1,0 +1,30 @@
+### 2612.27150 | Not All Pairs Need All Correspondences: Correspondence-Adaptive Budgets with Calibrated Risk for Robust Point Cloud Registration [caption] track=重建与SLAM cat=cs.CV
+announce=new level=L0/FULL chars=85343 [abstract] Robust 3D point cloud registration spends much of its runtime building compatibility structures over large correspondence sets.
+When the correspondences are sorted by geometric consistency, many pairs can be registered from a short prefix, although the required number of correspondences varies from pair to
+pair. We propose Correspondence-Adaptive Budgets (CAB), a plug-and-play wrapper around existing estimators that chooses the budget for each pair. A lightweight gate sends hard
+pairs directly to the full budget, and for the remaining pairs the estimator runs on increasingly long prefixes until a controller decides to stop. We calibrate the controller
+separately for each difficulty group using Learn-then-Test. Assuming i.i.d. pairs within each group, this guarantees with 90% confidence that the probability of the full estimator
+succeeding and CAB failing is at most 1%, regardless of the mixture of difficulty groups. On a pre-registered blind test of 2,623 previously unseen pairs, CAB matches the recall of
+the full estimator while achieving CPU speedups of 1.68$\times$, 2.10$\times$ and 2.71$\times$ for SC$^2$-PCR, TurboReg and MAC, respectively, on pairs with more than 30% overlap.
+GPU speedups range from 1.78$\times$ to 3.44$\times$. At lower overlap, CAB remains at least as fast as the full budget estimator. On a second blind test with recalibration, the
+risk of CAB stays at or below 0.31%, while marginal calibration reaches 1.7-2.5% above 30% overlap. Over all 72 conditions, the highest realized risk is 0.62%. [sections] 8
+Acknowledgements | C Ordering of correspondences | 1 Introduction | 2 Related Work | 3 Method | 3.1 Two-pass ordering | 3.2 Allocate computation per pair | 3.2.1 Hardness gate |
+3.2.2 Stopping policy | 3.3 Guarantee: Learn-then-Test per group | 4 Experimental setup | 5 Results | 5.1 Guarantee under shift | 5.2 Equal time | 5.3 Why it works | 5.4 Ablations
+| 6 Limitations | 7 Conclusions [numbers] SC 2 -PCR TurboReg MAC Policy RR ↑ \uparrow Lost ↓ \downarrow T ↓ T\downarrow RR ↑ \uparrow Lost ↓ \downarrow T ↓ T\downarrow RR ↑
+\uparrow Lost ↓ \downarrow T ↓ T\downarrow Full budget 93.1 0.0 2,491 92.9 0.0 4,187 92.6 0.0 7,138 Fixed 500 80.9 13.0 140 81.1 12.2 327 81.7 11.2 176 Fixed 1,000 85.4 8.2 331
+85.4 8.0 662 85.7 7.1 571 Fixed 2,000 90.7 3.2 930 90.4 3.1 1,598 90.4 2.3 2,200 CAB (ours) 93.1 0.0 1,311 92.9 0.0 1,916 92.5 0.1 2,680 Comparison with fixed budgets. Fixed
+budgets in our order are faster but lose 11–13 % of all pairs at 500 correspondences and 2–3 % at 2,000 ( table   4 ); CAB loses at most 0.1 % while running 1.90–2.66 × \times
+faster than the full budget. 5.1 Guarantee under shift Over all 72 evaluated conditions (12 test sets, three estimators, two orders), the realized risk of CAB is at most 0.62 %. Of
+the 90 groups of SC 2 -PCR and TurboReg the proposition bound --- The table varies the number of anchors m m and the pool P P they are chosen from (main paper, Sec. 3.1; SC 2 -PCR
+success on 300 random validation pairs). Results change little for P ≥ 500 P\geq 500 , the smaller pool P = 250 P=250 gives a few inliers fewer and a slightly lower success rate.
+Table S3 : Sensitivity of the two-pass order to the number of anchors m m and their pool P P (3DMatch validation pairs): mean number of true inliers among the first 250 and 500
+correspondences, and SC 2 -PCR success (%) at N = 500 N=500 . Bold: the setting of the paper. m m P P Inliers, first 250 Inliers, first 500 SC 2 -PCR, N = 500 N=500 50 250 96.5
+141.4 62.3 500 101.8 147.3 66.3 1,000 103.0 148.4 65.3 100 250 96.8 142.3 63.7 500 104.7 150.4 67.0 1,000 107.1 152.3 68.7 200 250 96.0 142.1 65.7 500 104.7 151.1 69.7 1,000 109.9
+155.2 68.7 End to end comparison. --- Unsolved: share of pairs no stage registers. Overlap Estimator Ladder CAB Oracle Give-up Unsolved >  30 {>}\,30  % SC 2 -PCR 500–4000 1.90 ×
+\times 3.59 × \times 4.89 × \times 6 % TurboReg 500–4000 2.19 × \times 3.40 × \times 4.66 × \times 7 % MAC 500–2000–4000 2.66 × \times 6.12 × \times 12.97 × \times 7 % 10–30 % SC 2
+-PCR 500–4000 1.04 × \times 1.31 × \times 3.44 × \times 46 % TurboReg 500–4000 1.08 × \times 1.28 × \times 3.41 × \times 47 % MAC 500–2000–4000 1.06 × \times 1.35 × \times 5.97 ×
+\times 45 % Equal time on 3DLoMatch. Table   S16 completes main Tab. 2 on 3DLoMatch, where the cheaper variants lose registrations that the full budget makes (main paper, Sec.
+5.2). --- Table S3 : Sensitivity of the two-pass order to the number of anchors m m and their pool P P (3DMatch validation pairs): mean number of true inliers among the first 250
+and 500 correspondences, and SC 2 -PCR success (%) at N = 500 N=500 . Bold: the setting of the paper. m m P P Inliers, first 250 Inliers, first 500 SC 2 -PCR, N = 500 N=500 5
+[conclusion]  The bound assumes i.i.d. pairs within each group and does not formally extend beyond calibration scenes. Blind tests provide empirical evidence of transfer ( section
+5.1 ). After refitting and recalibrat

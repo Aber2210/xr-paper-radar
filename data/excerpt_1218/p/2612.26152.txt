@@ -1,0 +1,30 @@
+### 2612.26152 | PuzzleGS: Learning Editable Texture Atlases from Object-Centric 3D Gaussian Splatting [caption] track=神经渲染 cat=cs.CV announce=new level=L0/FULL chars=50004
+[abstract] 3D Gaussian Splatting (3DGS) supports high-quality reconstruction and real-time rendering, but its appearance is stored in unstructured per-primitive attributes rather
+than a coherent texture map, making object-level texture editing difficult. We present PuzzleGS, an editable representation that organizes surface-aligned Gaussians as adaptive
+puzzle pieces in a shared canonical texture atlas. Starting from a pretrained 3DGS, we learn a distortion-aware bidirectional mapping between its frozen reconstructed geometry and
+the atlas domain. A customized rasterizer performs per-pixel atlas queries within each surfel footprint using a Jacobian-based texture-coordinate approximation. PuzzleGS factorizes
+appearance into shared albedo, per-surfel shading, and view-dependent spherical-harmonics residuals, while local alpha textures control surfel support. A residual surfel layer
+recovers localized details that are poorly represented by a single atlas. Texture replacement and painting therefore modify only the global atlas, preserving geometry and the
+remaining appearance factors without retraining. Experiments demonstrate more coherent multi-view editing and visibly lower texture distortion than Texture-GS, while retaining
+rendering fidelity close to reconstruction-oriented Gaussian baselines. [sections] 5 Conclusion | 1 Introduction | 2 Related Work | 2.1 Gaussian Splatting and Textured Primitives |
+3 Method | 3.1 Neural UV Parameterization | 3.2 Puzzle Gaussian Splatting | 3.3 Optimization | 4.1 Experimental Setup | 4.2 Texture Editing and Rendering Fidelity | 4.3 Ablation
+Analysis | 4.4 Limitations and Future Work | 5 Conclusion [numbers] PuzzleGS preserves reconstruction details while producing more coherent, lower-distortion retexturing across
+datasets. DTU BlendedMVS Blender Method Edit? Tex. Dist. PSNR ↑ \uparrow SSIM ↑ \uparrow LPIPS ↓ \downarrow PSNR ↑ \uparrow SSIM ↑ \uparrow LPIPS ↓ \downarrow L1 ↓ \downarrow PSNR
+↑ \uparrow SSIM ↑ \uparrow LPIPS ↓ \downarrow L1 ↓ \downarrow 3DGS ✗ – 30.30 0.9113 0.1434 23.486 0.8811 0.1313 0.02997 35.348 0.9852 0.0112 0.00433 2DGS ✗ – 28.89 0.8839 0.1540
+23.665 0.8312 0.2188 0.03172 33.842 0.9750 0.0235 0.00567 Texture-GS ✓ High 29.51 0.8992 0.1443 23.608 0.8549 0.1369 0.03124 33.098 0.9721 0.0211 0.00626 PuzzleGS (Ours) ✓ Low
+30.08 0.9099 0.1196 23.618 0.8677 0.1404 0.03004 33.189 0.9768 0.0183 0.00597 Table 1: Texture editability, texture distortion, and novel-view synthesis quality. --- We also
+evaluate a four-chart variant for novel-view synthesis on BlendedMVS and Blender. Metric Texture-GS UVGS PuzzleGS (Ours) Overlap / occupied ↓ \downarrow 6.96% 15.98% 1.77%
+Orientation anomaly ↓ \downarrow 8.31% 17.85% 2.19% Occupancy ↑ \uparrow 85.57% 53.21% 52.51% Conformal distortion ↓ \downarrow 0.92 1.09 0.36 Norm. area distortion ↓ \downarrow
+0.84 0.95 0.39 Table 2: UV mapping quality averaged over ten DTU scenes. Configuration PSNR ↑ \uparrow SSIM ↑ \uparrow LPIPS ↓ \downarrow L1 ↓ \downarrow w/o Alpha Texture 29.32
+0.9011 0.1296 0.0135 w/o Residual Surfels 29.71 0.8980 0.1268 0.0132 w/o Shading Texture 28.73 0.8886 0.1449 0.0155 w/o SH Residual 29.83 0.9031 0.1203 0.0129 w/o Shading Reg.
+29.87 0.9044 0.1188 0.0127 Full Model 30.08 0.9099 0.1196 0.0123 Table 3: Component ablation on DTU evaluated with novel-view synthesis metrics. Shading Reg. denotes ℒ shading
+\mathcal{L}_ --- In European Conference on Computer Vision , pp. 37–53 . Cited by: §1 , §2.2 , §3.2 , §4.1 , Table 4 . Yang et al. (2022) B. --- Bidirectional Cycle Consistency. To
+make the learned maps mutually consistent, we enforce cycle consistency in both directions: ℒ 3 → 2 → 3 \displaystyle\mathcal{L}_{3\to 2\to 3} = 1 N ​ ∑ i = 1 N ‖ 𝐱 i − ϕ − 1 ​ ( ϕ
+⁡ ( 𝐱 i ) ) ‖ 2 , \displaystyle=\tfrac{1}{N}\textstyle\sum_{i=1}^{N}\bigl\|\mathbf{x}_{i}-\phi^{-1}(\phi(\mathbf{x}_{i}))\bigr\|^{2}, ℒ 2 → 3 → 2 \displaystyle\mathcal{L}_{2\to
+3\to 2} = 1 M ​ ∑ j = 1 M ‖ 𝐮 j − ϕ ⁡ ( ϕ − 1 ​ ( 𝐮 j ) ) ‖ 2 , \displaystyle=\tfrac{1}{M}\textstyle\sum_{j=1}^{M}\bigl\|\mathbf{u}_{j}-\phi(\phi^{-1}(\mathbf{u}_{j}))\bigr\|^{2},
+(1) where { 𝐱 i } \{\mathbf{x}_{i}\} are surface points from rendered depth maps, and { 𝐮 j } \{\mathbf{u}_{j}\} are uniformly sampled UV coordinates. The 3D-to-UV-to-3D term
+anchors the atlas to the observed surface, while the UV-to-3D-to-UV term discourages unused or collapsed atlas regions. Distortion Losses. A useful atl [conclusion]  Training Time.
+Topological Failure Cases. References License: arXiv.org perpetual non-exclusive license arXiv:2612.26152v1 [cs.CV] 16 Dec 2026 PuzzleGS: Learning Editable Texture Atlases from
+Object-Centric 3D Gaussian Splatting Chengkun Li \corresponding Kai Chen Shi Qiu Jason Ying-Kuen Chan Qi Dou Abstract 3D Gaussian Splatting (3DGS) supports high-quality
+reconstruction and real-time rendering, but its appearance is stored in unstructured per-primitive attributes rather than a coherent texture map, making object-level texture
+editing difficult. We present PuzzleGS , an editable representat

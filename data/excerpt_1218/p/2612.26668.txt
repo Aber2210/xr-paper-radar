@@ -1,0 +1,30 @@
+### 2612.26668 | How Much Do Human Body Priors Inform 3D Gaze? [caption] track=化身与人体 cat=cs.CV announce=new level=L0/FULL chars=64831 [abstract] Reconstructing both how a person
+moves and where they look from everyday monocular video is essential for virtual reality, character animation, and embodied robotics. While 3D human mesh recovery (HMR) models now
+predict accurate 3D pose and shape from a single image, 3D gaze estimation still relies on visible frontal faces, large-scale head-crop weak supervision, or complex multi-modal
+pipelines. We revisit 3D gaze estimation from a body-centric perspective: can a pretrained 3D HMR model also serve as a foundation for gaze estimation? Our key insight is that its
+reconstructed body geometry provides a structural prior for gaze even when facial cues are unavailable, while its visual features supply complementary appearance cues, especially
+when the face is visible. We introduce 3D Body Gaze (3BG), a lightweight, backbone-agnostic dual-stream gaze decoder that extends frozen HMR models to jointly recover 3D body
+meshes and gaze from a single person crop in one forward pass. In the backbone's native 3D head frame, 3BG pairs a pixel-free 3D skeleton stream with a visual stream, supervises
+each solely with a von Mises-Fisher (vMF) negative log-likelihood, and combines their estimates via closed-form concentration-weighted spherical fusion. Using only standard single-
+dataset supervision, 3BG with SAM 3D Body achieves errors of 11.4, 16.6, and 18.5 degrees on GFIE, zero-shot CAD-120, and GAFA, outperforming every compared baseline, including
+multi-modal pipelines and head-crop models pre-trained on millions of pseudo-labelled web heads; with CameraHMR, it achieves 12.2, 15.5, and  [sections] 6 Conclusion | 1
+Introduction | 2 Related Work | 3 Method | 3.1 Backbone-Agnostic HMR Interface and Canonical Head Frame | 3.3 Clean Visual Stream | 3.4 Per-Branch vMF Supervision and Closed-Form
+Fusion | 4 Experiments | 4.1 Experimental Setup | 4.2 Comparison to Baselines | 4.3 Ablation Study | 4.4 Analysis of Gaze and Body-Part Cues | 5 Discussion | 6 Conclusion [numbers]
+[ 25 ] ✔ gt ✔ ✔ 26.7 34.8 Rt-Gene  [ 7 ] ✔ 21.0 26.5 Gaze360  [ 20 ] ✔ 19.8 20.6 Chong et al. [ 4 ] ✔ gt ✔ ✔ 20.8 31.9 GFIE  [ 10 ] ✔ gt ✔ ✔ 17.7 19.8 GFIE  [ 10 ] + 3D ✔ gt ✔ ✔
+16.4 17.8 Toaiari et al. [ 41 ] ✔ gt ✔ ✔ 15.9 − - GaT  [ 42 ] ✔ 15.7 − - GazeD  [ 2 ] ✔ ✔ 13.6 − - GA3CE  [ 19 ] ✔ pred ✔ ✔ 12.3 24.5 Pose2Gaze  [ 14 ] ✔ 11.7 19.3 ST-WSGE (GaT) ‡
+ [ 42 ] ✔ 13.0 − - FlexGaze-B ∗   [ 24 ] ✔ 12.1 17.6 3BG (CameraHMR) ✔ 12.2 15.5 3BG (SAM 3D Body) ✔ 11.4 16.6 − - not reported and GFIE-trained checkpoint unavailable. Italicised
+baselines use extra external gaze data: ‡ 2D GazeFollow weak supervision; ∗ 3.24M pseudo-labelled web heads plus eight gaze datasets including GFIE, evaluated on 100% of both test
+sets with official checkpoints. 4.1 Experimental Setup We evaluated 3BG on three public 3D gaze benchmarks. --- [ 25 ] , Chong et al. [ 4 ] , GFIE  [ 10 ] , GFIE+3D  [ 19 ] ),
+head-crop 3D regressors (Rt-Gene  [ 7 ] , Gaze360  [ 20 ] , GaT / ST-WSGE  [ 42 ] , FlexGaze-B  [ 24 ] ), and multi-modal 3D pipelines (Toaiari et al. [ 41 ] , GazeD  [ 2 ] ,
+GA3CE  [ 19 ] ). On GAFA, we compared against Dias et al. [ 6 ] , ETH-XGaze  [ 46 ] , Gaze360  [ 20 ] , the GAFA models (single-frame, temporal, and 3D)  [ 30 , 19 ] , GazeD  [ 2 ]
+, and GA3CE  [ 19 ] . --- 4 Experiments Table 1: Evaluation on GFIE and zero-shot CAD-120 (3D mean angular error, MAE, in degrees). Best results among standard GFIE-trained methods
+are in bold , second-best underlined . gt: ground truth, pred: predicted depth, Crop H : head crop, Crop B : body crop. Method Scene Depth 2D Gaze Crop H Crop B GFIE ↓ \downarrow
+CAD-120 ↓ \downarrow Random 84.4 70.3 Centre 87.2 75.9 GazeFollow  [ 33 ] ✔ gt ✔ ✔ 41.5 44.1 Lian et al. [ 25 ] ✔ gt ✔ ✔ 26.7 34.8 Rt-Gene  [ 7 ] ✔ 21.0 26.5 Gaze360  [ 20 ] ✔ 19.8
+20.6 Chong et al. [ 4 ] ✔ gt ✔ ✔ 20.8 31.9 GFIE  [ 10 ] ✔ gt ✔ ✔ 17.7 19.8 GFIE  [ 10 ] + 3D ✔ gt ✔ ✔ 16.4 17.8 Toaiari et al. --- Cited by: §1 , §1 , §2.2 , §4.1 , §4.1 , Table 2
+, Table 2 , Table 2 . [31] P. Patel and M. J. Black (2025) Camerahmr: aligning people with perspective . [conclusion]  3D Body Priors as a Rich Source of Gaze Cues. Implications
+for Digital Humans and Embodied Robotics. Limitations and Future Work. References License: CC BY-NC-SA 4.0 arXiv:2612.26668v1 [cs.CV] 16 Dec 2026 How Much Do Human Body Priors
+Inform 3D Gaze? Chuhan Jiao Xiaofu Jin Yao Wang Andreas Bulling Affiliation: University of Stuttgart Abstract Reconstructing coherent 3D human behaviour from everyday monocular
+video – capturing both how a person moves and where they look – is essential for virtual reality, character animation, and embodied robotics. While monocular 3D human mesh recovery
+(HMR) models now predict accurate 3D pose and shape from a single image, 3D gaze estimation still relies on visible frontal faces, large-scale head-crop weak supervision, or
+complex multi-modal pipelines requiring scene context, depth maps, and multiple crops. We revisit 3D gaze estimation from a body-centric perspective: can a pretrained 3D HMR model
+also serve as a foundation f

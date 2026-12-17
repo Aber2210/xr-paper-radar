@@ -1,0 +1,30 @@
+### 2612.26540 | EgoReal: Scaling Egocentric 3D Human Pose Estimation in the Wild [caption] track=化身与人体 cat=cs.CV announce=new level=L0/FULL chars=50507 [abstract] Recovering the
+wearer's 3D body from everyday egocentric video requires supervision that is difficult to acquire outside capture studios. Short stereo baselines and severe occlusion make 2D
+observations incomplete and unstable. We present EgoReal, combining a supervision pipeline, a dataset and a model for 3D human pose recovery from one fisheye stereo pair. The
+pipeline starts with approximately 30k manually annotated images to initialise a 2D extractor. Joint multiview SMPL fitting and human review of continuous clips produce accepted
+coordinates and 3D pseudo-labels, which iteratively improve the extractor and expand the labelled pool. The resulting corpus contains 2.0 million synchronised samples from 127
+subjects and 18 activities, with four fisheye images per sample. EgoRealMesh uses this supervision to recover the body from one stereo pair. It combines shared 2D observations
+without calibration input with calibrated rays in joint tokens, explicitly accounting for each camera setup during 3D lifting. On the UnrealegoRW benchmark, using target
+calibration but no benchmark images or pose labels for training, the pipeline trained with optical motion capture (MoCap) data and EgoReal achieves 121.3 mm hip-relative MPJPE,
+compared with 144.3 mm for training on MoCap alone. MoCap validation accuracy remains comparable, supporting transfer across capture setups. Data, labels and code are planned for
+release. [sections] V Multiview Annotation and Stereo Pose Inference | VI Experimental Evaluation | VII Discussion and Conclusion | I Introduction | II Related Work | III From
+Video to Training Supervision | IV Wearable Capture and Dataset Construction | V Multiview Annotation and Stereo Pose Inference | VI Experimental Evaluation | VII Discussion and
+Conclusion [numbers] The 3D network evaluations in Table   II instead use the earlier canonical SMPL-H joints converted from BVH exported by optical capture. Camera timestamps
+select the nearest samples of the 120 Hz reference; tracked camera transforms express the joints in the camera frame. Samples with missing camera tracking are filled from the
+nearest valid frame. These cached body model references inherit errors from conversion and timestamp alignment and differ from directly measured marker positions. Results under the
+current protocol in Table   II (a) use the same 15 joints, with SMPL indices [ 12 , 16 , 17 , 18 , 19 , 20 , 21 , 1 , 2 , 4 , 5 , 7 , 8 , 10 , 11 ]
+[12,16,17,18,19,20,21,1,2,4,5,7,8,10,11] . --- These cached body model references inherit errors from conversion and timestamp alignment and differ from directly measured marker
+positions. Results under the current protocol in Table   II (a) use the same 15 joints, with SMPL indices [ 12 , 16 , 17 , 18 , 19 , 20 , 21 , 1 , 2 , 4 , 5 , 7 , 8 , 10 , 11 ]
+[12,16,17,18,19,20,21,1,2,4,5,7,8,10,11] . Hip-relative MPJPE ( MPJPE hip \text{MPJPE}_{\text{hip}} ) subtracts each body’s hip midpoint, without fitting rotation or scale. PA-
+MPJPE ( PA-MPJPE ) additionally fits a similarity transform. Absolute MPJPE ( MPJPE abs \text{MPJPE}_{\text{abs}} ) measures joint distances in the camera frame without alignment;
+neck-relative MPJPE ( MPJPE neck \text{MPJPE}_{\text{neck}} ) is used only for label fitting. --- Fig. 5 : Shared stereo extractor. Fused DINOv3 features predict joint heatmaps and
+limb directions for both views. For each view the head emits J = 15 J=15 joint heatmaps and L = 14 L=14 limb orientation fields, and the orientation of a limb is written as the
+pair ( cos ⁡ α l , sin ⁡ α l ) (\cos\alpha_{l},\sin\alpha_{l}) so that it stays continuous across the wrap at ± π \pm\pi . Stacking both views gives 𝐇 ^ ∈ ℝ 86 × 64 × 64
+\hat{\mathbf{H}}\in\mathbb{R}^{86\times 64\times 64} , since 2 × ( 15 + 2 ⋅ 14 ) = 86 2\times(15+2\cdot 14)=86 . --- The weights are w J = 18.8 w_{\text{J}}=18.8 , w z = 0.2
+w_{\text{z}}=0.2 , w β = 0.1 w_{\beta}=0.1 , w t = w φ = 0.15 w_{\text{t}}=w_{\varphi}=0.15 , w 2D = 10 w_{\text{2D}}=10 , w pz = 0.02 w_{\text{pz}}=0.02 and w p ​ β = 0.005
+w_{\text{p}\beta}=0.005 . Where fitting energy filtering is enabled, w s = clip ⁡ ( ( τ E − E ) / τ E ,  0.05 ,  1 ) w_{s}=\mathrm{clip}\big((\tau_{E}-E)/\tau_{E},\,0.05,\,1\big)
+with τ E = 500 \tau_{E}=500 ; samples with E > τ E E>\tau_{E} are excluded. Otherwise, w s = 1 w_{s}=1 . In Equation   4 , w s w_{s} weights the joint, available parameter and
+reprojection losses before batch reduction, but not the latent or shape priors. The transfer training of Sec. [conclusion]  References License: arXiv.org perpetual non-exclusive
+license arXiv:2612.26540v1 [cs.CV] 16 Dec 2026 EgoReal: Scaling Egocentric 3D Human Pose Estimation in the Wild Hairong Qu Affiliation: City University of Hong Kong, Hong Kong SAR,
+China. Affiliation: Beihang University, Beijing, China. Hongyu Ma Affiliation: City University of Hong Kong, Hong Kong SAR, China. Shiqi Zhao Affiliation: City University of Hong
+Kong, Hong Kong SAR, China. Kai Shi Affiliation: City University of Hong Kong, Hong Kong SAR, China.

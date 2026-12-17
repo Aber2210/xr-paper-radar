@@ -1,0 +1,28 @@
+### 2612.25196 | Industrial-Grade Visual Odometry: Tightly Coupled Encoder Fusion in cuVSLAM [caption] track=重建与SLAM cat=cs.RO announce=cross level=L0/FULL chars=48698 [abstract]
+Visual odometry provides accurate motion estimates and constrains drift by tracking persistent scene landmarks, but can fail under low texture or visual corruption and lacks direct
+metric scale in monocular configurations. Wheel encoders provide complementary metric motion constraints that are insensitive to scene appearance and lighting, yet they accumulate
+drift and are vulnerable to slip. This paper integrates wheel-encoder odometry into cuVSLAM as a tightly coupled factor in both the pose solver and bundle-adjustment backend, with
+support for differential-drive and Ackermann kinematics. On the 13-segment ADI-AMR stereo benchmark, fusion improves the stereo vision-only baseline from 0.242 m to 0.097 m mean
+absolute pose error. On the nuScenes mini set, fusion reduces mean absolute pose error from 1.964 m to 0.523 m against a scale-corrected monocular baseline, a factor of 3.8x, and
+recovers metric scale directly rather than through an oracle alignment. The added constraint preserves real-time tracking, with per-frame runtime remaining below 2 ms. Controlled
+degradation experiments show that fusion remains bounded during camera blackout by falling back to encoder constraints, while under wheel slip a deviation gate down-weights the
+corrupted encoder residual, keeping fusion close to vision-only accuracy rather than degrading to the encoder-only failure mode. These results show that tightly coupled encoder
+factors improve metric robustness without sacrificing visual-odometry efficiency. [sections] III System Architecture and Encoder Integration | VI Conclusion | I Introduction | II
+Related Work | III System Architecture and Encoder Integration | IV Experimental Setup | V Results | VI Conclusion [numbers] Lower is better. Best per row in bold. Segment Stereo
+Encoder Stereo + only Encoder Circles1 0.114 0.034 0.052 InPlaceRot1 0.032 0.012 0.038 L-Shape1 0.107 0.082 0.058 OutAndBack1 0.100 0.223 0.186 SquareCCW1 0.009 0.058 0.050
+SquareCW1 0.038 0.101 0.060 StressMixed1 1.923 0.222 0.275 Circles2 0.100 0.045 0.086 L-Shape2 0.084 0.073 0.060 OutAndBack2 0.114 0.162 0.158 SquareCCW2 0.085 0.058 0.047
+SquareCW2 0.084 0.175 0.085 StressMixed2 0.361 0.127 0.099 Mean 0.242 0.105 0.097 TABLE II: Per-scene APE (RMSE, m) on nuScenes mini split. Vision* is Sim(3)-aligned to ground-
+truth scale; Encoder only and Vision + Encoder are metrically scaled and scored under rigid alignment. Best per scene in bold. --- Vision* is Sim(3)-aligned to ground-truth scale;
+Encoder only and Vision + Encoder are metrically scaled and scored under rigid alignment. Best per scene in bold. Scene Vision* Encoder Vision + only Encoder 0061 0.844 0.113 0.499
+0103 0.714 0.348 0.403 0655 1.173 0.310 0.431 0757 0.379 0.105 0.250 0796 1.281 0.663 0.763 0916 0.838 0.490 0.469 1077 8.895 1.165 1.108 1094 3.463 0.452 0.495 1100 0.093 0.290
+0.290 Mean 1.964 0.437 0.523 V-B Accuracy on nuScenes Table  II reports per-scene APE across nine nuScenes scenes. The encoder data transforms the monocular result: fusion reduces
+mean APE from 1.964 m to 0.523 m against the Sim(3)-aligned Mono baseline, a factor of 3.8 × \times , and improves on Mono in eight of the nine scenes. The single scene where Mono
+leads, 1100, is one in which the vehicle is stationary for most of its duration, so the encoder has almost no signal to contribute. --- 15205–15212 ( en ). External Links: ISBN
+979-8-3315-4393-8 , Link , Document Cited by: §II . [16] Z. Zhang, L. Zhao, and P. --- Software Engineering and Applications 14 ( 02 ), pp. 291–304 ( en ). External Links: ISSN
+2325-2286, 2325-2278 , Link , Document Cited by: §II . [18] Y. Niu, J. [conclusion]  References License: arXiv.org perpetual non-exclusive license arXiv:2612.25196v1 [cs.RO] 14 Oct
+2026 Toward Industrial-Grade Visual Odometry: Tightly Coupled Encoder Fusion in cuVSLAM Dara Molloy 1 , Wonju Lee 1 , David Adley 1 , Petar Trslic 1 , Onias Castelo 1 Conor
+Ferguson 1 , Hesam Rabeti 2 Affiliation: 1 Analog Devices 2 NVIDIA Dara.Molloy@analog.com Abstract Visual odometry provides accurate motion estimates and constrains drift by
+tracking persistent scene landmarks, but can fail under low texture or visual corruption and lacks direct metric scale in monocular configurations. Wheel encoders provide
+complementary metric motion constraints that are insensitive to scene appearance and lighting, yet they accumulate drift and are vulnerable to slip. This paper integrates wheel-
+encoder odometry into cuVSLAM as a tightly coupled factor in both the pose solver and bundle-adjustment backend, with support for differential-drive and Ackermann kinematics. On
+the 13-segment ADI-AMR stereo

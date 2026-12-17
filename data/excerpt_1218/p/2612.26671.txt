@@ -1,0 +1,29 @@
+### 2612.26671 | PMM: Physicalizing the Motion Manifold through Supervised Tracking [caption] track=化身与人体 cat=cs.GR announce=new level=L0/FULL chars=135684 [abstract] Kinematic
+motion generators learn the motion manifold of captured data, yet their residual errors surface as motion that no body could perform. Physics-based tracking executes generated
+motion on a simulated body, but its policy is trained on captured motion or on the output of a fixed generator, so the body's response never reaches the generator that caused it.
+We present PMM, the first framework that trains a kinematic generator together with its tracking policy and returns this response to the generator as a first-order gradient,
+thereby physicalizing the motion manifold. A tracking policy trained through a learned dynamics model of the body forms a differentiable physical decoder, and a round trip through
+it draws the generator toward the physical motion manifold, the motions that the body performs nearly unchanged, while the generator's own objective holds it to the data. In the
+same loop, the policy practices on a generator that learns with it, so training advances both networks at once. We characterize the optimum of the generator's objective for a given
+decoder as a proximal map toward the physical motion manifold and verify this characterization on a body whose executable set is known. Drawn by the round trip, the purely
+kinematic generator needs less residual force than when trained on data alone, and executed by its co-trained tracker it falls an order of magnitude less often than generate-then-
+track on flat ground and less often on every set of rough-terrain maps. The same loop scales to four generators on different bodies, and the trained networks form a fully
+[sections] 8 Conclusion | 1. Introduction | 2. Related Work | 2.1. Data-Driven Kinematic Motion Generation | 2.2. Physics on Kinematic Motion | 2.3. Learning Through Simulation |
+3. Preliminaries | 4. Closed-Loop Training | 4.1. Simulated characters from data | 4.2. Tracking through learned dynamics | 4.3. Kinematic generator | 4.4. Training the generator
+through the physics | 4.5. Training loop | 4.6. Running without a simulator | 5.1. The optimum as a proximal map | 5.2. Verification on a system with a known executable set | 6.
+Experiments | 6.1. Tasks and protocol [numbers] Table 4 . Ablations of the loop on the locomotion test routes, each with three training seeds: the generator alone, judged as in
+Table  3 , with the independent policy reset after each fall. The last row gives twice the noise floor of each metric, the spread of our training seeds or, for sliding, of
+evaluation seeds of direct generation. Task Perf. Artifacts Quality Variant Path  ↓ \downarrow F res F_{\mathrm{res}}   ↓ \downarrow Fall  ↓ \downarrow Sliding  ↓ \downarrow Pen. 
+↓ \downarrow Energy Div.  ↑ \uparrow cm % BW /min cm/s % J/kg cm Ours 7.9 10.4 1.01 40 2.6 3.3 1.12 ℒ pull \mathcal{L}_{\mathrm{pull}} only 7.6 10.0 2.85 40 1.4 3.2 1.04 ℒ dec
+\mathcal{L}_{\mathrm{dec}} only 7.9 19.5 2.45 63 9.0 3.3 2.26 w/o decoder objectives 7.0 12.5 1.17 43 3.6 3.3 1.07 w/o margin 9.3 7.5 0.51 41 9.8 3.2 1.12 w/o physical histories
+7.6 9.5 0.72 42 3.4 3.1 1.01 w/o deployment rollouts 8.1 10.8 0.8 --- 2021. Physics-informed machine learning. Nature Reviews Physics 3, 6 (2021), 422–440.
+https://doi.org/10.1038/s42254-021-00314-5 Kovar et al . (2002a) Lucas Kovar, Michael Gleicher, and Frédéric Pighin. 2002a. --- 1996. Adjustments to Zatsiorsky-Seluyanov’s segment
+inertia parameters. Journal of Biomechanics 29, 9 (1996), 1223–1230. https://doi.org/10.1016/0021-9290(95)00178-6 Esser et al . (2021) Patrick Esser, Robin Rombach, and Björn
+Ommer. 2021. --- Garnett (Eds.), Vol. 28. Curran Associates, Inc., Montréal, Canada, 1171–1179.
+https://proceedings.neurips.cc/paper_files/paper/2015/file/e995f98d56967d946471af29d7bf99f1-Paper.pdf Bergamin et al . (2019) Kevin Bergamin, Simon Clavet, Daniel Holden, and
+James Richard Forbes. 2019. [conclusion]  Physics is not magic Exact constraints Interaction with objects References License: CC BY 4.0 arXiv:2612.26671v1 [cs.GR] 16 Dec 2026 PMM:
+Physicalizing the Motion Manifold through Supervised Tracking Journal: TOG CCS: Computing methodologies Motion processing CCS: Computing methodologies Physical simulation Mingyi
+Shi Affiliation: The University of Hong Kong , Hong Kong and Taku Komura Affiliation: The University of Hong Kong , Hong Kong Figure 1 . We introduce P hysicalizing the M otion M
+anifold (PMM): a framework that trains a kinematic motion generator together with a supervised tracking policy in a single training loop. It advances both: drawn by a round trip
+through the body, the generator produces motion that is physically more plausible than that of a generator trained alone, and together with the policy it executes this motion far
+more reliably than generate-then-track, in which the two are trained apart. In the end, the loop yields a lightweight controller that runs in real

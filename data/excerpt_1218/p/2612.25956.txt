@@ -1,0 +1,30 @@
+### 2612.25956 | Fast-SAM3Dv2: 3Dfy Anything in Images Faster with High-Fidelity Reconstruction [caption] track=内容生成 cat=cs.CV announce=new level=L0/FULL chars=93995 [abstract]
+Modern image-to-3D generation models enable scalable open-world 3D asset creation from complex visual inputs, but their deployment remains challenging due to the high computational
+costs of iterative generation and high-dimensional 3D refinement. Existing acceleration methods exploit feature redundancy while overlooking structural evolution, extrapolation
+uncertainty, and spatially non-uniform computation requirements, which can compromise reconstruction quality. To address these limitations, we propose Fast-SAM3Dv2, a training-free
+acceleration framework for fast and high-fidelity end-to-end image-to-3D generation. Fast-SAM3Dv2 coordinates computation scheduling, cache prediction, and attention allocation
+through three complementary mechanisms: (1) Temporal-Structural Sensitivity-Aware Cache (TS-Cache), which jointly considers temporal dynamics, feature variations, and occupancy-
+based structural feedback to determine when to perform full computation or reuse cached states. (2) Evolution-Risk-Aware Damped Extrapolation (ERDE), which estimates evolution risk
+from trajectory variation, curvature, and prediction horizon to assess extrapolation reliability and adaptively damp predicted increments, mitigating prediction drift and error
+accumulation. (3) Spectral-Rank Block-Sparse Attention (SRB-Attn), which uses spectral priors extracted from coarse 3D structures to rank spatial blocks and guide probabilistic
+global attention routing while preserving local interactions. Extensive experiments on SAM3D demonstrate that Fast-SAM3Dv2 achieves up to 3.08x inference speedup while main
+[sections] IV Methods | VII ACKNOWLEDGMENTS | I Introduction | II Related Works | III Preliminaries | IV Methods | V Experiments | VI Conclusion | VII ACKNOWLEDGMENTS [numbers] In
+all ablation studies, Uni3D is evaluated on ISO3D, while geometric accuracy (CD and F 1 ​ @ ​ 0.01 F_{1}@0.01 ) and spatial layout (3D-IoU and ADD-S@0.1) are evaluated on SA-3DAO.
+TABLE V: Ablation study of TS-Cache, ERDE, and SRB-Attn in Fast-SAM3Dv2. Method Uni3D ↑ F 1 ​ @ ​ 0.01 ↑ F_{1}@0.01_{\mathbf{{\color[rgb]{1,0,0}\uparrow}}} ADD-S @0.1 ↑ Scene
+Time(s) ↓ TS-Cache ERDE SRB-Attn ✗ ✗ ✗ 0.369 18.43 0.688 462.3 ✓ ✗ ✗ 0.354 17.04 0.658 281.7 ✗ ✓ ✗ 0.348 17.35 0.658 337.5 ✗ ✗ ✓ 0.341 17.22 0.652 300.3 ✓ ✓ ✗ 0.360 17.44 0.668
+241.9 ✓ ✗ ✓ 0.352 16.77 0.652 218.4 ✗ ✓ ✓ 0.361 17.76 0.670 298.9 ✓ ✓ ✓ 0.358 17.44 0.668 218.8 Component Study. Table  V reports original SAM3D as a reference and evaluates the
+three proposed components on the shared Fast-SAM3D baseline specified in Acceleration Settings. Adding ERDE to TS-Cache reduces scene inference time from 281.7 s to 241.9 s while
+improvin --- Increasing τ max \tau_{\max} from 0.20 to 0.25 reduces inference time from 10.10 s to 9.78 s, but lowers F 1 ​ @ ​ 0.01 F_{1}@0.01 ( 17.44 → 16.92 17.44\rightarrow
+16.92 ) and ADD-S@0.1 ( 0.668 → 0.602 0.668\rightarrow 0.602 ). We therefore select τ max = 0.20 \tau_{\max}=0.20 to balance efficiency and fidelity. SSD decoding takes 0.02 s,
+approximately 12.2% of the average SSG step latency (Table  I ), and runs only at full-computation anchors. TABLE VIII: Ablation study of extrapolation strategies and evolution-
+risk estimation in ERDE. Method CD ↓ F 1 ​ @ ​ 0.01 ↑ F_{1}@0.01_{\mathbf{{\color[rgb]{1,0,0}\uparrow}}} 3D-IoU ↑ ADD-S@0.1 ↑ Extrapolation Analysis Reuse( λ = 0 \lambda=0 ) 0.075
+17.22 0.373 0.657 Naive Extra.( λ = 1 \lambda=1 ) 0.077 16.34 0.379 0.634 Fixed Damp.( λ = 0.5 \lambda=0.5 ) 0.076 16.91 0.376 0.666 ERDE (Ours) 0.076 17.44 0.397 0.668 Risk
+Estimation Analysis R = 0 R= --- The risk ablation shows that evolution variation and trajectory curvature each improve upon undamped extrapolation. Their horizon-weighted
+combination achieves the strongest F-score and layout results, supporting the joint consideration of trajectory instability and extrapolation distance. TABLE IX: Ablation study of
+attention scope and block allocation in SRB-Attn. Method CD ↓ F 1 ​ @ ​ 0.01 ↑ F_{1}@0.01_{\mathbf{{\color[rgb]{1,0,0}\uparrow}}} 3D-IoU ↑ ADD-S@0.1 ↑ Attention Scope Dense-Attn.
+0.074 17.44 0.399 0.668 Only Self 0.077 16.91 0.376 0.666 Self+Local 0.077 17.28 0.375 0.667 Self+Local+Top-1 0.077 17.34 0.387 0.667 SRB-Attn (Ours) 0.076 17.44 0.397 0.668 Block
+Counts: S = ( n self , n loc , n glob ) S=(n_{\mathrm{self}},n_{\mathrm{loc}},n_{\mathrm{glob}}) S = ( 1 , 0 , 1 ) S=(1,0,1) 0.076 17.10 0.377 0.657 S = ( 1 , 1 , 1 ) S=(1,1,1)
+0.076 17.35 0.378 0.661 S = ( 1 , 1 , 2 ) S=( --- TABLE VI: Ablation study of timestep-dependent thresholding (TDT) and occupancy-feedb [conclusion]  In this work, we present Fast-
+SAM3Dv2, a structure-sensitive risk-aware framework for training-free acceleration of end-to-end 3D generation. We show that reliable acceleration requires more than exploiting
+computational redundancy, as computation reduction can introduce geometry-sensitive risks throughout the generation process. To address this challenge, Fast-SAM3Dv2 jointly
+considers computation scheduling, trajectory predi

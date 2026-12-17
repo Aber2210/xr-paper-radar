@@ -1,0 +1,25 @@
+### 2612.26093 | Cross-Modal Prior-Guided Training with Visual Foundation Models for Unsupervised LiDAR Point Cloud Registration [caption] track=重建与SLAM cat=cs.CV announce=new
+level=L0/FULL chars=92768 [abstract] Visual Foundation Models (VFMs) have demonstrated strong capabilities in visual-geometric tasks such as image matching and 3D reconstruction.
+Recent work has revealed the potential of VFMs in label-free indoor RGB-D registration, where the visual modality is intrinsic to the task. A natural question follows: can this
+success extend to more challenging outdoor scenarios characterized by sparse, irregular LiDAR data with only partial visual coverage? We answer this with PROMOTER, a novel teacher-
+student framework for unsupervised LiDAR registration that bridges visual priors and sparse LiDAR geometry. To leverage pre-trained geometric priors for 3D registration, we must
+disentangle them from confounding signals introduced by modality and task gaps under partial visual coverage. To this end, we introduce a lightweight Adaptive Prior Integrator that
+extracts and integrates these priors into an enhanced teacher, together with a Perceptual-Geometric Labeler that produces high-quality pseudo-labels. For student training, we
+propose Matchability-Anchored Training to improve robustness under noisy supervision. Experiments on KITTI and nuScenes demonstrate state-of-the-art performance and improved
+scalability across registration models and VFMs,while incurring no additional parameters at inference. [sections] C Implementation Details | I Limitations, Broader Impact, and
+Future Directions | 1 Introduction | 2 Related Works | 3 Preliminaries | 4 Methods | 4.1 Adaptive Prior Integrator | 4.1.1 Visual Input Embedding | 4.1.2 Mixture of Staged Experts
+| 4.2 Perceptual-Geometric Labeler | 4.3 Initialization and Training Objectives | 5 Experiments | 5.1 Main Results | 5.2 Performance Scaling and Adaptability | 5.4 Ablation Study |
+6 Conclusion | 7 Acknowledgements [numbers] Methods tIR@1 st mRR d ∈ [ 40 , 50 ) d\in\left[40,50\right) Epoch RR RRE RTE w/o input emb. in AdaPI 80.6 85.4 60.8 1.08 0.59 Eq. ( 1 ):
+⊙ \odot →addition 80.3 85.6 60.3 1.13 0.57 Eq. ( 1 ): ⊙ \odot →concat. 81.5 85.7 60.8 1.17 0.55 w/o routing in AdaPI 76.9 84.5 58.8 1.05 0.56 linearly-rising routing 81.1 85.5 61.3
+1.03 0.61 linearly-falling routing 80.3 83.4 57.9 1.32 0.59 w/o MAT 82.8 83.9 58.3 1.16 0.56 MAT w/o ℛ \mathcal{R} 82.8 85.1 60.8 1.07 0.72 MAT w/ ℛ \mathcal{R} only 82.8 85.3 60.3
+1.03 0.61 w/o PGL 79.5 84.9 59.8 1.12 0.58 Full Promoter 82.8 86.5 63.3 1.03 0.56 We conduct extensive ablation studies on KITTI. In Tab. --- 11366–11374 . Cited by: Appendix B ,
+Appendix C , §D.1 , §D.2 , §D.2 , §D.3 , §F.1 , §H.2 , §H.3 , Appendix I , §1 , §2 , §4 , §4.1 , §4.2 , §4.2 , §4.3 , §4.3 , §5 , §5 , §5.1 , §5 . [6] K. Xiong, H. Xiang, Q. ---
+Cited by: Appendix B , Appendix C , §D.1 , §D.2 , §D.2 , §D.3 , §F.1 , §H.2 , Appendix I , §1 , §2 , §4 , §4.1 , §4.2 , §4.3 , §4.3 , §5 , §5 , §5.1 , Table 2 , §5 . [7] H. Caesar,
+V. Bankiti, A. H. --- Sec. H.1 . 5.4 Ablation Study Table 5: Ablation Study on KITTI. Methods tIR@1 st mRR d ∈ [ 40 , 50 ) d\in\left[40,50\right) Epoch RR RRE RTE w/o input emb. in
+AdaPI 80.6 85.4 60.8 1.08 0.59 Eq. ( 1 ): ⊙ \odot →addition 80.3 85.6 60.3 1.13 0.57 Eq. [conclusion]  Broader Impact Statement License: CC BY-NC-ND 4.0 arXiv:2612.26093v1 [cs.CV]
+16 Dec 2026 Cross-Modal Prior-Guided Training with Visual Foundation Models for Unsupervised LiDAR Point Cloud Registration Kezheng Xiong † † thanks: Equal contribution Email:
+xiongkezheng@stu.xmu.edu.cn Shiyun Xu 1 1 footnotemark: 1 Email: shiyunxu@stu.xmu.edu.cn Sheng Ao Email: wmm24@mails.tsinghua.edu.cn Mingming Wang Email: aosh@xmu.edu.cn Siqi Shen
+Email: siqishen@xmu.edu.cn Chenglu Wen † † thanks: Corresponding author Email: clwen@xmu.edu.cn Cheng Wang Email: cwang@xmu.edu.cn Affiliation: Fujian Key Laboratory of Urban
+Intelligent Sensing and ComputingXiamen University, Xiamen, China. Affiliation: Key Laboratory of Multimedia Trusted Perception and Efficient ComputingMinistry of Education of
+China, Xiamen University, Xiamen, China. Affiliation: School of Vehicle and Mobility, Tsinghua University, Beijing 100084, China. Affiliation: Guangzhou Automobile Group Co., Ltd.
+Guangzhou 511434, China. Abstract V

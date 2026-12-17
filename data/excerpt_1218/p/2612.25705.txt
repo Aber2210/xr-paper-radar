@@ -1,0 +1,30 @@
+### 2612.25705 | Coop3rSLAM: Infrastructure-less Cooperative SLAM with Feed-forward 3D Reconstruction Priors [caption] track=重建与SLAM cat=cs.RO announce=cross level=L0/FULL
+chars=100179 [abstract] Cooperative simultaneous localization and mapping (C-SLAM) underpins emerging multi-agent applications such as collaborative AR/VR and multi-agent robotics.
+While decentralized C-SLAM removes the reliance on central infrastructure, existing systems typically exchange sparse visual features over peer-to-peer links and rely on coupled
+joint pose graph optimization (PGO), where noisy inter-agent constraints can compound errors and deform locally consistent maps. In this paper, we present Coop3rSLAM, a
+decentralized, infrastructure-less monocular cooperative SLAM framework powered by dense 3D reconstruction priors from vision foundation models. Rather than coupling peer
+trajectories all together in a joint PGO, Coop3rSLAM decouples local trajectory optimization from inter-agent alignment: first, incoming peer keyframes are relocalized directly
+into each receiver's local map, turning the subsequent multi-agent merging and alignment step into a lightweight direct correspondence problem. To remain practical over peer-to-
+peer links, Coop3rSLAM further combines selective sharing with compression to minimize transmitted feature payloads. Evaluation on a public benchmark demonstrates that Coop3rSLAM
+achieves the lowest overall error (5.80 cm ATE RMSE), improving global map accuracy by 32.3%-65.7% over decentralized baselines while matching or surpassing centralized systems
+with 2.7x-43.2x lower data transmission. On real-world benchmarks, Coop3rSLAM further reduces error by 85.9% over a commercial method, while our four-agent prototype incurs minimal
+overhead of 0.7 GB more GPU memory [sections] 8 Conclusion | 1. Introduction | 2. Background and Motivation | 3.1. Overview | 3.2. Shadow Frame Relocalization | 3.3. Shadow Map
+Alignment | 3.4. Map-aware Selective Sharing | 3.5. Shadow Cache and Orchestration | 4. Implementation | 5. Evaluation | 5.1. Experimental Setup | 5.2. End-to-End Performance |
+5.3. Ablation Studies | 5.4. Individual Components | 5.5. System Performance | 6. Discussion | 7. Related Work | 8. Conclusion [numbers] Trajectory pair-wise shadow relocalization
+ATE (cm). Each entry reports the mean ± \pm standard deviation over run pairs. Rows: receiver; Columns: sender. MH01 MH02 MH03 MH04 MH05 MH01 — 2.53 ± 0.3 2.53\pm 0.3 3.00 ± 1.7
+3.00\pm 1.7 8.61 ± 1.0 8.61\pm 1.0 9.05 ± 1.3 9.05\pm 1.3 MH02 2.61 ± 1.1 2.61\pm 1.1 — 1.87 ± 0.7 1.87\pm 0.7 7.29 ± 4.1 7.29\pm 4.1 7.94 ± 1.8 7.94\pm 1.8 MH03 7.41 ± 2.2 7.41\pm
+2.2 6.46 ± 1.8 6.46\pm 1.8 — 8.48 ± 2.2 8.48\pm 2.2 9.72 ± 0.7 9.72\pm 0.7 MH04 8.91 ± 1.4 8.91\pm 1.4 6.77 ± 2.1 6.77\pm 2.1 7.53 ± 1.2 7.53\pm 1.2 — 6.60 ± 0.9 6.60\pm 0.9 MH05
+10.68 ± 3.1 10.68\pm 3.1 9.90 ± 3.0 9.90\pm 3.0 9.14 ± 2.4 9.14\pm 2.4 7.52 ± 1.5 7.52\pm 1.5 — Figure 10. Relocalizations in the five EuRoC ( Burri et al., 2016 ) MH trajectories.
+--- MH01 MH02 MH03 MH04 MH05 MH01 — 2.53 ± 0.3 2.53\pm 0.3 3.00 ± 1.7 3.00\pm 1.7 8.61 ± 1.0 8.61\pm 1.0 9.05 ± 1.3 9.05\pm 1.3 MH02 2.61 ± 1.1 2.61\pm 1.1 — 1.87 ± 0.7 1.87\pm 0.7
+7.29 ± 4.1 7.29\pm 4.1 7.94 ± 1.8 7.94\pm 1.8 MH03 7.41 ± 2.2 7.41\pm 2.2 6.46 ± 1.8 6.46\pm 1.8 — 8.48 ± 2.2 8.48\pm 2.2 9.72 ± 0.7 9.72\pm 0.7 MH04 8.91 ± 1.4 8.91\pm 1.4 6.77 ±
+2.1 6.77\pm 2.1 7.53 ± 1.2 7.53\pm 1.2 — 6.60 ± 0.9 6.60\pm 0.9 MH05 10.68 ± 3.1 10.68\pm 3.1 9.90 ± 3.0 9.90\pm 3.0 9.14 ± 2.4 9.14\pm 2.4 7.52 ± 1.5 7.52\pm 1.5 — Figure 10.
+Relocalizations in the five EuRoC ( Burri et al., 2016 ) MH trajectories. Circles denote the predicted pose of relocalized shadow frames while squares denote their ground-truth
+pose. Shadow Relocalizations. For shadow relocalizations to be useful for the downstream map alignment, their relocalizations must be as accurate as possible. --- Effect of window
+size on combined-map ATE (cm) and final tracking throughput (FPS) for four-agent EuRoC sequence combinations. Bold indicates the lowest mean ATE or the highest mean FPS in each
+column. Window MH1235 MH1245 MH1345 MH2345 FPS 0 6.96 ± 0.57 6.96\pm 0.57 7.10 ± 0.52 7.10\pm 0.52 7.32 ± 0.35 7.32\pm 0.35 7.85 ± 0.25 7.85\pm 0.25 17.87 ± 2.95 \mathbf{17.87\pm
+2.95} 1 7.81 ± 5.36 7.81\pm 5.36 6.09 ± 0.08 6.09\pm 0.08 6.38 ± 0.14 6.38\pm 0.14 6.83 ± 0.39 6.83\pm 0.39 17.06 ± 2.72 17.06\pm 2.72 3 5.33 ± 0.22 5.33\pm 0.22 6.16 ± 0.14
+6.16\pm 0.14 6.17 ± 0.07 \mathbf{6.17\pm 0.07} 6.42 ± 0.03 6.42\pm 0.03 16.22 ± 2.56 16.22\pm 2.56 5 5.26 ± 0.06 \mathbf{5.26\pm 0.06} 6.01 ± 0.13 \mathbf{6.01\pm 0.13} 6.32 ± 0.11
+6.32\pm 0.11 6.38 ± 0.10 \mathbf{6.38\pm 0.10} 15.62 ± 2.50 15.62\pm 2.50 Extended Window. Identifying suitable candidate frames increases shadow relocalization success. Al ---
+IEEE Robotics and Automation Letters 9 ( 1 ), pp. 475–482 . External Links: Document Cited by: §1 , §1 , §1 , §2 , §2 , §5.1 , Table 1 , Table 5 , §7 . Lajoie et al. (2020) P.
+[conclusion]  References A Appendix A.1 Additional Details on Map Alignment A.2 Alignment-Only Weak Relocalizations A.3 Pose-Guided Loops License: arXiv.org perpetual non-exclusive
+license arXiv:2612.25705v1 [cs.RO] 16 Dec 2026

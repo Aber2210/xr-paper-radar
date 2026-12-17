@@ -1,0 +1,30 @@
+### 2612.25425 | MoMo: Incremental Motion Modeling for Efficient Monocular 4D Gaussian Reconstruction [caption] track=神经渲染 cat=cs.CV announce=new level=L0/FULL chars=58028
+[abstract] 4D reconstruction from a single casual video is highly underconstrained. One of the competitive directions for solving monocular dynamic reconstruction remains the low-
+rank motion model, popularized by Shape of Motion (SoM). In SoM, the movement of every Gaussian is modelled as a blend of a small set of shared rigid motion bases, which
+regularizes the reconstruction and keeps it compact. We analyze the behaviour of the motion bases over two monocular reconstruction benchmarks and find that SoM's basis
+optimization leads to overfitting the training views after a mere three to five bases, and that additional bases do not accurately reflect the rigid body motion in the scenes. To
+solve these problems, we propose MoMo, a progressive bases optimization scheme that starts with only one prominent motion per scene and adds a basis only where the remaining track
+residual is high, optimizing the number of bases for each scene individually. MoMo matches SoM's novel-view quality on the DyCheck and NVIDIA datasets with fewer bases, 8.1 and 6.0
+on average instead of 10, and fewer motion parameters, and it assigns its bases to the moving parts of the scene. [sections] 12 Feedforward Model Inputs | 1 Introduction and
+Background | 2 Related Work | 2.1 Dynamic Scene Reconstruction | 2.2 Geometric motion decomposition | 2.3 Video reconstruction motion decomposition | 3 Method | 3.2 Incremental
+Motion Modelling | 4.1 Experimental Setup | 4.2 Motion bases | 4.3 View synthesis and efficiency | 4.4 Ablations | 5 Conclusion | 6 Acknowledgements | 8 Per-scene results | 9
+Initialization of a New Basis | 10 Motion Parameters of Each Method | 11 Implementation Details [numbers] In CVPR , 2025. [54] Yi Zhou, Connelly Barnes, Jingwan Lu, Jimei Yang, and
+Hao Li. On the continuity of rotation representations in neural networks. In CVPR , 2019. Appendix #Params  ↓ \downarrow Method Motion parameters DyCheck NVIDIA Gaussian Marbles  [
+32 ] 3 ​ T w ​ G 3T_{w}\,G 109.02M 28.39M MoSca  [ 18 ] 17 ​ G + ( 7 ​ T + 1 ) ​ M 17G+(7T+1)\,M 11.59M 10.49M MotionScale  [ 52 ] F ​ G + ( 9 ​ ( F + 1 ) ​ T + 3 ) ​ C
+FG+(9(F{+}1)T+3)C 7.63M 4.79M HiMoR  [ 22 ] 9 ​ T ​ ( 10 + 5 ​ N 1 ) + 14 ​ N 1 + 9 ​ N 2 9T(10+5N_{1})+14N_{1}+9N_{2} 2.43M 0.89M Shape of Motion  [ 38 ] B ​ G + 9 ​ B ​ T BG+9BT
+, B = 10 B=10 1.81M 0.67M Ours B ​ G + 9 ​ B ​ T BG+9BT , B ≤ 10 B\leq 10 1.43M 0.43M Table 4 : Number of parameters in the motion model of every baseline. --- In CVPR , 2019.
+Appendix #Params  ↓ \downarrow Method Motion parameters DyCheck NVIDIA Gaussian Marbles  [ 32 ] 3 ​ T w ​ G 3T_{w}\,G 109.02M 28.39M MoSca  [ 18 ] 17 ​ G + ( 7 ​ T + 1 ) ​ M
+17G+(7T+1)\,M 11.59M 10.49M MotionScale  [ 52 ] F ​ G + ( 9 ​ ( F + 1 ) ​ T + 3 ) ​ C FG+(9(F{+}1)T+3)C 7.63M 4.79M HiMoR  [ 22 ] 9 ​ T ​ ( 10 + 5 ​ N 1 ) + 14 ​ N 1 + 9 ​ N 2
+9T(10+5N_{1})+14N_{1}+9N_{2} 2.43M 0.89M Shape of Motion  [ 38 ] B ​ G + 9 ​ B ​ T BG+9BT , B = 10 B=10 1.81M 0.67M Ours B ​ G + 9 ​ B ​ T BG+9BT , B ≤ 10 B\leq 10 1.43M 0.43M
+Table 4 : Number of parameters in the motion model of every baseline. 7 Additional Results For additional video results please see our project page . 8 Per-scene results Table   5
+gives the number of bases our method chooses for each scene. DyCheck NVIDIA Scene B B Scene B B apple 5 Balloon1 4 teddy 8 Balloon2 6 spin 8.7 Jumping 8 paper-windmill 8.7 Playgr
+--- DyCheck NVIDIA Variant PSNR  ↑ \uparrow SSIM  ↑ \uparrow LPIPS  ↓ \downarrow PSNR  ↑ \uparrow SSIM  ↑ \uparrow LPIPS  ↓ \downarrow Ours (MoMo) 16.79 0.639 0.387 23.38 0.748
+0.102 Gauss–Newton refits instead of Adam 16.82 0.638 0.390 22.45 0.755 0.100 2-means without PCA 16.81 0.639 0.387 23.39 0.748 0.101 No Procrustes 16.82 0.639 0.388 23.37 0.748
+0.102 No logistic sharing of weights 16.77 0.638 0.387 23.38 0.747 0.103 Table 3 : Design choices – each row changes one part of MoMo. Baselines. The baselines cover the main ways
+of modelling motion, from a trajectory per Gaussian to a few shared bases. Gaussian Marbles  [ 32 ] gives each Gaussian its own trajectory. MoSca  [ 18 ] moves the Gaussians with a
+scaffold of nodes, each with its own pose in every frame. --- The Gaussians interpolate the nearest nodes rather than storing coefficients, hence why there is no G G term. The root
+contains 10 global bases, resulting in 9 ​ T × 10 9T\times 10 . Each N 1 N_{1} node stores a position, radius, and coefficients for each of the root’s bases to blend each of the
+root basis’ motion, resulting in 14 ​ N 1 14N_{1} . Each N  [conclusion]  We presented MoMo, which grows the motion bases of a dynamic scene one at a time on its 3D tracks, so each
+scene gets its own number of bases and each basis follows an approximately rigid moving part. MoMo matches the novel view synthesis quality of Shape of Motion with fewer bases, and
+stores the fewest motion parameters of all the methods we compare. Since MoMo splits where the track error is largest, a very small moving part may share a basis with its
+surroundings, and an early greedy split is kept for the rest of

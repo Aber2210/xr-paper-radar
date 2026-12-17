@@ -1,0 +1,30 @@
+### 2612.26631 | Panova 1.0: A Foundation Model for Panoramic Image Generation [caption] track=内容生成 cat=cs.CV announce=new level=L0/FULL chars=192934 [abstract] A full-sphere
+panorama captures the complete 360{\deg} horizontal and 180{\deg} vertical field of view from a single viewpoint and is typically stored as an equirectangular projection (ERP). ERP
+images must keep the left and right boundaries periodic, absorb latitude-dependent scale distortion, and stay coherent across viewing directions. We present Panova 1.0, a
+foundation model for panoramic image generation, together with a framework for scalable data curation, ERP-aware post-training, and multidimensional evaluation. From 12,201,444
+multi-source candidates, an ERP-aware pipeline selects approximately one million captioned training panoramas. Building on FLUX.2-klein-base-9B, we combine circular positional
+encoding, circular latent encoding and decoding, and projection-aware flow matching into a strong baseline, then add Sphere-aware Detail LoRA and Step- and Region-aware On-Policy
+Distillation (SR-OPD) so that pretrained visual detail can be transferred while better preserving spherical consistency. Panobench scores eight objectives: global image-text
+alignment, fine-grained question answering, target-style adherence, visual quality, aesthetics, seam continuity, cross-seed diversity, and agreement with a real-world panorama
+distribution, and it checks those metrics with controlled diagnostics. On this benchmark Panova 1.0 leads the compared panoramic generators in text alignment, fine-grained
+instruction following, visual quality, aesthetic performance, and style control, while remaining competitive in seam continuity. The Panova framework further supports 8-step sampli
+[sections] 5.1.3 Evaluation Methods | 5.2.1 Text-conditioning Metrics | 5.2.2 Visual Performance Metrics | 8 Conclusion | 1 Introduction | 2.1 Panoramic Datasets and Data Curation
+| 2.2 Panoramic Image Generation | 2.3 Panoramic Generation Evaluation and Benchmarks | 3.1 Overview of the Data Curation Pipeline | 3.2 Basic Data Filtering | 3.3 ERP-aware
+Artifact Filtering | 3.4 Visual Redundancy Reduction | 3.5 Semantic Annotation and Scene Classification | 3.6 Multi-viewport Quality Assessment and Scene-aware Selection | 3.7
+Dataset Statistics and Analysis | 4 ERP-aware and Detail-preserving Post-training | 4.1 ERP-adapted Strong Baseline | 4.1.1 Pretrained Backbone and Parameter-efficient Adaptation
+[numbers] Aesthetic Predictor v2.5 uses only the image, while Q-Align and Q-ReAlign-Lite use a fixed aesthetic-evaluation question. Evaluator / Candidate Non-conflict Agreement
+Strict Match Human Evaluator 1 34/50 (68%) 24/50 (48%) Human Evaluator 2 38/50 (76%) 33/50 (66%) Human Evaluator 3 43/50 (86%) 34/50 (68%) Human Evaluator 4 32/50 (64%) 24/50 (48%)
+Human Evaluator 5 40/50 (80%) 34/50 (68%) HPSv3++ 40/50 (80%) 30/50 (60%) HPSv3 37/50 (74%) 27/50 (54%) Aesthetic Predictor v2.5 33/50 (66%) 23/50 (46%) Qwen Color-harmony Subscore
+24/50 (48%) 15/50 (30%) Q-Align (Aesthetic Task) 32/50 (64%) 22/50 (44%) Q-ReAlign-Lite (Aesthetic Task) 32/50 (64%) 22/50 (44%) HPSv3++ ( Liu et al., 2026 ) achieves non-conflict
+and strict-match rates of 80% and 60%, respectively, ranking first among the six automatic metrics. HPSv3 ( Ma et al., 2025 ) ranks second. Both metrics fall within the
+corresponding performa --- The eight viewport scores are first averaged for each image, followed by pairwise comparison. The image with the higher score is considered preferred,
+while equal scores are treated as equivalent. HPSv3, HPSv3++, and the Qwen color-harmony subscore use the generation prompt as text input. Aesthetic Predictor v2.5 uses only the
+image, while Q-Align and Q-ReAlign-Lite use a fixed aesthetic-evaluation question. Evaluator / Candidate Non-conflict Agreement Strict Match Human Evaluator 1 34/50 (68%) 24/50
+(48%) Human Evaluator 2 38/50 (76%) 33/50 (66%) Human Evaluator 3 43/50 (86%) 34/50 (68%) Human Evaluator 4 32/50 (64%) 24/50 (48%) Human Evaluator 5 40/50 (80%) 34/50 (68%)
+HPSv3++ 40/50 (80%) 30/50 (60%) HPSv3 37/50 (74%) 27/50 (54%) Aesthetic Predictor v2.5 33/50 (66%) 23/50 (46%) Qwen Color-harmony Subscore 24/50 (48%) 15/50 (30%) Q-Align
+(Aesthetic Task) 32/50 (64%) 22/50 (44%) Q-ReAlig --- The co-occurrence rate represents the proportion of prompts that simultaneously describe color, material, and spatial
+relationships, using the number of prompts in each set as the denominator. Four generations use random seeds 42, 123, 2024, and 3407; target-style evaluation, real-world
+distribution comparison, and fine-grained QA use results generated with seed 42. Prompt Set # Prompts Avg. Words Images per Prompt (per Model) Mean # Description Categories Median
+[P25, P75] Color, Material, and Spatial Relation Co-occurrence General Scene 473 117.2 4 9.53 10 [9, 10] 93.0% Style 311 50.1 4 9.41 9 [9, 10] 89.7% Dedicated Quality and
+Aesthetics 100 156.0 4 9.93 10 [9, 10] 97.0% Short 100 20.9 4 6.21 6 [5, 7] 22.0% Real-world Reference 1,092 42.4 1 7.47 8 [7, 8] 84.2% Fine-grained QA 185 112.8 1 9.92 10 [9, 10]
+97.3% The General Scene prompt set covers 15 scene categories across indoor, natu --- Ther

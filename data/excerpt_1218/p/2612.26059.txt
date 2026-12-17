@@ -1,0 +1,30 @@
+### 2612.26059 | AlignDeformer: Learning Aligned Deformation Spaces for 3D Shapes [caption] track=神经渲染 cat=cs.CV announce=cross level=L0/FULL chars=242851 [abstract] Current 3D
+generators simplify the creation of high-quality assets, but deforming them remains difficult: a deformation found on one shape cannot be directly reused on another. We introduce
+AlignDeformer, a feed-forward model that learns aligned deformation spaces: per-shape spaces of plausible deformations whose coordinates are shared; one deformation code produces
+analogous deformations on new shapes both within and across categories. Our key insight is to encode the deformation, not the deformed shape: codes are relative to a base shape,
+and a decoder, conditioned on a target shape, maps them to target deformation fields. Semantic alignment emerges on its own, even though every training pair shows two poses of the
+same shape and we use no correspondences, rigs/skeletons, or semantic labels. The resultant spaces are dense, codes transfer between shapes, and can be scaled or composed near the
+origin, enabling fast motion transfer, variation exploration, text-driven sliders, and drag-based editing. AlignDeformer is the only evaluated representation that is aligned: its
+alignment within a category is preferred by humans and VLMs roughly two to three times as often as baselines and cross-category roughly 10 times as often. It also improves
+deformation space interpretability while maintaining reconstruction accuracy. Project page: https://threedle.github.io/aligndeformer/ [sections] 12 Evaluation Setup Details | 1
+Introduction | 2 Related Work | 3 Method | 3.1 Base Shape Space | 3.2 Deformation Space Encoder | 3.3 Deformation Space Decoder | 3.4 Training | 3.5 Deformation Transfer | 4
+Experiments | 4.1 Alignment | 4.2 Interpretability | 4.3 Accuracy | 4.4 Ablations | 5 Conclusion | 6 Overview | 7 Applications | 8 Additional Alignment Evaluation [numbers] Coords.
+0.11 0.14 0.17 2.53 2.75 w/o TripoSG Cond. 0.13 0.22 0.11 1.40 2.81 w/o MeshFM 0.04 0.06 0.10 1.44 3.16 w/o Shape Cond. 0.24 0.20 0.13 1.17 2.88 Fixed Base 0.04 0.07 0.08 2.07 3.52
+Full model 0.45 0.30 0.09 1.00 2.61 9 Additional Ablations In addition to Table  5 , we ablate two more design decisions and provide extended results in Table  8 . Importance of
+Shape-Conditioning the Decoder. --- Recon. Variant Cross All Jitter ↓ \downarrow Comp. ↓ \downarrow CD ↓ \downarrow Abs. Coords. 0.15 0.20 0.17 2.53 2.75 w/o TripoSG Cond. 0.18
+0.30 0.11 1.40 2.81 w/o MeshFM 0.05 0.09 0.10 1.44 3.16 Full model 0.62 0.41 0.09 1.00 2.61 Importance of MeshFM Features. --- Table 6 : Extended VLM Alignment Eval. We compare our
+deformation transfer quality and plausibility to baselines using the Luce Spectral Ranking (LSR) score for VLM responses to 80 80 user study forced-choice comparisons split over 4
+4 data categories. We now include two additional baselines: ARAP and AnimateAnyMesh. Our method still achieves the highest human and VLM preference rates, demonstrating superior
+semantic alignment across shapes. Transfer Quality ↑ \uparrow Plaus. ↑ \uparrow Method ViPS PartNM ObjA Cross All All TripoSG 0.000 0.013 0.033 0.000 0.013 0.018 ViPS 0.044 0.054
+0.102 0.075 0.071 0.109 NeuROK 0.044 0.086 0.045 0.000 0.046 0.113 AnimateAnyMesh 0.000 0.122 0.058 0.055 0.058 0.173 ARAP 0.365 0.235 0.351 0.196 0.286 0.183 Ours 0.547 0.489
+0.409 0.675 0.525 0.403 8 Additional Alignment Evaluation We provide an extended VLM-based evaluation of deformation space alignment  --- We compare our deformation transfer
+quality and plausibility to baselines using the Luce Spectral Ranking (LSR) score for human and VLM responses to 80 80 user study forced-choice comparisons split over 4 4 data
+categories. Our method achieves the highest human and VLM preference rates, demonstrating superior semantic alignment across shapes. Transfer Quality ↑ \uparrow Plaus. ↑ \uparrow
+Method ViPS PartNM ObjA Cross All All Human ViPS 0.071 0.133 0.054 0.000 0.069 0.095 NeuROK 0.000 0.202 0.195 0.038 0.120 0.190 Ours 0.929 0.665 0.751 0.962 0.810 0.715 VLM TripoSG
+0.000 0.020 0.056 0.000 0.021 0.029 ViPS 0.070 0.085 0.173 0.100 0.108 0.169 NeuROK 0.070 0.134 0.077 0.000 0.071 0.175 Ours 0.860 0.761 0.693 0.900 0.801 0.627 We evaluate
+semantic alignment quantitatively in Table  2 through a user study with responses from both human participants and a VLM. The study consists of 20 20 force [conclusion]  References
+We introduced AlignDeformer to learn aligned deformation spaces whose coordinates carry similar meaning across shapes, within and across categories. The key is to encode the
+deformation rather than the deformed shape; semantic alignment then emerges without correspondences, rigs, or semantic labels. More broadly, relative encodings may be a simple
+route to shared structure across diverse 3D assets. Limitations and future work. Our spaces are aligned, but come unlabeled: users have to find directions by example, via text-
+driven sliders, or by exploration. Since directions are shared across shapes, we can find complementary directions and name them only once, e.g . , by a VLM observing their effect
+on a few shapes, yielding a searchable vocab

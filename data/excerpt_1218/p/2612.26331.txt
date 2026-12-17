@@ -1,0 +1,30 @@
+### 2612.26331 | StreamReason: Observer-Centric Streaming Reasoning over Persistent Spatial Memory [caption] track=感知与认知 cat=cs.CV announce=new level=L0/FULL chars=49771 [abstract]
+Streaming spatial understanding requires models to accumulate scene information as video frames continuously arrive and to reason under changing observer viewpoints and temporal
+contexts. However, repeated observations increase redundancy in historical representations, while accumulated spatial information must be transformed into inputs suited to the
+current observer. We present StreamReason, a framework for streaming spatial understanding that combines persistent spatial storage in a world coordinate frame with observer- and
+time-conditioned readout. StreamReason uses 3D geometry to associate observations across frames, fuses visual semantics in a capacity-limited spatial map, and maintains compact
+records of observation and revisit times. Map updates proceed independently of the question. At each decision, StreamReason re-encodes all retained entries for the current
+viewpoint and temporal context, using the latest map to decide whether to continue observing or answer. StreamReason achieves state-of-the-art performance on Stream3D-Bench and
+competitive results on VSI-Bench while using approximately 81% fewer visual input tokens. [sections] 5 Conclusion | 1 Introduction | 2 Related work | 3.1 Task formulation and
+observations | 3.2 Persistent world-frame spatial memory | 3.3 Observer- and time-conditioned map readout | 3.4 Training and streaming inference | 4.1 Experimental setup | 4.2 Main
+results | 4.3.1 Geometric representation and fusion | 4.3.2 Observer- and time-conditioned readout | 4.3.3 History retention and fusion efficiency | 4.3.4 Map capacity under
+resource constraints | 5 Conclusion [numbers] Avg.: mean across benchmark groups; bold: ours. Setting Stream3D-Bench VSI-Bench BT RP FR Avg. NA MCA Avg. Concat+MLP 60.3 61.5 63.8
+61.9 56.0 46.6 51.3 Cross-attention 64.9 65.0 68.8 66.2 59.2 50.0 54.6 Gated fusion 68.5 70.8 75.1 71.5 61.2 53.0 57.1 Add (ours) 73.5 73.7 79.6 75.6 63.8 55.9 59.8 Latent geometry
+58.6 60.1 64.4 61.0 57.1 49.7 53.4 World only 66.1 68.8 76.0 70.3 59.0 51.4 55.2 World + raw pose 71.3 69.2 77.4 72.6 61.3 54.2 57.8 World + rel. geom. 73.5 73.7 79.6 75.6 63.8
+55.9 59.8 Absolute-time encoding 63.4 68.2 71.9 67.8 58.2 54.3 56.3 No temporal encoding 60.2 65.1 64.7 63.3 55.6 53.9 54.8 With geometric inputs fixed and historical observations
+fused, we compare elementwise addition (Add), concatenation followed by an MLP (Concat+MLP), cross-attention, and gated fusion ( Tab. --- Concat+MLP 60.3 61.5 63.8 61.9 56.0 46.6
+51.3 Cross-attention 64.9 65.0 68.8 66.2 59.2 50.0 54.6 Gated fusion 68.5 70.8 75.1 71.5 61.2 53.0 57.1 Add (ours) 73.5 73.7 79.6 75.6 63.8 55.9 59.8 Latent geometry 58.6 60.1 64.4
+61.0 57.1 49.7 53.4 World only 66.1 68.8 76.0 70.3 59.0 51.4 55.2 World + raw pose 71.3 69.2 77.4 72.6 61.3 54.2 57.8 World + rel. geom. 73.5 73.7 79.6 75.6 63.8 55.9 59.8
+Absolute-time encoding 63.4 68.2 71.9 67.8 58.2 54.3 56.3 No temporal encoding 60.2 65.1 64.7 63.3 55.6 53.9 54.8 With geometric inputs fixed and historical observations fused, we
+compare elementwise addition (Add), concatenation followed by an MLP (Concat+MLP), cross-attention, and gated fusion ( Tab. 4 , top block). Add leads every column, exceeding gated
+fusion by 4.1 and 2.7 points on the Stream3D-Bench and VSI-Bench averages. Gains span all three temporal modes and both answer types. --- Bold marks each column’s best result.
+History Stream3D-Bench VSI-Bench BT RP FR Avg. NA MCA Avg. Unfused 65.5 68.2 68.6 67.4 58.6 52.0 55.3 Recent window 55.2 78.3 65.7 66.4 42.6 47.4 45.0 Uniform sampling 67.1 70.9
+70.3 69.4 54.1 57.3 55.7 Fused (full) 73.5 73.7 79.6 75.6 63.8 55.9 59.8 4.3.3 History retention and fusion efficiency Fixing Add, world coordinates, and observer-relative
+geometry, we compare Unfused, which retains all historical frames, with the fused map and two sampling variants capped at 3,000 tokens ( Tab. 5 ). --- Unfused 65.5 68.2 68.6 67.4
+58.6 52.0 55.3 Recent window 55.2 78.3 65.7 66.4 42.6 47.4 45.0 Uniform sampling 67.1 70.9 70.3 69.4 54.1 57.3 55.7 Fused (full) 73.5 73.7 79.6 75.6 63.8 55.9 59.8 4.3.3 History
+retention and fusion efficiency Fixing Add, world coordinates, and observer-relative geometry, we compare Unfused, which retains all historical frames, with the fused map and two
+sampling variants capped at 3,000 tokens ( Tab. 5 ). All variants are retrained for this comparison. Recent window keeps the latest frames; Uniform sampling spans the history,
+[conclusion]  References License: arXiv.org perpetual non-exclusive license arXiv:2612.26331v1 [cs.CV] 16 Dec 2026 StreamReason: Observer-Centric Streaming Reasoning over
+Persistent Spatial Memory Guangyu Chen Qiwei Liang Shaolong Zhu Yifan Xie Ruicheng Zhang Wenhao Zhang Affiliation: Tsinghua University The Hong Kong University of Science and
+Technology (Guangzhou) Peking University * Equal contribution † Corresponding authors Renjing Xu Wenbo Ding Abstract Streaming spatial understanding requires models to accumulate
+scene information as video frames continuously arrive and

@@ -1,0 +1,30 @@
+### 2612.26709 | AuraWorld: An Agent Harness for Self-Evolving Code to World [caption] track=世界模型与仿真 cat=cs.CV announce=new level=L0/FULL chars=111901 [abstract] In code-driven
+world models, coding agents author a world as an executable program whose coarse proxy videos guide a video diffusion model toward realistic observations. As the creator of this
+world, the agent should be responsible for observing it, revising it, and making it increasingly realistic and faithful to its intended design. We introduce AuraWorld, an agent
+harness for self-evolving code world models in which agents leverage their coding and review capabilities to continually improve the video diffusion model that renders code-defined
+worlds. Specifically, placing the agent at the center of world creation, our harness optimizes a dedicated renderer for each world so that the renderer adapts to the agent's
+imagination. Starting from a single reference image, agents first build an executable world with validated task proxies, then train a lightweight world-specific adapter over
+iterative rounds. In each round, the current renderer generates proxy-video pairs, which agents review and repair to curate training data. By tackling increasingly challenging
+tasks guided by diagnosed weaknesses in each round, the renderer progressively realizes the world as the agent envisions it. Extensive evaluations show that AuraWorld consistently
+outperforms existing code-driven and interactive video world models in control fidelity, world consistency, and overall quality. [sections] 5 Conclusion | C Validation Rubric for
+Checkpoint Selection and Task Planning | 3 Shanghai Film Academy, Shanghai University | 1 Introduction | 2 Related Work | 3 Method | 3.1 Proxy Construction | 3.2 Video Production |
+3.3 Recursive Renderer Learning | 3.4 Inference | 4 Experiments | 4.1 Experimental Setup | 4.2 Main Results | 4.3 Ablation Study | 5 Conclusion [numbers] Table 1 : Quantitative
+comparison on the full test set. Scores are averaged across all three worlds for the four code-driven world models. Revisit scores are conditional on observed returns. Higher is
+better, with best results in bold . GPT-5.6 Sol GPT-6.1 Sol Claude Opus 5.5 Method Control Appearance Quality Revisit Overall Control Appearance Quality Revisit Overall Control
+Appearance Quality Revisit Overall Code World Model 80.88 85.67 78.65 97.92 84.80 79.88 87.00 84.48 97.06 85.66 81.90 83.17 75.93 91.62 82.90 Code Video Model 71.63 82.00 83.62
+95.08 80.79 66.30 85.83 87.35 94.54 80.06 78.93 85.83 78.43 88.55 82.14 EdenLive 86.43 87.17 79.23 93.17 86.48 87.14 91.00 83.58 87.21 87.21 82.72 82.00 74.98 88.41 82.17 AuraWorld
+(ours) 93.20 90.00 80.00 99.48 91.18 92.32 94.33 84.95 97.85 92.35 86.71 85.17 77.05 91.30 85.39 Table 2 : Quantitative comparison on the camera subset. --- GPT-5.6 Sol GPT-6.1 Sol
+Claude Opus 5.5 Method Control Appearance Quality Revisit Overall Control Appearance Quality Revisit Overall Control Appearance Quality Revisit Overall Code World Model 79.33 93.50
+79.50 100.00 86.33 75.50 91.00 83.40 98.33 84.75 83.70 92.00 78.45 93.33 86.24 Code Video Model 68.93 89.50 85.65 97.73 82.15 61.05 89.00 87.70 97.73 79.31 80.38 93.00 82.75 91.07
+85.51 EdenLive 82.75 89.50 79.10 88.33 84.49 80.43 90.50 83.45 79.69 82.90 84.50 87.50 77.40 92.19 85.22 AuraWorld (ours) 91.43 96.00 81.80 98.44 91.82 90.35 95.50 85.60 96.67
+91.69 85.80 91.00 78.10 92.19 86.58 E.2 Qualitative Comparisons Figs. 8 , 9 and  10 extend Fig. 4 with 18 unseen test cases (six per world) at matched task progress beneath the
+shared RGB proxy. Red boxes mark visible deviations in baseline outputs, and green boxes mark corresponding regions in AuraWorld. These examples illustrate why pl --- Revisit
+Consistency is conditional on observed returns. Best per column in bold . Round 1 test set Round 2 test set Model Control Appear. Quality Revisit Overall Control Appear. Quality
+Revisit Overall Pretrained H3 87.00 92.50 89.75 100.00 91.25 60.50 97.50 87.50 37.50 68.70 AuraWorld (Round 1) 92.88 92.50 88.25 100.00 93.30 83.13 100.00 79.50 100.00 89.15
+AuraWorld (Round 2) 98.50 97.50 88.25 100.00 96.55 91.75 97.50 79.50 100.00 92.10 Harness design. --- Values report the percentage (and count) of submitted tasks passing review
+within k ∈ { 1 , 2 , 3 } k\in\{1,2,3\} attempts prior to pretrained fallback. World Round Tasks Within 1 Within 2 Within 3 Cloud Café 1 147 39.5% (58) 59.9% (88) 81.0% (119) 2 184
+41.3% (76) 63.6% (117) 75.5% (139) Living Area 1 152 38.2% (58) 65.1% (99) 81.6% (124) 2 164 66.5% (109) 83.5% (137) 93.3% (153) If a Round 2 task remains unresolved after three
+attempts with the Round 1 renderer, the harness runs a fallback pass with pretrained H3 ( G θ 0 , 0 G_{\the [conclusion]  References A Proxy Construction Details Overall harness
+procedure. A.1 Scene Builder Programmatic interface and verification. On-demand extension and capability reuse. A.2 Planner Structured specification and procedural planning. Task
+progression across rounds. A.3 Proxy Builder Compilation and agentic implementation. Configuring physical events. A.4 State Representation and Execution State evaluation and
+offscreen persistence. A.5 Example: Repairing

@@ -1,0 +1,30 @@
+### 2508.05899 | HOLODECK 2.0: Vision-Language-Guided 3D World Generation with Editing [caption] track=内容生成 cat=cs.CV announce=replace level=L0/FULL chars=81030 [abstract]
+arXiv:2508.05899v4 Announce Type: replace-cross Abstract: 3D scene generation plays a crucial role in gaming, artistic creation, virtual reality, and many other domains. However,
+current 3D scene design still relies heavily on extensive manual effort from creators, and existing automated methods struggle to generate open-domain scenes or support flexible
+editing. To address those challenges, we introduce HOLODECK 2.0, an advanced vision-language-guided framework for 3D world generation with support for interactive scene editing
+based on human feedback. HOLODECK 2.0 can generate diverse and stylistically rich 3D scenes (e.g., realistic, cartoon, anime, and cyberpunk styles) that exhibit high semantic
+fidelity to fine-grained input descriptions, suitable for both indoor and open-domain environments. HOLODECK 2.0 leverages vision-language models (VLMs) to identify and parse the
+objects required in a scene and generates corresponding high-quality assets via state-of-the-art 3D generative models. Then, HOLODECK 2.0 iteratively applies spatial constraints
+derived from the VLMs to achieve semantically coherent and physically plausible layouts. Both human and model evaluations demonstrate that HOLODECK 2.0 effectively generates high-
+quality scenes closely aligned with detailed textual descriptions, consistently outperforming baselines across indoor and open-domain scenarios. Additionally, HOLODECK 2.0 provides
+editing capabilities that flexibly adapt to human feedback, supporting layout refinement and style-consistent object edits. Finally, we present a practical application of HOL
+[sections] 8 Qualitative Examples | 1 Introduction | 2 Related Work | 3.1 Scene Analysis | 3.2 Object Generation | 3.3 Scene Generation | 3.4 Scene Editing | 4 Experiments | 4.1
+Comparative Analysis | 4.2 Ablate the Scene Generation Module | 4.3 Evaluation on Scene Editing | 4.4 Applications in Gaming | 5 Conclusions and Discussions | 6.1 Efficiency
+Analysis | 6.2 Details of the Scene Analysis Module | 6.3 Details of the Object Generation Module | 6.4 Details of the Scene Generation Module | 5. Return only valid JSON, no
+additional text [numbers] Table 1 : Benchmarking performance on indoor and open-domain scenes. We report perceptual, physical, and spatial-semantic metrics. GraphDreamer’s metrics
+are limited due to its implicit representation (see supplement). Indoor Open-domain Method Perceptual Physical Spatial-Semantic Perceptual Physical Spatial-Semantic CLIP ↑ \uparrow
+HA ↑ \uparrow HS ↑ \uparrow CF(%) ↑ \uparrow CN ↓ \downarrow Pos. ↑ \uparrow Rot. ↑ \uparrow PSA ↑ \uparrow CLIP ↑ \uparrow HA ↑ \uparrow HS ↑ \uparrow CF(%) ↑ \uparrow CN ↓
+\downarrow Pos. ↑ \uparrow Rot. ↑ \uparrow PSA ↑ \uparrow Holodeck 0.256 4.70 3.99 51.43 1.89 67.83 69.06 38.04 0.257 5.55 4.80 37.14 3.51 72.29 68.86 27.67 PartCrafter 0.259 5.02
+4.55 71.42 0.29 80.03 78.91 58.76 0.231 3.09 2.43 100.00 0.00 57.06 61.11 64.00 Scene Language 0.210 2.81 2.76 47.37 1.53 74.09 65.73 37.06 0.216 2.19 2.10 36.00 2.56 65.33 71.15
+27.71 GraphDreamer 0.170 – – – – --- 362–378 . Cited by: §2 . [30] OpenAI (2025) GPT o3 . Note: Available at: https://openai.com/index/introducing-o3-and-o4-mini/, Accessed:
+2025-07-22 Cited by: §3.1 . [31] D. --- 8 9 Scene Description: 10 {description} 11 12 Available Objects: 13 {objects_text} 14 15 Generate spatial constraints in the following JSON
+format: 16 [ 17 {{ 18 " type ": " relative ", 19 " relation ": " right of | left of | in front of | behind | side of | on | above ", 20 " source ": " object_id ", 21 " target ": "
+object_id " 22 }}, 23 {{ 24 " type ": " distance ", 25 " relation ": " near | far ", 26 " source ": " object_id ", 27 " target ": " object_id " 28 }}, 29 {{ 30 " type ": " rotation
+", 31 " relation ": " face to ", 32 " source ": " object_id ", 33 " target ": " object_id " 34 }} 35 ] 36 37 Guidelines: 38 1. Only include meaningful spatial relationships that
+match the description 39 2. Use the exact object IDs from the available objects list 40 3. Focus on the most important spatial relationships 41 4. Avoid redundant relationships 42
+5. --- 39 , pp. 7122–7130 . Cited by: §2 . [43] TurboSquid (2024) TurboSquid . Note: Available at: https://www.turbosquid.com/, Accessed: 2025-07-31 Cited by: §2 . [conclusion]
+References 6 Details of Holodeck 2.0 We propose Holodeck 2.0, a unified vision-language-guided framework that achieves high-fidelity, stylistically consistent, and editable 3D
+world generation. We validate the effectiveness of Holodeck 2.0 through human and model evaluations. We also show its potential in game modeling. In future work, we intend to
+improve Holodeck 2.0’s capacity for generating more complex and finely detailed 3D worlds, facilitating the creation of large-scale game environments. Additionally, we aim to
+integrate it with world models, enabling agents to navigate and interact with the generated environments. References [1] R. Aguina-Kang, M. Gumin, D. H. Han, S. Morris, S. J. Yoo,
+A. Ganeshan, R. K. Jones, Q. A. Wei, K. Fu, and D

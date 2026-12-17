@@ -1,0 +1,26 @@
+### 2612.25265 | View-Consistent 3D Material Editing with Physically Based Inverse Rendering [caption] track=神经渲染 cat=cs.GR announce=new level=L0/FULL chars=52776 [abstract] We
+present a framework for view-consistent 3D material selection and editing from calibrated multi-view images. We reconstruct a UV-parameterised mesh from a signed distance field. We
+then use differentiable inverse rendering with a learned material-similarity prior to recover spatially varying base colour, metallicity, and roughness, along with the environment
+illumination. The recovered reflectance parameters serve as both editable surface attributes and physically motivated descriptors for material grouping. Using per-attribute
+similarity tolerances, we partition the shared UV atlas into reusable material groups that can span spatially disconnected surface regions. Once the groups are computed, a single
+click selects all surface regions in the corresponding group. The resulting selection supports persistent material edits across viewpoints without query-dependent optimisation.
+Quantitative comparisons across three prepared assets demonstrate competitive selection accuracy, with mean intersection over union (IoU) values ranging from $95.78\%$ to $99.29\%$
+and online click-to-mask latencies of $1.56$--$1.72$\,ms. Qualitative results illustrate view-consistent material editing and relighting under novel illumination. The results show
+that recovered reflectance parameters help distinguish materials and that precomputed grouping enables fast interactive selection. [sections] 7 Conclusion | 1 Introduction | 2
+Related Work | 2.1 Neural Material Estimation | 2.2 Neural Priors for Physically Based Inverse Rendering | 2.3 Material Selection and Editing | 3 Method | 3.2.1 Material
+Representation and Similarity Prior | 3.2.2 Material and Illumination Optimisation | 3.3 UV-Space Material Grouping | 3.3.1 Material Descriptor | 3.3.2 Adaptive Clustering | 3.3.3
+Full-Atlas Assignment | 3.4.1 Click-to-Group Selection | 3.4.2 Material Editing and Relighting | 4 Experiments | 4.1 Evaluation Setup | 4.2 Geometry Reconstruction [numbers] ACM
+Transactions on Graphics 42 , 4 (July 2023), 154:1–154:14. doi:10.1145/3592390 . [WTC ∗ 26] Wang L., Tran D. M., Cui R., TG T., Dahl A. B., Bigdeli S. A., Frisvad J. --- 1812–1822.
+doi:10.1109/3DV69130.2026.00172 . [GVFG ∗ 25] Guerrero-Viu J., Fischer M., Georgiev I., Garces E., Gutierrez D., Masia B., Deschaintre V. : Fine-grained spatially varying material
+selection in images. ACM Transactions on Graphics 44 , 6 (Dec. 2025), 185:1–185:11. doi:10.1145/3763332 . [JSR ∗ 22] Jakob W., Speierer S., Roussel N., Nimier-David M., Vicini D.,
+Zeltner T., Nicolet B., Crespo M., Leroy V., Zhang Z. : Mitsuba 3 renderer, 2022. --- In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)
+(June 2024), pp. 24130–24141. doi:10.1109/CVPR52733.2024.02278 . [SPG ∗ 23] Sharma P., Philip J., Gharbi M., Freeman B., Durand F., Deschaintre V. : Materialistic: Selecting
+similar materials in images. ACM Transactions on Graphics 42 , 4 (July 2023), 154:1–154:14. doi:10.1145/3592390 . [WTC ∗ 26] Wang L., Tran D. --- 2025), 185:1–185:11.
+doi:10.1145/3763332 . [JSR ∗ 22] Jakob W., Speierer S., Roussel N., Nimier-David M., Vicini D., Zeltner T., Nicolet B., Crespo M., Leroy V., Zhang Z. : Mitsuba 3 renderer, 2022.
+Version 3.1.1. URL: https://mitsuba-renderer.org . [KHK ∗ 26] Kim Y., Hasselgren J., Kocsis P., Weidlich A., Oh T.-H., Munkberg J. : Extracting neural materials from multi-view
+images, 2026. arXiv:2606.26715 . [conclusion]  References License: arXiv.org perpetual non-exclusive license arXiv:2612.25265v1 [cs.GR] 15 Dec 2026 \JournalSubmission graphicx
+View-Consistent 3D Material Editing with Physically Based Inverse Rendering Wen Cao 1 , Zeyang Huang 1 , Daniel Jönsson 1 , and Jonas Unger 1 1 Media and Information Technology,
+Department of Science and Technology, Linköping University, SE-601 74 Norrköping, Sweden {wen.cao, zeyang.huang, daniel.jonsson, jonas.unger}@liu.se Abstract We present a framework
+for view-consistent 3D material selection and editing from calibrated multi-view images. We reconstruct a UV-parameterised mesh from a signed distance field. We then use
+differentiable inverse rendering with a learned material-similarity prior to recover spatially varying base colour, metallicity, and roughness, along with the environment
+illumination. The recovered reflectance parameters serve as both editable surface attributes and physically motivated descriptors for material grouping. Using per-attribu

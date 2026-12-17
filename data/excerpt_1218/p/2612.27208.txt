@@ -1,0 +1,30 @@
+### 2612.27208 | Explorative AD: Toward Conversational Audio Description for a $360^{\circ}$ VR Musical Experience with Blind and Low-Vision Viewers [caption] track=空间计算与UI
+cat=cs.HC announce=new level=L0/FULL chars=188452 [abstract] Production audio description (AD) cannot anticipate every detail that blind and low-vision (BLV) viewers may want to
+know. In 360-degree virtual reality (VR) musicals, actions unfold around viewers and narration must fit around dialogue, lyrics, and music. We present Explorative AD, a
+conversational interface that complements production AD by allowing viewers to pause playback, ask spoken questions, receive personalized descriptions, and explore different
+viewing directions before resuming. The system combines each question with conversation history and a current head-aligned image. In a study with 15 BLV adults, participants first
+watched a 360-degree VR musical excerpt with production AD and then repeated it with Explorative AD. Across 54 pauses, we analyzed 111 questions: 84 (75.7%) were outside the scene-
+overview category, and 60 (54.1%) depended on earlier conversation or playback context. Of 57 within-pause follow-ups, 41 (71.9%) sought new or additional information. Although
+only 49 questions (44.1%) were answered correctly through the complete speech-to-answer pipeline, 31 of these successful questions concerned specific details outside the overview
+category and 26 depended on earlier context. Fourteen participants (93.3%) valued asking questions, and participants reported greater ability to picture performers' actions and
+understand events after the augmented repeat viewing. Our findings characterize what viewers want to know beyond production AD and the evidence required to answer their questions.
+We derive design requirements for future conversational AD systems  [sections] 5.2 How participants asked questions while watching the musical | 6 Discussion | 8 Conclusion | C
+Implementation and Reproducibility Details | I Questionnaire and Sensitivity Analysis | 1. Introduction | 2. Related Work | 2.2. Interactive Video Access and Viewer-Initiated
+Inquiry | 2.4. Evidence Needs in Conversational Visual Assistance | 3.1. Interaction concept and design goals | 3.2. Personalization through preview and revision | 3.3. Accessible
+interaction flow | 3.4. Generating answers and handling follow-ups | 3.5. Logging | 4.1. Participants | 4.2. Study design and interpretation | 4.3. Stimuli | 4.4.1. Remote
+preparation and profile calibration [numbers] Percentages use each column’s denominator. Question types overlap. Characteristic All 111 questions, n (%) Successful 49, n (%) Beyond
+scene overview 84 (75.7) 31 (63.3) Context-dependent 60 (54.1) 26 (53.1) Later question in pause 57 (51.4) 21 (42.9) Scene overview 27 (24.3) 18 (36.7) Counts 17 (15.3) 6 (12.2)
+Actions 13 (11.7) 5 (10.2) Identity or roles 12 (10.8) 1 (2.0) Dance or choreography 12 (10.8) 7 (14.3) Appearance 10 (9.0) 2 (4.1) Setting 8 (7.2) 4 (8.2) Spatial layout 7 (6.3) 2
+(4.1) Costumes 7 (6.3) 3 (6.1) Why or intent 2 (1.8) 2 (4.1) Change over time 1 (0.9) 0 (0.0) Objects 1 (0.9) 0 (0.0) Zero successful cases with the MOT question-type code does not
+mean no successful question concerned earlier playback context. Six successful questions received the separate Change/Compare dependency code. The other dependency codes among
+successful questions were FE (16), FC (1), and Co --- Item Mdn [IQR] Score 4–5, n n (%) Wilson 95% CI Ease of AI interaction 5 [3.5, 5] 11 (73.3) [48.0, 89.1] Felt conversational 4
+[3, 5] 10 (66.7) [41.7, 84.8] Liked asking questions 5 [5, 5] 14 (93.3) [70.2, 98.8] Tone suited participant 5 [4.5, 5] 13 (86.7) [62.1, 96.3] Detail matched need 4 [3.5, 5] 11
+(73.3) [48.0, 89.1] Natural, not robotic 4 [3.5, 5] 11 (73.3) [48.0, 89.1] Fourteen participants (93.3%) liked asking questions, including 12 who strongly agreed. Thirteen agreed
+that the assistant’s tone suited them, and eleven each agreed that interaction was easy, detail matched their needs, and speech sounded natural. Conversational quality was more
+mixed: ten agreed, two were neutral, and three disagreed. Full distributions and uncertainty appear in Figure  9 and Table  7 . 5.6. --- Colors and hatch patterns distinguish the
+five response categories. Table 7. Explorative-only ratings with descriptive uncertainty. Item Mdn [IQR] Score 4–5, n n (%) Wilson 95% CI Ease of AI interaction 5 [3.5, 5] 11
+(73.3) [48.0, 89.1] Felt conversational 4 [3, 5] 10 (66.7) [41.7, 84.8] Liked asking questions 5 [5, 5] 14 (93.3) [70.2, 98.8] Tone suited participant 5 [4.5, 5] 13 (86.7) [62.1,
+96.3] Detail matched need 4 [3.5, 5] 11 (73.3) [48.0, 89.1] Natural, not robotic 4 [3.5, 5] 11 (73.3) [48.0, 89.1] Fourteen participants (93.3%) liked asking questions, including
+12 who strongly agreed. Thirteen agreed that the assistant’s tone suited them, and eleven each agreed that interaction was easy, detail matched their needs, and speech sounded
+natural. --- Descriptive runtime timing in seconds. Interval Turn median [IQR] Participant median of medians [IQR] Speech capture 5.05 [4.51, 6.17] 5.02 [4.66, 5.84] Transcription
+1.34 [1.17, 1.55] 1.36 [1.29, 1.43] Answer generat

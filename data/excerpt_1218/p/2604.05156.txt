@@ -1,0 +1,30 @@
+### 2604.05156 | Synchronous Observer Design for Landmark-Inertial SLAM with Intermittent GNSS Measurements [caption] track=重建与SLAM cat=eess.SY announce=replace level=L0/FULL
+chars=65628 [abstract] arXiv:2604.05156v2 Announce Type: replace-cross Abstract: Landmark-Inertial Simultaneous Localisation and Mapping (LI-SLAM) is the problem of concurrently
+estimating a robot's position, velocity, and attitude, and the positions of landmarks in that robot's environment by combining landmark position measurements and data from an
+Inertial Measurement Unit (IMU). The dynamics and measurements of this problem are invariant to 3D translations and rotations about the vertical axis, which makes the robot and
+landmark positions unobservable in the inertial frame. This can be overcome with an additional measurement of position in the inertial frame, such as that provided by a GNSS
+sensor, but such a measurement may not be available at all times (e.g. when the robot moves through a building or tunnel). This paper proposes a nonlinear observer for LI-SLAM that
+overcomes the observability constraints with the addition of intermittent GNSS position measurements. The full-state error dynamics of the proposed observer are shown to be almost-
+globally asymptotically stable and locally exponentially stable under excitation assumptions on the GNSS signal and the trajectory, and this is validated using simulations.
+[sections] VI Conclusion | I INTRODUCTION | II Preliminaries | III Problem Description | IV Observer Design | V Simulations | VI Conclusion [numbers] The IMU measurements are
+computed from the sampled true trajectory. The robot measures eight landmarks, five on the ground plane and three elevated. The GNSS position measurement is available periodically
+for intervals of 8 ​ s 8\,\mathrm{s} starting at 2 ​ s 2\,\mathrm{s} , that is, σ ⁡ ( t ) = 1 \sigma(t)=1 for t ∈ [ 10 k − 8 , 10 k ) , k = 1 , ⋯ , 5 t\in[10k-8,10k),\ k=1,\cdots,5
+and σ ⁡ ( t ) = 0 \sigma(t)=0 otherwise. Hence σ \sigma is TPE with T = 10 ​ s T=10\,\mathrm{s} and τ = 4 ​ s \tau=4\,\mathrm{s} . The observer states are initialised as R ^ ​ ( 0
+) = exp ⁡ ( π 4 ​ b × ) , v ^ ​ ( 0 ) = 𝟎 3 , x ^ ​ ( 0 ) = 𝟎 3 , p ^ i ​ ( 0 ) = 𝟎 3 , \hat{R}(0)=\exp\!\big(\tfrac{\pi}{4}\,b^{\times}\big),\ \hat{v}(0)=\mathbf{0}_{3},\
+\hat{x}(0)=\mathbf{0}_{3},\ \hat{p}_{i}(0)=\mathbf{0}_{3}, where b = 1 3 ​ 𝟏 3 b=\tfrac{1}{\sqrt{3}}\mathbf{1}_{3} . --- II-A Lie Groups For an introduction to Lie groups and
+smooth manifolds, the authors recommend [ 19 ] . The special orthogonal group 𝐒𝐎 ⁡ ( 3 ) \mathbf{SO}(3) is the Lie group of 3D rotations, defined as 𝐒𝐎 ( 3 ) := { R ∈ ℝ 3 × 3 | R ⊤
+R = I 3 , det ( R ) = 1 } . \displaystyle\mathbf{SO}(3):=\left\{R\in\mathbb{R}^{3\times 3}\;\middle|\;R^{\top}R=I_{3},\det(R)=1\right\}. For any vector Ω ∈ ℝ 3
+\Omega\in\mathbb{R}^{3} , define Ω × ∈ ℝ 3 × 3 \Omega^{\times}\in\mathbb{R}^{3\times 3} as Ω × = ( 0 − Ω 3 Ω 2 Ω 3 0 − Ω 1 − Ω 2 Ω 1 0 ) .
+\displaystyle\Omega^{\times}=\begin{pmatrix}0&-\Omega_{3}&\Omega_{2}\\ \Omega_{3}&0&-\Omega_{1}\\ -\Omega_{2}&\Omega_{1}&0\end{pmatrix}. Then Ω × ​ v = Ω × v
+\Omega^{\times}v=\Omega\times v for any vector v ∈ ℝ 3 v\in\mathbb{R}^{3} , where × \times is the usual cross product. The Lie algebra of 𝐒𝐎 ⁡ ( 3 ) \mathbf{SO}(3) is defined as 𝔰
+​ 𝔬 ​ ( 3 ) := { Ω × ∈ ℝ 3 × --- Definition 1 (Temporally Persistently Exciting) A switching signal σ : [ 0 , ∞ ) → { 0 , 1 } \sigma:[0,\infty)\to\{0,1\} is said to be temporally
+persistently exciting (TPE) if there exist constants T > τ > 0 T>\tau>0 such that, for every t ≥ 0 t\geq 0 there exists an interval [ t 1 , t 2 ) ⊂ [ t , t + T )
+[t_{1},t_{2})\subset[t,t+T) with t 2 − t 1 ≥ τ t_{2}-t_{1}\geq\tau and σ ⁡ ( s ) = 1 \sigma(s)=1 for all s ∈ [ t 1 , t 2 ) s\in[t_{1},t_{2}) . Thus, a signal σ : [ 0 , ∞ ) → { 0 ,
+1 } \sigma:[0,\infty)\to\{0,1\} is TPE if, within every interval of length T T , σ \sigma is constantly equal to 1 over a subinterval of length at least τ \tau . This is key to our
+proof of convergence in Theorem  1 . II-A Lie Groups For an introduction to Lie groups and smooth manifolds, the authors recommend [ 19 ] . The special orthogonal group 𝐒𝐎 ⁡ ( 3 )
+\mathbf{SO}(3) is the Lie group of 3D rotations, de --- For a positive definite matrix P ∈ ℝ m × m P\in\mathbb{R}^{m\times m} and any matrix A ∈ ℝ n × m A\in\mathbb{R}^{n\times m}
+, defin [conclusion]  References A Proof of Lemma B Proof of Boundedness of P P C Dynamics of V Z V_{Z} License: arXiv.org perpetual non-exclusive license arXiv:2604.05156v2
+[eess.SY] 16 Dec 2026 Synchronous Observer Design for Landmark-Inertial SLAM with Intermittent GNSS Measurements Arkadeep Saha Affiliation: Centre for Systems and Control, Indian
+Institute of Technology Bombay, Powai, Mumbai-400076, India. 22b1270@iitb.ac.in, banavar@iitb.ac.in Pieter van Goor Affiliation: School of Aerospace, Mechanical and Mechatronic
+Engineering (AMME), Faculty of Engineering, University of Sydney, NSW, 2006, Australia. pieter.vangoor@sydney.edu.au Ravi Banavar Affiliation: Centre for Systems and Control,
+Indian Institute of Technology Bombay, Powai, Mumbai-400076, India. 22b1270@iitb.ac.in, banavar@iitb.ac.in Abstract Landmark-Inertial Simul

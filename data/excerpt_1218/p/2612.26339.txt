@@ -1,0 +1,28 @@
+### 2612.26339 | PanoWorld 2.0: Closing the Loop for Whole-House Reconstruction and Generation [caption] track=内容生成 cat=cs.CV announce=new level=L0/FULL chars=62777 [abstract]
+Generating diverse, renderable, and editable 3D assets from sparse observations of a single home remains challenging. Synthesized scenes often lack the explicit spatial structure
+needed for editing and reuse. We present PanoWorld 2.0, a framework that closes the loop between whole-house reconstruction and generation. At its core is PanoWorld-Inverse, a
+room-centric feed-forward network that jointly reconstructs a renderable 3D Gaussian scene and its explicit spatial structure from sparse posed panoramas. Sparse panoramas leave
+parts of the home unobserved, and occlusions across rooms can make feature associations ambiguous during multiview fusion. To address these challenges, we organize spatial
+reasoning around rooms, which link local objects to the overall architecture. Predicted Gaussian centers anchor reconstruction and semantic features in a multiscale voxel pyramid.
+Entity-specific queries retrieve evidence from this pyramid, and room-centric relation attention uses predicted geometry to guide information exchange between room queries and
+queries for building elements and scene contents. From the recovered structure, we assemble an untextured white model that can be edited with PanoWorld-Edit. Conditioned on the
+resulting geometry and style references, PanoWorld synthesizes multiple whole-house panorama sequences. PanoWorld-Inverse reconstructs each sequence into a distinct 3D asset that
+can guide further generation. We introduce a benchmark of 3,118 homes furnished by professional designers. On 500 held-out homes, our fine-tuned model achieves an input-view PSNR
+of 3 [sections] 7 Conclusion and Limitations | 1. Introduction | 2. Related Work | 2.2. Structured Indoor Scene Reconstruction | 3.1. Whole-House Asset Representation | 4.
+PanoWorld-Inverse: Room-Centric Structured Reconstruction | 4.1. Shared Scene Representation | 4.2. Entity-Specific Query Initialization and Prediction | 4.3. Voxel Cross-Attention
+| 4.4. Room-Centric Relation Attention | 4.5. Joint Reconstruction and Learning Objectives | 5. Closing the Loop: Whole-House Asset Generation | 5.1. Geometric Conditions for
+Generation | 5.2. Panorama Generation and Asset Reconstruction | 6.1. Dataset and Evaluation Protocol | 6.2. Whole-House Reconstruction | 6.3. Closed-Loop Whole-House Asset
+Generation | 6.4. Ablation Studies [numbers] We report F1@0.50 (%) against the original annotations. Round 0 is the initial reconstruction. Entity Round 0 1 2 4 6 8 Room regions
+93.69% 94.34% 85.71% 68.69% 57.45% 41.30% Building elements 58.09% 32.76% 18.02% 6.73% 4.46% 3.63% Major furniture and fixtures 40.00% 21.81% 11.66% 5.26% 0.64% 0.33% As shown in
+Table  2 , fine-tuned PanoWorld-Inverse achieves the highest F1 scores across all three entity groups at both IoU thresholds. At 0.50 IoU, it achieves 87.47%, 53.69%, and 23.56% F1
+for room regions, building elements, and scene contents, respectively, outperforming the strongest corresponding baselines by 14.16, 18.98, and 2.98 percentage points. The gains
+are particularly pronounced for room regions and building elements. --- External Links: Document , Link Cited by: §1 , §1 , §2.1 , §2.3 , §3.2 , §4.1 , §5.2 , Table 2 , §6.2 . Jia
+et al. (2026b) J. Jia, Z. Li, and Y. --- Shi PanoWorld: A Generative Spatial World Model for Consistent Whole-House Panorama Synthesis . In Proceedings of the SIGGRAPH Asia 2026
+Conference Papers , pp. 1–11 . External Links: Document , Link Cited by: §1 , §1 , §2.1 , §2.3 , §3.2 , §4.1 , §5.2 , Table 2 , §6.2 . Jia et al. --- ACM Transactions on Graphics
+44 ( 6 ), pp. 1–16 . External Links: Document , Link Cited by: §1 , §2.1 . Kang et al. (2026) G. [conclusion]  Limitations. References License: arXiv.org perpetual non-exclusive
+license arXiv:2612.26339v1 [cs.CV] 16 Dec 2026 PanoWorld 2.0: Closing the Loop for Whole-House Reconstruction and Generation Jinrang Jia Affiliation: KE Holdings Inc. , Beijing ,
+China , Yifeng Shi Note: Corresponding author. Affiliation: KE Holdings Inc. , Beijing , China , Zhenjia Li Affiliation: KE Holdings Inc. , Beijing , China , Mingwei Xing
+Affiliation: KE Holdings Inc. , Beijing , China and Xinliang Wang Affiliation: KE Holdings Inc. , Beijing , China © none Figure 1. From one observed home to multiple 3D assets.
+PanoWorld-Inverse recovers a Gaussian scene and explicit structure from posed panoramas. PanoWorld generates new panorama sequences from the assembled white model, optionally
+modified by PanoWorld-Edit, and style references. The same reconstruction network converts each sequence into a new whole-house asset. Abstract. Deriving diverse, renderable, and
+editable 3D assets from sparse observations of a si

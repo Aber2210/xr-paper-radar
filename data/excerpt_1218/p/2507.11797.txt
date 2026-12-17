@@ -1,0 +1,30 @@
+### 2507.11797 | MURMR: A Multimodal Sensing Pipeline for Automated Group Behavior Analysis in Mixed Reality [caption] track=空间计算与UI cat=cs.HC announce=replace level=L0/FULL
+chars=83719 [abstract] When teams collaborate in immersive environments, coordination breakdowns can go undetected without automated analysis, and this has direct consequences for
+task performance. Yet existing methods rely on external observation and manual annotation, and none offers an annotation-free approach for analyzing temporal collaboration dynamics
+from headset-native data. We introduce MURMR, a passive sensing pipeline that captures and analyzes multimodal interaction data from commodity MR headsets without external
+instrumentation. Two complementary modules address different levels of analysis: a structural module that generates automated multimodal sociograms and network metrics at both
+session and intra-session granularities, and a temporal module that applies unsupervised deep clustering to identify moment-to-moment dyadic behavioral patterns without predefined
+taxonomies. An exploratory deployment with 48 participants in a co-located object-sorting task reveals that intra-session structural analysis captures significant within-session
+variability that can be lost in session-level aggregation, with gaze, audio, and position modalities each contributing non-redundantly. The temporal module identifies five emergent
+behavioral patterns. Against egocentric video, a single coder matched 83% of a 100-window sample drawn from the 5,334 total windows. Cross-tabulation shows that behavioral
+transitions consistently occur within structurally stable states, demonstrating that the two modules capture complementary dynamics. These results establish that passive headset
+sensing provides meaningf [sections] 7 Conclusion | 1 Introduction | 2.1 Group Behavior Sensing in MR | 2.2 Mixed Reality Collaboration Frameworks | 3 System Design and
+Implementation | 3.1 Multi-Model Passive Sensing Module | 3.2 Structural Analysis Module | 3.2.1 Feature Selection | 3.2.3 Network Measures for Behavioral Insights | 3.2.4
+Implementation Details | 3.3 Temporal Analysis Module | 3.3.4 Window Length and Stride Selection | 3.4 MURMR Analytics Dashboard | 4.1 Participants | 4.2 Materials | 4.3
+Collaborative Task | 4.4 Procedure | 4.5 Data Collection and Ground Truth [numbers] Each segment was encoded by a three‐layer convolutional‐recurrent autoencoder (latent
+dimension =  16 16 ). We then applied K K -means ( k = 2 − 10 k=2-10 , 20 20 restarts) to the learned embeddings. An inertia elbow, a silhouette score of 0.87 0.87 , and an A ​ R ​
+I > 0.8 ARI>0.8 all pointed to k = 4 k=4 clusters. The 16-dimensional embeddings are projected into 3D by UMAP in \autoref fig:umap3d, revealing four distinct clusters. The
+relative sizes of the clusters: 44.7 % , 34.0 % , 15.4 % , 44.7\%,34.0\%,15.4\%, and 5.8 % 5.8\% for clusters 0 , 1 , 2 , 3 0,1,2,3 . --- Longer windows yielded slightly higher
+reconstruction error but notably better silhouette scores, improving progressively from 0.9247 ​ ( 4 ​ s ) 0.9247\ (4s) to 0.9306 ​ ( 32 ​ s ) 0.9306\ (32s) , a 0.6 % 0.6\%
+increase in cluster coherence. However, performance gains plateaued beyond 16 ​ s 16s , with only a 0.2 % 0.2\% improvement from 16 ​ s 16s to 32 ​ s 32s ( 0.0014 0.0014 increase)
+compared to 0.3 % 0.3\% from 8 ​ s 8s to 16 ​ s 16s ( 0.0025 0.0025 increase). Increasing the stride to 16 16 s further improved cluster separation by 0.2 % 0.2\% over 8 ​ s 8s
+stride ( 0.9308 0.9308 vs 0.9285 0.9285 ), with only a marginal impact on loss. We therefore use a 32 ​ s 32s window and 16 ​ s 16s stride throughout, which also aligns our
+temporal clusters with the sociogram snapshots and ensures at least 30 ​ s 30s of data per network for stable metric estimation. 3.3.5 Implementation and Outp --- Performance was
+consistent for Clusters 0–2. Precision ranged from 0.75 0.75 to 0.84 0.84 , recall from 0.64 0.64 to 0.73 0.73 , and F ​ 1 ≈ 0.72 F1\approx 0.72 . In contrast, Cluster 3
+(instructor demonstration) achieved high recall ( 0.92 0.92 ) but lower precision ( 0.48 0.48 ), indicating that the model often over-predicted this state. Most misclassifications
+involved false positives for Cluster 3 or confusion between Clusters 0 and 2, whose feature profiles overlap partially. The macro-averaged metrics precision 0.71 0.71 , recall 0.74
+0.74 , and F ​ 1 ≈ 0.70 F1\approx 0.70 confirm broadly uniform performance across clusters. --- We sweep cluster weight ( λ \lambda ) in [ 0.3 , 0.7 ] [0.3,0.7] , choosing the
+value that yields the best trade-off between silhouette score and reconstruction fidelity. When the number of clusters k k is unspecified, we apply a stability-informed elbow
+criterion, combining within-cluster inertia with cross-run adjusted Rand index (ARI) consistency to select k k . 3.3.4 Window Length and Stride Selection To optimize clustering
+performance, we evaluate three ⟨ \langle window:stride ⟩ \rangle combinations ( ⟨ 8 s \langle 8s : 4 s ⟩ 4s\rangle , ⟨ 16 s \langle 16s : 8 s ⟩ 8s\rangle and ⟨ 32 s \langle 32s :
+16 s ⟩ 16s\rangle ). Longer windows yielded slightly higher rec [conclusion]  Acknowledgements R

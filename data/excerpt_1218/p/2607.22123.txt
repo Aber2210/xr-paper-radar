@@ -1,0 +1,26 @@
+### 2607.22123 | Learned VIO Needs an Anchor: Dual-Branch Visual-Inertial Odometry with Gated Physical Priors [caption] track=重建与SLAM cat=cs.RO announce=replace level=L0/FULL
+chars=77452 [abstract] End-to-end learned visual-inertial odometry (VIO) regresses ego-motion directly from images and inertial measurements and requires neither initialization nor
+iterative optimization. However, it drifts considerably under agile motion and on sequences that differ from the training data. We analyze this drift on platforms with different
+motion patterns, and find that it is driven by slowly varying errors that grow markedly on unseen sequences, rather than frame-to-frame noise. Correcting such errors requires an
+anchor that does not depend on the training data, which the constraints of inertial kinematics and multi-view geometry provide. Building on these findings, we propose DB-VIO, which
+uses these constraints as physical priors. Since rotation and translation vary on different time scales and have priors of different reliability, DB-VIO predicts them in two
+separate branches. At the output of each branch, a lightweight learned gate weights the network prediction against the corresponding prior and adapts this weighting to how
+observable the prior is on each platform. Across ground, aerial, and handheld platforms, DB-VIO reduces the translational drift of the strongest learned VIO baselines by 19-60% and
+the rotational drift by 63-80% while running in real time. [sections] 2.3 Hybrid VIO | C Training Details | 1 Introduction | 2.1 Classical VIO Methods | 2.2 End-to-End Learned VIO
+| 2.3 Hybrid VIO | 4 Method | 4.1 Overview | 4.2 Dual-Branch Network | 4.3 Physical Priors | 4.4 Learned Gates | 4.5 Training | 5 Experiments | 5.1 Setup | 5.2 Comparison with the
+State of the Art | 5.3 Ablation | 5.4 Gate Analysis | 5.5 Runtime [numbers] 5.29 31.5 1.71 3.70 30.0 1.99 4.73 37.6 1.90 4.57 33.0 1.87 Soft Fusion Sup. 41.20 525 17.71 45.01 1173
+18.25 14.03 284 11.73 33.41 661 15.90 Hard Fusion Sup. 17.48 288 12.09 27.93 765 26.31 12.29 316 13.93 19.23 456 17.45 VS-VIO Sup. 27.21 142 16.78 18.28 449 13.87 3.33 82.6 2.56
+16.27 225 11.07 SS-VIO Sup. 25.62 291 16.58 29.53 1049 25.92 8.02 142 9.49 21.06 494 17.33 MixVIO Sup. --- 2.86 23.2 2.71 16.6 0.85 10.3 2.14 16.7 Soft Fusion [ 6 ] Sup. 4.65 18.3
+4.36 21.9 8.35 20.1 5.78 20.1 Hard Fusion [ 6 ] Sup. 4.25 16.7 4.46 21.7 5.81 15.5 4.84 18.0 VS-VIO [ 34 ] Sup. 2.61 10.6 1.83 13.5 3.11 11.2 2.52 11.8 CMIF-VIO [ 32 ] Sup. 2.65
+9.5 1.76 9.8 3.45 10.4 2.62 9.9 SS-VIO [ 27 ] Sup. --- 27.21 142 16.78 18.28 449 13.87 3.33 82.6 2.56 16.27 225 11.07 SS-VIO Sup. 25.62 291 16.58 29.53 1049 25.92 8.02 142 9.49
+21.06 494 17.33 MixVIO Sup. 24.81 348 12.98 32.53 1090 23.04 9.35 167 5.59 22.23 535 13.87 DB-VIO Sup. 10.33 132 7.49 5.66 51.3 2.70 3.27 64.5 3.38 6.42 82.7 4.53 Table S11 :
+Results on each test sequence of EuRoC ( t rel t_{\mathrm{rel}} % / r rel r_{\mathrm{rel}} ∘ /km / ATE m) for DB-VIO and for MixVIO retrained on the same split. Sequence MixVIO DB-
+VIO MH_03 10.27 / 391 / 3.42 2.68 / 15.7 / 0.84 V1_03 7.65 / 883 / 1.77 2.30 / 39.1 / 0.54 V2_03 9.45 / 891 / 2.36 1.96 / 53.7 / 0.45 Average 9.13 / 721 / 2.52 2.31 / 36.2 / 0.61
+Runtime. --- 11.6 12.6 10.0 17.2 16.5 23.4 12.7 17.7 ORB-SLAM3 (VI) [ 5 ] ‡ Geo. 35.87 15.1 5.76 6.8 4.56 9.7 15.40 10.6 DM-VIO [ 31 ] ‡ Geo. fails in all runs VIOLearner [ 30 ]
+Self-Sup. 3.00 14.0 3.60 20.6 2.04 13.7 2.88 16.1 DeepVIO [ 12 ] Self-Sup. 2.86 23.2 2.71 16.6 0.85 10.3 2.14 16.7 Soft Fusion [ 6 ] Sup. 4.65 18.3 4.36 21.9 8.35 20.1 5.78 20.1
+Hard Fusion [ 6 ] Sup. [conclusion]  References A Network Architecture B Physical Priors Gyroscope integration. Feature tracking and epipolar direction. Step sequence. Inertial
+alignment. Validity. DB-VIO anchors the slow errors of a learned network to physical estimates and lets learned gates weigh them per platform, giving the lowest errors among
+learned methods on a car, a micro aerial vehicle, and a handheld rig while running well above camera rate. Most work on learned VIO has improved how the network fuses its inputs,
+through attention, modality selection, or new temporal models. Our results show that a larger gain lies elsewhere. In Tab. 4 , the priors and gates alone lower t rel
+t_{\mathrm{rel}} by 25%, 55%, and 62% on the three platforms. What the network lacks is information rather than capacity, and we see the scarcity of training data as the main
+factor. Learned visual odometry trained on large and diverse synthetic data generalizes across datasets even with frame-to-frame estimation [ 15 ] . Learned VIO has

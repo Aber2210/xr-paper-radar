@@ -1,0 +1,68 @@
+{
+ "2507.11797": {
+  "cat": "cs.HC",
+  "title": "MURMR: A Multimodal Sensing Pipeline for Automated Group Behavior Analysis in Mixed Reality",
+  "abstract": "When teams collaborate in immersive environments, coordination breakdowns can go undetected without automated analysis, and this has direct consequences for task performance. Yet existing methods rely on external observation and manual annotation, and none offers an annotation-free approach for analyzing temporal collaboration dynamics from headset-native data. We introduce MURMR, a passive sensing pipeline that captures and analyzes multimodal interaction data from commodity MR headsets without external instrumentation. Two complementary modules address different levels of analysis: a structural module that generates automated multimodal sociograms and network metrics at both session and intra-session granularities, and a temporal module that applies unsupervised deep clustering to identify moment-to-moment dyadic behavioral patterns without predefined taxonomies. An exploratory deployment with 48 participants in a co-located object-sorting task reveals that intra-session structural analysis captures significant within-session variability that can be lost in session-level aggregation, with gaze, audio, and position modalities each contributing non-redundantly. The temporal module identifies five emergent behavioral patterns. Against egocentric video, a single coder matched 83% of a 100-window sample drawn from the 5,334 total windows. Cross-tabulation shows that behavioral transitions consistently occur within structurally stable states, demonstrating that the two modules capture complementary dynamics. These results establish that passive headset sensing provides meaningful signal for automated, multi-level team collaboration analysis in immersive environments.",
+  "announce": "replace",
+  "published_rss": "2026-12-17",
+  "l1": "人机交互与界面",
+  "l2": "XR应用与用户研究",
+  "l2_conf": "manual",
+  "why": "MURMR：混合现实头显多模态协作行为自动分析"
+ },
+ "2508.05899": {
+  "cat": "cs.CV",
+  "title": "HOLODECK 2.0: Vision-Language-Guided 3D World Generation with Editing",
+  "abstract": "arXiv:2508.05899v4 Announce Type: replace-cross Abstract: 3D scene generation plays a crucial role in gaming, artistic creation, virtual reality, and many other domains. However, current 3D scene design still relies heavily on extensive manual effort from creators, and existing automated methods struggle to generate open-domain scenes or support flexible editing. To address those challenges, we introduce HOLODECK 2.0, an advanced vision-language-guided framework for 3D world generation with support for interactive scene editing based on human feedback. HOLODECK 2.0 can generate diverse and stylistically rich 3D scenes (e.g., realistic, cartoon, anime, and cyberpunk styles) that exhibit high semantic fidelity to fine-grained input descriptions, suitable for both indoor and open-domain environments. HOLODECK 2.0 leverages vision-language models (VLMs) to identify and parse the objects required in a scene and generates corresponding high-quality assets via state-of-the-art 3D generative models. Then, HOLODECK 2.0 iteratively applies spatial constraints derived from the VLMs to achieve semantically coherent and physically plausible layouts. Both human and model evaluations demonstrate that HOLODECK 2.0 effectively generates high-quality scenes closely aligned with detailed textual descriptions, consistently outperforming baselines across indoor and open-domain scenarios. Additionally, HOLODECK 2.0 provides editing capabilities that flexibly adapt to human feedback, supporting layout refinement and style-consistent object edits. Finally, we present a practical application of HOLODECK 2.0 in procedural game modeling to generate visually rich and immersive environments that can boost efficiency in game design. Code is available at https://github.com/bzx20/Holodeck2.0.",
+  "announce": "replace",
+  "published_rss": "2026-12-17",
+  "l1": "生成与世界模型",
+  "l2": "三维与多视角生成",
+  "l2_conf": "manual",
+  "why": "HOLODECK 2.0：视觉语言引导可编辑 3D 世界生成"
+ },
+ "2509.18662": {
+  "cat": "cs.HC",
+  "title": "FlexGuard: A Design Space for On-Body Feedback for Safety Scaffolding in Strength Training",
+  "abstract": "Strength training carries inherent safety risks when exercises are performed without supervision. While haptics research has advanced, there remains a gap in how to integrate on-body feedback into intelligent wearables. Developing such a design space requires experiencing feedback in context, yet obtaining functional systems is costly. By addressing these challenges, we introduce FlexGuard, a design space for on-body feedback that scaffolds safety during strength training. The design space was derived from nine co-design workshops, where novice trainees and expert trainers DIY'd low-fidelity on-body feedback systems, tried them immediately, and surfaced needs and challenges encountered in real exercising contexts. We then evaluated and refined the design space through a multi-stakeholder speed dating study, using storyboards to cover the design dimensions. The study involved novice trainees and experienced trainers, allowing us to validate the design space from both usability and safety perspectives while synthesizing design implications for future wearable systems. Our findings extend the design space for sports and fitness wearables in the context of strength training.",
+  "announce": "replace",
+  "published_rss": "2026-12-17",
+  "l1": "器件触觉与系统",
+  "l2": "触觉与多模态反馈",
+  "l2_conf": "manual",
+  "why": "FlexGuard：力量训练上身反馈安全脚手架设计空间"
+ },
+ "2604.05156": {
+  "cat": "eess.SY",
+  "title": "Synchronous Observer Design for Landmark-Inertial SLAM with Intermittent GNSS Measurements",
+  "abstract": "arXiv:2604.05156v2 Announce Type: replace-cross Abstract: Landmark-Inertial Simultaneous Localisation and Mapping (LI-SLAM) is the problem of concurrently estimating a robot's position, velocity, and attitude, and the positions of landmarks in that robot's environment by combining landmark position measurements and data from an Inertial Measurement Unit (IMU). The dynamics and measurements of this problem are invariant to 3D translations and rotations about the vertical axis, which makes the robot and landmark positions unobservable in the inertial frame. This can be overcome with an additional measurement of position in the inertial frame, such as that provided by a GNSS sensor, but such a measurement may not be available at all times (e.g. when the robot moves through a building or tunnel). This paper proposes a nonlinear observer for LI-SLAM that overcomes the observability constraints with the addition of intermittent GNSS position measurements. The full-state error dynamics of the proposed observer are shown to be almost-globally asymptotically stable and locally exponentially stable under excitation assumptions on the GNSS signal and the trajectory, and this is validated using simulations.",
+  "announce": "replace",
+  "published_rss": "2026-12-17",
+  "l1": "空间感知与建图定位",
+  "l2": "SLAM与里程计",
+  "l2_conf": "manual",
+  "why": "间歇 GNSS 路标-惯性 SLAM 同步观测器设计"
+ },
+ "2606.19985": {
+  "cat": "cs.CV",
+  "title": "Light Field Occlusion Removal via Vision-Language Model Refinement",
+  "abstract": "Recovering occluded scene content from light fields remains challenging, particularly under dense and irregular foreground occlusions. We propose a hybrid framework that combines light field integration (LFI) with the semantic understanding and generative capabilities of vision-language models (VLMs). Multi-view observations are first integrated through LFI to suppress foreground occlusions and produce an initial visibility-enhanced representation. A VLM is then incorporated as a conditional semantic prior to recover degraded structures and refine fine-scale details while remaining constrained by the observed measurements. To improve reconstruction consistency and mitigate hallucination artifacts, we introduce a multi-sample fusion strategy that aggregates multiple generated hypotheses into a unified estimate. Experiments on synthetic and real-world data demonstrate the effectiveness of the proposed approach, achieving the highest average SSIM across four synthetic light-field benchmark scenes (4-Syn) while maintaining robust performance across structured and unstructured acquisition settings. Qualitative evaluation on real-world data further demonstrates its applicability across diverse scenarios, including search-and-rescue operations, exploratory robotic navigation, and environmental monitoring.",
+  "announce": "replace",
+  "published_rss": "2026-12-17",
+  "l1": "三维表征与渲染",
+  "l2": "场景表示与重建质量",
+  "l2_conf": "manual",
+  "why": "光场遮挡移除：VLM 语义精化混合框架"
+ },
+ "2607.22123": {
+  "cat": "cs.RO",
+  "title": "Learned VIO Needs an Anchor: Dual-Branch Visual-Inertial Odometry with Gated Physical Priors",
+  "abstract": "End-to-end learned visual-inertial odometry (VIO) regresses ego-motion directly from images and inertial measurements and requires neither initialization nor iterative optimization. However, it drifts considerably under agile motion and on sequences that differ from the training data. We analyze this drift on platforms with different motion patterns, and find that it is driven by slowly varying errors that grow markedly on unseen sequences, rather than frame-to-frame noise. Correcting such errors requires an anchor that does not depend on the training data, which the constraints of inertial kinematics and multi-view geometry provide. Building on these findings, we propose DB-VIO, which uses these constraints as physical priors. Since rotation and translation vary on different time scales and have priors of different reliability, DB-VIO predicts them in two separate branches. At the output of each branch, a lightweight learned gate weights the network prediction against the corresponding prior and adapts this weighting to how observable the prior is on each platform. Across ground, aerial, and handheld platforms, DB-VIO reduces the translational drift of the strongest learned VIO baselines by 19-60% and the rotational drift by 63-80% while running in real time.",
+  "announce": "replace",
+  "published_rss": "2026-12-17",
+  "l1": "空间感知与建图定位",
+  "l2": "SLAM与里程计",
+  "l2_conf": "manual",
+  "why": "Learned VIO Needs an Anchor：门控物理先验双分支 VIO"
+ }
+}

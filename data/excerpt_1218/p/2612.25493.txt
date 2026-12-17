@@ -1,0 +1,30 @@
+### 2612.25493 | Panoramic 3D Gaussian Splatting Compression via Spherical RD-Guided SH Reallocation [caption] track=神经渲染 cat=cs.GR announce=new level=L0/FULL chars=31047
+[abstract] Panoramic 3D Gaussian Splatting (3DGS) enables efficient 360{\deg} novel view synthesis but brings substantial storage and transmission challenges. Existing Spherical
+Harmonic (SH) capacity allocation schemes that solely rely on coefficient energy fail to capture panoramic rendering contributions. Furthermore, the non-uniform sampling of
+EquiRectangular Projection (ERP) leads to distortion mismatch between the pixel and spherical domains. To address these issues, we propose the first dedicated compression framework
+for panoramic 3DGS with native ERP rendering, where panoramic rendering characteristics are explicitly considered in compression. We develop a Rate-Distortion (RD) guided SH
+capacity reallocation strategy tailored for panoramic scenarios, which performs reversible SH-band swaps within an offline closed-loop pipeline. In particular, we incorporate
+spherical weighting into the RD objective to compensate for the ERP-induced domain mismatch, wherein reconstruction errors are weighted by the spherical footprint. Experiments over
+43 panoramic scenes show that the complete pipeline dominates existing 3DGS compression methods. The proposed scheme achieves 11.02\% bit savings in terms of WS-PSNR relative to
+energy-based SH allocation. The source code is available at https://github.com/PPMYfly/SCP-GS. [intro] II Proposed Panoramic 3DGS Compression II- 1 Overview of the Framework II- 2
+Problem Formulation II- 3 Initial SH Capacity Allocation II- 4 Rate-Distortion Calculation II- 5 Candidate SH Capacity Reallocation II- 6 Closed-Loop Iteration [sections] I
+Introduction | IV Conclusion | I Introduction | III Experiments | IV Conclusion [numbers] All SH capacity reallocation and closed-loop validation steps take place during offline
+encoding and introduce no runtime overhead. III Experiments We evaluate our method on 43 scenes from four panoramic datasets, i.e., 360Roam [ 5 ] , OmniPhotos [ 4 ] , OmniScenes [
+18 ] , and EgoNeRF-Ricoh360 [ 19 ] . Experiments are conducted on an NVIDIA RTX 3090 GPU, with panoramic rendering at 1920 × 960 1920\times 960 . Our encoder uses 20-bit geometry
+quantization and four base attribute bit-width settings, q ∈ { 8 , 9 , 10 , 12 } q\in\{8,9,10,12\} . For each SH band, the candidate is set to K = 2048 K=2048 . --- Compared with
+HAC++ and LightGaussian, our method achieves higher reconstruction quality with lower storage at the evaluated operating points. Although MesonGS and PCGS achieve smaller storage
+sizes at certain points, their reconstruction quality is substantially lower than that of our method. These results demonstrate the favorable RD performance of the proposed
+panoramic 3DGS compression framework. TABLE I: Computational Complexity Comparison Method Enc. time (s) ↓ \downarrow Dec. time (s) ↓ \downarrow Max. GPU (GiB) ↓ \downarrow FPS ↑
+\uparrow HAC++ [ 11 ] 16.90 19.57 16.73 27.9 LightGaussian [ 9 ] 101.90 0.74 12.94 10.2 MesonGS [ 10 ] 25.48 0.563 12.31 41.7 PCGS [ 12 ] 11.19 20.74 20.53 33.1 Ours 194.65 18.08
+13.71 100.5 III- 2 Visual Comparison Fig. --- Our encoder uses 20-bit geometry quantization and four base attribute bit-width settings, q ∈ { 8 , 9 , 10 , 12 } q\in\{8,9,10,12\} .
+For each SH band, the candidate is set to K = 2048 K=2048 . We compare our method with LightGaussian [ 9 ] , MesonGS [ 10 ] , HAC++ [ 11 ] , and PCGS [ 12 ] . LightGaussian and
+MesonGS are post-training methods. HAC++ is anchor-based and trained end-to-end, while PCGS is an end-to-end progressive compression approach compatible with anchor
+representations. --- TABLE I: Computational Complexity Comparison Method Enc. time (s) ↓ \downarrow Dec. time (s) ↓ \downarrow Max. GPU (GiB) ↓ \downarrow FPS ↑ \uparrow HAC++ [ 11
+] 16.90 19.57 16.73 27.9 LightGaussian [ 9 ] 101.90 0.74 12.94 10.2 MesonGS [ 10 ] 25.48 0.563 12.31 41.7 PCGS [ 12 ] 11.19 20.74 20.53 33.1 Ours 194.65 18.08 13.71 100.5 III- 2
+Visual Comparison Fig. 3 presents visual comparisons of panoramic reconstructions, where the red and blue boxes indicate regions selected for enlarged visualization. Compared with
+HAC++, LightGaussian, MesonGS, and PCGS, our method better preserves fine textures and structural details, particularly in regions containing rocks, curtains, and foliage, while
+reducing visible blurring and reconstruction artifacts. These visual improvements are consistent with the higher WS-PSNR values observed in the corresponding scenes, further
+demonstrating the effectivenes [conclusion]  References License: arXiv.org perpetual non-exclusive license arXiv:2612.25493v1 [cs.GR] 23 Oct 2026 Panoramic 3D Gaussian Splatting
+Compression via Spherical RD-Guided SH Reallocation Yunxiang Yang Linwei Zhu Wenhui Wu Guanghui Yue Patrick Le Callet † † thanks: Corresponding author: Linwei Zhu. † † thanks:
+Yunxiang Yang is with the Southern University of Science and Technology, Shenzhen 518055, China and also with the Shenzhen University of Advanced Technology, Shenzhen 518107, China
+(e-mail: yx.yang7@siat.ac.cn). † † thanks: Linwei Zhu is with t

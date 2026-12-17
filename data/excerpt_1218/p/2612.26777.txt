@@ -1,0 +1,30 @@
+### 2612.26777 | CommunityWeaver: Hierarchical Generation of Connected Indoor-Outdoor Communities for Embodied AI [caption] track=世界模型与仿真 cat=cs.CV announce=new level=L0/FULL
+chars=87083 [abstract] A central challenge in embodied AI is generating connected spaces for navigation and objects that respond to physical contact. We present CommunityWeaver, a
+hierarchical framework that turns a road-layout reference and building requirements into furnished residential communities. It connects pedestrian paths to apartments through
+interactive doors, corridors, stairs, and elevators, with pedestrians moving indoors and outdoors. CommunityWeaver provides over 30,000 simulation-ready assets and generates more
+on demand. Each asset combines a metrically scaled mesh, collision geometry, and estimated physical properties such as mass and friction. Support annotations and clearances guide
+the assembly of functional groups, which agents refine through visual, physical, and accessibility checks. Among five generators, CommunityWeaver achieves the highest mean scores
+for completeness (8.65), Q-Align (4.40), and whole-home aesthetics (7.00). Mean object stability reaches 98.89% in simulation. Five vision-language agents complete 57 of 100
+standalone navigation trials. Across 50 agent-route pairs, simplifying interactions raises building entry from 56% to 92%, while target-apartment entry changes from 12% to 16%.
+[sections] 5 Conclusion | C Sky Panorama and Environment Lighting | I Community Assembly and Unreal Engine Integration | L Connectivity | 1 Introduction | 2 Related Work | 3
+CommunityWeaver | 3.1 From Streets to Connected Buildings | 3.2 Asset Generation and Annotation | 3.3 Indoor Layout Generation and Refinement | 3.4 Community Instantiation and
+Export | 4 Experiments | 4.1 Embodied Navigation | 4.1.1 Standalone Navigation Tasks | 4.1.2 Long-Horizon Navigation | 4.2.1 Visual Quality and Completeness | 4.2.2 Physical
+Plausibility | 4.2.3 Geometric Accessibility [numbers] Figure 6: Rows show Holodeck, MANSION, SAGE, SceneSmith, and CommunityWeaver (Ours). Columns show bedrooms, kitchens,
+bathrooms, and entire homes. Visual quality and functional completeness. Method Q-Align ↑ \uparrow Completeness ↑ \uparrow SVC ↑ \uparrow LAES ↑ \uparrow Holodeck 4.23 ± 0.20
+4.23\pm 0.20 5.55 ± 1.86 5.55\pm 1.86 6.72 ± 1.18 6.72\pm 1.18 4.90 ± 0.55 4.90\pm 0.55 MANSION 4.18 ± 0.17 4.18\pm 0.17 6.37 ± 1.80 6.37\pm 1.80 6.90 ± 0.94 6.90\pm 0.94 4.55 ±
+0.51 4.55\pm 0.51 SAGE 4.12 ± 0.31 4.12\pm 0.31 7.94 ± 1.29 7.94\pm 1.29 7.05 ± 1.08 7.05\pm 1.08 3.90 ± 1.20 3.90\pm 1.20 SceneSmith 4.30 ± 0.13 4.30\pm 0.13 8.27 ± 1.29 8.27\pm
+1.29 9.17 ± 0.59 \mathbf{9.17\pm 0.59} 6.70 ± 0.57 6.70\pm 0.57 Ours 4.40 ± 0.14 \mathbf{4.40\pm 0.14} 8.65 ± 0.78 \mathbf{8.65\pm 0.78} 8.70 ± 0.58 8.70\pm 0.58 7.00 ± 0.00
+\mathbf{7.00\pm 0.00} Real images (reference) 4.61 ± 0.24 4.61\pm 0.24 8.91  --- Method Q-Align ↑ \uparrow Completeness ↑ \uparrow SVC ↑ \uparrow LAES ↑ \uparrow Holodeck 4.23 ±
+0.20 4.23\pm 0.20 5.55 ± 1.86 5.55\pm 1.86 6.72 ± 1.18 6.72\pm 1.18 4.90 ± 0.55 4.90\pm 0.55 MANSION 4.18 ± 0.17 4.18\pm 0.17 6.37 ± 1.80 6.37\pm 1.80 6.90 ± 0.94 6.90\pm 0.94 4.55
+± 0.51 4.55\pm 0.51 SAGE 4.12 ± 0.31 4.12\pm 0.31 7.94 ± 1.29 7.94\pm 1.29 7.05 ± 1.08 7.05\pm 1.08 3.90 ± 1.20 3.90\pm 1.20 SceneSmith 4.30 ± 0.13 4.30\pm 0.13 8.27 ± 1.29 8.27\pm
+1.29 9.17 ± 0.59 \mathbf{9.17\pm 0.59} 6.70 ± 0.57 6.70\pm 0.57 Ours 4.40 ± 0.14 \mathbf{4.40\pm 0.14} 8.65 ± 0.78 \mathbf{8.65\pm 0.78} 8.70 ± 0.58 8.70\pm 0.58 7.00 ± 0.00
+\mathbf{7.00\pm 0.00} Real images (reference) 4.61 ± 0.24 4.61\pm 0.24 8.91 ± 1.22 8.91\pm 1.22 9.63 ± 0.65 9.63\pm 0.65 7.63 ± 0.75 7.63\pm 0.75 Table 1: Visual quality of rooms
+and homes. Q-Align ranges from 1 to 5, Completeness and LAES from 0 to 10, and SVC from  --- The SceneEval  [ 43 ] downward-ray test finds no out-of-bounds (OOB) placements for
+CommunityWeaver, SceneSmith, or SAGE. The rates for Holodeck and MANSION are 2.99% and 4.20%, respectively. Method OOB Stability Collision Separation (%) ↓ \downarrow (%) ↑
+\uparrow (%) ↓ \downarrow (%) ↓ \downarrow Holodeck 2.99 68.79 ± 15.65 68.79\pm 15.65 16.75 ± 11.02 16.75\pm 11.02 62.95 ± 16.45 62.95\pm 16.45 MANSION 4.20 64.94 ± 21.99 64.94\pm
+21.99 8.79 ± 12.67 8.79\pm 12.67 79.86 ± 12.40 79.86\pm 12.40 SAGE 0.00 95.06 ± 4.65 95.06\pm 4.65 1.18 ± 2.67 1.18\pm 2.67 97.06 ± 4.29 97.06\pm 4.29 SceneSmith 0.00 93.85 ± 8.80
+93.85\pm 8.80 1.50 ± 3.65 1.50\pm 3.65 1.01 ± 3.20 1.01\pm 3.20 Ours 0.00 98.89 ± 2.51 \mathbf{98.89\pm 2.51} 0.00 ± 0.00 \mathbf{0.00\pm 0.00} 0.02 ± 0.20 \mathbf{0.02\pm 0.20}
+Table 2: Placement, stability, and contact geometry. OOB uses visual meshes. Collision counts assets with --- Holodeck leads on both measures, while CommunityWeaver scores 88.30%
+and 81.20%, resp [conclusion]  References A System Architecture and Prompt Decomposition A.1 System Architecture Model decisions and program execution. Feedback during assembly.
+Interfaces between stages. A.2 User Prompt Decomposition B Road Network Generation Road representation and attribute estimation. Structural validation and visual correction. Short-
+road merging and metric layout adjustment. Road-surface const

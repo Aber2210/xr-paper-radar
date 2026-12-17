@@ -1,0 +1,21 @@
+### 2612.25685 | ReSurf-Endo: Relightable 2D Gaussian Splatting with Progressive Normal Refinement and Cross-Surfel Coupling for Endoscopy [caption] track=神经渲染 cat=cs.CV
+announce=new level=L0/FULL chars=91389 [abstract] Relightable endoscopic reconstruction supports simulation, augmented-reality-assisted intervention, and post-operative review.
+Near-field, camera-mounted illumination produces rapidly varying specular highlights on wet tissue, coupling local appearance to surface orientation and target-view visibility and
+making stable Bidirectional Reflectance Distribution Function (BRDF) shading difficult. To address this issue, we propose a relightable 2D Gaussian Splatting (2DGS) framework with
+progressive normal Refinement and cross-Surfel coupling for Endoscopy (ReSurf-Endo). First, we employ 2DGS to provide explicit, view-consistent geometric normals and surface-
+aligned rasterization, establishing a geometric basis for per-surfel BRDF evaluation. Second, we design a Frequency-Progressive Normal Residual Field (FPNRF) that predicts bounded,
+view-conditioned shading-normal corrections through low- and high-frequency residual branches. FPNRF models coarse shading structure and progressively introduces high-frequency
+detail as surfel geometry stabilizes. Third, we design SurfelLink, a cross-surfel coupling module that rasterizes per-surfel features into a target-view screen-space map and
+resamples visible-surface evidence at each surfel to condition diffuse shading. Experiments on C3VD and RotateColon demonstrate that ReSurf-Endo achieves state-of-the-art quality
+for fixed-light reconstruction and coherent novel-view relighting under decoupled illumination. [sections] C Additional Experiments [numbers] 2023 ) 33.72 0.884 0.283 20.97 0.878
+0.271 ≈ \approx 0.25 163.24 ± \pm 23.17 2DGS  ( Huang et al. 2024a ) 32.76 0.858 0.308 18.66 0.826 0.431 ≈ \approx 0.4 127.62 ± \pm 16.17 PR-ENDO  ( Kaleta et al. 2025 ) 33.71
+0.893 0.300 21.23 0.873 0.291 ≈ \approx 1.2 31.51 ± \pm 5.73 IRGS  ( Gu et al. 2025 ) 30.51 0.841 0.338 20.52 0.849 0.304 ≈ \approx 2.0 1.07 ± \pm 0.29 SSD-GS  ( Zheng et al. 2026
+) 31.22 0.861 0.329 19.76 0.843 0.298 ≈ \approx 2.5 20.71 ± \pm 8.40 Ref-DGS  ( Fan et al. --- 2025 ) 30.51 0.841 0.338 20.52 0.849 0.304 ≈ \approx 2.0 1.07 ± \pm 0.29 SSD-GS  (
+Zheng et al. 2026 ) 31.22 0.861 0.329 19.76 0.843 0.298 ≈ \approx 2.5 20.71 ± \pm 8.40 Ref-DGS  ( Fan et al. 2026 ) 32.72 0.878 0.309 21.04 0.855 0.272 ≈ \approx 0.3 39.67 ± \pm
+10.43 ReSurf-Endo (Ours) 34.54 0.898 0.296 22.84 0.870 0.264 ≈ \approx 1.5 26.72 ± \pm 6.46 Table 1: Held-out novel-view reconstruction and efficiency on C3VD and RotateColon.
+Results on C3VD are averaged across ten sequences, while RotateColon features wider camera rotations. Datasets and Evaluation Protocol. --- FPN RF Prog. Surfel Link C3VD
+RotateColon PSNR ↑ \uparrow SSIM ↑ \uparrow LPIPS ↓ \downarrow PSNR ↑ \uparrow SSIM ↑ \uparrow LPIPS ↓ \downarrow 31.24 0.812 0.331 18.83 0.812 0.446 ✓ 33.45 0.869 0.301 20.16
+0.840 0.371 ✓ 32.43 0.840 0.311 19.84 0.847 0.402 ✓ ✓ 31.14 0.845 0.344 18.22 0.833 0.467 ✓ ✓ 33.07 0.870 0.303 21.42 0.857 0.329 ✓ ✓ ✓ 34.54 0.898 0.296 22.84 0.870 0.264 Table 2:
+Ablation study on held-out novel views. Figure  8 compares 2DGS-BRDF with ReSurf-Endo under C3VD illumination. Through joint FPNRF normal correction and SurfelLink diffuse
+modulation, ReSurf-Endo better preserves local intensity transitions and specular highlights. Figure 8: Qualitative relighting comparison under C3VD illumination. --- 2023. 3D
+Gaussian splatting for real-time radiance field rendering. ACM Transactions on Graphics , 42(4): 139:1–139:14. Schlick (1994) Schlick, C. 1994. [conclusion]

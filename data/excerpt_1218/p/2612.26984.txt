@@ -1,0 +1,30 @@
+### 2612.26984 | {\Omega}-GS: Learned Directional Culling for 3D Gaussian Splatting [caption] track=渲染与显示 cat=cs.CV announce=new level=L0/FULL chars=176076 [abstract] Global
+pruning speeds up 3D Gaussian Splatting (3DGS) by reducing the set of primitives shared across all views. Yet a primitive that preserves detail in one view may contribute little in
+another. To save more work through per-view culling, we need to skip primitives that still contribute while limiting quality loss. We present Omega-GS, which gives each primitive a
+first-order spherical harmonic gate. The gate defines a cone of viewing directions and skips the primitive before projection when the direction falls outside the cone. Starting
+from a pruned model, we train soft gates and Gaussian attributes together. A tile-weighted penalty pushes gates closed, and the remaining primitives learn to recover lost
+contributions. We then switch to hard gates, freeze their parameters, and refine the Gaussian attributes. In the projection kernel, the gate adds 0.4-2.5% to frame time compared
+with rendering the same subset prepared in advance. At matched 8K rendering speeds (an average 1.50x speedup over the fine-tuned model without gates), Omega-GS achieves 0.50 dB
+higher mean PSNR than further pruning from the same starting point (13 scenes, evaluation resolution). On nine Mip-NeRF 360 scenes, gating high-resolution MaskGaussian models gives
+a 1.87x speedup at 4K over ungated refits, with a 0.15 dB PSNR loss on the original photographs. With global pruning and HiGS, Omega-GS achieves a speedup of up to 11.9x over
+unpruned 3DGS on gsplat (evaluation resolution). [sections] 5 Conclusion | 1 Introduction | 2 Related Work | 3.1 Preliminaries | 3.2 Adaptive Visibility Culling via a First-Order
+SH Gate | 3.3 Two-phase soft-to-hard training scheme | 3.4 Guiding Culling Decisions with Tile Savings | 4 Experiments | 4.1 Experimental setup | 4.2 Main results | 4.3 End-to-end
+rendering | 4.4 Ablation studies | 5 Conclusion [numbers] FPS, RTX 5090 FPS, RTX 3070 Ti Laptop Method PSNR ↑ \uparrow SSIM ↑ \uparrow LPIPS ↓ \downarrow Eval. 4K 8K Eval. 4K MB
+Octree-GS 27.73 0.840 0.208 243 95 32 54 16 163 FLoD, selective 5–4–3 26.78 0.802 0.267 308 70 21 69 12 ∗ 883 FLoD, level 5 27.36 0.828 0.230 273 75 22 57 12 ∗ 883 K+ft (gsplat)
+27.07 0.828 0.278 1036 427 136 249 63 188 + Ω \Omega -GS, λ = 0.03 \lambda=0.03 26.87 0.824 0.289 1321 618 204 384 94 200 Octree-GS  [ 13 ] and FLoD  [ 40 ] also select Gaussian
+primitives per view, by level of detail. They train their own representations and render with their own code, so they do not share an input model with Ω \Omega -GS, and we report
+absolute numbers only ( Tab. S28 ). --- Pop p99.9 averages the per-step 99.9th percentile of pixel pops, on a 0–255 scale. Visible is the mean share of pixels with a pop above 5 on
+the same scale. Starting point λ \lambda Diff. ratio Short flip Pop p99.9 Visible Global mask (knee) 0.01 1.001 0.093% 4.17 0.135% 0.03 1.000 0.107% 6.54 0.250% 0.05 0.995 0.105%
+7.91 0.314% Global mask (aggressive) 0.01 1.002 0.092% 4.08 0.144% 0.03 0.999 0.114% 6.70 0.282% 0.05 0.993 0.116% 8.12 0.336% Speedy-Splat 0.01 1.001 0.089% 3.71 0.135% 0.03 0.998
+0.104% 5.82 0.210% MaskGaussian 0.01 1.002 0.083% 3.99 0.124% 0.03 1.001 0.081% 5.86 0.230% Table S37 : Temporal stability by scene at λ = 0.03 \lambda=0.03 on short camera paths.
+Group headings denote the starting points. Diff. ratio is relative to the corresponding K+ft; Visible is the share of pixels with a pop above 5 / 255 5/255 . --- S8 times the
+rasterizer call on prepared inputs. Global mask (knee) MaskGaussian Path Eval. 4K 8K Eval. 4K 8K Seele (plain) 702 (1.00 × \times ) 190 (1.00 × \times ) 54 (1.00 × \times ) 431
+(1.00 × \times ) 119 (1.00 × \times ) 34 (1.00 × \times ) Seele (CR) 983 (1.38 × \times ) 391 (2.08 × \times ) 124 (2.31 × \times ) 642 (1.45 × \times ) 266 (2.24 × \times ) 89
+(2.65 × \times ) Seele (full) 1178 (1.71 × \times ) 419 (2.23 × \times ) 124 (2.32 × \times ) 782 (1.84 × \times ) 292 (2.50 × \times ) 92 (2.75 × \times ) Table S12 : Speedy-Splat
+at 8K on 13 scenes using the corrected rasterizer. Each cell gives FPS before and after adding Ω \Omega -GS, with the paired speedup in parentheses. λ \lambda Global mask (knee)
+MaskGaussian 0.01 204 → 241 204\to 241 (1.19 × \times ) 152 → 202 152\to 202 (1.34 × \times ) 0.03 203 → 279 203\to 279 (1.40 × \times ) 152 → 241 152\to 241 (1.61 × \times ) ---
+A/A tests before and after each rasterizer give 0.998 0.998 – 1.001 1.001 on average and 0.995 0.995 – 1.006 1.006 per scene at the evaluation resolution and 4K. At 8K, the
+corresponding ranges are 0.998 0.998 – 1.001 1.001 and 0.990 0.990 – 1.014 1.014 . FlashGS preallocates its buffers for the largest expected frame, so on this card we cap them at 2
+24  [conclusion]  Limitations. References S1 Parameter measurement and selection Frozen settings. Range of λ \lambda . Selection of parameter-evaluation scenes. S2 Supplement to
+the main results S2.1 Quality changes and speedups across starting points and λ \lambda S2.2 Equal training steps S2.3 High-resolution refit S2.4 Rasterizers performance Rasterizer
+baselines. Gated rasterizers on

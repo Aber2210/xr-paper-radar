@@ -1,0 +1,30 @@
+### 2612.26110 | AA-LIO: Axis-Aware LiDAR-Inertial Odometry for Dynamic and Geometrically Degenerate Road Tunnels [caption] track=重建与SLAM cat=cs.RO announce=new level=L0/FULL
+chars=45326 [abstract] In GNSS-denied road tunnels, LiDAR-Inertial Odometry (LIO) faces high vehicle speeds, severe geometric degeneracy along the tunnel extension direction, and
+dense dynamic traffic, which often cause significant drift and altitude divergence in existing methods. To address these challenges, we propose AA-LIO, an axis-aware LIO system for
+dynamic and geometrically degenerate road tunnels. Built upon a bump-image-enhanced voxel map and its intensity extension, AA-LIO employs a lightweight online tunnel detector to
+activate an axis-aware branch upon entering a tunnel. Specifically, we first estimate a local circular-arc tunnel axis from a single scan using a trajectory-derived slope plane.
+Each scan is then projected along this curved axis onto a tunnel cross-section to filter dynamic traffic within a single frame. On the resulting static point cloud, geometric
+residuals are grouped into axial and non-axial subsets relative to the local axis and normalized under total-weight conservation, strengthening sparse static axial constraints.
+Finally, a 4-DoF gravity-preserving projection is integrated into a tightly-coupled factor graph to prevent degenerate LiDAR observations from perturbing roll and pitch,
+suppressing long-range altitude drift. We evaluate AA-LIO against nine state-of-the-art methods on 17 real-world road tunnel sequences from GEODE (3 sequences) and HK-MEMS (14
+sequences). AA-LIO achieves the highest accuracy on all sequences, with 20.27-70.70 m 3D APE RMSE on GEODE, and 24.28 m mean 2D APE RMSE with 4.35-21.98 m altitude RMSE on HK-MEMS.
+Ablation and cross-tunnel ex [sections] III Methodology | V Conclusion | I Introduction | II Related Work | III Methodology | IV Experiments | V Conclusion [numbers] Axis Est.
+Dynamic Filt. State Est. † Map Upd. Total GEODE 2.36 0.54 0.64 (1.95) 1.17 (3.48) 2.01 2.53 0 9.25 HK-MEMS 4.83 0.53 2.01 (4.22) 2.81 (5.89) 3.56 3.86 17.62 † Includes scan-to-map
+registration with grouped normalization and iSAM2 update. V Conclusion We have presented AA-LIO , an axis-aware LiDAR-inertial odometry system for dynamic and geometrically
+degenerate road tunnels. --- We avoid this by projecting along the circular arc of curvature κ ^ \hat{\kappa} , obtaining the analytical lateral coordinate u i = 2 ​ u 0 , i + κ ^
+​ ( u 0 , i 2 + s i 2 ) ( 1 + κ ^ ​ u 0 , i ) 2 + ( κ ^ ​ s i ) 2 + 1 .
+u_{i}=\frac{2u_{0,i}+\hat{\kappa}(u_{0,i}^{2}+s_{i}^{2})}{\sqrt{(1+\hat{\kappa}u_{0,i})^{2}+(\hat{\kappa}s_{i})^{2}}+1}. (6) As κ ^ → 0 \hat{\kappa}\to 0 , this expression smoothly
+reduces to u i = u 0 , i u_{i}=u_{0,i} for straight tunnels. We rasterize ( u i , v i ) (u_{i},v_{i}) into a 128 × 256 128\times 256 three-channel grid at 0.1 m resolution,
+encoding binary occupancy, mean normalized intensity, and normalized vertical coordinate. A lightweight YOLO26  [ 21 ] network segments dynamic foreground masks (Fig. 1 (d)). ---
+IV-A Experimental Setup We evaluate AA-LIO on two public road tunnel datasets. GEODE (Urban Tunnel)   [ 23 ] contains 3 urban tunnel sequences ( 01 – 03 , total length ≈ \approx
+14.3 km) recorded with a Velodyne VLP-16 LiDAR (10 Hz, 360 ∘ × 30 ∘ 360^{\circ}\times 30^{\circ} FOV) and an Xsens MTi-30 IMU (100 Hz). Using GNSS-RTK/INS as ground truth, we
+evaluate 3D APE RMSE (m) and Altitude RMSE (m). HK-MEMS (Tunnel)   [ 24 ] contains 14 bus tunnel sequences in Hong Kong, covering a mountain tunnel ( AT1 ) and four undersea
+tunnels ( CT1 – CT3 , ET1 – ET4 , HT1 – HT3 , and WT1 – WT3 ). Recorded with a narrow-FOV solid-state MEMS LiDAR (RoboSense M1, 10 Hz, 120 ∘ × 25 ∘ 120^{\circ}\times 25^{\circ}
+FOV) and an Xsens MTi-30 IMU, these sequences combine dense traffic, long-range degeneracy, and 20–30 m elevation changes. --- HK-MEMS (Tunnel)   [ 24 ] contains 14 bus tunnel
+sequences in Hong Kong, covering a mountain tunnel ( AT1 ) and four undersea tunnels ( CT1 – CT3 , ET1 – ET4 , HT1 – HT3 , and WT1 – WT3 ). Recorded with a narrow-FOV solid-state
+MEMS LiDAR (RoboSense M1, 10 Hz, 120 ∘ × 25 ∘ 120^{\circ}\times 25^{\circ} FOV) and an Xsens MTi-30 IMU, these sequences combine dense traffic, long-range degeneracy, and 20–30 m
+elevation changes. We evaluate 2D APE RMSE (m) and Altitude RMSE (m) against the lane-level 2D reference ( ≈ \approx 2 m accuracy) and smoothed barometer altitude; sequences CT1 ,
+HT2 , and WT1 lack valid barometer readings and are marked “–”. Fig. 4: 2D trajectory and altitude profile comparisons against representative baselines on two challenging
+sequences: (a)–(b)  GEODE 01 (shaded regions mark GNSS outage i [conclusion]  References License: arXiv.org perpetual non-exclusive license arXiv:2612.26110v1 [cs.RO] 16 Dec 2026
+AA-LIO: Axis-Aware LiDAR-Inertial Odometry for Dynamic and Geometrically Degenerate Road Tunnels Danshu Yan Zhiguo Zhao † † thanks: The authors are with the College of Automotive
+and Energy Engineering, Tongji University, Shanghai 201804, China (e-mail: 2311386@tongji.edu.cn; zhiguozhao@tongji.edu.cn). (Corresponding author: Zhiguo Zhao.) Abstrac

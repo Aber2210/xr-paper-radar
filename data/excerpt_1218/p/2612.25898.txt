@@ -1,0 +1,19 @@
+### 2612.25898 | MVSPro: Multi-View Stereo with Probability Volume Diffusion [caption] track=重建与SLAM cat=cs.CV announce=new level=L0/FULL chars=51414 [abstract] Existing learning-
+based Multi-View Stereo (MVS) methods typically rely on cost volume regularization to suppress matching noise. However, conventional CNN-based regularization is constrained by
+local receptive field, whereas Transformer-based regularization introduces substantial computational overhead. To address these limitations, we propose MVSPro, an MVS framework
+with Probability Volume Diffusion (PVD) that performs condition-guided reverse diffusion directly on the compact probability volume. The merits of our method lie in three aspects:
+(1) The probability volume is much more compact than the cost volume, which naturally introduces less computational cost; (2) A Depth Attention Module (DAM) and a Spatial Attention
+Module (SAM) decouple context modeling along the depth and spatial dimensions, respectively; and (3) PVD serves as a lightweight plug-in for existing coarse-to-fine MVS methods and
+consistently improves their performance. Extensive experiments on the DTU dataset and the Tanks-and-Temples benchmark show that MVSPro outperforms existing state-of-the-art methods
+without monocular vision foundation models while maintaining a superior balance between performance and efficiency. [sections]  [numbers] Volume 𝐏 s \mathbf{P}_{s} 0.285 0.316
+0.254 5.31 2.5 0.103 (E) w./o. Depth Map 𝐌 𝐏 s \mathbf{M}_{\mathbf{P}_{s}} 0.288 0.314 0.262 5.42 2.4 0.103 (F) w./o. Depth Confidence 𝐂 𝐏 s \mathbf{C}_{\mathbf{P}_{s}} 0.283 0.314
+0.254 5.39 2.4 0.103 Decoupled Attention (G) w./o. Depth Attention Module (DAM) 0.284 0.316 0.252 5.41 1.9 0.102 (H) w./o. Spatial Attention Module (SAM) 0.288 0.308 0.268 5.53 2.6
+0.097 (I) replace SAM with 2D CNN U-Net 0.285 0.316 0.254 5.42 2.6 0.098 Full Model (J) MVSPro (Ours) 0.278 0.313 0.243 5.28 2.7 0.103 Table 3: Ablation study of each component in
+MVSPro. --- Clean Prob. Volume 𝐏 s , 0 \mathbf{P}_{s,0} 0.283 0.316 0.250 5.33 2.7 0.103 Diffusion Conditions (D) w./o. Prob. Volume 𝐏 s \mathbf{P}_{s} 0.285 0.316 0.254 5.31 2.5
+0.103 (E) w./o. Depth Map 𝐌 𝐏 s \mathbf{M}_{\mathbf{P}_{s}} 0.288 0.314 0.262 5.42 2.4 0.103 (F) w./o. --- Balanced training  ( Cao et al. 2024 ) uses 9-view images at 512 × 640
+512\times 640 with a batch size of 2 under the same optimization schedule. Following prior works  ( Jiang et al. 2025a ) , we additionally train MVSPro* on high-resolution DTU
+images of size 1024 × 1280 1024\times 1280 . The four coarse-to-fine stages use 32, 16, 8, and 4 inverse-depth hypotheses, with corresponding interval ratios of 2, 1, 1, and 0.5
+and group-correlation dimensions of 4, 4, 4, and 4. --- 2025a ) , we additionally train MVSPro* on high-resolution DTU images of size 1024 × 1280 1024\times 1280 . The four coarse-
+to-fine stages use 32, 16, 8, and 4 inverse-depth hypotheses, with corresponding interval ratios of 2, 1, 1, and 0.5 and group-correlation dimensions of 4, 4, 4, and 4. PVD is
+applied to the last stage ( s = 3 s=3 ). For PVD, we set the total number of diffusion timesteps to τ = 1000 \tau=1000 and use a linear variance schedule from β 1 = 10 − 4
+\beta_{1}=10^{-4} to β τ = 0.02 \beta_{\tau}=0.02 Methods Performance ↓ \downarrow Efficiency ↓ \downarrow Overall Acc. Comp. [conclusion]

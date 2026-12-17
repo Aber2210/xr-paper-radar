@@ -1,0 +1,145 @@
+{
+ "mmdd": "1218",
+ "n_scanned": 401,
+ "n_verdicts": 401,
+ "n_flagged": 16,
+ "rate": 0.0399,
+ "by_track": {
+  "生成与世界模型": 7,
+  "三维表征与渲染": 3,
+  "评测与数据": 1,
+  "空间感知与建图定位": 3,
+  "化身与人体": 2
+ },
+ "flagged": [
+  {
+   "id": "2612.25151",
+   "n": 2,
+   "title": "Deep Monkey Studio: An AI-Native Platform for Programmable 3D Worlds",
+   "cat": "cs.HC",
+   "track": "生成与世界模型",
+   "why": "可编程 3D 世界引擎平台（WebGPU 渲染 + 场景/执行契约 + 工具化智能体）"
+  },
+  {
+   "id": "2612.25612",
+   "n": 88,
+   "title": "Inferred Shading: GPU-Guided Neural Rendering",
+   "cat": "cs.GR",
+   "track": "三维表征与渲染",
+   "why": "GPU 光栅化引导神经渲染，交互式重打光 200x 提速"
+  },
+  {
+   "id": "2612.25832",
+   "n": 136,
+   "title": "WorldMax: Agentic Long Video Generation from a Code World",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "代码世界驱动的智能体长视频生成，跨镜头 3D 世界演化一致"
+  },
+  {
+   "id": "2612.25847",
+   "n": 141,
+   "title": "3DSceneBench: Can Coding Agents Build Functional and Versatile 3D Worlds?",
+   "cat": "cs.CV",
+   "track": "评测与数据",
+   "why": "编码智能体构建功能性 3D 世界的基准（49 场景/471 任务）"
+  },
+  {
+   "id": "2612.25956",
+   "n": 165,
+   "title": "Fast-SAM3Dv2: 3Dfy Anything in Images Faster with High-Fidelity Reconstruction",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "图像到 3D 高斯生成训练无关加速（3.08x）"
+  },
+  {
+   "id": "2612.26059",
+   "n": 193,
+   "title": "AlignDeformer: Learning Aligned Deformation Spaces for 3D Shapes",
+   "cat": "cs.CV",
+   "track": "三维表征与渲染",
+   "why": "3D 形状对齐变形空间（可迁移代码、拖拽编辑）"
+  },
+  {
+   "id": "2612.26163",
+   "n": 214,
+   "title": "Seeing Rooms as Lines: Online Floorplan Reconstruction from Unposed RGB Streams",
+   "cat": "cs.CV",
+   "track": "空间感知与建图定位",
+   "why": "无位姿 RGB 流的在线多房间户型图重建（3D IoU 85.7%）"
+  },
+  {
+   "id": "2612.26249",
+   "n": 239,
+   "title": "Lorikeet: A Unified Multimodal Model for Panoramic Photography, Perception, and Editing",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "全景（双鱼眼/ERP）多模态统一模型，13 项任务"
+  },
+  {
+   "id": "2612.26631",
+   "n": 298,
+   "title": "Panova 1.0: A Foundation Model for Panoramic Image Generation",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "全景图像生成基础模型（ERP 感知训练 + 评测基准）"
+  },
+  {
+   "id": "2612.26777",
+   "n": 318,
+   "title": "CommunityWeaver: Hierarchical Generation of Connected Indoor-Outdoor Communities for Embodied AI",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "室内外连通社区层次化生成（30,000+ 仿真可用资产）"
+  },
+  {
+   "id": "2612.26893",
+   "n": 334,
+   "title": "From Motion Space to Perception Space: Rendering-Domain Reinforcement Learning for Text-to-Motion Generation",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "渲染域感知强化学习后训练文本到人体动作生成"
+  },
+  {
+   "id": "2612.26953",
+   "n": 351,
+   "title": "Beyond the Beat: Integrating Lyrics and Music for Emotion and Semantic Aware Dance Generation",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "歌词+音乐情绪语义驱动的舞蹈动作生成"
+  },
+  {
+   "id": "2612.27153",
+   "n": 385,
+   "title": "SSUP3R: Geometric 3D Vision That Surpasses Its Supervision",
+   "cat": "cs.CV",
+   "track": "空间感知与建图定位",
+   "why": "自监督几何 3D 视觉蒸馏（两视图位姿/稠密深度，双视图免标定）"
+  },
+  {
+   "id": "2612.27192",
+   "n": 391,
+   "title": "Perceptually Uniform Sliders for 3D Editing",
+   "cat": "cs.GR",
+   "track": "生成与世界模型",
+   "why": "感知均匀滑块式连续 3D 资产编辑"
+  },
+  {
+   "id": "2612.27224",
+   "n": 396,
+   "title": "NanoRelive: Interactive Video Replay in Real Time",
+   "cat": "cs.CV",
+   "track": "三维表征与渲染",
+   "why": "实时交互视频回放：高斯代理 + 场景 token，43 FPS 新视角"
+  },
+  {
+   "id": "2612.27228",
+   "n": 399,
+   "title": "OpenVGL: Multi-view Pre-training Enables Efficient Visual Geometry Learning",
+   "cat": "cs.CV",
+   "track": "空间感知与建图定位",
+   "why": "多视图预训练视觉几何骨干（仅 50K 标注适配）"
+  }
+ ],
+ "note": "只报警清单：入馆须另行走全文抓取→评分→产物，本文件不改变 registry"
+}

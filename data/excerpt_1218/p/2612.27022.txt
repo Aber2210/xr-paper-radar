@@ -1,0 +1,22 @@
+### 2612.27022 | HandLoop: A Vision-in-the-Loop Trajectory World Model for 3D Hand Motion Reconstruction [caption] track=化身与人体 cat=cs.CV announce=new level=L0/FULL chars=53631
+[abstract] Reconstructing 3D hand motion from RGB videos is fundamental to turning human demonstrations into data for robot learning. While recent methods recover plausible hand
+shapes, they lack knowledge of how hands move, and thus misplace the hand under occlusion and depth ambiguity. Existing motion priors only restore poses after visual estimation;
+they neither revisit the image nor predict future motion. To address these limitations, we propose HandLoop, a framework that places vision in the loop of a hand trajectory world
+model. Specifically, we first develop an effective Trajectory World Model (TWM) that captures the kinematic structure and temporal evolution of hand motion. Pretrained on hand
+trajectories from nine datasets without any images, TWM restores the current hand state and predicts multimodal future trajectories. To bring vision into the loop, we further
+introduce a trajectory feedback module. It feeds the state restored by TWM back to guide the next image query, and the retrieved evidence in turn corrects the state for the next
+restoration. Repeated within each frame and across frames, this loop yields hand motion that is consistent with hand dynamics and faithful to the image. Extensive experiments on
+three datasets, spanning egocentric and third-person views, show that HandLoop achieves state-of-the-art performance on all three benchmarks. Code and models are available on
+https://junzhouchen.com/HandLoop/. [sections] 6 Conclusion and Limitation | 1 Introduction | 2 Related Work | 3 Preliminaries | 4 Method | 4.1 Trajectory World Model | 4.2
+Trajectory Feedback Module | 4.3 Closing the Loop | 4.4 Objective Function | 5 Experiments | 5.1 Experimental Setup | 5.2 Main Results | 5.3 Qualitative Analysis | 5.4 Ablation
+Study | 5.5 Real-World Teleoperation | 6 Conclusion and Limitation [numbers] 1805–1815 . Cited by: §1 , §1 , §2 , Table 1 , §4 , §5.1 , §5.1 , §5.2 , §5.3 , §5.4 , Table 2 . [48]
+Y. Zhang, Z. Cui, J. --- Cited by: §1 , §1 , Table 1 , Table 1 , Table 1 , Table 1 , §5.1 , §5.1 , §5.1 , §5.2 . [9] R. Fu, D. Zhang, A. Jiang, W. --- (2025) Hot3d: hand and object
+tracking in 3d from egocentric multi-view videos . In 2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) , pp. 7061–7071 . Cited by: §1 , §1 , Table 1 ,
+Table 1 , §5.1 , §5.1 , §5.2 , §5.3 , §5.4 . [3] F. --- A. Potamias (2025) Hawor: world-space hand motion reconstruction from egocentric videos . In 2025 IEEE/CVF Conference on
+Computer Vision and Pattern Recognition (CVPR) , pp. 1805–1815 . Cited by: §1 , §1 , §2 , Table 1 , §4 , §5.1 , §5.1 , §5.2 , §5.3 , §5.4 , Table 2 . [conclusion]  References
+License: CC BY-SA 4.0 arXiv:2612.27022v1 [cs.CV] 16 Dec 2026 HandLoop: A Vision-in-the-Loop Trajectory World Model for 3D Hand Motion Reconstruction Junzhou Chen Affiliation:
+William & Mary, Yuchen Wang Affiliation: William & Mary, Huajie Shao Affiliation: William & Mary, Gang Zhou Affiliation: William & Mary, Jindong Wang Affiliation: William & Mary,
+Kaiwen Guo Affiliation: Independent Researcher Teresa Lyu Affiliation: Independent Researcher Abstract Reconstructing 3D hand motion from RGB videos is fundamental to turning human
+demonstrations into data for robot learning. While recent methods recover plausible hand shapes, they lack knowledge of how hands move, and thus misplace the hand under occlusion
+and depth ambiguity. Existing motion priors only restore poses after visual estimation; they neither revisit the image nor predict future motion. To address these limitations, we
+propose HandLoop, a framework that places vision in the loop of a hand trajectory world model.

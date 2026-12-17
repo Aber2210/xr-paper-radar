@@ -1,0 +1,30 @@
+### 2612.25372 | AutoCOLMAP: An Agentic Harness for Tuning SfM in 3D Gaussian Splatting [caption] track=神经渲染 cat=cs.CV announce=new level=L0/FULL chars=86087 [abstract] 3D Gaussian
+Splatting (3DGS) relies on Structure from Motion (SfM), typically COLMAP, to estimate camera poses. COLMAP has $\approx$100 parameters for feature extraction, matching, and
+incremental mapping. 3DGS pipelines rarely tune these parameters, and instead rely on default configurations or poses from the dataset/device when available. In this work, we
+introduce AutoCOLMAP, an agentic harness that automatically tunes COLMAP for each capture. The harness first diagnoses the capture by measuring image statistics and inspecting the
+capture's metadata. This diagnosis is then used to set an initial configuration and a search space. An LLM agent then explores this space, scoring each candidate configuration by
+training a short 3DGS run and evaluating it on held-out views. Empirically, on handheld mobile captures, e.g., ARKitScenes, ScanNet++, and MuSHRoom, AutoCOLMAP registers over 91%
+of frames and yields the best rendering quality among all COLMAP baselines across five 3DGS-based backbones. [sections] 5 Conclusion | 1 Introduction | 2 Related Work | 3 Method |
+4 Experiments | 4.1 Handheld Mobile Captures | 4.2 Common Benchmarks | 4.3 Analysis and Discussion | 5 Conclusion [numbers] Raw Opt. Raw Opt. Raw Opt. Raw Opt. ARKitScenes 21.97
+23.84 13.85 14.73 22.37 23.61 12.75 14.28 24.61 25.62 ScanNet++ 22.68 24.40 2.59 3.12 25.67 26.55 9.57 10.52 26.17 26.85 MuSHRoom 23.02 23.44 14.90 15.39 20.32 21.10 11.84 13.02
+23.59 23.99 Mip-NeRF 360 27.52 27.59 26.50 26.66 27.55 27.61 25.25 25.49 27.81 27.89 LLFF 26.93 27.14 26.66 26.86 26.79 26.91 25.27 25.71 26.79 27.03 Tanks&Temples 23.42 23.52
+10.79 10.83 23.49 23.61 16.68 17.36 23.34 23.49 Deep Blending 29.53 29.77 15.04 15.15 29.46 29.65 22.61 23.64 29.92 30.09 Replica 40.97 41.02 24.57 24.85 40.53 40.91 35.80 36.83
+40.66 40.92 Table A9 : Failure counts and robust statistics on the handheld mobile captures (3DGS). --- Raw Opt. ARKitScenes 21.97 23.84 13.85 14.73 22.37 23.61 12.75 14.28 24.61
+25.62 ScanNet++ 22.68 24.40 2.59 3.12 25.67 26.55 9.57 10.52 26.17 26.85 MuSHRoom 23.02 23.44 14.90 15.39 20.32 21.10 11.84 13.02 23.59 23.99 Mip-NeRF 360 27.52 27.59 26.50 26.66
+27.55 27.61 25.25 25.49 27.81 27.89 LLFF 26.93 27.14 26.66 26.86 26.79 26.91 25.27 25.71 26.79 27.03 Tanks&Temples 23.42 23.52 10.79 10.83 23.49 23.61 16.68 17.36 23.34 23.49 Deep
+Blending 29.53 29.77 15.04 15.15 29.46 29.65 22.61 23.64 29.92 30.09 Replica 40.97 41.02 24.57 24.85 40.53 40.91 35.80 36.83 40.66 40.92 Table A9 : Failure counts and robust
+statistics on the handheld mobile captures (3DGS). Fail: number of scenes on which 3DGS cannot be trained. Mean: failed scenes count as 0, as in Tab. 1 . --- (%) ↑ \uparrow –
+COLMAP-Doc 22.59 97.0 ✗ ✗ ✗ LLM-only loop 22.84 98.3 ✓ ✗ ✗ 23.67 97.0 ✗ ✓ ✗ 25.82 100.0 ✗ ✗ ✓ 25.51 100.0 ✓ ✓ ✓ full ( Ours ) 25.91 100.0 Table A13 : Runtime of AutoCOLMAP per
+scene : median over the scenes of a dataset. COLMAP and 3DGS times are per search trial; the 3DGS time covers the 7k-step training and the rendering and scoring of the validation
+frames. Search: total time of Stage 2 including SelectTop2 . Stage 1 COLMAP / trial 3DGS + eval / trial SelectTop2 Search Dataset Frames (min) (min) (min) (min) (h) ARKitScenes
+165–1,502 1.3 55.9 6.4 10.9 7.7 ScanNet++ 1,165–1,645 2.4 160.8 17.2 25.3 18.2 MuSHRoom 294–833 0.7 29.1 4.6 9.4 3.7 Mip-NeRF 360 125–311 0.8 21.9 6.3 10.4 3.4 LLFF 20–62 1.6 1.4
+2.1 4.1 0.5 Tanks&Temples 251–301 0.5 16.8 3.2 6.4 2.4 Deep Blending 225–263 0.6 5.2 3.7 7.1 1.2 Replica 400 0.4 19.8 3.4 6.8 2.6 Stage 1 ablation. In Tab. --- Mean: failed scenes
+count as 0, as in Tab. 1 . Common: mean over the scenes on which all five methods succeed (3 of 6 on ARKitScenes, 7 of 10 on MuSHRoom, none on ScanNet++). ARKitScenes (6 scenes)
+ScanNet++ (4 scenes) MuSHRoom (10 scenes) Input poses Fail Mean Median Common Fail Mean Median Fail Mean Median Common Dataset poses 0 21.97 21.39 21.89 0 22.68 22.45 0 23.02 22.84
+22.83 COLMAP-3DGS 2 13.85 16.52 19.10 3 2.59 0.00 3 14.90 19.31 21.28 COLMAP- [conclusion]  References A1 Implementation details of AutoCOLMAP A1.1 Stage 1: capture diagnosis and
+initialization A1.2 Stage 2: trial evaluation and search A2 Experimental details A2.1 Datasets and evaluation protocol A2.2 Training, baseline, and LLM settings A3 Additional
+results A3.1 Evaluation protocol checks A3.2 Pose accuracy A4 Analysis of the harness A4.1 Search strategy and search space A4.2 Stage 1 ablation A4.3 Runtime and cost A4.4
+Qualitative videos License: CC BY 4.0 arXiv:2612.25372v1 [cs.CV] 15 Dec 2026 AutoCOLMAP: An Agentic Harness for Tuning SfM in 3D Gaussian Splatting Hairong Yin Srujan Deolasee
+Affiliation: General Robotics Jonathan HuangRaymond A. YehPurdue University Affiliation: General Robotics Abstract 3D Gaussian Splatting (3DGS) relies on Structure from Motion
+(SfM), typically COLMAP, to estimate camera poses. COLMAP has ≈ \approx 100 parameters for feature extraction, matching, and incremental mapping. 3DGS pipelines rarely tune these
+parameters, and instead rely on d

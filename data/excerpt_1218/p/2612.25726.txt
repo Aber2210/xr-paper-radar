@@ -1,0 +1,30 @@
+### 2612.25726 | Quorum: A Multi-Reference Benchmark for Egocentric Video Captioning [caption] track=评估与数据集 cat=cs.CV announce=new level=L0/FULL chars=331537 [abstract] Captioned
+egocentric video has become a major source of training data for robot policies and world models. These captions are now produced by models at scale, so measuring their quality is
+essential. There is no single correct way to segment or caption a video since event boundaries can be ambiguous, and descriptions can vary in detail. Existing benchmarks typically
+score against one reference annotation, treating legitimate variation as error. We introduce Quorum, 25 hours of in-the-wild egocentric video from 19 different environments. Ten
+annotators independently segment and caption each clip from scratch, at two levels of granularity: higher-order goals over all 25 hours, and the hand-object actions that achieve
+them, over a 10-hour subset. In total, we provide 250 and 100 respective hours of reference annotation from about 7,700 hours of annotation effort. While annotators vary widely
+over how finely to segment, where to segment, and what content to mention, an audit against the video finds their captions wrong far less often than they differ, so most of this
+diversity is due to legitimate annotator choice. We introduce segmentation and caption metrics that credit each boundary and each described event by how many annotators agree with
+it. With a single reference, the choice of annotator changes which of two captions scores higher in a third of cases under our metric. The best models segment goals as well as
+annotators but fall short in what they describe, misidentifying the action or object two to three times as often. Different models also tend to miss the same events [sections] 6
+Conclusion | C Annotation workflow | I Temporal caption score rationale | 1 Introduction | 2 Related Work | 3 Dataset | 3.1 Dataset curation | 3.2 Annotation Procedure | 3.3 The
+Human Range | 4 Evaluation Methodology | 4.1 Segmentation | 4.2 Temporal Captioning | 5 Experiments and Results | 5.1 Agreement Scores | 5.2 Error Analysis | 5.3 Validation of the
+Agreement Scores | 5.4 Value of Multiple References | 6 Conclusion [numbers] T1 (217 queries) T2 (810 queries) R@0.5 Err. (s) R@0.5 Err. (s) low high low high low high low high
+Annotators (not queried) 82.9 – 3.1 – 71.4 – 0.5 – Gemini 4 Argon 66.1 73.7 9.8 8.0 56.2 60.4 0.8 0.6 GPT-6 Astra 71.5 74.1 12.5 11.4 53.8 55.8 0.8 0.7 GPT-6.1 Sol 69.2 72.3 14.6
+11.8 52.6 54.7 0.9 0.8 Muse Wonder 1.0 62.0 61.7 14.6 14.8 38.3 40.9 1.9 1.6 Claude Fable 5.2 65.3 61.6 12.9 14.0 42.6 50.2 2.0 1.1 Claude Opus 5.5 48.7 50.5 24.3 22.5 33.6 40.3
+2.7 1.6 GPT-6 Luna 50.0 53.6 45.9 27.2 28.8 33.0 4.7 3.2 Grok 4.7 46.8 52.7 33.3 25.1 28.8 34.4 4.6 3.4 Kimi K3.1 Pro 64.2 66.3 13.1 12.9 36.7 41.2 2.3 1.8 Qwen4 Max 58.8 59.8 14.4
+14.4 41.5 43.1 1.7 1.7 Table 41: Prompted localization at low and high reasoning effort on the queries of Tab. 40 . R@0.5: share of queried units whose located span has temporal
+IoU of at least 0.5 with the consensus span (%). --- (%) R@0.5 R@0.75 Err. (s) Err. (%) R@0.5 R@0.75 Annotators (not queried) 3.1 2.2 82.9 65.5 0.5 15.9 71.4 38.3 Gemini 4 Argon
+8.0 5.5 73.7 52.7 0.6 17.7 60.4 34.4 GPT-6 Astra 11.4 7.8 74.1 55.2 0.7 22.2 55.8 30.3 GPT-6.1 Sol 11.8 8.1 72.3 51.1 0.8 22.6 54.7 30.0 Muse Wonder 1.0 14.8 10.2 61.7 42.3 1.6
+46.1 40.9 19.5 Claude Fable 5.2 14.0 9.7 61.6 44.3 1.1 33.4 50.2 27.3 Claude Opus 5.5 22.5 15.5 50.5 33.2 1.6 46.7 40.3 20.1 GPT-6 Luna 27.2 18.7 53.6 37.2 3.2 96.2 33.0 14.7 Grok
+4.7 25.1 17.2 52.7 33.1 3.4 100.2 34.4 15.2 Table 40: Localization from a caption (high effort). Err.: median absolute boundary error in seconds and as a percentage of the median
+queried span (the Loc. column of Tab. 2 ). --- (8 models) 0.98 0.98 1.00 1.00 1.00 0.98 0.98 1.00 1.00 1.00 T1 0.05 0.085 0.113 0.22 0.3 0.2 0.3 0.4 0.5 0.6 Annotators 0.46 0.43
+0.40 0.28 0.18 0.41 0.41 0.40 0.37 0.31 GPT-6 Astra 0.46 0.43 0.41 0.30 0.20 0.43 0.42 0.41 0.37 0.30 Gemini 4 Argon 0.39 0.36 0.33 0.21 0.11 0.36 0.35 0.33 0.29 0.22 Claude Opus
+5.5 0.26 0.20 0.14 − 0.07 -0.07 − 0.24 -0.24 0.23 0.19 0.14 0.07 − 0.05 -0.05 Grok 4.7 0.02 − 0.03 -0.03 − 0.07 -0.07 − 0.24 -0.24 − 0.38 -0.38 − 0.01 -0.01 − 0.04 -0.04 − 0.07
+-0.07 − 0.12 -0.12 − 0.19 -0.19 Rank corr. (8 models) 1.00 1.00 1.00 1.00 1.00 0.98 1.00 1.00 1.00 1.00 Table 22: Segmentation score under other values of w w and p ∗ p^{*} . Score
+on the scale of the main results (0 = no boundaries, 1 = the oracle, simulated again at each setting), low-effort runs. The middle w w column is the fitted value (T2 0.34, T1
+0.113); the columns beside it are the ends of the admissi --- 6 gives the partition at larger tolerances as well. On T2, the chance value of majority support rises from 0.45% at δ
+= \delta= 0.21 s to 47.28% at 1 s, against observed values of 33.8% and 79.3%. 0 others (unsupported) 1–4 others 5–9 others (majority) Tier δ \delta (s) cuts chance cuts chance
+cuts chance T1 0.96 26. [conclusion]  References A Related Works Comparison A.1 Datasets with timed or multi-annotator references ViTT. A.2 Multi-reference and claim-level
+evaluation Multi-reference metric

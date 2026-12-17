@@ -1,0 +1,29 @@
+### 2612.25667 | MITE: Mutual Information Tracking with Event Cameras [caption] track=重建与SLAM cat=cs.CV announce=new level=L0/FULL chars=85574 [abstract] Event cameras are
+neuromorphic vision devices whose popularity and applications are growing rapidly. Important capabilities include high speed response, low data bandwidth, and high dynamic range,
+making them ideal for many downstream applications like SLAM and robot navigation. We present a new low-level event camera tracking algorithm, MITE, based on the mutual information
+between events in a short time window and the spatial brightness gradients of a target patch. We further introduce eMITE, an event-only variant that eliminates the need for
+intensity frames altogether. Our information theoretic analysis of MITE shows that our novel loss function is strictly more informative than the one used in a popular previous
+method. We set a new state-of-the-art in accuracy that far exceeds all non-deep learning algorithms, and even outperforms recent deep learning competitors. In addition to superior
+accuracy, it matches the speed of the fastest available methods. Finally, we provide extensive ablations demonstrating the factors that affect performance. [sections] 6 Conclusions
+| 1 Introduction | 2.1 Tracking Event Data | 2.2 Information-Theoretic Alignment | 3 Methods | 3.1.1 The mutual information objective | 3.1.2 The data processing inequality and the
+loss of information | 4 Implementation Details | 5.1 Datasets | 5.2 Evaluation Metrics | 5.3 Baselines | 5.4 Tracking Results | 5.5 Real-Time Performance | 5.6 Ablation studies | 6
+Conclusions [numbers] Larger patches improve feature age (FA) on EC and EDS, reaching 82.74% and 37.43%, respectively, at the 51 × 51 51\times 51 reference size. EVIMO2 peaks at 41
+× 41 41\times 41 pixels 87.73%, compared to FA of 85.58% at 51 × 51 51\times 51 , showing that the largest tested patch is not optimal for every dataset. Method EC EDS EVIMO2 Mean
+51 × 51 51\times 51 MITE 82.7 37.4 85.6 68.6 HASTE 51 60.7 7.4 81.9 50.0 eMITE 256 66.1 27.0 81.0 58.0 eMITE 512 67.4 24.9 81.4 57.9 eMITE 1,024 62.3 21.6 80.1 54.7 eMITE 2,048
+51.9 15.7 76.5 48.1 31 × 31 31\times 31 MITE 31 74.5 18.0 85.1 59.2 HASTE 31 57.2 6.8 81.7 48.5 eMITE 256 58.0 9.6 82.4 50.0 eMITE 512 53.3 8.3 78.7 46.8 eMITE 1,024 42.5 4.9 74.1
+40.5 eMITE 2,048 24.6 3.0 56.1 27.9 Table 2: Fusion versus event-only tracking. FA for frame-initialized MITE, event-only eMITE, and HASTE. The eMITE suffix gives the number of
+events used for initializat --- Filter sizes. We compare OpenCV Sobel filter sizes 1 , 3 , 5 , 7 1,3,5,7 . Size 1 uses the central difference [ − 1 , 0 , 1 ] [-1,0,1] , with 1 × 3
+1\times 3 horizontal and 3 × 1 3\times 1 vertical filters and no perpendicular smoothing. Sizes 3, 5, and 7 use 3 × 3 3\times 3 , 5 × 5 5\times 5 , and 7 × 7 7\times 7 filters,
+respectively. We use their outputs without rescaling. --- Uniform spacing in Eq. S1 is obtained at p = 1 p=1 ; p > 1 p>1 gives finer central bins, and p < 1 p<1 finer outer bins.
+Quadratic spacing ( p = 2 p=2 ) uses boundaries − 143 , − 63 , − 15 , 1 , 17 , 65 , 145 -143,-63,-15,1,17,65,145 , narrowing the central integer intervals from [ − 63 , 0 ] [-63,0]
+and [ 1 , 64 ] [1,64] to [ − 15 , 0 ] [-15,0] and [ 1 , 16 ] [1,16] while retaining 8 bins per component. The rotated Cartesian grid ( Fig. S1 ) bins the gradient components along
+a rotated pair of axes. --- We vary bin spacing while retaining eight bins per component. For a power p > 0 p>0 , the interior boundaries are ℰ p = { 1 } ∪ { 1 ± 256 ( k 4 ) p : k
+= 1 , 2 , 3 } , \mathcal{E}_{p}=\{1\}\cup\left\{1\pm 256\left(\frac{k}{4}\right)^{p}:k=1,2,3\right\}, (S2) where k k indexes the three boundary pairs and p ∈ { 0.5 , 0.595 , 0.707
+, 0.841 , 1.000 , 1.189 , 1.414 , 1.682 , 2.000 } p\in\{0.5,0.595,0.707,0.841,1.000,1.189,1.414,1.682,2.000\} . The central boundary is the cut after four default bins, at − 255 +
+4 × 64 = 1 -255+4\times 64=1 . Uniform spacing in Eq. S1 is obtained at p = 1 p=1 ; p > 1 p>1 gives finer central bins, and p < 1 p<1 finer outer bins. [conclusion]  References S1
+Gradient Binning Strategies Default uniform bins. Nonuniform Cartesian bins. Polar bins. Irregular gradient clusters. Offline comparison. Interpreting the alternative partitions.
+Full tracking and default choice. S2 Incremental Updates of Mutual Information Counts and maintained sums. Updating a changed pixel. FIFO replacement and repeated events. Numerical
+example. Cost and rebuilds. S3 Alternative Mutual Information Estimation Continuous objective. Differential entropy estimation. S4 Sobel Gradient Filter Filter sizes. Protocol and
+results. S5 Effect of the 2% Update Gate S6 Tracking with Scale Changes S7 Datasets and Track Distribution S8 Tracking Accuracy Across Distance Thresholds S9 Event Buffer Size S10
+Per-Track Error Over Time License: arXiv.org perpetual non-exclusive license arXiv:2612.25667v1 [cs.CV] 16 Dec 2026 MITE: Mutual Information Tracking with Event Cameras David
+Dirnfeld Affiliation: University of Massachusetts Amherst Xiangdong Xie Affiliation: Amher

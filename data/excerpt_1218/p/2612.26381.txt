@@ -1,0 +1,30 @@
+### 2612.26381 | Measure, Don't Memorize: Scale-Equivariant Metric Grounding for 3D Large Language Models [caption] track=感知与认知 cat=cs.CV announce=new level=L0/FULL chars=98260
+[abstract] 3D large language models (3D-LLMs) answer metric questions such as "how long is the couch?" from point clouds. We test whether they measure or recall: rescaling a scene
+by $\alpha$ multiplies every correct size by $\alpha$, yet the answers of five open 3D-LLMs barely move, with mean scale slopes between -0.12 and 0.35 where a model that measures
+has slope 1. Part of the cause lies in the training data: masks lifted from 2D segmentations usually cover only part of the object (only 29% of ScanNet masks are correct), so
+measuring the whole object is scored as an error. We repair the masks with an LLM agent, Caliper, which finds the right mask for 90% / 91% of ScanNet / ScanNet++ instances, and
+tighten their boundaries with SAM 2. We release the result as Caliper-3D Dataset. Correct labels stop penalizing measurement, but a model measures only if it can see metric
+geometry and has learned it. The Mask Readout module exposes the geometry of the model's own predicted mask in a scale-equivariant form, and training on scenes rescaled together
+with their answers makes reading it necessary. The resulting model, ARMA, follows the scene (slopes 0.80 / 0.77), is the most accurate at every scale on ScanNet, and leads
+Ground3D-LMM by more than 15 pp on rescaled ScanNet++ scenes, by 5.6 pp on the repaired ScanNet ground truth, and on the independently annotated VSI-Bench and ReVSI. Metric answers
+become measurements once the labels are correct, the geometry is readable, and recall stops paying off. [sections] 2 Related Work | 7 Conclusion | C Additional Results | 1
+Introduction | 2 Related Work | 4.1 Masks are incomplete | 4.2 Repairing the masks | 5 Method | 5.1 Making the measurement observable | 5.2 Making the measurement required | 6
+Experiments | 6.1 Setup | 6.3 Scale intervention | 6.4 Transfer to other benchmarks | 6.5 Segmentation | 6.6 Ablation study | 6.7 Limitations | 7 Conclusion [numbers] Slope 1 1 :
+the answer follows the scene; 0 0 : it ignores it. mean slope Acc@1.25 ↑ \uparrow Model read from α = 0.5 \alpha{=}0.5 / 2 2 α = 0.5 \alpha{=}0.5 α = 1 \alpha{=}1 α = 2 \alpha{=}2
+Ground3D-LMM text answer 0.03 / − - 0.02 29.9 25.9 2.2 own mask 0.98 / 0.98 45.5 47.3 46.3 ARMA (ours) text answer 0.79 / 0.79 40.0 45.9 29.9 own mask 1.01 / 1.00 47.5 47.5 47.4
+Table 2 : Text answer versus own mask on the 547 547 ScanNet objects. Own mask: size of the model’s predicted mask ( Eq. 3 ). Rerun with mask export. 4 Where Does the Prior Come
+From? instances keep repair void numeric QA ScanNet val 3,203 170 2,759 274 30,071 → \to 24,565 ScanNet++ val 1,692 195 1,295 202 15,936 → \to 12,381 ScanNet train 57,417 2,992
+47,351 7,074 538,390 → \to 420,928 ScanNet++ train 29,474 3,316 21,156 5,002 277,098 → \to 203,223 Figure 2 : Caliper and Caliper-3D Dataset. --- Task n n Text only 3D- LLaVA G3D
+ARMA (ours) Δ \Delta ScanNet size est. 11,708 24.02 0.81 31.68 36.81 + 5.13 +5.13 grounded dim. 11,858 27.64 1.00 30.84 37.58 + 6.73 +6.73 distance 688 11.77 6.25 15.55 12.06 −
+3.49 -3.49 size comp. 311 16.20 0.00 33.92 35.64 + 1.71 +1.71 ScanNet++ size est. 5,871 25.16 2.40 31.74 32.01 + 0.27 +0.27 grounded dim. --- 311 16.20 0.00 33.92 35.64 + 1.71
++1.71 ScanNet++ size est. 5,871 25.16 2.40 31.74 32.01 + 0.27 +0.27 grounded dim. 5,879 25.61 1.15 32.31 32.00 − 0.31 -0.31 distance 299 13.71 10.03 12.04 10.70 − 1.34 -1.34 size
+comp. 330 13.49 0.00 30.76 29.44 − 1.31 -1.31 Table S6 : Acc@1.25 per task on the repaired ground truth (ScanNet++ answers recomputed as in Tab. 3 ). --- 5 ). On the 547 547
+ScanNet objects, ARMA follows the scene with slopes of 0.80 0.80 and 0.77 0.77 , keeps 1 % 1\% of its answers identical, against 54 54 – 55 % 55\% for Ground3D-LMM ( Tab. 1 ), and
+is more accurate than Ground3D-LMM at every scale: 40.13 40.13 , 45.25 45.25 , and 30.47 30.47 at α = 0.5 \alpha=0.5 , 1 1 , and 2 2 , where Ground3D-LMM reaches 29.98 29.98 ,
+25.90 25.90 , and 2.50 2.50 . On ScanNet++ the intervention separates measuring from recalling most clearly. Ground3D-LMM and ARMA are on par at α = 1 \alpha=1 ( 31.4 31.4 and 30.8
+30.8 ), but Ground3D-LMM keeps its answers fixed (slopes 0.00 0.00 and − 0.04 -0.04 ) and falls to 13.0 13.0 and 13.6 13.6 , while ARMA follows the scene (slopes 0.77 0.77 and 0.86
+0.86 ) and keeps 28.5 28.5 and 30.2 30.2 , a lead of 15.5 15.5 and 16.6 16.6 points. [conclusion]  References A Caliper and Caliper-3D Dataset A.1 Errors in the original annotation
+A.2 Repair procedure A.2.1 Agent repair Setup. Session inputs. Repair rules. Toolkit. Re-check of voided instances. A.2.2 Boundary tightening A.2.3 Verdict and write-back A.3 Human
+verification A.4 Dataset composition Numeric tasks. Qualitative tasks. Release and license. B Implementation Details Settings. Compared models and their inputs. Grounding and
+rescaling of the full-scene models. Non-uniform scaling. ARMA is trained and evaluated on single RGB-D frames, so questions whose objects do not fit in one frame are outside its
+input. Distance questions, 3 % 3\% of the data, ar

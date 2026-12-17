@@ -1,0 +1,30 @@
+### 2612.26114 | Narcissus: Any-Video, Any-Robot Real-to-Sim for Sim-to-Real Agent Evolution [caption] track=世界模型与仿真 cat=cs.RO announce=cross level=L0/FULL chars=62979 [abstract] A
+visually convincing real-to-sim replay does not guarantee a controller will survive on physical hardware. For embodied agents, a digital twin pays off when it serves real-to-sim
+for sim-to-real--letting agents practice under realistic hardware quirks, deploy to the robot, and use real logs to refine the twin. We present Narcissus, an open-source framework
+for any-video, any-robot real-to-sim built for sim-to-real agent evolution. From ordinary robot video and known robot geometry (with joint or depth logs when available), Narcissus
+decouples fast physics from offline path-traced camera optics, unifies rigid bodies with elastic plush, cables, and thin sheets in one weld-free friction solver, and pairs a
+configurable hardware stress suite and autonomous recovery with real-feedback calibration. Across diverse tabletop, bimanual, mobile, and humanoid robots, Narcissus builds faithful
+twins where blind vision-language judges classify real and rendered frames near chance, an unmodified $\pi_{0.5}$ policy runs zero-shot, and a harness-equipped coding agent passes
+physics and visual checks that the base model fails unaided. On our bimanual YAM workstation, failure-driven rule evolution solves full-board tile assembly in simulation without
+weight updates, and calibrating once on a single physical mosaic transfers unmodified to five unseen layouts with zero safety halts or human resets, while zero-shot and one-shot
+real-to-sim baselines fail on hardware. [intro] Contributions. [sections] 3 Experimental Setup | 4.4 In-Simulation Agent Evolution | 5 Related Work | 6 Conclusion and Limitations |
+1 Introduction | 2 Method | 2.1 Five-Stage Workflow and Decoupled Execution | 2.3 Photorealistic Rendering and Real-Camera Optical Calibration | 2.5 Closed Real-Feedback
+Calibration and Agent Evolution | 3 Experimental Setup | 4 Results | 4.1 Visual Realism and Real-Camera Optical Calibration | 4.2 Cross-Embodiment Coverage and Zero-Shot Policy
+Evaluation | 4.3 Unified Rigid and Deformable Contact Physics | 4.4 In-Simulation Agent Evolution | 5 Related Work | 6 Conclusion and Limitations [numbers] Real Hardware Offline
+replay of real move Missed grasp → 4.1 \to 4.1\, mm to target Offline sim replay of 11 11\, cm move (uncalibrated 110 110\, mm off; repeatability 3.5 3.5\, mm). 35 35 -tile Cat
+comparison (real) 1 run ( 35 / 35 35/35 ) vs. 0 / 3 0/3 each Pure-RGB perception; Ours: 1 1 post-freeze Cat run vs. 0 / 3 0/3 per baseline (Table 4 ). Post-freeze Cat + 5 5 unseen
+35/35 + 99/99 (134/134) Final-board target cells; calibrated on Cat, five unseen layouts with zero tuning or halts (Fig. --- Silhouette & physics replay 25.9 → 1.7 25.9\to 1.7\, px
+outline error Friction-only pot lift on Mobile ALOHA and joint replay on YAM. In-Sim Benchmarks Bimanual portrait drawing (sim) 4,257 4{,}257 strokes; 0 0 drops Friction-held
+pencils over 200 200 drawing rounds ( 66 66\, m line, 91 % 91\% within 2 2\, mm). 120 120 -tile NVIDIA Eye (sim) 51 → 120 / 120 51\to 120/120 tiles Five rules from failure logs
+(RGB-D curve + pure-RGB sim completion); fixed weights. Real Hardware Offline replay of real move Missed grasp → 4.1 \to 4.1\, mm to target Offline sim replay of 11 11\, cm move
+(uncalibrated 110 110\, mm off; repeatability 3.5 3.5\, mm). 35 35 -tile Cat comparison (real) 1 run ( 35 / 35 35/35 ) vs. --- Category Evaluation Headline Result Protocol Summary
+Visual Realism Blind real-vs.-sim test 53 % 53\% ( 51 / 96 51/96 ; chance 50 % 50\% ) 48 48 real and 48 48 rendered frames across eight scenes (static scenes use real plates).
+Fresh-session harness ablation 5/5 readiness; 7/7 × \times 2 blind Alignment 4.5 → 3.0 4.5\to 3.0\, px, tabletop PSNR 16.4 → 22.2 16.4\to 22.2\, dB vs. bare agent (Table 5 ).
+Embodiments Cross-embodiment coverage 24 24 robot platforms Arms, humanoids, and mobile bases; qualitative zero-shot π 0.5 \pi_{0.5} evaluation. Silhouette & physics replay 25.9 →
+1.7 25.9\to 1.7\, px outline error Friction-only pot lift on Mobile ALOHA and joint replay on YAM. In-Sim Benchmarks Bimanual portrait drawing (sim) 4,257 4{,}257 strokes; 0 0
+drops Friction-held pencils over 200 200 drawing rounds ( 66 66\, m line, 91 % 91\% within 2 2\, mm). --- (2026) Real2Worlds2Real: Scaling Self-Improving Agentic Real2Sim2Real for
+Robot Manipulation . arXiv preprint arXiv:2611.31098 . Cited by: §1 , §3 , 3rd item , Table 4 , §5 . [25] J. Liu, Y. Wang, S. [conclusion]  Limitations. References A Toolkit
+Overview and Verification Checklist A.1 Stage-by-Stage Verification Gates License: arXiv.org perpetual non-exclusive license arXiv:2612.26114v1 [cs.RO] 16 Dec 2026 Narcissus: Any-
+Video, Any-Robot Real-to-Sim for Sim-to-Real Agent Evolution Jin Cao, Wenkun He, Shixun Huang, Haonan Ge, Yunze Liu + , Jing Wang + Yunong Liu, Peter Yichen Chen, Zhen Dong, Yuke
+Zhu, Linxi “Jim” Fan, Song Han, Han Cai * NVIDIA + Project Lead * Corresponding Author Blog & Code: https://jin-cao-tma.github.io/narcissus/ Abstract A visually convincing real-to-
+sim replay does not guarantee a contr

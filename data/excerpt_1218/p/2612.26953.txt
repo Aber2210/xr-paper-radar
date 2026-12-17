@@ -1,0 +1,20 @@
+### 2612.26953 | Beyond the Beat: Integrating Lyrics and Music for Emotion and Semantic Aware Dance Generation [caption] track=化身与人体 cat=cs.CV announce=new level=L0/FULL
+chars=49597 [abstract] Dance generation is a challenging yet important task, as generating dance sequences that align with music and lyrics can alleviate the complexity and
+difficulty of choreography. However, existing methods only consider music as a control condition, neglecting the content of the lyrics---an essential element in real-world
+choreography, as \textit{motif} in dance movements often reflect the semantical and emotional resonance of the lyrics. In this work, we collect the first tri-modal dataset with
+music, lyrics, and dance motions, along with emotional and semantic annotations. We also propose the first dance generation framework that simultaneously considers the emotional
+and semantic resonance in music, lyrics, and dance, addressing two core challenges: (1) the abstract nature of lyrics, which lack direct correspondence to specific dance poses; and
+(2) the temporally sparse alignment between lyrics and dance, where lyrics primarily shape \textit{motif} frames rather than the entire sequence. To tackle these challenges, we
+first identify motif keyframes by detecting peaks of resonance between lyrics, music, and dance, where the emotional/semantic dimensions achieve maximum alignment. These motif
+keyframes that reflect the highlights of the lyrics are generated first. They then guide a music-based diffusion model to synthesize a complete sequence synchronized with rhythm
+and beat. Both qualitative and quantitative experiments demonstrate that our method can synthesize dance sequences that conform to both lyric and music conditions. [sections] 2
+Beijing Institute for General Artificial Intelligence [numbers] Related to lyrical emotion? 1 Ground Truth 3.52 3.52 3.76 3.76 4.05 4.05 3.33 3.33 3.81 3.81 2 Semantical and
+Emotional Annotation N/A N/A N/A 3.76 3.76 4.05 4.05 3 EDGE  ( Tseng et al. 2023 ) 1.91 1.91 3.00 3.00 3.53 3.53 2.81 2.81 2.86 2.86 4 TM2D  ( Gong et al. 2023 ) 1.24 1.24 3.05
+3.05 3.29 3.29 3.19 \bm{3.19} 3.14 3.14 5 Ours 2.54 \bm{2.54} 3.43 \bm{3.43} 3.67 \bm{3.67} 3.10 3.10 3.48 \bm{3.48} Table 4: Results of the user study. We report the mean scores
+on a 5-point scale. --- 2023 ) 1.24 1.24 3.05 3.05 3.29 3.29 3.19 \bm{3.19} 3.14 3.14 5 Ours 2.54 \bm{2.54} 3.43 \bm{3.43} 3.67 \bm{3.67} 3.10 3.10 3.48 \bm{3.48} Table 4: Results
+of the user study. We report the mean scores on a 5-point scale. Bold represents the best result in the table. To evaluate dance quality, we follow previous works  ( Li et al. 2021
+; Siyao et al. --- Guid. Lyric Emo. Music Emo. R@1 ↑ \uparrow Emo Acc ↑ \uparrow IoU ↑ \uparrow ✗ ✓ ✓ ✓ 17.3 17.3 29.9 29.9 − - ✓ ✓ ✗ ✗ 21.2 21.2 30.2 30.2 47.9 % 47.9\% ✓ ✗ ✓ ✗
+19.2 19.2 35.7 35.7 35.4 % 35.4\% ✓ ✗ ✓ ✓ 19.5 19.5 36.1 \bm{36.1} 44.5 % 44.5\% ✓ ✓ ✓ ✗ 20.3 20.3 34.2 34.2 58.7 % 58.7\% ✓ ✓ ✓ ✓ 21.7 \bm{21.7} 35.4 35.4 66.1 % \bm{66.1\%} Table
+3: Ablation studies on each module we use. Rhythm-Aware Dance Completion Dance sequences must not only semantically and emotionally reflect the lyrical content but also align
+structurally with the rhythm and beat of the accompanying music. --- Fit in the music? Smooth and natural? Related to lyrical meaning? Related to lyrical emotion? 1 Ground Truth
+3.52 3.52 3.76 3.76 4.05 4.05 3.33 3.33 3.81 3.81 2 Semantical and Emotional Annotation N/A N/A N/A 3.76 3.76 4.05 4.05 3 EDGE  ( Tseng et al. [conclusion]
