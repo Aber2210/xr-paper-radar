@@ -25,8 +25,8 @@ papers/
   notes/                   原子笔记（每篇一篇：结论/方法/实验/创新/局限）
   MOC/                     每日 MOC + 总索引（状态注记/排行榜/赛道分布）
   daily/<日期>/            每日 7 维对比表、评分明细、运行日志
-reports/                   每日解读报告与 backfill 报告（每篇一章）
-scripts/                   全流程脚本（拉取/评分/产物/前端构建/漏网对账）
+reports/                   每日解读报告、backfill 报告与周报（XR-Weekly-Report-<YYYY-Www>.md / XR-Weekly-Index.md）
+scripts/                   全流程脚本（拉取/评分/产物/前端构建/周报/漏网对账）
 data/                      中间数据（RSS 落盘、评分 JSON、漏网审计产物）
 ```
 
@@ -60,6 +60,23 @@ registry 与笔记 frontmatter 写 `l1` / `l2` / `l2_conf`；旧 12 赛道保留
 - `FULL`：已抓取全文（arxiv.org/html，L0），评分经全文复核；
 - `PARTIAL`：正文不完整（ar5iv 降级），按摘要级评估并显式标注；
 - `ABSTRACT_ONLY`：仅摘要评分，registry 如实标注。
+
+## 周报总结
+
+按 **ISO 周（周一~周日）** 汇总，按批次运行日归属；逐日读取 `papers/daily/*/7dim-table.md`（每日解读权威清单）并用 `papers/library/registry.jsonl` 富化。
+
+- 产物：`reports/XR-Weekly-Report-<YYYY-Www>.md`（每周一份）与 `reports/XR-Weekly-Index.md`（周度总览）；前端归纳页新增「周报总结」标签页。
+- 口径：周报是派生汇总，不改各日评分/档位/三关判决；S 级仅沿用各日 `blockbuster=true` 的授予结果，**backfill 单列、永不记 S**；与 registry 的历史口径差在该周周报 §七如实披露。
+- 当周未结束时标注「进行中」，随每日运行自动刷新；周结束后自动归档。
+- 历史回填 / 手动刷新 / 校验：
+
+```bash
+python scripts/build_weekly.py                 # 逐日读取历史数据并刷新全部周报 + 总览（内容未变不写盘）
+python scripts/build_weekly.py --week 2026-W51 # 只刷新指定周
+python scripts/build_weekly.py --check         # 只校验报告与数据一致（不写盘）
+```
+
+- 自动执行：唯一聚合/渲染实现在 `scripts/lib/weekly.py`；`scripts/build_frontend.py` 每次构建都会自动调用并同步周报文件、注入前端 `DATA.weeks`。每日自动化流水线既有步骤必跑 `build_frontend.py`，因此未来新数据落盘后会自动更新周报与前端，无需另设定时任务。方案评估见 `reports/周报总结方案评估_20261218.md`。
 
 ## 自动化
 

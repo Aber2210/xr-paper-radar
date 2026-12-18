@@ -1,0 +1,113 @@
+{
+ "mmdd": "1219",
+ "n_scanned": 510,
+ "n_verdicts": 510,
+ "n_flagged": 12,
+ "rate": 0.0235,
+ "by_track": {
+  "三维表征与渲染": 3,
+  "生成与世界模型": 5,
+  "空间感知与建图定位": 1,
+  "评测与数据": 1,
+  "化身与人体": 2
+ },
+ "flagged": [
+  {
+   "id": "2612.27394",
+   "n": 37,
+   "title": "Compositional Inverse Rendering: Objects as Imperfect Light Probes",
+   "cat": "cs.CV",
+   "track": "三维表征与渲染",
+   "why": "组合式逆渲染：把场景物体当作不完美光探针，联合分解反射率与光照"
+  },
+  {
+   "id": "2612.27679",
+   "n": 80,
+   "title": "Pantin: Predicting 3D Articulations From Continuous Representations",
+   "cat": "cs.CV",
+   "track": "三维表征与渲染",
+   "why": "单张静态姿态预测 3D 关节体运动学（连续表示，可滑动/旋转关节消歧）"
+  },
+  {
+   "id": "2612.27824",
+   "n": 110,
+   "title": "PanoViT: Applying Spherical Geometry to Vision Transformers for Efficient 360{\\deg} Panoramic Understanding",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "球面几何视觉 Transformer：360 度全景图像理解，缓解空间畸变"
+  },
+  {
+   "id": "2612.27926",
+   "n": 130,
+   "title": "E-SDS: Energy-guided Score Distillation Sampling for Realistic Text-to-3D Synthesis",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "能量引导 SDS 文本到 3D 生成，改善视角一致几何与过平滑"
+  },
+  {
+   "id": "2612.28162",
+   "n": 193,
+   "title": "Aero3R: Geo-Visibility-Aware Context Construction for Reliable Large-Scale UAV Reconstruction",
+   "cat": "cs.CV",
+   "track": "空间感知与建图定位",
+   "why": "UAV 大规模场景几何可见性感知前馈重建上下文构建"
+  },
+  {
+   "id": "2612.28724",
+   "n": 332,
+   "title": "Bridging Scene Generation and Reconstruction through Anchor-Guided Correspondences",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "锚点引导对应：单图 3D 场景生成与重建耦合，补全遮挡区域"
+  },
+  {
+   "id": "2612.28817",
+   "n": 352,
+   "title": "ARC-AGI-3D: Benchmarking Task Execution from Abstract Goals in Simulated 3D Environments",
+   "cat": "cs.RO",
+   "track": "评测与数据",
+   "why": "模拟 3D 环境中的目标任务执行基准（12 场景，视觉交互）"
+  },
+  {
+   "id": "2612.28923",
+   "n": 380,
+   "title": "MOTIF: A Language-Annotated Motion Capture Dataset with Integrated Fingers",
+   "cat": "cs.RO",
+   "track": "化身与人体",
+   "why": "带手指标注的语言化人体动作捕捉数据集（CG 动画与人形机器人）"
+  },
+  {
+   "id": "2612.29015",
+   "n": 400,
+   "title": "Form, Shape, Alignment: What Should 3D Face Distances Preserve?",
+   "cat": "cs.CV",
+   "track": "三维表征与渲染",
+   "why": "3D 人脸网格距离度量：形态/形状/对齐应保留什么"
+  },
+  {
+   "id": "2612.29386",
+   "n": 487,
+   "title": "LatentSurflo: Generative Model of Consistent 3D Surface Flows",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "前馈生成一致 3D 表面流：从未标定图像重建完整锐利 3D 场景"
+  },
+  {
+   "id": "2612.29413",
+   "n": 498,
+   "title": "CrowdDirector: Controllable Multi-Human Motion Generation via Sparse Social Coordination",
+   "cat": "cs.CV",
+   "track": "化身与人体",
+   "why": "人群协同驱动的可控多人人体动作生成"
+  },
+  {
+   "id": "2612.29449",
+   "n": 510,
+   "title": "AMoMo: The Future as a Query for World Motion Models",
+   "cat": "cs.CV",
+   "track": "生成与世界模型",
+   "why": "世界运动模型：以未来为查询，从单图+语言预测接触与度量 3D 运动"
+  }
+ ],
+ "note": "只报警清单：入馆须另行走全文抓取→评分→产物，本文件不改变 registry"
+}

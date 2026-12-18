@@ -200,6 +200,10 @@ table.tb tr.detail>td{background:#101728;padding:14px 18px}
 .bcard .bfold{font-size:11.5px;color:var(--text3)}
 .more-row{display:flex;justify-content:center;padding:10px 0 4px}
 .batch-grid{display:flex;flex-direction:column;gap:12px}
+.wk-days .prow{flex-wrap:wrap}
+.wk-days .prow .pname{flex:1 1 140px}
+.wk-days summary{outline:none}
+.wk-days .pfull{max-height:none}
 </style>
 </head>
 <body>
@@ -212,6 +216,7 @@ table.tb tr.detail>td{background:#101728;padding:14px 18px}
     <nav class="tabs" id="tabs">
       <button data-tab="overview" class="active">总览</button>
       <button data-tab="daily">每日解读<span class="cnt" id="cntDaily"></span></button>
+      <button data-tab="weekly">周报总结<span class="cnt" id="cntWeeks"></span></button>
       <button data-tab="library">论文库<span class="cnt" id="cntLib"></span></button>
       <button data-tab="dim7">七维对比<span class="cnt" id="cntDim"></span></button>
       <button data-tab="notes">笔记精读<span class="cnt" id="cntNotes"></span></button>
@@ -221,6 +226,7 @@ table.tb tr.detail>td{background:#101728;padding:14px 18px}
 <main>
   <section class="tab active" id="tab-overview"></section>
   <section class="tab" id="tab-daily"></section>
+  <section class="tab" id="tab-weekly"></section>
   <section class="tab" id="tab-library"></section>
   <section class="tab" id="tab-dim7"></section>
   <section class="tab" id="tab-notes"></section>
@@ -278,7 +284,7 @@ document.getElementById("tabs").addEventListener("click",e=>{
   state.tab=b.dataset.tab;
   document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("active",x===b));
   document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("active",s.id==="tab-"+state.tab));
-  const need={daily:renderDaily,library:renderLibrary,dim7:renderDim7,notes:renderNotes}[state.tab];
+  const need={daily:renderDaily,weekly:renderWeekly,library:renderLibrary,dim7:renderDim7,notes:renderNotes}[state.tab];
   if(need&&!state.built[state.tab])need();   /* 每标签只渲染一次；筛选项变化时各自重建 */
 });
 
@@ -470,10 +476,11 @@ function renderOverview(){
      '<li>证据等级：FULL=全文精读；PARTIAL=正文不完整；ABSTRACT_ONLY=仅摘要评分（可信度受限）。</li>'+
      '<li>分类口径：2026-12-11 起采用两级体系——8 个 L1 大类（当前「赛道」列）+ 32 个 L2 子类；子类带 <b style="font-weight:500">?</b> 表示自动判定置信度低（low/none），建议人工复核。旧 12 赛道保留在 registry 的 <code>track</code> 字段。</li>'+
      '<li>带 ⚠️ 标记的论文存在局限或路线落后风险，详见各篇笔记与论文库详情。</li>'+
-     '<li>每日解读报告 / MOC / 7 维表 / 运行日志原文见「每日解读」页各批次链接。</li></ul></div></div>';
+     '<li>每日解读报告 / MOC / 7 维表 / 运行日志原文见「每日解读」页各批次链接；按 ISO 周（周一~周日）逐日汇总见「周报总结」页（当周进行中随每日运行自动刷新，backfill 单列且永不记 S）。</li></ul></div></div>';
   $("#tab-overview").innerHTML=h;
   $("#hdSub").textContent="累计 "+P.length+" 篇 · 跨度 "+dates[0]+" ~ "+dates[dates.length-1]+" · 生成于 "+DATA.meta.generated;
   $("#cntDaily").textContent=DATA.batches.length;
+  $("#cntWeeks").textContent=(DATA.weeks||[]).length;
   $("#cntLib").textContent=P.length;
   $("#cntDim").textContent=P.length;
   $("#cntNotes").textContent=DATA.notes.length;
@@ -949,6 +956,79 @@ document.addEventListener("click",e=>{
   }
   if(!e.target.closest||!e.target.closest(".tip"))document.querySelectorAll(".tip.open").forEach(x=>x.classList.remove("open"));
 });
+
+/* ---------- 周报总结（ISO 周聚合；数据来自 lib.weekly，Markdown 同步生成） ---------- */
+function weekTrackBars(w){
+  const l1=w.l1||{};
+  const rows=Object.keys(l1).map(k=>[k,l1[k]]).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  if(!rows.length)return "";
+  const mx=rows[0][1]||1;
+  return '<div style="margin-top:4px">'+rows.map(([k,v])=>
+    '<div class="bar-row"><span class="lb" title="'+esc(k)+'">'+esc(k)+'</span>'+
+    '<div class="bar-track"><div class="bar-fill" style="width:'+(v/mx*100).toFixed(1)+'%;background:'+(TRACK_COLORS[k]||"#8a93a8")+'"></div></div>'+
+    '<span class="val">'+v+' 篇</span></div>').join("")+'</div>';
+}
+function weekDayRows(w){
+  const bmap={};(DATA.batches||[]).forEach(b=>{bmap[b.key]=b;});
+  return (w.days||[]).map(d=>{
+    const b=bmap[d.key]||{},links=b.links||{};
+    const lnk=[links.report&&'<a href="'+esc(links.report)+'" target="_blank">报告</a>',
+      links.moc&&'<a href="'+esc(links.moc)+'" target="_blank">MOC</a>',
+      links.table&&'<a href="'+esc(links.table)+'" target="_blank">7维表</a>'].filter(Boolean).join(" · ");
+    const g=["S","A","B","C"].map(x=>d.grades&&d.grades[x]?'<span class="chip '+x+'">'+x+' '+d.grades[x]+'</span>':'').join("");
+    return '<div class="prow"><span class="mono" style="width:84px;flex:none;color:#98a5c0">'+esc(d.run_date||d.key)+'</span>'+
+      '<span class="pname" title="'+esc((b.label||d.key))+'">'+esc(d.key)+'</span>'+
+      (d.count?('<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">'+d.count+' 篇</span>'+
+       (d.avg!=null?'<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">均 '+fmt(d.avg)+'</span>':'')+
+       (d.max!=null?'<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">高 '+fmt(d.max)+'</span>':'')):
+        '<span class="chip" style="background:#0d1424;color:#6b7a99;border-color:#263353">0 新稿</span>')+
+      (g?'<span class="pbadges">'+g+'</span>':'')+
+      (lnk?'<span class="tt2">'+lnk+'</span>':'')+'</div>';
+  }).join("");
+}
+function weekCardHTML(w){
+  const g=["S","A","B","C"].map(x=>w.grades&&w.grades[x]?'<span class="chip '+x+'">'+x+' '+w.grades[x]+'</span>':'').join("");
+  const top=(w.top||[]).map((p,i)=>prow(p,i)).join("");
+  const hl=(w.highlights||[]).map(x=>'<div>· '+esc(x)+'</div>').join("");
+  const badge=w.inProgress?'<span class="chip warn" title="本周尚未结束：后续每日运行自动刷新，周结束后自动归档">进行中</span>':
+    '<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">已归档</span>';
+  const reportLink=w.report?'<a class="btn" href="'+esc(w.report)+'" target="_blank">周报 Markdown</a>':'';
+  return '<div class="bcard"><header class="bh"><h3 class="bd">'+esc(w.key)+
+    '<span class="bdate">· '+esc(w.start)+' ~ '+esc(w.end)+'</span></h3>'+
+    '<span class="bh-r">'+badge+'<span class="bn">本周 '+w.count+' 篇</span></span></header>'+
+    '<div class="stats">'+g+
+      (w.avg!=null?'<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">均分 '+fmt(w.avg)+'</span>':'')+
+      (w.max!=null?'<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">最高 '+fmt(w.max)+'</span>':'')+
+      '<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">主批 '+w.mainCount+' · backfill '+w.bfCount+'</span>'+
+      '<span class="chip" style="background:#0d1424;color:#98a5c0;border-color:#263353">运行日 '+w.mainDays+'（有稿 '+w.activeMainDays+' / 0 新稿 '+w.statusDays+'）</span>'+
+    '</div>'+
+    (hl?'<div class="note" style="max-height:none">'+hl+'</div>':'')+
+    (top?'<div class="top">'+top+'</div>':'')+
+    weekTrackBars(w)+
+    '<details class="wk-days" style="margin-top:2px"><summary class="tt2" style="cursor:pointer">分日批次明细（'+(w.days||[]).length+' 个）▾</summary>'+
+      '<div class="pfull">'+weekDayRows(w)+'</div></details>'+
+    (reportLink?'<div class="links">'+reportLink+'</div>':'')+'</div>';
+}
+function renderWeekly(){
+  const weeks=(DATA.weeks||[]).slice().sort((a,b)=>a.key<b.key?1:-1);
+  const total=weeks.reduce((s,w)=>s+(w.count||0),0);
+  const totalMain=weeks.reduce((s,w)=>s+(w.mainCount||0),0);
+  const totalBf=weeks.reduce((s,w)=>s+(w.bfCount||0),0);
+  const sCount=weeks.reduce((s,w)=>s+(((w.grades||{}).S)||0),0);
+  const latest=weeks[0];
+  const kpi=(v,k,sub)=>'<div class="kpi"><div class="v">'+v+(sub?'<small>'+sub+'</small>':'')+'</div><div class="k">'+k+'</div></div>';
+  let h='<div class="kpis">'+
+    kpi(weeks.length,"周报期数")+
+    kpi(total,"累计收录","主批 "+totalMain+" / bf "+totalBf)+
+    kpi(sCount,"S 级篇数")+
+    kpi(latest?latest.key:"—","最新一期")+
+    kpi(latest?latest.count:"—","最新一周收录")+
+  '</div>';
+  h+='<div class="filters"><span class="tt2">按 ISO 周（周一~周日）逐日读取 <code>papers/daily/*/7dim-table.md</code> 汇总；卡片含本周概览、Top 论文、赛道分布与分日明细；「进行中」当周随每日运行自动刷新，周结束后自动归档；backfill 单列且永不记 S。</span></div>';
+  h+='<div class="batch-grid">'+(weeks.length?weeks.map(weekCardHTML).join(""):'<div class="placeholder">暂无周报数据</div>')+'</div>';
+  $("#tab-weekly").innerHTML=h;
+  state.built.weekly=true;
+}
 
 /* ---------- init ---------- */
 $("#foot").innerHTML="数据源：arXiv RSS/API 双通道抓取 → 关键词+判读筛选 → 7 维加权评分 → Top10 全文精读 → 原子笔记 + MOC 知识库。"+

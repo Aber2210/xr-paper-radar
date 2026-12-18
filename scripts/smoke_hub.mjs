@@ -152,12 +152,13 @@ async function main() {
     papers: countLines(path.join(root, 'papers/library/registry.jsonl')),
     notes: countMd(path.join(root, 'papers/notes')),
     batches: countDirs(path.join(root, 'papers/daily')),
+    weeks: fs.readdirSync(path.join(root, 'reports')).filter(f => /^XR-Weekly-Report-\d{4}-W\d{2}\.md$/.test(f)).length,
   };
 
   const probe = await send('Runtime.evaluate', {
     expression: `(() => {
       const d = (typeof DATA !== 'undefined') ? DATA : null;
-      const tabs = ['overview', 'daily', 'library', 'dim7', 'notes'];
+      const tabs = ['overview', 'daily', 'weekly', 'library', 'dim7', 'notes'];
       const rendered = {};
       for (const t of tabs) {
         const btn = document.querySelector('nav.tabs button[data-tab="' + t + '"]');
@@ -174,6 +175,7 @@ async function main() {
         papers: d ? d.papers.length : -1,
         notes: d ? d.notes.length : -1,
         batches: d ? d.batches.length : -1,
+        weeks: d && Array.isArray(d.weeks) ? d.weeks.length : -1,
         lastThree: days,
         lastThreePresent: d ? days.every(k => d.batches.some(b => b.key === k && Array.isArray(b.papers))) : false,
         allTitled: d ? d.papers.every(p => p.id && p.title_zh) : false,
@@ -283,6 +285,7 @@ async function main() {
     papersEqDisk: info.papers === disk.papers,
     notesEqDisk: info.notes === disk.notes,
     batchesEqDisk: info.batches === disk.batches,
+    weeksEqDisk: info.weeks === disk.weeks,
     lastThreePresent: info.lastThreePresent,
     allTitled: info.allTitled,
     tabsRender: Object.values(info.rendered).every(n => n > 0),

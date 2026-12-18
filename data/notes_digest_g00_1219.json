@@ -1,0 +1,316 @@
+{
+  "2309.05658": {
+    "zh": "从采集到显示：体积视频综述",
+    "slug": "volumetric-video-survey",
+    "one": "综述体积视频从采集到显示全链路，对比 Owlii、8iVFB、MVUB 等 30fps 数据集与四类体积表征，并归纳 6DoF 观看下的随机访问与质量评估开放问题。",
+    "problem": "体积视频让观众能在录制场景中移动并从任意视角观察物体，但标定视图、显式几何、表面/辐射场、高斯基元等表征在编码依赖、单帧随机访问和接收端算力上差异很大，数据集与 6DoF 观看协议不统一又使跨系统比较困难。",
+    "method": "按「保留的场景信息 + 时间变化编码方式」对体积表征分类，逐环节剖析采集（采集装置、后处理、开源软件）、压缩（点云压缩与网格压缩）、传输、渲染与显示。比较标定视图、显式几何、表面与辐射场、高斯基元的编码依赖、随机访问代价与接收端工作量。同时梳理 Owlii、8iVFB、8iVSLF、MVUB、CWIPC-SXR 等公开数据集、主客观质量评估方法，以及遥操作、远程理疗、录制式教学等应用案例。最后总结随机访问、选择性传输与匹配观看条件下评估的开放问题。",
+    "results": [
+      "数据集规模对比（Table 3）：Owlii 为 4×20s×30fps 网格（约 40k 三角面、2048×2048 纹理），8iVFB 为 4×10s×30fps 点云（1024×1024×1024 点），8iVSLF 为 1×10s×30fps、4096×4096×4096 体素",
+      "MVUB 为 5×(7~10)s×30fps 上半身点云（4096³），CWIPC-SXR 为 45×(20~50)s×30fps 全身点云（约 80k 点），显示现有数据集多为秒级片段而非长时序",
+      "综述无自建量化实验，将点云压缩（如 MPEG PCC 2023 标准）与网格压缩分条讨论，并指出随机访问、选择性传输与匹配观看条件的评估是主要开放问题"
+    ],
+    "contrib": [
+      "给出覆盖采集-压缩-传输-渲染-显示的统一体积视频分析框架",
+      "按编码依赖、单帧随机访问与接收端工作量对比四类体积表征，并整理公开数据集、开源软件与质量评估方法",
+      "结合遥操作、远程理疗等用例归纳延迟、运动保真与视角控制的不同需求及开放问题"
+    ],
+    "limits": "综述不含新方法与统一基准实验，PER/EXP 证据弱；覆盖文献以 2023 年前后为主（arXiv v2 时间为 2024 年 12 月），最新神经渲染工作需另行补充。",
+    "relation": "与 2019 年 ACM CSUR 的 360° 视频流综述相邻，但聚焦 6DoF 体积视频而非全向视频；为 MoWorld、Holo-former、SceneRoll 等渲染与场景生成工作提供表征、压缩与评估背景。",
+    "repro": "作为 ACM CSUR 综述，文中整理的数据集与开源软件（如 MPEG 参考软件、开源采集/后处理工具）多为公开资源；自身无实验代码可复现。",
+    "action": "适合作为体积视频与 6DoF 传输方向的入门地图，优先读第 3.2 节数据集表与第 7 节开放问题，再据此挑选具体基线。",
+    "tags": ["volumetric-video", "survey", "6dof", "point-cloud-compression", "quality-assessment"]
+  },
+  "2612.27264": {
+    "zh": "MoWorld-1.5：面向可导航3D世界的重建原生世界模型",
+    "slug": "moworld-15-reconstruction-native",
+    "one": "MoWorld-1.5 以 MoPano-360 初始化、MoLM 理解、MoNav 规划与 MoSpace 3DGS 重建组成多阶段管线，MoLM 在 8 个未见场景的 1,000 个样例上 Acc@100 达 32%（GPT-4o 26%）。",
+    "problem": "以视频生成为中心的世界模型在空间一致性、几何保真度和推理成本上受限，生成的是瞬态视频帧，难以得到持久、可导航、可渲染的空间表示，从有限观测构建仿真可用 3D 世界仍未被解决。",
+    "method": "提出重建原生世界模型 MoWorld-1.5：MoPano-360 做世界先验初始化，通过透视视图采样、深度估计、MLP 几何场与球面反投影到点云提升全景保真度与物体丰富度。MoLM 做世界解释与语义定位（多模态架构），MoNav 基于其理解规划探索轨迹。MoWorld 升级几何记忆机制以显式约束跨视图空间一致性并向未观测区域扩展，最后由 MoSpace 将观测提升为带离群点校正的 3D Gaussians Splatting 表示，支持实时渲染。",
+    "results": [
+      "MoLM 场景无关端点定位（8 个未见场景、1,000 held-out 样例）：Acc@100 32%，高于 GPT-4o 26%、Qwen3.8-Max 26%、Qwen3.5-397B-A17B 29%、Kimi-K2.6 19%；平均距离误差 172.8、中位 160.9、P90 311.5",
+      "深度估计与透视视图融合：与 Depth Anything 3 配对时 Matterport3D 上 AbsRel 由 0.4456 降至 0.3680（正文称 AbsRel 降 0.0776、RMSE 降 0.0915、δ1 升 0.0756），Stanford2D3D 上 AbsRel 0.2537→0.2136",
+      "摘要称在多个基准上以低于开源与商用方法的部署成本取得强性能，但摘录未给出具体延迟、显存或对比模型名单"
+    ],
+    "contrib": [
+      "提出「重建原生」世界模型范式，把生成式观测扩展与显式 3D 重建统一为可导航、可渲染的空间表示而非瞬态视频",
+      "设计 MoPano-360 → MoLM → MoNav → MoWorld（几何记忆）→ MoSpace 的多阶段管线，显式约束跨视图空间一致性",
+      "在端点定位与全景深度基准上超过 GPT-4o、Depth Anything 3 等基线，并声称部署成本更低"
+    ],
+    "limits": "MoLM、MoNav、MoSpace 等多模块串联带来误差累积与系统复杂度，联合优化困难；摘录缺少端到端延迟、显存等「部署成本更低」的定量证据与充分消融。",
+    "relation": "承接 MoWorld 前代并走「生成式观测扩展 + 显式重建」路线，与 EgoControl、WorldFlow3D 等以视频为中心的世界模型形成对照，思路上更接近 RigiTree 的显式几何重建。",
+    "repro": "摘录未提及代码或权重开源，MoLM 数字来自 3,000 步优化后的 checkpoint；可复现性证据不足，复现需自行实现多阶段管线。",
+    "action": "后续跟踪其几何记忆机制与 MoSpace 集成细节及开源计划；其端点定位模块可与 Geo-Visibility 类定位工作对照评测。",
+    "tags": ["world-model", "3d-reconstruction", "3dgs", "panorama", "navigation"]
+  },
+  "2612.27441": {
+    "zh": "PBR网格到可重光照三平面3DGS的高效转换与传输",
+    "slug": "pbr-mesh-triplane-3dgs",
+    "one": "用网格直连射线监督把 PBR 网格转为带 BRDF 材质的三平面 3DGS，并以 VVC 编码为 16 帧 YUV 三平面视频，相比 Mesh2Splat 在至少 10× 更低码率下取得显著更高 PSNR。",
+    "problem": "PBR 网格资产与 3DGS 表示割裂，难以在统一表示下兼顾新视角重光照与传输；既有直接转换方法依赖多视角、多光照的渲染-再训练流程，成本高且得到的表示体积大，不易接入现有视频传输管线。",
+    "method": "在 triplane 神经高斯上增广 BRDF 材质属性（albedo、roughness、metallicity），使其支持新视角与新环境光照下的物理渲染。提出网格直连监督：从网格表面推导 anchor，对与网格相交的射线做采样，直接用网格几何与 UV 对齐材质纹理监督 triplanes 与 MLP，避免渲染-再训练。编码侧用两类 triplane（CT=8）组成 16 帧 YUV 三平面视频，以 VVC 参考软件 VTM-23.0 的低延迟 P 配置（QP∈{4,7,12,17,22}）压缩传输。",
+    "results": [
+      "RD 对比（VVC 低延迟 P 配置，QP∈{4,7,12,17,22}）：相比 Mesh2Splat（质量参数 0.8/0.5/0.4/0.2 并含其压缩选项），在至少 10× 更低码率处给出显著更高 PSNR",
+      "材质转换精度（定性图 3）：所提方法更忠实保留细微材质纹理与边界，Mesh2Splat 纹理更模糊、边界锯齿更明显",
+      "摘要称所提表示比现有直接 mesh-to-3DGS 方法更紧凑，但摘录未给出具体比特数或存储体积数值"
+    ],
+    "contrib": [
+      "提出面向传输、可重光照的三平面 3DGS 表示，把 BRDF 材质属性纳入神经高斯",
+      "提出网格直连射线监督，用网格几何与 UV 材质纹理替代多视角多光照渲染-再训练",
+      "在 VVC 编码管线下验证率失真优势，比 Mesh2Splat 在至少 10× 更低码率处获得更高 PSNR"
+    ],
+    "limits": "定量对比只与 Mesh2Splat 一个基线在 RD 曲线上展开，缺少与其他 mesh-to-3DGS 方法及真实采集资产的定量比较；材质属性限于 albedo/roughness/metallicity，摘录未给出测试资产数量。",
+    "relation": "与 Mesh2Splat 等 mesh-to-3DGS 转换工作直接竞争，同时衔接 MPEG/VVC 体积视频传输管线，属于神经渲染与视频编码的交叉方向，可与三维视频综述中的压缩环节呼应。",
+    "repro": "作者来自 Dolby Laboratories，使用公开的 VVC 参考软件 VTM-23.0 与 glTF 示例资产，但摘录未提供开源代码链接，格点/训练细节需查附录。",
+    "action": "做 PBR 资产转 3DGS 或码率-失真优化的团队值得精读，重点看 anchor 推导、射线采样策略与 QP 配置细节。",
+    "tags": ["3dgs", "pbr", "relightable", "vvc", "rate-distortion"]
+  },
+  "2612.27727": {
+    "zh": "RigiTree：运动相机阵列下的无位姿动态城市场景4D重建",
+    "slug": "rigitree-pose-free-4d-rig",
+    "one": "RigiTree 利用相机阵列共享一条机身轨迹的约束，仅凭图像完成动态城市场景 4D 高斯重建，位姿误差较单相机降一个量级，ReplayDrive 上 PSNR 21.35 优于使用 GT 位姿的 OmniRe 20.83，代码已开源。",
+    "problem": "从 RGB 视频重建动态城市场景需要解耦相机运动、场景几何与物体运动；现有方法常依赖外部相机位姿、LiDAR 测量或物体标注，且缺少评测远离训练路径新视角合成的公开基准。",
+    "method": "核心洞察是刚体相机阵列所有相机共享同一机身轨迹，可约束重建。提出 rig-aware structure-from-motion 做位姿估计；用跨相机关联把运动物体在不同视角保持为同一轨迹；用自运动补偿的场景流检验检测运动交通（含沿行驶方向移动的车辆）。重建采用显式 4D Gaussians，优化中用尺度上限、位置学习率、深度边界阈值等技巧稳定训练。为评估偏离训练路径的新视角，构建基于 CARLA 的基准 ReplayDrive，并在 360° 单相机与 Argoverse 2 环视阵列上验证。",
+    "results": [
+      "位姿估计：相比单相机估计误差降低一个数量级（摘要）；消融表 S5 中引入 scale cap 1.0 后 PSNR 20.81/SSIM 0.829/Valid 22.00，叠加位置学习率 1.6×10⁻³ 后为 20.85/0.834/22.19",
+      "ReplayDrive 匹配 Metric3D 深度设置：RigiTree PSNR 21.35、SSIM 0.831，高于使用 GT 位姿的 OmniRe 20.83、Street Gaussians 20.84、Deformable-GS 20.77、PVG 20.54",
+      "原生 simulator 深度设置：RigiTree 21.90/SSIM 0.856，对比 OmniRe 21.59/0.822、Street Gaussians 21.49/0.822、PVG 21.23/0.803；真实 Argoverse 2 上 held-out 帧 PSNR 高于基于 3D 框的方法"
+    ],
+    "contrib": [
+      "提出仅依赖相机阵列图像的动态城市场景 4D 高斯重建框架 RigiTree，去除对 GT 位姿、LiDAR 或 3D 框的依赖",
+      "设计 rig-aware SfM、跨相机轨迹关联与自运动补偿运动检测三个关键组件",
+      "发布 CARLA 基准 ReplayDrive 并开源代码，在仿真与真实 Argoverse 2 上超过使用 GT 位姿/3D 框的基线"
+    ],
+    "limits": "360° 单相机设置仅在仿真中测试，方法为优化式流程、序列长度有限；真实数据只在 Argoverse 2 环视阵列验证，长时序动态场景的可扩展性仍待考察。",
+    "relation": "与 OmniRe、Street Gaussians、PVG、Deformable-GS 等动态城市场景 4D 重建工作同赛道，但显式利用相机阵列刚体约束并摆脱 GT 位姿依赖；ReplayDrive 为同类方法提供「离开训练路径」的新视角评测。",
+    "repro": "代码已开源（github.com/Irautak/Panoramic_rec4D），ReplayDrive 由 CARLA 构建；补充表 S5 给出尺度上限、位置学习率等消融，复现门槛相对低。",
+    "action": "可复现其 rig-aware 位姿估计与阵列关联模块，迁移到自采多相机车载/UAV 数据；使用时注意优化式流程的序列长度限制。",
+    "tags": ["4d-reconstruction", "camera-rig", "gaussian-splatting", "urban-scenes", "pose-free"]
+  },
+  "2612.27824": {
+    "zh": "PanoViT：面向高效360°全景理解的球面几何ViT",
+    "slug": "panovit-spherical-vit",
+    "one": "PanoViT 以等距切平面采样把 patch 重叠由 81.5% 降至 1.3%、patch 数减少 36.1%，并引入 3D RoPE；SAM3 在 60°–90° 高纬像素精度 +3.07%、接缝区 +1.89%，但 DA3 在中高纬深度估计出现明显退化。",
+    "problem": "视觉基础模型在全景图像上表现不佳，原因是空间畸变与水平边界不连续；已有切平面 patch 方法保留原 patch 位置与步长，造成极区严重过采样与计算冗余，并与 ViT 非重叠 patch 采样冲突。",
+    "method": "提出 PanoViT：采用等距切平面（equidistant tangent）patch 采样，按球面位置调整采样间距，把 patch 重叠从 81.5% 降到 1.3%，大幅减少 patch 数。进一步引入分辨率感知的 3D RoPE（3D 笛卡尔位置编码），把连续球面几何写入位置编码并适配不同输入分辨率。方法为即插即用，可套用到 SAM3、DA3 等视觉基础模型上做全景语义分割与深度估计微调，而不改动原模型结构。",
+    "results": [
+      "效率：patch 重叠由 81.5% 降至 1.3%，patch 数量减少 36.1%，显著降低 ViT 计算冗余（摘要）",
+      "语义分割对照 SAM3（Stanford2D3D 与 Structured3D 加权）：60°–90° 像素精度 0.8152→0.8402（+3.07%），接缝区 0.7376→0.7515（+1.89%），0°–30° +0.23%、30°–60° +0.36%",
+      "深度估计对照 DA3：0°–30° +0.39%，但 30°–60° 为 −13.66%、60°–90° 为 −16.81%、接缝区 −23.05%",
+      "语义分割 mAcc 未超零样本 SAM3：PanoViT 0.5161，SAM3 0.5529（SAM3 FT 0.4733）；部分类别如 Wall、Door 优于 SAM3，但 Bookcase、Board、Column 显著偏低"
+    ],
+    "contrib": [
+      "提出等距切平面 patch 采样，消除极区过采样并把 patch 数减少 36.1%",
+      "引入分辨率自适应 3D RoPE 把球面几何注入 ViT 位置编码，可即插即用到多种基础模型",
+      "在全景语义分割与深度估计上系统验证效率与精度权衡，并给出分纬度/接缝区的细粒度分析"
+    ],
+    "limits": "高纬与接缝区深度估计反而远低于 DA3，语义分割 mAcc 也未超零样本 SAM3，收益任务相关；替换 3D 位置编码带来额外适配训练成本，减少重叠还会在相邻 patch 间留下小缝隙。",
+    "relation": "与切平面 patch 的全景 ViT 改进工作直接相关，是 SAM3/DA3 等视觉基础模型的全景适配层；与 RigiTree 同属球面/全景视觉，但侧重 2D 全景理解而非 4D 重建。",
+    "repro": "摘录未提及代码开源；实验基于公开 Stanford2D3D、Structured3D 与 SAM3、DA3 等模型，但 3D RoPE 实现与微调细节需查附录。",
+    "action": "做全景 ViT 适配可参考其采样与 3D RoPE 设计，但用于高纬深度任务前应先复核其精度退化是否影响目标场景。",
+    "tags": ["panoramic", "vision-transformer", "3d-rope", "patch-sampling", "semantic-segmentation"]
+  },
+  "2612.28024": {
+    "zh": "SeeMo：以人类运动统一第一人称视频生成与3D运动重建",
+    "slug": "seemo-motion-world-model",
+    "one": "SeeMo 通过双向 Visuomotor Bridges 与时间局部 grouped attention 连接冻结的视频/运动生成器，3D 运动重建 PA-MPJPE 比最强 GT 相机条件基线低 6.6% 且无需相机轨迹，运动条件视频 FVD 比 EgoControl 降 28.9%。",
+    "problem": "人类运动与第一人称视觉本质耦合：人能由动作预见所见、由所见推断动作，但现有方法把「运动条件视频生成」与「第一人称视频的 3D 运动重建」分开建模，忽视二者的双向依赖。",
+    "method": "提出 SeeMo 人类运动世界模型，统一「See as I Move」运动条件未来视频生成与「Move as I See」第一人称视频 3D 运动重建。关键做法是冻结预训练的视频生成器与运动生成器，只学习二者如何交互：Visuomotor Bridges 通过联合注意力双向连接两个冻结生成器，使任一模态可作为条件或生成目标并互换信息；Temporal Local Grouped (TLG) Attention 利用时间对应关系，同时提升性能与计算效率。冻结生成器保留预训练生成先验与原条件能力，因此单一模型即可支持文本引导运动重建等灵活推理而无需额外训练。",
+    "results": [
+      "3D 运动重建：PA-MPJPE 较最强 GT 相机条件基线降低 6.6%，且不需要相机轨迹（摘要）",
+      "运动条件视频生成：FVD 较 EgoControl 降低 28.9%（摘要）",
+      "训练细节（补充）：BF16 + FusedAdam，全局 batch 32，base LR 5×10⁻⁵，LoRA/视频投影初始 LR 2×10⁻⁵、相机-动作模块 8×10⁻⁵，前 500 步固定后线性衰减至 200k，第三阶段使用 200k FP32 EMA checkpoint"
+    ],
+    "contrib": [
+      "提出统一「运动条件视频生成」与「第一人称 3D 运动重建」的人类运动世界模型 SeeMo",
+      "设计连接冻结视频/运动生成器的双向 Visuomotor Bridges 与 Temporally Local Grouped Attention",
+      "支持文本引导运动重建等无需额外训练的灵活推理，并在重建与生成两类指标上优于基线"
+    ],
+    "limits": "两项主结果只给出相对百分比（6.6%、28.9%），摘录缺少绝对误差、完整数据集清单与评测协议；方法依赖多个预训练大生成器，推理成本与显存占用未披露。",
+    "relation": "与 EgoControl、UniEgoMotion、EgoEgo 等第一人称运动/视频工作直接对比；技术上属「冻结大模型 + 轻量桥接」路线，与 MoWorld 的组合式世界模型思路相近，但聚焦人类运动而非通用场景几何。",
+    "repro": "摘录给出较详细的训练超参（LR、batch、EMA 阶段），但UniEgoMotion 等仅见引用；未见代码或数据开源链接。",
+    "action": "做第一人称视频与动作联合建模时可将其作为强基线；关注 Visuomotor Bridges 是否开源及绝对误差指标。",
+    "tags": ["world-model", "egocentric-video", "human-motion", "motion-generation", "frozen-bridges"]
+  },
+  "2612.28162": {
+    "zh": "Aero3R：面向大规模无人机重建的地理可见性感知上下文构建",
+    "slug": "aero3r-geo-visibility-uav",
+    "one": "Aero3R 联合地理先验与视觉亲和度构建容量受限的推理上下文（≤148 张/上下文），不改动冻结的 VGGT-Ω 等前馈几何骨干、无需训练，把 GauUscene 的 ATE 从采集序窗口的 77.53 m 降到 6.79 m。",
+    "problem": "前馈视觉几何模型为大规模无标定 UAV 图像重建提供高效替代，但现有扩展策略只关注降低全局多视图推理成本或把图像集切分为子集，难以保证推理上下文的几何一致性，复杂 UAV 场景尤甚。",
+    "method": "提出 Aero3R 地理可见性感知上下文构建框架：联合地理先验（geotags 与地理邻近）与视觉证据（视觉亲和度）估计无序 UAV 观测间的地理可见性关系；用社区划分（如 Louvain，分辨率 γ=4.5）把观测组织为连贯、容量受限的推理上下文，每上下文上限 123 张基础图 + 25 张共享锚点（≤148 张）。各上下文由冻结的前馈几何模型独立重建，再通过共享观测做全局拼接，无需修改骨干或额外训练即可扩展推理规模并提升局部重建几何一致性。",
+    "results": [
+      "GauUscene 上下文形成消融（冻结 VGGT-Ω、同等容量上限）：采集序窗口 ATE 77.53 m/RRE 4.24°，视觉 1D+交错 73.64 m/11.83°，地理邻近 6.84 m 但仅 5/7 场景成功，视觉亲和度 60.06 m/10.63°，所提地理可见性上下文 6.79 m/1.70° 且 7/7 成功",
+      "摘要称在三个 UAV 重建基准与不同前馈几何骨架上一致提升重建质量，并支持更大规模图像集的可扩展重建",
+      "固定超参（全场景通用）：k_ρ=35、视觉阈值 τ=0.20、Louvain 分辨率 γ=4.5、每上下文 123 基础图 + 25 共享锚点，不使用全局 bundle adjustment"
+    ],
+    "contrib": [
+      "提出地理可见性感知的上下文构建，联合地理先验与视觉证据弥补单一线索的失效场景",
+      "设计「容量受限上下文独立重建 + 共享观测全局拼接」流程，不改骨干、免训练、可即插即用",
+      "在三个 UAV 基准与多种前馈几何骨干上验证一致提升，并给出地理/视觉线索消融"
+    ],
+    "limits": "依赖采集元数据中的 geotags 而非真值位姿，几何一致性仍受地理信息质量影响；验证集中在场景级 UAV 基准，缺少与全局 bundle adjustment、增量式 SLAM 在成本-精度上的系统对比。",
+    "relation": "与 VGGT-Long、FastVGGT、VGGT-SLAM、SwiftVGGT、S-Map、MERG3R 等大规模前馈重建扩展方法相邻，属「分块推理 + 全局拼接」路线；与 RigiTree、MoM 同属大场景几何重建与位姿估计方向。",
+    "repro": "摘录给出完整固定超参与上下文规模，依赖公开基准与 VGGT-Ω 等前馈模型；但未明确给出 Aero3R 自身代码链接。",
+    "action": "对大规模无人机/航拍高斯重建是低成本即插即用方案，值得复现并与全局 BA 方案对比成本曲线；关注其在 DAP、Depth Anything 3、VGGT-Omega 等骨干上的表现。",
+    "tags": ["uav-reconstruction", "feed-forward-geometry", "context-construction", "geo-visibility", "scene-scale"]
+  },
+  "2612.28516": {
+    "zh": "Holo-former：无载波光栅的边缘端通用神经全息",
+    "slug": "holo-former-edge-holography",
+    "one": "Holo-former 以层级 Transformer 相位预测加少步物理引导投影，在无载波光栅与空间滤波条件下用 0.87M 参数、4.95 GMACs 达到 SSIM 0.9286、LPIPS 0.1477，Jetson 上约 12 fps 并完成 SLM 光学验证。",
+    "problem": "实时神经全息是有望用于下一代 AR/VR 的光场重建路线，但现有方法易引入结构化高频相位伪影，并依赖载波光栅与空间滤波改善重建质量，牺牲光学效率且增加系统复杂度。",
+    "method": "提出 Holo-former 神经-物理框架：层级 Transformer 相位预测网络学习全局波前先验，对欠定的逆波传播问题做正则并抑制周期性相位伪影；随后用复数场细化网络与少步物理引导的振幅约束投影，在自由空间传播模型下细化预测场。全程不使用载波光栅或傅里叶面空间滤波，生成纯相位全息图。模型仅 0.87M 参数、4.95 GMACs，配合少步投影，可在 NVIDIA Jetson 边缘平台实时运行并完成动态场景采集与重建。",
+    "results": [
+      "DIV2K 数值对比（Table 1）：Holo-former SSIM 0.9286、LPIPS 0.1477、0.87M 参数、4.95 GMACs；HoloNet SSIM 0.8024/PSNR 20.44/LPIPS 0.3097/2.9M 参数/168.55 GMACs，HoloEncoder 0.5937/16.61/0.5058/7.4×10⁵ 参数/18.74 GMACs，CCNN-CGH 0.6536/16.16/0.5028/4.3×10⁴ 参数/4.95 GMACs",
+      "边缘部署：在 NVIDIA Jetson 平台上完整管线约 12 frames/s，可实时采集并重建动态场景全息（摘要）",
+      "光学验证与训练：训练用 DIV2K 中心裁剪 800×800 并补零到 1024×1024、TITAN RTX 上 50 epochs（Adam、LR 1×10⁻³→1×10⁻⁴、有效 batch 8）；实测使用 635±2 nm 激光与 1920×1200 反射式 SLM 显示生成的纯相位全息图"
+    ],
+    "contrib": [
+      "提出无载波光栅、无傅里叶面空间滤波的神经-物理纯相位全息框架，从源头抑制周期相位伪影",
+      "用层级 Transformer 全局波前先验 + 复数场细化 + 物理引导振幅投影替代重参数化网络，以 0.87M 参数达到 SSIM 0.9286",
+      "在 Jetson 边缘平台实现约 12 fps 的实时管线，并给出 SLM 实测光学重建设置"
+    ],
+    "limits": "数值评估只见 DIV2K 一个数据集与少数全息基线，训练规模有限（50 epochs、800×800 裁剪）；光学验证在实验室光路完成，距离整机 AR/VR 模组集成仍有工程距离。",
+    "relation": "与 HoloNet、HoloEncoder、CCNN-CGH 等神经/计算机生成全息方法对比，属「轻量模型 + 物理引导」路线；在 XR 显示链路上与体积视频渲染、近眼光场显示工作相邻。",
+    "repro": "摘录给出网络训练、数据裁剪与 SLM/激光型号等细节，但未见代码、数据集或预训练权重发布说明，光学复现需要专门光路。",
+    "action": "XR 近眼显示与边缘 AI 团队值得复现其架构与少步投影；后续关注是否开源推理代码及在更大自然场景数据上的评估。",
+    "tags": ["holography", "neural-physics", "phase-only", "edge-ai", "slm"]
+  },
+  "2612.28582": {
+    "zh": "DeWM：面向无重建世界模型的解耦潜动力学",
+    "slug": "dewm-decoupled-latent-dynamics",
+    "one": "DeWM 把 JEPA 潜状态功能解耦为任务态与空间细节两个分量，各设一条潜速度场预测分支；规划评测（6 种子、每任务 300 回合）中空间细节分量 MSE 0.002、r=0.999，优于 PLDM 的 0.014/0.993。",
+    "problem": "JEPA 式潜世界模型通过预测紧凑未来表示避免像素重建，但现有方法对不同时间属性的预测因子统一采用下一潜状态预测，偏向全局可预测特征而牺牲细粒度空间信息，rollout 虽全局连贯却局部几何与空间配置不准。",
+    "method": "提出 DeWM（Decoupled Latent World Model）：把预测潜状态功能分解为任务态分量（刻画平滑宏观任务进展）与空间细节分量（保留局部几何关系与事件敏感的空间变化）。设计分量专用预测器，含两条潜速度场分支：任务态演化分支侧重速度匹配，空间细节转移分支侧重积分后下一状态的精度。部署时通过可配置的 Event–Evolution Planning Modes 手动指定任务相关偏好，在预测平滑性与细节响应之间调节。",
+    "results": [
+      "Agent Location 预测：DeWM-SD MSE 0.002/r 0.999，DeWM-TS 0.004/0.998，整体 0.003/0.999；对比 PLDM 0.014/0.993、DINO-WM 0.003/0.999、LeWM 0.004/0.998",
+      "Block Location：DeWM 0.001/0.999，PLDM 0.011/0.994；Block Angle：PLDM 0.056/0.972，DINO-WM 0.009/0.995，LeWM 0.021/0.990",
+      "评测设置：规划视界 H=5 个 action block（每块 5 个原子动作），目标状态取初始后 25 步；6 个环境种子、每方法每任务每种子 50 回合共 300 回合算成功率",
+      "时间变化分析：0.1 s 间隔下 DeWM-TS 速度 5.21/加速度 446.95，DeWM-SD 速度 10.70/加速度 1380.42；0.5 s 间隔下 TS 1.77/17.41、SD 2.40/25.69"
+    ],
+    "contrib": [
+      "提出功能解耦的无重建潜世界模型 DeWM，将任务进展与空间细节分离建模",
+      "设计两条潜速度场预测分支及分别偏重速度匹配/下一状态精度的训练目标",
+      "提供可配置的 Event–Evolution Planning Modes，并在预测精度与时间变化分析上验证解耦效果"
+    ],
+    "limits": "相对 DINO-WM、LeWM 等强基线增益有限，部分任务持平或略逊；评测限于少量仿真操控任务与固定 H=5 视界，摘录未见真实机器人或真实视觉任务的验证。",
+    "relation": "属 JEPA 系无重建潜世界模型（PLDM、DINO-WM、LeWM）的改进，与 MoWorld、SceneRoll 等重建式/生成式世界模型互补，为基于潜规划的具身策略提供上游表示；WorldAtlas、Flint 等基准可为同类模型提供评测场景。",
+    "repro": "摘录给出种子、回合数、视界等评测协议与超参，但未见代码或权重开源信息，复现需自行实现 JEPA 训练与 planning 评测。",
+    "action": "关注其分量分解在长时域、多任务上的稳定性及代码发布；若复现可直接采用摘录中的 6 种子×50 回合协议与 H=5 视界。",
+    "tags": ["world-model", "jepa", "latent-dynamics", "planning", "decoupled-representation"]
+  },
+  "2612.28641": {
+    "zh": "mmSpaceRig：分布式精简毫米波雷达的空间泛化3D人体姿态估计",
+    "slug": "mspacerig-mmgeo-fuse",
+    "one": "mmSpaceRig 用 6 个低成本 1T3R 加 1 个 3T4R 雷达和 5 个相机建成 619K 帧的 mmSpace 基准；mmGeoFuse 通过显式几何融合使 6×1T3R 在未见位置/朝向的 MPJPE 比最佳 3T4R 基线降低 87.6%/47.7%，4 部 1T3R 即可匹配 3T4R。",
+    "problem": "毫米波雷达做 3D 人体姿态估计具备隐私保护与光照鲁棒优势，但空间泛化差（跨位置、朝向与雷达布局）且高分辨率 3T4R 硬件成本高，阻碍广泛应用。",
+    "method": "提出同步采集系统 mmSpaceRig：6 个低成本 1T3R 雷达、1 个 3T4R 雷达与 5 个相机，构建 mmSpace 基准，含 619K 时序对齐帧，覆盖 6 个人体位置、6 个朝向与 4 种雷达布局。方法 mmGeoFuse 为几何感知多视图框架：在各雷达局部坐标系估计骨盆位置与躯干姿态（逐雷达局部预测），用已知传感器几何对齐各视图预测（几何融合），再用互补视图与时序信息细化骨骼朝向（方向细化）。",
+    "results": [
+      "基准规模：mmSpace 含 619K 时序对齐帧，覆盖 6 位置 × 6 朝向 × 4 雷达布局，并含 held-out participants 测试",
+      "主结果：6×1T3R 的 mmGeoFuse (K=6) 绝对/根相对 MPJPE 为 76.32/43.36 等列最优；摘要给出相比最佳 3T4R 基线，未见位置绝对 MPJPE 降 87.6%、未见朝向降 47.7%",
+      "视图聚合与布局泛化：V=1 时 mmGeoFuse 98.29/54.06，优于 PT 112.51/64.40、Wave2Body 114.11/64.96、mmDiff 165.26/92.89、mm-Mesh 125.54/80.14；4 部 1T3R 在位置与朝向测试上匹配或超越 3T4R 基线",
+      "融合消融（绝对/根相对 MPJPE，mm）：点云融合 81.39/64.47、特征融合 89.01/65.97、几何融合 91.61/63.86、几何融合+细化 78.43/45.73，表明显式几何融合是跨未见布局泛化的关键"
+    ],
+    "contrib": [
+      "发布 mmSpaceRig 采集系统与 mmSpace 基准（619K 帧、多位置/朝向/布局、held-out 参与者）",
+      "提出 mmGeoFuse 几何感知多视图框架：局部预测 → 已知几何对齐 → 互补视图与时序方向细化",
+      "实证低成本分布式 1T3R 雷达可替代高成本 3T4R 并显著提升未见位置/朝向/布局泛化"
+    ],
+    "limits": "评测集中在受控室内 6 位置 × 6 朝向采集，摘录未给出实时性/延迟与多目标场景结果；方法需已知传感器几何标定，部署到任意新布局仍需重新标定。",
+    "relation": "对比 PT、Wave2Body、mmDiff、mm-Mesh 等 mmWave 姿态基线，属「低成本分布式雷达 + 几何融合」路线；与相机基 3D 人体姿态/化身工作互补，面向隐私友好的空间感知。",
+    "repro": "论文给出系统硬件组成与基准规模，摘录未明确代码/数据下载链接；硬件为可购买的商用雷达与相机，具备重建同类系统的条件。",
+    "action": "做隐私友好 3D 人体感知的团队可优先复现其几何融合与 4×1T3R 配置；关注 mmSpace 数据集是否公开发布以便横向比较。",
+    "tags": ["mmwave-radar", "3d-human-pose", "multi-view-fusion", "spatial-generalization", "benchmark"]
+  },
+  "2612.28885": {
+    "zh": "MoM：以2D街景地图为度量先验的大规模建图与定位",
+    "slug": "mom-metric-world-mapping",
+    "one": "MoM 用 2D 街景地图作为通用度量先验，以多视图 Transformer 联合预测重力对齐度量几何与 3-DoF 地图定位并配 submap 位姿图优化；Oxford 平均 ATE(Sim3) 为 0.89 m（Day）/1.14 m（Night），优于 VidMap 的 1.44/3.59 m 且无需回环。",
+    "problem": "单目 SLAM 做大规模定位建图时有累积漂移与尺度歧义，没有回环时尤甚；而依赖预建 3D 地图的定位方案扩展成本极高，难以作为通用方案。",
+    "method": "提出 MoM：核心是多视图 Transformer，输入图像与 2D 地图瓦片，联合预测重力对齐的度量 3D 几何与 3-DoF 地图定位体（含 neural map matching head、metric-scale head、gravity head）。为大规模训练构建伪真值流水线，融合神经地图匹配与 SfM 位姿来纠正 GPS 噪声。在线建图时提出基于 submap 的位姿图优化，并用 max-mixture 模型动态处理地图定位中的感知歧义，从而在无回环条件下消除水平漂移并保持度量尺度。",
+    "results": [
+      "Oxford Day/Night 平均 ATE（Sim3/SE3）：MoM 0.89/1.03 m 与 1.14/1.47 m；对比 Day 下 VidMap 1.44、AMB3R-SLAM 1.90、LingBot-Map 7.47，Night 下 VidMap 3.59、AMB3R-SLAM 2.88、LingBot-Map 12.28",
+      "LaMAria 公里级长程评测：MoM Window-AUC 88.1/91.1/94.8/96.5/97.2（100 m/200 m/500 m/1 km/Full），ATE 2.07/2.08 m；去掉 max-mixture 后 Window-AUC 降至 79.4 等、ATE 19.51/20.48；去掉 scale head 崩至 33.8 与 ATE 80.04/146.35",
+      "Geo-referencing（LaMAria，无对齐）：ATE 2D 1.63 m，Position R@1/3/5 64.2/93.7/97.4，Yaw 25.4/60.1/78.1；用 device GPS 替代真值时 ATE 2D 1.65 m，位置/朝向召回几乎不变",
+      "与地面真值对比（LaMAria）：Sim(3)/SE(3) 平均 ATE 1.97/1.99 m，device GPS 1.99/2.00 m，说明伪真值流水线接近真值质量"
+    ],
+    "contrib": [
+      "提出以 2D 街景地图为通用几何与度量先验的单目建图定位框架 MoM",
+      "设计多视图 Transformer 联合预测度量几何与地图定位，并配套融合神经地图匹配与 SfM 位姿的伪真值训练流水线",
+      "提出 submap 位姿图优化 + max-mixture 歧义处理流程，实现公里级、无回环、重力对齐的度量建图，在 Oxford/LaMAria 上取得 SOTA 平均 ATE"
+    ],
+    "limits": "性能强依赖 2D 街景地图覆盖，去地图后（w/o E_map）Window-AUC 降至 70.1–85.8、ATE 升至 22.19/37.57；训练需 GPS 与地图匹配伪真值，评估集中在 Oxford、LaMAria、KITTI 等道路场景。",
+    "relation": "与 LingBot-Map、AMB3R-SLAM、VidMap 等前馈/SLAM 度量建图方法以及 KITTI 上的地图定位基线对比，属「地图先验约束单目 SLAM」路线；与 RigiTree、Aero3R 同属大规模场景重建与位姿估计方向。",
+    "repro": "摘录提供完整消融与数据设置，模型基于公开基准训练/评测，但未见 MoM 代码或权重开源说明，复现需自建地图瓦片与伪真值管线。",
+    "action": "对城市级自动驾驶/街景建图有直接参考价值，建议复现时重点用 max-mixture 与 scale head 消融定位增益来源，并评估无地图区域退化。",
+    "tags": ["visual-odometry", "metric-mapping", "street-map-prior", "multi-view-transformer", "pose-graph"]
+  },
+  "2612.29054": {
+    "zh": "SceneRoll：扩散强制驱动的稳定无界3D高斯场景生成",
+    "slug": "sceneroll-unbounded-3dgs",
+    "one": "SceneRoll 把 Diffusion Forcing 用于稠密 latent canvas，为每个 token 分配独立噪声级并配 wavefront 采样器与 Wavefront Forcing 训练；3D-FRONT 上 KID×10³（cn/DINOv2）10.8/6.3 优于 WorldGrow 19.1/16.4，扩展漂移 0.10 远低于 GaussianGPT 的 23.6。",
+    "problem": "现有大规模 3D 场景生成方法把每个新窗口条件于此前生成且固定的内容，早期窗口的误差无法修正并会向后续窗口传播，因而难以生成任意大小、低漂移的场景。",
+    "method": "把 Diffusion Forcing 用于 3D 场景的稠密 latent canvas，为每个 token 分配独立噪声级，使重叠区域保持部分噪声：已有内容仍可被细化，同时生成新窗口。提出 wavefront sampler，以每窗口恒定代价沿场景推进；提出 Wavefront Forcing 训练方案，使训练时的噪声级与采样器实际见到的噪声级匹配。最终单一模型同时支持无条件生成、场景补全与场景扩展，底层为结构化 latent（VQ）与 3D Gaussians 解码。",
+    "results": [
+      "3D-FRONT 评测（KID×10³，颜色归一化 Inception / DINOv2）：SceneRoll 10.8/6.3，WorldGrow 19.1/16.4，WorldFlow3D 34.7/28.0，GaussianGPT 48.8/33.7",
+      "场景扩展（SceneRoll 100 worlds，GaussianGPT 43 worlds）：扩展 KID 55.3 vs 82.5，漂移 0.10 vs 23.6，斜率 −0.02 vs 3.14（95% 区间均不含 0 以外的零差异）",
+      "VQ 模型在 22×22 m 网格上填充 84–87% 请求地面面积（3 worlds），GaussianGPT 仅 6–51%（7 worlds）；在 GaussianGPT 评测协议（1,000 无条件样本、几何截断 2.4 m）下外观 FID/KID 64.7/52.7 vs 92.2/80.8，布局 FID/KID 76.9/71.1 vs 82.2/77.6",
+      "去重稳健性：剔除体素 IoU≥0.999 或 CD≤0.01 cm 的训练重复窗口后排名不变，无条件 KID 13.8（12.8–14.9）仍居首，WorldGrow 45.0、GaussianGPT 50.6、WorldFlow3D 56.8"
+    ],
+    "contrib": [
+      "首次将 Diffusion Forcing 用于稠密 3D 场景 latent canvas，使重叠区域可保持部分噪声并持续细化早期内容",
+      "提出 wavefront sampler 与 Wavefront Forcing 训练匹配方案，单模型统一无条件生成、场景补全与场景扩展",
+      "在 KID、扩展漂移/斜率、覆盖面积与去重稳健性上显著超越 WorldGrow、GaussianGPT、WorldFlow3D"
+    ],
+    "limits": "依赖 3D-FRONT 合成室内先验，每窗口只见 4 m 邻域，无法按平面图指定房间大小、门与房间顺序；场景仅单层，扩展到多层需纵向堆叠窗口，尚未在真实扫描上验证。",
+    "relation": "与 WorldGrow、WorldFlow3D、GaussianGPT 等无界 3D 场景生成工作直接竞争；在扩散式生成路线上与 MoWorld 的重建原生路线、DeWM 的无重建潜变量路线构成三条对照思路。",
+    "repro": "摘录给出充分但有保留的评测协议、置信区间与去重规则，但未见代码开源说明，且依赖 3D-FRONT 数据集与 VQ 表示。",
+    "action": "做室内 3D 内容生成与场景扩展可优先复现其 wavefront 采样器与 WF 训练；关注后续向真实扫描、多楼层扩展及代码发布。",
+    "tags": ["3d-scene-generation", "diffusion-forcing", "3dgs", "unbounded-generation", "3d-front"]
+  },
+  "2612.29238": {
+    "zh": "WorldAtlas：面向世界智能的世界生成统一大规模基准",
+    "slug": "worldatlas-world-generation-benchmark",
+    "one": "WorldAtlas 以 5,000 条图像条件世界规格、960 条时长相关记忆输入与 4,961 条参考视频，在共享 next-state 协议下评测 44 个模型/变体（113 次榜单运行），覆盖质量、一致性、物理与可控性，并揭示质量-一致性负相关（Spearman ρ=-0.43）。",
+    "problem": "视频合成、相机条件视频生成、显式 3D/4D 生成与交互式世界模型各自用不同任务、接口与指标评估，难以判断视觉质量是否反映一个一致的世界；现有指标的判别力、稳健性、冗余性与人评一致性也缺乏系统审计。",
+    "method": "构建 WorldAtlas 基准：5,000 条核心图像条件世界规格 + 960 条时长相关记忆输入 + 4,961 条评测侧参考视频。用共享 next-state 协议把每条规格映射到模型原生接口、记录不支持的控件，并统一把所有输出作为视频评估，实现跨范式能力级比较。评测涵盖物理合理性、时空一致性、可控性、生成质量与记忆，另设长时域重访测试；对指标做判别力、稳健性、冗余性与人评一致性审计，并在现有指标空白处引入补充度量。",
+    "results": [
+      "规模：5,000 条世界规格、960 条时长相关记忆输入、4,961 条参考视频；覆盖 44 个模型/变体与 113 次 leaderboard 运行",
+      "Top-3 总分接近：Wan 2.2 TI2V-5B 70.98、MiniMax-H3-FL2VA 70.69、Infinite-World 69.86（差距 1.12 分）；Infinite-World 一致性 84.21 高于 Wan 的 65.15（+19.06），但物理合理性 50.58 低于 60.55（−9.97）",
+      "30 个合格模型上一致性与物理合理性负秩相关（Spearman ρ=-0.43）；一致性最高四模型 AlayaWorld 94.40、Zing-0.5 90.10、Cosmos3-Nano 88.96、Matrix-Game 3.5 88.34 全部低于物理中位数 46.65",
+      "在 30 s 与 60 s 同时评测的 19 个模型中，18 个严格动作准确率随时长下降；Interactive rollouts 可局部平滑却丢失动作保真与场景可恢复性"
+    ],
+    "contrib": [
+      "提出跨视频/3D/4D/交互式世界模型范式的共享 next-state 评测协议与 WorldAtlas 大规模基准",
+      "构建覆盖生成质量、时空一致性、物理合理性、可控性与记忆的指标体系，并审计指标判别力、稳健性、冗余性与人评一致性",
+      "完成 44 个模型/变体、113 次榜单运行的大规模评测，定量揭示感知保真与世界一致性之间的系统性张力"
+    ],
+    "limits": "作为基准不含新生成方法，总体分由质量 9、物理 6、一致性 3、控制 1 个原子指标混合，权重与固定归一化锚点会影响排名；统一以视频形式评估，难以完整反映原生 3D/4D 表示的几何质量。",
+    "relation": "整合并替代碎片化的视频生成、相机条件生成、3D/4D 生成与交互式世界模型评测，与 Flint 的「智能体在 3D 环境中的能力评测」互补；同赛道直接覆盖 MoWorld、SceneRoll、SeeMo、DeWM 等生成/世界模型工作。",
+    "repro": "基准提供评测参考视频、共享协议、指标定义与归一化锚点，具备工程化可复现设计；但摘录未给出数据下载或代码仓库链接。",
+    "action": "做世界模型的团队应把 WorldAtlas 列入主评测；阅读 leaderboard 时重点核查指标权重与归一化设置对「质量-一致性」结论的影响。",
+    "tags": ["world-model", "benchmark", "evaluation", "controllability", "consistency"]
+  },
+  "2612.29393": {
+    "zh": "Flint：面向具身流体智能的3D沉浸式物理谜题基准",
+    "slug": "flint-embodied-fluid-intelligence",
+    "one": "Flint 用 283 个第一人称沉浸式物理谜题测评具身流体智能，11 个模型在 $20/$100/$200 成本上限下评测：人类平均解出 92.9%，前沿模型从 Claude Opus 4.8 的 25.6% 升至 Gemini 4 Neon 的 98.1%（六个月失败率降 39×）。",
+    "problem": "具身流体智能是智能体从第一人称视角快速推断并利用陌生 3D 环境可操作结构的能力，现有评测难以在无特权信息的条件下同时衡量目标推断、物理操控与成本效率。",
+    "method": "提出 Flint：283 个布置在沉浸式 3D 环境中的物理谜题，智能体仅通过第一人称视觉感知（无地图、无特权状态信息），必须从环境布局与外观推断目标，再物理操控机关达成目标。基准配套环境目录、筛选与验证流程、评估 harness、交互度量与机制理解分析。在 $20/$100/$200 每回合成本上限下评测 11 个模型，报告成功率与以成功样本相对人类游玩时间（按 $25/小时折算）加权的成本效率 SCE。",
+    "results": [
+      "283 个谜题；前沿模型成功率由 Claude Opus 4.8 的 25.6%（2026 年 5 月底）升至 Gemini 4 Neon 的 98.1%（2026 年 11 月），六个月失败率降 39×；人类测试者平均解出 92.9%",
+      "成本上限成功率（Table 5）：$20 为 Human 92.93、Neon 93.29、Argon 83.78、Astra 85.16；$200 时 Neon 98.00、Argon 95.64、Astra 92.34，而 Opus 4.8 18.88、Kimi K3 12.13、Qwen 3.8 4.39",
+      "成功加权成本效率 SCE（Table 6）：$200 下 Neon 0.5121、Astra 0.3252、Argon 0.2764，Opus 4.8 0.0207、Kimi K3 0.0051、Qwen 3.8 0.0081"
+    ],
+    "contrib": [
+      "提出 Flint 基准：283 个第一人称沉浸式物理谜题，要求智能体仅凭视觉推断目标并操纵环境",
+      "提供成功率、成本上限成功率、SCE 等多维评测及环境目录、验证流程与机制理解分析",
+      "量化记录 2026 年六个月内前沿模型具身流体智能的跃迁（25.6% → 98.1%）并给出成本视角分析"
+    ],
+    "limits": "仅 283 个物理机关解谜任务，任务类型单一，对更广泛具身任务的覆盖有限；结论与具体 2026 年商业模型 API 价格强绑定，时效性强；人类基线来自有限测试者的平均表现。",
+    "relation": "与 WorldAtlas「世界生成是否一致」的评测互补，Flint 关注「智能体能否在陌生 3D 环境中推断并操控」；为具身智能体与视觉语言模型 agent 提供新的高难度端到端压力测试。",
+    "repro": "摘录提及评估 harness、环境目录、筛选与验证章节，指向较工程化的可复现设计；但未明确代码/数据集公开链接，且评测依赖商业 API 与随时间变化的价格表。",
+    "action": "做具身智能体或 VLM agent 的团队可将其作为高难度端到端评测，但须意识到以 Gemini 4 Neon 98.1% 为界，该基准对前沿模型已接近饱和。",
+    "tags": ["embodied-ai", "benchmark", "3d-environments", "vision-agents", "fluid-intelligence"]
+  }
+}

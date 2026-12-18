@@ -17,6 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from lib.config import DIMS, NONXR, WEIGHTS          # noqa: E402
 from lib.parse import base_id, parse_daily_table, parse_note, split_label   # noqa: E402
 from lib.paths import read_text                       # noqa: E402
+from lib import weekly as weekly_lib                  # noqa: E402
 
 DIM_DEFS = {
     "IMP": "领域公认卡脖子 / 高频痛点",
@@ -125,7 +126,9 @@ BATCH_LABELS = {"2026-09-20": "2026-09-20 · 基线建库",
                 "2026-12-17": "2026-12-17 · 12-16 周三公告批次（710 槽位 / 588 篇唯一；入馆 50 篇 S2/A33/B9/C6，重磅日授 S 2 篇 CROSS 2 4.65 / JODY 4.27；另 backfill-1217 5 篇单列）：12-17 组 02:30 尚未释放（早于 08:00 北京时间公告时刻）；listing 7/7 declared=got（CV 234 / GR 10 / HC 35 / MM 11 / RO 110 / AI 298 / IV 12）；12-15 组复采 1,168 槽位 / 1,001 唯一、未入馆 920 篇全部落入上批处置集合 → 0 漏网；RSS --no-filter 859 条（new 412 / replace 271 / cross 176），listing 覆盖 1.0000；KW 59 + 标题扩展 27 + COOCC 13 = 99 → 人工判读（含残差 15）keep 50 / drop 64；残差扫描 488 条 / 疑似 15（3.07%）/ 采纳 15；主批 35 + 残差 15 = 50 篇；全文 55 × L0/FULL（无 PARTIAL）；门① symmetric 0.545（2612.23577 vs arXiv:2611.35287；watch 4 对非同质、legacy 0.571）PASS；门② 纯值即达 4 个 L1（未回补）PASS；门③ 4.65 vs 4.551（[2026-11-17, 2026-12-17)、1,234 条入窗、剔本批两批）margin +0.099、heavy_day_raw=true、blockbuster=true、s_awarded=true → 重磅日授 S 2 篇（敏感性：CROSS 2 任一 0.15 维度降 1 即 4.50 < 4.551、0 S）；Top10：CROSS 2 4.65(S) / JODY 4.27(S) / CSVR 4.18 / UniBody 4.15 / PokeBot 4.15 / CHASER 4.12 / ScatterFoam 4.12 / HMR-GPT 4.07 / Design2Real 4.00 / PNFSurf 3.99；registry 2,224 / 笔记 1,757 / daily 110 / MOC 当期 55。",
                 "backfill-1217": "backfill · 12-16 公告 RSS 混入旧稿 replace 再公告（271 条 replace 中 XR 未入馆 22 篇，筛 5 篇：RLGS 3.95 A / 操作员该看到什么·XR 遥操作可视化模态 3.80 A / FROMAT 3.62 A / LOCI 3.62 A / 单目度量深度日常失效 3.62 A；首发月 2025-08~2026-11，RSS published 为 replacement 公告日）",
                 "2026-12-18": "2026-12-18 · 12-17 周四公告批次（614 槽位 / 501 篇唯一；入馆 60 篇 S8/A41/B9/C2，主批 54 篇 S8/A38/B6/C2 + backfill-1218 6 篇单列；重磅日授 S 8 篇 Narcissus 4.70 / PMM 4.42 / CAB 4.42 / Coop3rSLAM 4.35 / ARMA 4.34 / OpenVGL 4.34 / cuVSLAM 4.30 / PanoWorld 2.0 4.22）：12-18 组 02:30 尚未释放（早于 08:00 北京时间公告时刻）；listing 7/7 declared=got（CV 204 / GR 19 / HC 32 / MM 11 / RO 100 / AI 227 / IV 21）；12-16 组复采核验 0 漏网（537 篇全落上批处置集合）；RSS --no-filter 753 条（new 328 / replace 252 / cross 173），listing 覆盖 1.0000；KW 58 + 标题扩展 28 + COOCC 14 = 100 → keep 38 / drop 62；残差复核 401 条 / 疑似 16（4.0%）/ 采纳 16；主批 38 + 残差 16 = 54 篇；旧稿 replace 27 篇筛 6 → backfill-1218；全文 60 = L0/FULL 57 + PARTIAL 3；评分校准 26 篇（子代理 5 分率 24.5%）；门① symmetric 0.417（2612.25832 vs arXiv:2611.40451；watch 1 对、legacy 0.385）PASS；门② 纯值即达 4 个 L1（未回补）PASS；门③ 4.70 vs 4.566（[2026-11-18, 2026-12-18)、1,273 条入窗、剔本批两批）margin +0.134、heavy_day_raw=true、blockbuster=true、s_awarded=true → 重磅日授 S 8 篇（敏感性：Narcissus 任一 0.20 维度 5→4 即 4.50、任一 0.15 维度 5→4 即 4.55，均 < 4.566 → 0 S）；Top10：Narcissus 4.70(S) / PMM 4.42(S) / CAB 4.42(S) / Coop3rSLAM 4.35(S) / ARMA 4.34(S) / OpenVGL 4.34(S) / cuVSLAM 4.30(S) / PanoWorld 2.0 4.22(S) / StreamReason 4.19 / WorldMax 4.12；registry 2,284 / 笔记 1,815 / daily 112 / MOC 当期 56。",
-                "backfill-1218": "backfill · 12-17 公告 RSS 混入旧稿 replace 再公告（252 条 replace 中 XR 未入馆 27 篇，筛 6 篇：DB-VIO 4.30 A / HOLODECK 2.0 3.77 A / MURMR 3.70 A / FlexGuard 3.47 B / 光场遮挡去除 3.32 B / 间歇 GNSS LI-SLAM 3.09 B；首发月 2025-07~2026-07，RSS published 为 replacement 公告日）"}
+                "backfill-1218": "backfill · 12-17 公告 RSS 混入旧稿 replace 再公告（252 条 replace 中 XR 未入馆 27 篇，筛 6 篇：DB-VIO 4.30 A / HOLODECK 2.0 3.77 A / MURMR 3.70 A / FlexGuard 3.47 B / 光场遮挡去除 3.32 B / 间歇 GNSS LI-SLAM 3.09 B；首发月 2025-07~2026-07，RSS published 为 replacement 公告日）",
+                "2026-12-19": "2026-12-19 · 12-18 周五公告批次（727 槽位 / 604 篇唯一；入馆 56 篇 A37/B12/C7、0 S，主批 53 篇 A35/B12/C6 + backfill-1219 3 篇 A2/C1 单列；非重磅日：门③ 4.40 < 4.586、margin −0.186 → 0 篇 S，4 篇达 S 线记 A 带 grade_note：LeShell 4.40 / The Bend Is in the Data 4.35 / MetHoR 4.35 / mmSpaceRig 4.23）：12-19 组 02:30 尚未释放（早于 08:00 北京时间公告时刻）；listing 7/7 declared=got（CV 222 / GR 14 / HC 33 / MM 10 / RO 107 / AI 326 / IV 15）；12-17 组复采核验 0 漏网（447 篇全落上批处置集合）；RSS --no-filter 868 条（new 392 / replace 264 / cross 212），listing 覆盖 1.0000；KW 51 + 标题扩展 21 + COOCC 22 = 94 → keep 41 / drop 53；残差复核 510 条 / 疑似 12（2.35%）/ 采纳 12；主批 41 + 残差 12 = 53 篇；旧稿 replace 22 篇筛 3 → backfill-1219；全文 56 = L0/FULL 54 + PARTIAL 2；子代理 5 分率 10.2%、1 篇 OVERRIDE；门① symmetric 0.545（2612.28413 vs arXiv:2610.29936；watch 2 对、legacy 0.462）PASS；门② 纯值即达 4 个 L1（未回补）PASS；门③ 4.40 vs 4.586（[2026-11-19, 2026-12-19)、1,294 条入窗、剔本批两批）margin −0.186、heavy_day_raw=false、blockbuster=false、s_awarded=false → 非重磅日 0 篇 S；Top10：LeShell 4.40 / The Bend Is in the Data 4.35 / MetHoR 4.35 / mmSpaceRig 4.23 / 几何基础模型隐私保护Token适配 4.18 / GeoSVS 4.15 / DARC 4.15 / RigiTree 4.12 / SpatialXAI 4.12 / AMoMo 4.12；registry 2,340 / 笔记 1,864 / daily 114 / MOC 当期 57。",
+                "backfill-1219": "backfill · 12-18 公告 RSS 混入旧稿 replace 再公告（264 条 replace 中 XR 未入馆 22 篇，筛 3 篇：Gaussian-JEPA 4.35 A / Domain3D-CIL 4.08 A / 体积视频综述 2.47 C；首发月 2023-09~2026-09，RSS published 为 replacement 公告日）"}
 
 
 # 发布形态：GitHub Pages 的站点根就是 web/，`../reports/...` 会落到站点根之外（实测 404）。
@@ -365,8 +368,22 @@ trend = [{"label": b["label"].split(" · ")[0], "count": b["count"], "avg": b["a
 _short_by_key = {b["key"]: (b.get("shortLabel") or b["label"]) for b in batches}
 batch_labels = {p["batch"]: _short_by_key.get(p["batch"], p["batch"]) for p in papers}
 
+# ---------------- 周报（ISO 周聚合；逐日读取各日 7dim-table.md） ----------------
+# 唯一实现见 scripts/lib/weekly.py；每次构建同步周报 Markdown（内容未变不写盘），
+# 保证「每日数据更新 → 当周周报与前端周报标签页自动刷新」。
+weeks_rich = weekly_lib.compute_weeks()
+weekly_changed = weekly_lib.sync_reports(weeks_rich)
+weeks = []
+for _w in weeks_rich:
+    _sw = weekly_lib.slim_week(_w)
+    _rp = os.path.join(ROOT, "reports", "XR-Weekly-Report-%s.md" % _w["key"])
+    if os.path.exists(_rp):
+        _sw["report"] = rel(_rp)
+    weeks.append(_sw)
+
 data = {
     "papers": papers, "notes": notes, "batches": batches, "trend": trend,
+    "weeks": weeks,
     "facets": facets, "dimDefs": DIM_DEFS,
     "noteIndex": note_index, "batchLabels": batch_labels,
     "meta": {"generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")},
@@ -399,11 +416,13 @@ try:
     back = json.loads(m.group(1).replace("<\\/", "</"))
 except ValueError as e:
     raise SystemExit("FATAL: 产物 DATA 不可解析: %s" % e)
-for k, n in (("papers", len(papers)), ("notes", len(notes)), ("batches", len(batches))):
+for k, n in (("papers", len(papers)), ("notes", len(notes)), ("batches", len(batches)),
+             ("weeks", len(weeks))):
     got = len(back.get(k) or [])
     if got != n:
         raise SystemExit("FATAL: 产物 %s=%d 与源 %d 不一致" % (k, got, n))
 print("verified:", {k: len(back[k]) for k in ("papers", "notes", "batches")})
+print("weekly:", len(weeks), "| reports synced:", len(weekly_changed))
 print("papers:", len(papers), "| notes:", len(notes), "| batches:", len(batches))
 print("output:", out, "| size:", round(os.path.getsize(out) / 1024, 1), "KB")
 for b in batches:

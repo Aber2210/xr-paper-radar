@@ -530,6 +530,14 @@ skill §0 的标准顺序是「Step3 评分 → Step6 抓全文」。但当候�
 
 5. **`_manifest.json` 合并写入**：09-22 已修覆盖丢失 bug，本日多次分批抓取验证不丢历史——**现在可放心分批追加抓取**（与旧版"必须一次传完"的注意事项相反）。
 
+### 8.9 周报总结（ISO 周聚合 · 每日自动刷新 · 2026-12-18 新增）
+
+- **产物**：`reports/XR-Weekly-Report-<YYYY-Www>.md`（每周一份）+ `reports/XR-Weekly-Index.md`（周度总览）；前端归纳页新增「周报总结」标签页（`DATA.weeks`）。唯一聚合/渲染实现在 `scripts/lib/weekly.py`，入口 `scripts/build_weekly.py`。
+- **口径**：ISO 周（周一~周日），按**批次运行日**归属（`backfill-MMDD → 2026-MM-DD`；`backfill-1012-1015 → 2026-10-17`、`backfill-2603-2609 → 2026-10-08`）；**逐日读取** `papers/daily/<批次>/7dim-table.md`（每日解读权威清单）+ registry 富化；周报只是派生汇总，**不重评分、不改档位、不改门③ 判决**；S 级仅沿用各日 `grade`（`blockbuster=true` 才可能记 S）；**backfill 单列、永不记 S**；与 registry 的历史口径差在当周周报 §七逐条披露。
+- **自动执行（必做核对）**：`scripts/build_frontend.py` 已内建 `lib.weekly.compute_weeks()` + `sync_reports()`，每日运行第 9a 步跑 `build_frontend.py` 时会**自动刷新当周周报**（当前周标注「进行中」，周结束后自动归档）并注入前端；无需额外调度或额外手工命令。收尾核对：`python scripts/build_weekly.py --check` 应 PASS；`smoke_hub.mjs` 已包含 `weekly` 标签渲染与 `weeksEqDisk` 断言。
+- **历史回填 / 手动刷新**：`python scripts/build_weekly.py`（默认全部周，内容未变不写盘，幂等）；只刷某周用 `--week 2026-W51`。报告与前端保持同源，不手工改周报文件。
+- **与既有文件关系**：周报引用各日报告/MOC/7维表链接但不修改它们；`MOC-总索引.md` 与 `STATUS.md` 不被周报改写；日报章节仍只写当日批次，backfill 仍按既有口径单列。
+
 ---
 
 ## 9. 硬约束（违反即重做）
