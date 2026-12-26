@@ -131,3 +131,36 @@
 - **硬件显示侧（波导 / 可变焦 / Maxwellian / 光场 / 全息器件）连续多批无器件级发现**，维持周巡检，不在状态日重复登记。
 - 发布形态（2026-12-15 起）：**渠道②（GitHub Pages）+ 渠道③（资料库 Page，node `0eBD76vDhz62bdyUlDMgqj`）双端同推**；本日发布结果见文末「发布状态」段。
 
+## 八、发布状态（本批实测）
+
+### 8.1 前端构建与自检
+
+- `scripts/build_frontend.py` → `verified: {'papers': 2675, 'notes': 2174, 'batches': 128}`，与磁盘三计数一致；`BATCH_LABELS` 已补 `2026-12-27` 中文标签；输出 `web/xr-paper-hub.html` **13,066,112 bytes**（weekly 15 周同步，W52 已随状态日刷新）。
+- 内联脚本抽块：block0（7,991,736 字符，JSON 数据块）`json.loads` 通过；block1/block2 `node --check` → **OK**。
+- `scripts/smoke_hub.mjs`（自选空闲端口、独立 `--user-data-dir`）→ **PASS**：`DATA` = `DISK` = 2675/2174/128、weeks 15，`lastThree` = 2026-12-27 / 12-26 / 12-25，7 档排序单调、隐藏与弹层恢复、`PAGE_ERRORS: none`。
+- `scripts/tools/check_rules.py` → **PASS**（R1 73/73、R2 57/57、R3 缺失 0、R4 渠道口径一致、R5 无临时脚本残留）。
+- `scripts/tools/health.py` → **无劣化**（新增脚本后各指标在基线内）。
+- `python -m unittest discover -s tests` → **50 例 OK**。
+- `scripts/check_release.py` → **exit 0 / N/A**（状态日）：G1 2675/2174/128 PASS；G2 `gates_1227.json` 状态日（0 新稿）门③ 不适用、窗口字段齐 PASS；G3 授 S=False / backfill 记 S=0 / 泄漏 0 PASS；R 不适用（未补造 `residual_1227.json`）；G5 批次表行 + 最后更新行 OK；**G6 全文清单 2,441 条 / .txt 2,441 一一对应** OK；自动记账 → `data/verdicts.jsonl` 共 **39 批**（本批 verdict N/A、status_day=true）。
+
+### 8.2 渠道②（GitHub Pages）—— 已发布并核验
+
+| 项 | 值 |
+|---|---|
+| 私有仓（全量备份） | `push_to_github.py --repo xr-paper-radar-private --incremental`：变更/新增 **26**、删除 0、未变 5,538 → 远端 main **`ecf341fb`** |
+| 公开仓（Pages 子集） | `push_pages_subset.py`：2,675 文件 / 19.48 MB；变更/新增 **7**、删除 0、未变 2,668 → 远端 main **`1e8ab7c6`** |
+| 工作流 | Deploy Pages run `51992573831` **success**（head `1e8ab7c6`；公开仓无 CI） |
+| 线上核验 | **HTTP 206**（Range 分块 13 段重组）、**13,066,112 bytes**（与本地 `equal_raw True`）、含 `id="hub-data"` 与 `const DATA` |
+| md5 | 归一化 `meta.generated` 后线上 `d96c02f8…` = 本地 `d96c02f8…`（**EQ**） |
+| 批次卡 | 共 128 卡；含 `2026-12-27`（状态日卡：`count=0 / avg=None / max=None / refPapers=43`）与 `2026-12-26`（`count=43 / avg=3.61 / max=4.28 / grades A25/B15/C3`） |
+
+### 8.3 渠道③（资料库 Page，复用 node）—— 已发布并核验
+
+| 项 | 值 |
+|---|---|
+| 覆盖导入 | `import_html.py web/xr-paper-hub.html --node-block-id 0eBD76vDhz62bdyUlDMgqj` → `KS_IMPORT_OK`（**未新建节点**，链接恒定） |
+| 发布 | `publish_page.py --node-id 0eBD76vDhz62bdyUlDMgqj` → `KS_PAGE_PUBLISH https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`（产物目录 `8GrWrqr87Tf5`） |
+| 链接核验 | `curl -L` → 裸链 **301** → `https://www.workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj` 最终 **200**（6,195 bytes 外壳） |
+| 产物核验 | 产物 **13,068,279 bytes** = 本地 13,066,112 + 平台注入 **2,167**；`DATA` 段 **7,991,736** 字符与本地逐字节相同且 JSON 判等 True；`DATA` 三计数 2675/2174/128 一致；含 `2026-12-27` 与 `2026-12-26` 卡 |
+
+- 编辑态链接：`https://www.workbuddy.cn/space/d/0eBD76vDhz62bdyUlDMgqj`；发布态链接：`https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`（跨端统一用后者）。双端（渠道② + 渠道③）均已核验通过。
