@@ -38,6 +38,7 @@ REPORTS_DIR = os.path.join(ROOT, "reports")
 BACKFILL_RUN_DATE = {
     "backfill-1012-1015": "2026-10-17",
     "backfill-2603-2609": "2026-10-08",
+    "backfill-1226-gap": "2026-12-26",  # 2026-12-26 外部周报 Top 缺口补录（3 篇 arXiv）
 }
 
 # 旧 12 赛道 → 新 L1 的兜底映射：仅用于日表里有、registry 里没有的极少数历史行。

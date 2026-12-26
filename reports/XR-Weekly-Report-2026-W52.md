@@ -1,19 +1,19 @@
 # XR 周报总结 · 2026-W52（2026-12-21 ~ 2026-12-27）
 
 > 周期：**2026-12-21（周一）~ 2026-12-27（周日）**（ISO 周 `2026-W52`）｜ 状态：**进行中**（数据截至 2026-12-26；本周尚未结束，后续每日运行自动刷新，周结束后自动归档）。
-> 数据来源：逐日读取 `papers/daily/<批次>/7dim-table.md`（本周 11 个批次目录：主批运行日 6 / backfill 5），用 `papers/library/registry.jsonl` 富化赛道、证据等级与警示。
+> 数据来源：逐日读取 `papers/daily/<批次>/7dim-table.md`（本周 12 个批次目录：主批运行日 6 / backfill 6），用 `papers/library/registry.jsonl` 富化赛道、证据等级与警示。
 > 口径：周报为已完成日批次的**派生汇总**，不改变各日评分、档位与门③ 判决；S 级仅沿用各日 `blockbuster=true` 的授予结果，backfill 批次单列、**永不记 S**、不参与当日重磅日判定；公告日≠拉取日及各日三关数值见对应日报告与 MOC。
 
 ## 一、本周概览
 
-- 收录 332 篇（主批 291 / backfill 41）｜主批运行日 6 个（有稿 5 / 0 新稿 1）｜backfill 目录 5 个
+- 收录 335 篇（主批 291 / backfill 44）｜主批运行日 6 个（有稿 5 / 0 新稿 1）｜backfill 目录 6 个
 - 均分 3.600（主批 3.567）｜中位 3.65｜最高 4.50（DA3：任意视角几何与位姿统一预测，A）
 - S 级 0 篇（沿用各日判定）
-- 覆盖 8 个 L1（生成与世界模型 78 / 三维表征与渲染 73 / 空间感知与建图定位 59 / 化身与人体 31）｜证据 FULL 323 / PARTIAL 9 / ABSTRACT_ONLY 0
-- 环比 2026-W51：篇数 +32（300→332）｜均分 -0.081（3.681→3.600）｜最高 -0.20（4.70→4.50）｜S -10
+- 覆盖 8 个 L1（生成与世界模型 78 / 三维表征与渲染 73 / 空间感知与建图定位 59 / 化身与人体 31）｜证据 FULL 325 / PARTIAL 10 / ABSTRACT_ONLY 0
+- 环比 2026-W51：篇数 +35（300→335）｜均分 -0.081（3.681→3.600）｜最高 -0.20（4.70→4.50）｜S -10
 
-- 证据：FULL 323 / PARTIAL 9 / ABSTRACT_ONLY 0 / 未标注 0
-- 收录来源：KW 148 / RESIDUAL_ADOPT 67 / TITLE_EXTRA 45 / replace 41 / KW_COOCC 31
+- 证据：FULL 325 / PARTIAL 10 / ABSTRACT_ONLY 0 / 未标注 0
+- 收录来源：KW 148 / RESIDUAL_ADOPT 67 / TITLE_EXTRA 45 / replace 41 / KW_COOCC 31 / GAP_BACKFILL 3
 
 ## 二、本周 Top10（主批，按加权降序）
 
@@ -30,7 +30,7 @@
 | 9 | [2612.34022](https://arxiv.org/abs/2612.34022) | 视频模型的对象物理上下文适应 | 生成与世界模型 | 4.25 | A | 让视频世界模型从参考视频里读懂物体物理：Experience Prompting视频准确率96.7%，对比Qwen-Wan-L的80.0%，仅用合成数据训练即可迁移到真实场景与真机器人。 | [笔记](../papers/notes/2612.34022__experience-prompting-object-physics.md) |
 | 10 | [2612.35215](https://arxiv.org/abs/2612.35215) | BullsEye：浏览器内混合几何与神经的眼动追踪 | 人机交互与界面 | 4.23 | A | BullsEye用显式几何估头姿、旋转虚拟相机校平双眼、再让视线射线与屏幕求交，学习部件只有5.19M参数的眼条网络；两个基准各校准预算上全面胜出，浏览器部署率100%，并在标签页内用WebAssembly训练联邦适配保护隐私。 | [笔记](../papers/notes/2612.35215__bullseye-browser-webcam-eye-tracking.md) |
 
-> backfill 批次 41 篇不参与主批 Top10，明细见 §六。
+> backfill 批次 44 篇不参与主批 Top10，明细见 §六。
 
 ## 三、本周亮点（S 级与高价值）
 
@@ -43,13 +43,13 @@
 
 | L1 | 篇数 | 占比 | 均分 | 最高 | S | A | B | C |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 生成与世界模型 | 78 | 23.5% | 3.694 | 4.35 | 0 | 51 | 24 | 3 |
-| 三维表征与渲染 | 73 | 22.0% | 3.624 | 4.50 | 0 | 41 | 29 | 3 |
-| 空间感知与建图定位 | 59 | 17.8% | 3.709 | 4.50 | 0 | 37 | 19 | 3 |
+| 生成与世界模型 | 78 | 23.3% | 3.694 | 4.35 | 0 | 51 | 24 | 3 |
+| 三维表征与渲染 | 73 | 21.8% | 3.624 | 4.50 | 0 | 41 | 29 | 3 |
+| 空间感知与建图定位 | 59 | 17.6% | 3.709 | 4.50 | 0 | 37 | 19 | 3 |
 | 化身与人体 | 31 | 9.3% | 3.574 | 4.16 | 0 | 19 | 9 | 3 |
-| 感知与认知 | 26 | 7.8% | 3.652 | 4.47 | 0 | 12 | 13 | 1 |
-| 评测与数据 | 25 | 7.5% | 3.512 | 4.30 | 0 | 13 | 10 | 2 |
-| 人机交互与界面 | 23 | 6.9% | 3.087 | 4.28 | 0 | 8 | 7 | 8 |
+| 感知与认知 | 27 | 8.1% | 3.659 | 4.47 | 0 | 13 | 13 | 1 |
+| 评测与数据 | 26 | 7.8% | 3.497 | 4.30 | 0 | 13 | 11 | 2 |
+| 人机交互与界面 | 24 | 7.2% | 3.119 | 4.28 | 0 | 9 | 7 | 8 |
 | 器件触觉与系统 | 17 | 5.1% | 3.484 | 4.15 | 0 | 6 | 9 | 2 |
 
 ## 五、分日批次明细
@@ -67,8 +67,9 @@
 | 2026-12-25 | `backfill-1225` | backfill | 9 | 3.494 | 3.92 | A4/B4/C1 | [backfill 报告](./XR-Backfill-Report-1225.md) · [MOC](../papers/MOC/MOC-backfill-1225.md) · [7维表](../papers/daily/backfill-1225/7dim-table.md) · [运行日志](../papers/daily/backfill-1225/run_log.md) |
 | 2026-12-26 | `2026-12-26` | 主批 | 43 | 3.610 | 4.28 | A25/B15/C3 | [日报告](./XR-Daily-Report-2026-12-26.md) · [MOC](../papers/MOC/MOC-2026-12-26.md) · [7维表](../papers/daily/2026-12-26/7dim-table.md) · [运行日志](../papers/daily/2026-12-26/run_log.md) |
 | 2026-12-26 | `backfill-1226` | backfill | 9 | 4.143 | 4.50 | A9 | [backfill 报告](./XR-Backfill-Report-1226.md) · [MOC](../papers/MOC/MOC-backfill-1226.md) · [7维表](../papers/daily/backfill-1226/7dim-table.md) · [运行日志](../papers/daily/backfill-1226/run_log.md) |
+| 2026-12-26 | `backfill-1226-gap` | backfill | 3 | 3.607 | 3.85 | A2/B1 | [backfill 报告](./XR-Backfill-Report-1226-gap.md) · [MOC](../papers/MOC/MOC-backfill-1226-gap.md) · [7维表](../papers/daily/backfill-1226-gap/7dim-table.md) · [运行日志](../papers/daily/backfill-1226-gap/run_log.md) |
 
-## 六、backfill 单列（41 篇）
+## 六、backfill 单列（44 篇）
 
 > backfill 为旧稿/漏网补录，单列展示、**永不记 S**、不参与当日重磅日判定。
 
@@ -95,30 +96,33 @@
 | 19 | [2603.14669](https://arxiv.org/abs/2603.14669) | RenderMem：以渲染作为空间记忆读取的视角条件空间推理 | 感知与认知 | 3.85 | A | `backfill-1222` | [笔记](../papers/notes/2603.14669__rendermem-rendering-as-spatial-memory-re.md) |
 | 20 | [2604.05621](https://arxiv.org/abs/2604.05621) | 第一人称交互视频重建可交互3D场景 | 空间感知与建图定位 | 3.85 | A | `backfill-1223` | [笔记](../papers/notes/2604.05621__funrec-egocentric-functional-scene.md) |
 | 21 | [2609.36454](https://arxiv.org/abs/2609.36454) | DynamicHOI：物理感知的耦合手-物交互重建 | 化身与人体 | 3.85 | A | `backfill-1223` | [笔记](../papers/notes/2609.36454__dynamichoi-coupled-dynamics-recon.md) |
-| 22 | [2601.00051](https://arxiv.org/abs/2601.00051) | TeleWorld：生成-重建-引导闭环实时4D世界模型 | 生成与世界模型 | 3.75 | A | `backfill-1225` | [笔记](../papers/notes/2601.00051__teleworld-realtime-4d-world-model.md) |
-| 23 | [2604.11038](https://arxiv.org/abs/2604.11038) | 第一视角视频建模可交互3D物体：函数模板与基准 | 空间感知与建图定位 | 3.75 | A | `backfill-1224` | [笔记](../papers/notes/2604.11038__egofun3d-function-template-3d-objects.md) |
-| 24 | [2310.08585](https://arxiv.org/abs/2310.08585) | Im4D：网格几何与图像混合动态新视角合成 | 三维表征与渲染 | 3.70 | A | `backfill-1225` | [笔记](../papers/notes/2310.08585__im4d-hybrid-dynamic-nvs.md) |
-| 25 | [2511.09827](https://arxiv.org/abs/2511.09827) | AHA!：3DGS场景中的人体化身与动态物体动画 | 化身与人体 | 3.70 | A | `backfill-1223` | [笔记](../papers/notes/2511.09827__aha-avatar-scene-animation-gs.md) |
-| 26 | [2602.05132](https://arxiv.org/abs/2602.05132) | ARGaze：有界记忆在线流式注视估计 | 人机交互与界面 | 3.70 | A | `backfill-1226` | [笔记](../papers/notes/2602.05132__argaze-streaming-gaze.md) |
-| 27 | [2603.17980](https://arxiv.org/abs/2603.17980) | Motion-MLLM：融合 IMU 自我运动的多模态大模型三维场景理解 | 感知与认知 | 3.70 | A | `backfill-1222` | [笔记](../papers/notes/2603.17980__motion-mllm-egomotion-mllm.md) |
-| 28 | [2608.23984](https://arxiv.org/abs/2608.23984) | 源脸真伪检测：3D高斯头像基准与二阶段检测器 | 评测与数据 | 3.70 | A | `backfill-1225` | [笔记](../papers/notes/2608.23984__source-face-authenticity-3d-gaussian-hea.md) |
-| 29 | [2611.03033](https://arxiv.org/abs/2611.03033) | GPU常驻：实时纹理网格重建与接缝校正 | 三维表征与渲染 | 3.70 | A | `backfill-1226` | [笔记](../papers/notes/2611.03033__gpu-native-textured-mesh-reconstruction.md) |
-| 30 | [2603.20391](https://arxiv.org/abs/2603.20391) | 单目模型驱动的多视图人体网格恢复 | 化身与人体 | 3.65 | A | `backfill-1223` | [笔记](../papers/notes/2603.20391__multi-view-hmr-test-time-adaptation.md) |
-| 31 | [2612.25288](https://arxiv.org/abs/2612.25288) | LLM智能体编程铰接动作：可编辑视频生成 | 生成与世界模型 | 3.65 | A | `backfill-1224` | [笔记](../papers/notes/2612.25288__agentic-articulated-motion-programming.md) |
-| 32 | [2609.34347](https://arxiv.org/abs/2609.34347) | SAIL：解耦声学—空间编码与双流 Q-Former 的空间音频大模型 | 人机交互与界面 | 3.62 | A | `backfill-1222` | [笔记](../papers/notes/2609.34347__sail-spatial-audio-llm.md) |
-| 33 | [2609.31198](https://arxiv.org/abs/2609.31198) | 光场基元：4D射线空间的可微基元 | 三维表征与渲染 | 3.57 | B | `backfill-1223` | [笔记](../papers/notes/2609.31198__light-field-primitive-nvs.md) |
-| 34 | [2606.11129](https://arxiv.org/abs/2606.11129) | WorldOlympiad：世界模型三轨评测基准 | 评测与数据 | 3.50 | B | `backfill-1225` | [笔记](../papers/notes/2606.11129__worldolympiad-world-model-benchmark.md) |
-| 35 | [2504.07955](https://arxiv.org/abs/2504.07955) | BoxDreamer：用包围盒角点做稀疏视角物体6D位姿 | 空间感知与建图定位 | 3.50 | B | `backfill-1225` | [笔记](../papers/notes/2504.07955__boxdreamer-box-corners-pose.md) |
-| 36 | [2610.07883](https://arxiv.org/abs/2610.07883) | ReVar3R：面向前馈三维重建的规范（gauge）感知扰动不确定性 | 空间感知与建图定位 | 3.50 | B | `backfill-1222` | [笔记](../papers/notes/2610.07883__revar3r-gauge-aware-perturbation-uncerta.md) |
-| 37 | [2602.12508](https://arxiv.org/abs/2602.12508) | PressureSLAT：单目图像重建3D接触压力场 | 器件触觉与系统 | 3.35 | B | `backfill-1225` | [笔记](../papers/notes/2602.12508__pressureslat-monocular-3d-pressure-field.md) |
-| 38 | [2610.01148](https://arxiv.org/abs/2610.01148) | OptimusMesh：稀疏潜枢轴点云生成网格 | 生成与世界模型 | 3.35 | B | `backfill-1224` | [笔记](../papers/notes/2610.01148__sparse-latent-pivot-mesh.md) |
-| 39 | [2611.03520](https://arxiv.org/abs/2611.03520) | PanoTac：低成本密集三轴触觉指尖 | 器件触觉与系统 | 3.30 | B | `backfill-1225` | [笔记](../papers/notes/2611.03520__panotac-dense-tri-axis-tactile.md) |
-| 40 | [2412.14005](https://arxiv.org/abs/2412.14005) | PVSNet：单视图输入的实时位置感知新视角合成 | 三维表征与渲染 | 3.28 | B | `backfill-1222` | [笔记](../papers/notes/2412.14005__pvsnet-real-time-position-aware-view-syn.md) |
-| 41 | [2507.22810](https://arxiv.org/abs/2507.22810) | VRISE：VR沉浸式测绘教学实验室 | 人机交互与界面 | 2.73 | C | `backfill-1225` | — |
+| 22 | [2611.36051](https://arxiv.org/abs/2611.36051) | GazeSplat：把瞬时注视绑定到 3DGS 持久实例的视野外移动操作 | 人机交互与界面 | 3.85 | A | `backfill-1226-gap` | [笔记](../papers/notes/2611.36051__gazesplat-persistent-instance-binding.md) |
+| 23 | [2612.22218](https://arxiv.org/abs/2612.22218) | GLIMPSE：面向行为解码与预测的注视—瞳孔自监督表征 | 感知与认知 | 3.85 | A | `backfill-1226-gap` | [笔记](../papers/notes/2612.22218__glimpse-gaze-pupil-encoder.md) |
+| 24 | [2601.00051](https://arxiv.org/abs/2601.00051) | TeleWorld：生成-重建-引导闭环实时4D世界模型 | 生成与世界模型 | 3.75 | A | `backfill-1225` | [笔记](../papers/notes/2601.00051__teleworld-realtime-4d-world-model.md) |
+| 25 | [2604.11038](https://arxiv.org/abs/2604.11038) | 第一视角视频建模可交互3D物体：函数模板与基准 | 空间感知与建图定位 | 3.75 | A | `backfill-1224` | [笔记](../papers/notes/2604.11038__egofun3d-function-template-3d-objects.md) |
+| 26 | [2310.08585](https://arxiv.org/abs/2310.08585) | Im4D：网格几何与图像混合动态新视角合成 | 三维表征与渲染 | 3.70 | A | `backfill-1225` | [笔记](../papers/notes/2310.08585__im4d-hybrid-dynamic-nvs.md) |
+| 27 | [2511.09827](https://arxiv.org/abs/2511.09827) | AHA!：3DGS场景中的人体化身与动态物体动画 | 化身与人体 | 3.70 | A | `backfill-1223` | [笔记](../papers/notes/2511.09827__aha-avatar-scene-animation-gs.md) |
+| 28 | [2602.05132](https://arxiv.org/abs/2602.05132) | ARGaze：有界记忆在线流式注视估计 | 人机交互与界面 | 3.70 | A | `backfill-1226` | [笔记](../papers/notes/2602.05132__argaze-streaming-gaze.md) |
+| 29 | [2603.17980](https://arxiv.org/abs/2603.17980) | Motion-MLLM：融合 IMU 自我运动的多模态大模型三维场景理解 | 感知与认知 | 3.70 | A | `backfill-1222` | [笔记](../papers/notes/2603.17980__motion-mllm-egomotion-mllm.md) |
+| 30 | [2608.23984](https://arxiv.org/abs/2608.23984) | 源脸真伪检测：3D高斯头像基准与二阶段检测器 | 评测与数据 | 3.70 | A | `backfill-1225` | [笔记](../papers/notes/2608.23984__source-face-authenticity-3d-gaussian-hea.md) |
+| 31 | [2611.03033](https://arxiv.org/abs/2611.03033) | GPU常驻：实时纹理网格重建与接缝校正 | 三维表征与渲染 | 3.70 | A | `backfill-1226` | [笔记](../papers/notes/2611.03033__gpu-native-textured-mesh-reconstruction.md) |
+| 32 | [2603.20391](https://arxiv.org/abs/2603.20391) | 单目模型驱动的多视图人体网格恢复 | 化身与人体 | 3.65 | A | `backfill-1223` | [笔记](../papers/notes/2603.20391__multi-view-hmr-test-time-adaptation.md) |
+| 33 | [2612.25288](https://arxiv.org/abs/2612.25288) | LLM智能体编程铰接动作：可编辑视频生成 | 生成与世界模型 | 3.65 | A | `backfill-1224` | [笔记](../papers/notes/2612.25288__agentic-articulated-motion-programming.md) |
+| 34 | [2609.34347](https://arxiv.org/abs/2609.34347) | SAIL：解耦声学—空间编码与双流 Q-Former 的空间音频大模型 | 人机交互与界面 | 3.62 | A | `backfill-1222` | [笔记](../papers/notes/2609.34347__sail-spatial-audio-llm.md) |
+| 35 | [2609.31198](https://arxiv.org/abs/2609.31198) | 光场基元：4D射线空间的可微基元 | 三维表征与渲染 | 3.57 | B | `backfill-1223` | [笔记](../papers/notes/2609.31198__light-field-primitive-nvs.md) |
+| 36 | [2606.11129](https://arxiv.org/abs/2606.11129) | WorldOlympiad：世界模型三轨评测基准 | 评测与数据 | 3.50 | B | `backfill-1225` | [笔记](../papers/notes/2606.11129__worldolympiad-world-model-benchmark.md) |
+| 37 | [2504.07955](https://arxiv.org/abs/2504.07955) | BoxDreamer：用包围盒角点做稀疏视角物体6D位姿 | 空间感知与建图定位 | 3.50 | B | `backfill-1225` | [笔记](../papers/notes/2504.07955__boxdreamer-box-corners-pose.md) |
+| 38 | [2610.07883](https://arxiv.org/abs/2610.07883) | ReVar3R：面向前馈三维重建的规范（gauge）感知扰动不确定性 | 空间感知与建图定位 | 3.50 | B | `backfill-1222` | [笔记](../papers/notes/2610.07883__revar3r-gauge-aware-perturbation-uncerta.md) |
+| 39 | [2602.12508](https://arxiv.org/abs/2602.12508) | PressureSLAT：单目图像重建3D接触压力场 | 器件触觉与系统 | 3.35 | B | `backfill-1225` | [笔记](../papers/notes/2602.12508__pressureslat-monocular-3d-pressure-field.md) |
+| 40 | [2610.01148](https://arxiv.org/abs/2610.01148) | OptimusMesh：稀疏潜枢轴点云生成网格 | 生成与世界模型 | 3.35 | B | `backfill-1224` | [笔记](../papers/notes/2610.01148__sparse-latent-pivot-mesh.md) |
+| 41 | [2611.03520](https://arxiv.org/abs/2611.03520) | PanoTac：低成本密集三轴触觉指尖 | 器件触觉与系统 | 3.30 | B | `backfill-1225` | [笔记](../papers/notes/2611.03520__panotac-dense-tri-axis-tactile.md) |
+| 42 | [2412.14005](https://arxiv.org/abs/2412.14005) | PVSNet：单视图输入的实时位置感知新视角合成 | 三维表征与渲染 | 3.28 | B | `backfill-1222` | [笔记](../papers/notes/2412.14005__pvsnet-real-time-position-aware-view-syn.md) |
+| 43 | [2612.20092](https://arxiv.org/abs/2612.20092) | M2Gaze：跨舱内与道路视角的多乘员 3D 注视目标数据集 | 评测与数据 | 3.12 | B | `backfill-1226-gap` | [笔记](../papers/notes/2612.20092__m2gaze-multi-occupant-gaze.md) |
+| 44 | [2507.22810](https://arxiv.org/abs/2507.22810) | VRISE：VR沉浸式测绘教学实验室 | 人机交互与界面 | 2.73 | C | `backfill-1225` | — |
 
 ## 七、口径与数据核验
 
-- 逐日读取：本周相关 `papers/daily/<批次>/7dim-table.md` **11** 个（主批 6 + backfill 5）；解析 XR 条目 **332** 条，周内按 id 去重后 **332** 篇。
-- 与 `registry.jsonl` 核对：本表口径与库内对应批次 XR 篇数一致（332 篇）。
+- 逐日读取：本周相关 `papers/daily/<批次>/7dim-table.md` **12** 个（主批 6 + backfill 6）；解析 XR 条目 **335** 条，周内按 id 去重后 **335** 篇。
+- 与 `registry.jsonl` 核对：本表口径与库内对应批次 XR 篇数一致（335 篇）。
 - 周报为派生汇总：各日评分/档位/三关判决以对应日报告、MOC 与 `data/gates_*.json` 为准；backfill 永不记 S。
 - 生成与刷新：`python scripts/build_weekly.py`（支持 `--week 2026-W51` / `--check`）；`python scripts/build_frontend.py` 构建时会自动同步本报告；总览见 [XR-Weekly-Index.md](./XR-Weekly-Index.md)，全库索引见 [MOC-总索引](../papers/MOC/MOC-总索引.md)。
