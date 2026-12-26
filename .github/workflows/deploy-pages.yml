@@ -1,0 +1,65 @@
+name: Deploy Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 22 * * *"   # 每日 UTC 22:00（北京时间 06:00）兜底同步一次
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 对账脚本守卫（2026-11-17，R-03）：漏网对账若在采集失败时仍写出空/残缺 missed，
+      # 与「真的 0 漏网」同形，下游只看退出码就会采信假结论。历史上该缺陷在 18 份同源
+      # 脚本里只修了 1 份，故改为「基线只减不增」的静态校验：新脚本必须带守卫。
+      # 2026-12-26 起公开仓只收 Pages 子集（不含该脚本与对账脚本），按文件存在性跳过；
+      # 全量开发仓 / 私有备份仓仍会执行。
+      - name: Audit guard check
+        if: hashFiles('scripts/check_audit_guard.py') != ''
+        run: python3 scripts/check_audit_guard.py
+
+      # B5（2026-12-15）：产物改为在 CI 现场构建，不再依赖「仓库里提交一份 10MB 的 html」。
+      # 与本地构建同一份代码（scripts/build_frontend.py，纯标准库），产物由源码决定。
+      - name: Build hub page
+        run: |
+          python3 scripts/build_frontend.py
+          test -f web/xr-paper-hub.html
+          grep -Eq 'id="hub-data"' web/xr-paper-hub.html
+          cp web/xr-paper-hub.html web/index.html
+          echo "hub built: $(wc -c < web/xr-paper-hub.html) bytes"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/
+
+      # 2026-12-01（O-13）：产物上传成功（finalize 完有 Artifact ID）到 deploy-pages 查询之间只隔 0.4 s，
+      # 而 artifacts API 存在秒级可见性延迟 → `Found 0 artifact(s)` 直接失败，2024 起有多个同类 issue。
+      # 该失败与内容、权限无关，纯时序问题：加 10 s 等待让 API 追平，比反复重跑更确定
+      # （重跑会再上传一份同名 artifact，反而触发 `Multiple artifacts ... count is 2`）。
+      - name: Wait for artifact visibility
+        run: sleep 10
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
