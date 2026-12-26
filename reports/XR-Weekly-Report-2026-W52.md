@@ -1,12 +1,12 @@
 # XR 周报总结 · 2026-W52（2026-12-21 ~ 2026-12-27）
 
-> 周期：**2026-12-21（周一）~ 2026-12-27（周日）**（ISO 周 `2026-W52`）｜ 状态：**进行中**（数据截至 2026-12-26；本周尚未结束，后续每日运行自动刷新，周结束后自动归档）。
-> 数据来源：逐日读取 `papers/daily/<批次>/7dim-table.md`（本周 12 个批次目录：主批运行日 6 / backfill 6），用 `papers/library/registry.jsonl` 富化赛道、证据等级与警示。
+> 周期：**2026-12-21（周一）~ 2026-12-27（周日）**（ISO 周 `2026-W52`）｜ 状态：**进行中**（数据截至 2026-12-27；本周尚未结束，后续每日运行自动刷新，周结束后自动归档）。
+> 数据来源：逐日读取 `papers/daily/<批次>/7dim-table.md`（本周 13 个批次目录：主批运行日 7 / backfill 6），用 `papers/library/registry.jsonl` 富化赛道、证据等级与警示。
 > 口径：周报为已完成日批次的**派生汇总**，不改变各日评分、档位与门③ 判决；S 级仅沿用各日 `blockbuster=true` 的授予结果，backfill 批次单列、**永不记 S**、不参与当日重磅日判定；公告日≠拉取日及各日三关数值见对应日报告与 MOC。
 
 ## 一、本周概览
 
-- 收录 335 篇（主批 291 / backfill 44）｜主批运行日 6 个（有稿 5 / 0 新稿 1）｜backfill 目录 6 个
+- 收录 335 篇（主批 291 / backfill 44）｜主批运行日 7 个（有稿 5 / 0 新稿 2）｜backfill 目录 6 个
 - 均分 3.600（主批 3.567）｜中位 3.65｜最高 4.50（DA3：任意视角几何与位姿统一预测，A）
 - S 级 0 篇（沿用各日判定）
 - 覆盖 8 个 L1（生成与世界模型 78 / 三维表征与渲染 73 / 空间感知与建图定位 59 / 化身与人体 31）｜证据 FULL 325 / PARTIAL 10 / ABSTRACT_ONLY 0
@@ -68,6 +68,7 @@
 | 2026-12-26 | `2026-12-26` | 主批 | 43 | 3.610 | 4.28 | A25/B15/C3 | [日报告](./XR-Daily-Report-2026-12-26.md) · [MOC](../papers/MOC/MOC-2026-12-26.md) · [7维表](../papers/daily/2026-12-26/7dim-table.md) · [运行日志](../papers/daily/2026-12-26/run_log.md) |
 | 2026-12-26 | `backfill-1226` | backfill | 9 | 4.143 | 4.50 | A9 | [backfill 报告](./XR-Backfill-Report-1226.md) · [MOC](../papers/MOC/MOC-backfill-1226.md) · [7维表](../papers/daily/backfill-1226/7dim-table.md) · [运行日志](../papers/daily/backfill-1226/run_log.md) |
 | 2026-12-26 | `backfill-1226-gap` | backfill | 3 | 3.607 | 3.85 | A2/B1 | [backfill 报告](./XR-Backfill-Report-1226-gap.md) · [MOC](../papers/MOC/MOC-backfill-1226-gap.md) · [7维表](../papers/daily/backfill-1226-gap/7dim-table.md) · [运行日志](../papers/daily/backfill-1226-gap/run_log.md) |
+| 2026-12-27 | `2026-12-27` | 主批 | 0 | — | — | — | [日报告](./XR-Daily-Report-2026-12-27.md) · [7维表](../papers/daily/2026-12-27/7dim-table.md) · [运行日志](../papers/daily/2026-12-27/run_log.md) |
 
 ## 六、backfill 单列（44 篇）
 
@@ -122,7 +123,7 @@
 
 ## 七、口径与数据核验
 
-- 逐日读取：本周相关 `papers/daily/<批次>/7dim-table.md` **12** 个（主批 6 + backfill 6）；解析 XR 条目 **335** 条，周内按 id 去重后 **335** 篇。
+- 逐日读取：本周相关 `papers/daily/<批次>/7dim-table.md` **13** 个（主批 7 + backfill 6）；解析 XR 条目 **335** 条，周内按 id 去重后 **335** 篇。
 - 与 `registry.jsonl` 核对：本表口径与库内对应批次 XR 篇数一致（335 篇）。
 - 周报为派生汇总：各日评分/档位/三关判决以对应日报告、MOC 与 `data/gates_*.json` 为准；backfill 永不记 S。
 - 生成与刷新：`python scripts/build_weekly.py`（支持 `--week 2026-W51` / `--check`）；`python scripts/build_frontend.py` 构建时会自动同步本报告；总览见 [XR-Weekly-Index.md](./XR-Weekly-Index.md)，全库索引见 [MOC-总索引](../papers/MOC/MOC-总索引.md)。
