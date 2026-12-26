@@ -105,3 +105,10 @@
 - **周报**：`scripts/lib/weekly.py::BACKFILL_RUN_DATE` 登记 `backfill-1226-gap → 2026-12-26`，W52 周报自动将本批归入 backfill 单列（永不记 S），不混入主批 Top10。
 - **结构改动仅 3 处**（非结构破坏）：`BACKFILL_RUN_DATE` 一行、`BATCH_LABELS` 一条、总索引新增一行/一段；其余完全沿用 backfill 既有文件形态。
 - **复盘**：三篇漏因各不相同——旧稿 backfill 二筛漏选（GazeSplat）、关键词边界误伤（M2Gaze 归「自驾」）、7 分类盲区（GLIMPSE q-bio.NC）——分别对应可操作的小修（见评估报告 §四），不意味着要改现有结构。
+
+## 五、发布记录
+
+- **私有全量备份仓**：本地 commit `0263173` → `push_to_github.py --repo xr-paper-radar-private --incremental`（21 变更 / 5,522 未变）→ main `e92f1361`。
+- **渠道② GitHub Pages**：公开仓 Pages 子集增量 13 文件 → main `7aec8a5d`（tree `b4a9ee46`，2,672 文件）→ Deploy Pages run `51934307014` **success** → 线上 **HTTP 200 / 13,048,172 bytes**、含 `id="hub-data"`、DATA **2675 / 2174 / 127**（weeks 15）、`meta.generated` 2026-12-26 10:24 UTC。
+- **渠道③ 资料库 Page**：node `0eBD76vDhz62bdyUlDMgqj` **version 35**；短链 `https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj` 301→www **200**；产物 `…/0uJVM1gulpcZ/xr-paper-hub.html` **13,050,339 bytes**（平台注入 +2,167 字节）、DATA 2675/2174/127/15 判等。
+- **质量门（本地执行）**：unittest 50 OK、`check_rules.py` PASS、`health.py` 无劣化、`check_release.py --no-record` PASS（G1 2675/2174/127、G6 两清单 2,441/2,441）、`smoke_hub.mjs` PASS；公开仓不含 `ci.yml`/`tests`，推送后仅 Deploy Pages 工作流需 success。
