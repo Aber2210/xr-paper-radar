@@ -131,3 +131,36 @@
 - **硬件显示侧（波导 / 可变焦 / Maxwellian / 光场 / 全息器件）连续多批无器件级发现**，维持周巡检，不在状态日重复登记。
 - 发布形态（2026-12-15 起）：**渠道②（GitHub Pages）+ 渠道③（资料库 Page，node `0eBD76vDhz62bdyUlDMgqj`）双端同推**；本日发布结果见文末「发布状态」段。
 
+## 八、发布状态（本批实测）
+
+### 8.1 前端构建与自检
+
+- `scripts/build_frontend.py` → `verified: {'papers': 2675, 'notes': 2174, 'batches': 129}`，与磁盘三计数一致；`BATCH_LABELS` 已补 `2026-12-28` 中文标签；输出 `web/xr-paper-hub.html` **13,085,447 bytes**（weekly 16 周同步：W38–W53，新增 `XR-Weekly-Report-2026-W53.md` 进行中 0 篇，W52 与 Weekly-Index 随状态日刷新）。
+- 内联脚本抽块：block0（8,007,795 字符，JSON 数据块）`json.loads` 通过；block1/block2 `node --check` → **OK**。
+- `scripts/smoke_hub.mjs`（自选空闲端口 9828、独立 `--user-data-dir`）→ **PASS**：`DATA` = `DISK` = 2675/2174/129、weeks 16，`lastThree` = 2026-12-28 / 12-27 / 12-26，7 档排序单调、隐藏与弹层恢复、`PAGE_ERRORS: none`。
+- `scripts/tools/check_rules.py` → **PASS**（R1 73/73、R2 57/57、R3 缺失 0、R4 渠道口径一致、R5 无临时脚本残留）。
+- `scripts/tools/health.py` → **无劣化**（新增脚本后各指标在基线内）。
+- `python -m unittest discover -s tests` → **50 例 OK**；`scripts/build_weekly.py --check` → **PASS**（16 周 W38–W53）；`scripts/check_audit_guard.py` → **PASS**（61 份审计脚本 / 违规 0）。
+- `scripts/check_release.py` → **exit 0 / N/A**（状态日）：G1 2675/2174/129 PASS；G2 `gates_1228.json` 状态日（0 新稿）门③ 不适用、窗口字段齐 PASS；G3 授 S=False / backfill 记 S=0 / 泄漏 0 PASS；R 不适用（未补造 `residual_1228.json`）；G5 批次表行 + 最后更新行 OK；**G6 全文清单 2,441 条 / .txt 2,441 一一对应** OK；自动记账 → `data/verdicts.jsonl` 共 **40 批**（本批 verdict N/A、status_day=true）。
+
+### 8.2 渠道②（GitHub Pages）—— 已发布并核验
+
+| 项 | 值 |
+|---|---|
+| 私有仓（全量备份） | `push_to_github.py --repo xr-paper-radar-private --incremental`：变更/新增 **27**、删除 0、未变 5,563（远端 5,568 个文件）→ 远端 main **`84709915`** |
+| 公开仓（Pages 子集） | `push_pages_subset.py`：2,679 文件 / 19.52 MB；变更/新增 **8**、删除 0、未变 2,671（远端 2,675 个文件）→ 远端 main **`f5c764a8`** |
+| 工作流 | Deploy Pages run `52155189350` **success**（head `f5c764a8`；公开仓无 CI） |
+| 线上核验 | **HTTP 206**（Range 分块 13 段重组）、**13,085,447 bytes**（与本地 `equal_raw True`）、含 `id="hub-data"` 与 `const DATA` |
+| md5 | 归一化 `meta.generated` 后线上 `552a4d434a7a3c5aac732596817f3f83` = 本地同值（**EQ**） |
+| 批次卡 | 共 129 卡；含 `2026-12-28`（状态日卡：`count=0 / avg=None / max=None / refPapers=43`）、`2026-12-27`（状态日卡：`count=0 / refPapers=43`）与 `2026-12-26`（`count=43 / avg=3.61 / max=4.28 / grades A25/B15/C3`） |
+
+### 8.3 渠道③（资料库 Page，复用 node）—— 已发布并核验
+
+| 项 | 值 |
+|---|---|
+| 覆盖导入 | `import_html.py web/xr-paper-hub.html --node-block-id 0eBD76vDhz62bdyUlDMgqj` → `KS_IMPORT_OK`（**未新建节点**，链接恒定） |
+| 发布 | `publish_page.py --node-id 0eBD76vDhz62bdyUlDMgqj` → `KS_PAGE_PUBLISH https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`（产物目录 `mmUtRWpFCs5u`） |
+| 链接核验 | `curl -L` → 裸链 **301** → `https://www.workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj` 最终 **200**（6,199 bytes 外壳） |
+| 产物核验 | 产物 **13,087,614 bytes** = 本地 13,085,447 + 平台注入 **2,167**；`DATA` 段 **8,007,795** 字符与本地逐字节相同且 JSON 判等 True；`DATA` 三计数 2675/2174/129 一致；含 `2026-12-28`（count=0 / refPapers=43）与 `2026-12-27` 卡 |
+
+- 编辑态链接：`https://www.workbuddy.cn/space/d/0eBD76vDhz62bdyUlDMgqj`；发布态链接：`https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`（跨端统一用后者）。双端（渠道② + 渠道③）均已核验通过。
