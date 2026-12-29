@@ -500,5 +500,20 @@
 
 ## 七、发布记录
 
-（发布后回填）
+### 7.1 渠道②：GitHub 双仓与 Pages（Git Data API）
+- 第一段提交：本地 commit `14efd7e2645c681408036e5d05375e65866b3867`，tree **`e753f84087b4ca23055f306b85df54a400e4a75a`**。
+- 私有全量备份仓 `Aber2210/xr-paper-radar-private`：`push_to_github.py --repo xr-paper-radar-private --incremental` 增量变更/新增 **152** blob（删除 0、未变 5,610，远端共 5,620 文件），远端 main **`4ab7c57eb017a63fe8368c87b3bacee10a2e4ffd`**，`commit.tree.sha` = **`e753f84087b4ca23055f306b85df54a400e4a75a`** 与本地 `HEAD^{tree}` **完全一致**。
+- 公开 Pages 子集仓 `Aber2210/xr-paper-radar`：`push_pages_subset.py` 白名单子集 **2,761 个文件 / 20.16 MB**，增量变更/新增 **85** blob（删除 0、未变 2,676），远端 main **`b7ea132540a6e10c9e1ba0b8f3fcbf867ae9cc20`**；`git/trees/main?recursive=1` 实测 `type=blob` 数 **2,761** 与子集一致。
+- Deploy Pages：run **`52597211183`**（push 自动触发）最终 **completed / success**（`gh run watch 52597211183` 通过）。
+- 线上站点 `https://aber2210.github.io/xr-paper-radar/`：`curl -sSI` **HTTP 200**，`Content-Length` **13,501,211 bytes**（与本地构建产物 13,501,211 bytes **等长**）；`curl -r` 1 MB 分段重组 14 段下载实测 **13,501,211 bytes**，含 `id="hub-data"`；线上 `DATA` 三计数 **papers 2,764 / notes 2,245 / batches 132** 与本地一致，剔除 `meta.generated` 后归一化 DATA JSON 的 md5 线上与本地均为 **`64264e77ed74078cb21e04bb22aa51ab`**（判等 True）。
+
+### 7.2 渠道③：资料库 Page（固定 node `0eBD76vDhz62bdyUlDMgqj`，未新建节点）
+- 流程：新版 marketplace `library` 套件 `import_html.py`（`--node-block-id` 覆盖导入，`--token-stdin`）→ `publish_page.py --node-id`（stdout `code:0` / `KS_PAGE_PUBLISH`，无 `error`）→ 线上核验。
+- 编辑态链接：`https://www.workbuddy.cn/space/d/0eBD76vDhz62bdyUlDMgqj`（工作区内编辑/预览入口）。
+- 发布态链接：`https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`（公开访问入口，301 跳转至 `https://www.workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`，`curl -sL` 实测最终 **HTTP 200**、外壳 **6,275 bytes**）。
+- 发布产物核验：`download_page_artifacts.py --source publish` 取回 `xr-paper-hub.html` 实测 **13,503,378 bytes**（本地 + **2,167 bytes** 平台注入）；正则抽取 `<script id="hub-data">` 解析 JSON，与本地 `DATA` **完全判等 True**，三计数 **2,764 / 2,245 / 132** 一致。
+
+### 7.3 第二段回填与再发布
+（回填后更新：本小节与 `run_log.md`、`STATUS.md`、实例 memory 一并提交，HTML 未重跑 `build_frontend.py`，渠道③ 无需重发；私有/公开增量推送及最新 Deploy 核验结果在提交完成后补记于 `STATUS.md` §4 与实例 memory。）
+
 

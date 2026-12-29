@@ -42,3 +42,10 @@
 - **非重磅日**：门③ today_max 4.22 vs 4.579（窗口 2026-11-30 至 2026-12-30（半开），1,343 条入窗、剔除本批）margin **-0.359**、`heavy_day_raw=false`、`blockbuster=false` → 0 篇 S；要判重磅日需 today_max ≥ base+0.05 = 4.629，本批距该线 0.409。
 - **门① 同系列 V2 风险**：假期积压合并组中同组/跨版本迭代稿易与近期 backfill 原稿标题高度重合（LFPV2 vs LFP 0.667）；每批真实批均须先跑 `scan_gate1` 并处置 ≥0.62 命中再入馆，不能只看 Top10。
 - **下一公告组与假期周界**：12-30（周三）正常工作日公告组预计于 2026-12-31 00:00 UTC = 08:00 北京时间释放，下一运行 2026-12-31 02:30 可见 → 预计为 2A 真实批；门③ 基线须按当日窗口 [2026-12-01, 2026-12-31) 现算（12-26 backfill 的 3 篇 4.50 等随窗口滑动仍在/出窗以现算为准）。2027-01-01（周五）元旦无公告；按 arXiv 假期安排，12-31 14:00 ET 至 2027-01-04 14:00 ET 接受稿件将于 2027-01-04 20:00 ET（= 2027-01-05 09:00 北京时间）统一公告。
+
+## 8. 发布核验记录（2026-12-30 回填）
+- 第一段提交：`14efd7e2645c681408036e5d05375e65866b3867`（tree `e753f84087b4ca23055f306b85df54a400e4a75a`）。
+- 渠道② 私有仓 `xr-paper-radar-private` main `4ab7c57eb017a63fe8368c87b3bacee10a2e4ffd`，tree `e753f840…` = 本地 `HEAD^{tree}`（增量 152 blob）。
+- 渠道② 公开仓 `xr-paper-radar` Pages 子集 main `b7ea132540a6e10c9e1ba0b8f3fcbf867ae9cc20`（2,761 文件 / 20.16 MB，增量 85 blob，远端 tree blob 数 2,761）；Deploy Pages run `52597211183` **success**；站点 `https://aber2210.github.io/xr-paper-radar/` **200**、**13,501,211 bytes**、DATA 2764/2245/132、归一化 md5 `64264e77ed74078cb21e04bb22aa51ab` 与本地一致。
+- 渠道③ node `0eBD76vDhz62bdyUlDMgqj` 覆盖发布：编辑态 `https://www.workbuddy.cn/space/d/0eBD76vDhz62bdyUlDMgqj`，发布态 `https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`（301→www 200，外壳 6,275 B）；发布产物 13,503,378 bytes（+2,167 注入），`hub-data` JSON 与本地判等 True、三计数 2764/2245/132。
+- 第二段提交：仅回填日报 §七、run_log、STATUS 与实例 memory（未重跑 `build_frontend.py`，HTML 未变，渠道③ 不重发）；再推双仓后核验结果记于 STATUS 与实例 memory。
