@@ -615,5 +615,20 @@ Patronus以单侧阴影损失抑制遮挡光源的3D高斯，在6个室内外基
 
 ## 七、发布记录
 
-（发布后回填）
+### 7.1 渠道②：GitHub 双仓与 Pages（Git Data API）
+- 第一段提交：本地 commit `0a4867816c71bbc55f20008aa1fbdfa1ce665a56`，tree **`3da4b20888943744b52fd37d36922050e48b320e`**（含 2027-01-01 批全部产物、12-31 批已发生发布事实的补记核验，以及新增 `fetch_0101.py` / `curate_0101.py` 子进程超时参数补齐）。
+- 私有全量备份仓 `Aber2210/xr-paper-radar-private`：`python scripts/push_to_github.py --repo xr-paper-radar-private --incremental` 增量推送成功（变更/新增 140 blob、删除 0），远端 main **`896f27f2f78a212854626c5c5d15861061643a9d`**，`gh api repos/.../branches/main` 实测 `commit.tree.sha` = **`3da4b20888943744b52fd37d36922050e48b320e`**，与本地第一段提交 `HEAD^{tree}` **完全一致**。
+- 公开 Pages 子集仓 `Aber2210/xr-paper-radar`：`python scripts/push_pages_subset.py` 推送成功，远端 main **`c63f71553f0bb43fbe3a3e22a6862076585fa175`**，远端 tree **`1b5e932cb4cae20f3ca8c1108d8f00cfcfaf61c6`**（`gh api repos/.../git/trees/<tree>?recursive=1` 实测 `truncated=false`、`type=blob` 数 **2,888**），与本地 `pages_subset.select(ptg.ls_tree('HEAD'))` **2,888** 完全一致（路径集合判等 **True**、差集 0）。
+- Deploy Pages：run **`53023139681`**（event `push`，headSha `c63f71553f0bb43fbe3a3e22a6862076585fa175`）**completed / success**（2026-12-31T19:11:52Z 起跑；页面产物由 CI 现场 `python3 scripts/build_frontend.py` 构建）。
+- 线上站点 `https://aber2210.github.io/xr-paper-radar/`：**HTTP 200**（`curl -sS -L` 直连一次拉全，未截断），实测 **14,213,025 bytes**，与本地构建产物 **14,213,025 bytes 等长**；含 `id="hub-data"`；线上 `DATA` 三计数 **papers 2,886 / notes 2,356 / batches 136** 与本地一致；剔除 `meta.generated` 后归一化 DATA JSON md5 线上与本地均为 **`ea09aa6390e8e165ec23334c3caddb49`**（判等 **True**），整页归一化 HTML md5 线上/本地均为 **`394c9dae36311df08a2e2859e45f5601`**（本地 `394c9dae36311df08a2e2859e45f5601`，判等 **True**；原始 DATA 段 md5 本地 `c4ddcf68e7a3…` / 线上 `fc67d70ecbf1…` 仅因 CI 构建时间戳不同）。
 
+### 7.2 渠道③：资料库 Page（固定 node `0eBD76vDhz62bdyUlDMgqj`，未新建节点）
+- 使用新版 marketplace `library` 套件（client 模式，`--token-stdin` 经 stdin 传令牌）执行：`import_html.py` 输出 `KS_IMPORT_OK`（stdout 无 `"error"`）→ `publish_page.py` 返回 `{"code":0,"msg":"OK",...}` 与 `KS_PAGE_PUBLISH https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`（stdout 无 `"error"`）。
+- 发布态链接可达性：`curl -sL https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj` 最终 **HTTP 200**（跳转页本身 6,452 B，非 HTML 正文；正文以发布产物下载核验为准）。
+- 编辑态链接：`https://www.workbuddy.cn/space/d/0eBD76vDhz62bdyUlDMgqj`（工作区内编辑/预览入口，面向协作者编辑态版本）。
+- 发布态链接：`https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`（公开分享入口，面向读者读取最近一次 `publish_page.py` 固化的发布版本，与编辑态草稿相分离）。两者指向同一 node，区别在「编辑/工作区态」与「已发布固化版本」。
+- 发布产物核验：`download_page_artifacts.py --node-id 0eBD76vDhz62bdyUlDMgqj --source publish --out-dir <tmp>` 输出 `KS_ARTIFACTS_OK`（显式 `--source publish`），取回 `xr-paper-hub.html` 实测 **14,215,192 bytes**（较本地 **+2,167 bytes** 平台注入，仅作参考）；按 `<script[^>]*id="hub-data"[^>]*>` 抽取 DATA 段，与本地 **DATA 段原文完全相等（True）**、DATA JSON 判等 **True**，DATA 段 md5 均为 **`c4ddcf68e7a3245f2d388a4e6e616522`**，三计数 **papers 2,886 / notes 2,356 / batches 136** 一致。
+
+### 7.3 上一批（2026-12-31）补记闭环与本批第二段回填
+- 2026-12-31 批两端产物此前已发布，其发布事实补记（私有 `b3456b63` / 公开 `64c207b2`、Deploy `52822352278` 与 `52882918888` success、站点 13,838,380 B 与 DATA 2819/2295/134、渠道③ 产物 DATA JSON 判等）已并入本批第一段提交 `0a486781`（同步更新了 12-31 日报 §七、12-31 `run_log.md` 与本仓库 `STATUS.md`）。
+- 本节（7.1/7.2 实测数据）回填日报与 `papers/daily/2027-01-01/run_log.md` 后执行第二段提交「2027-01-01：回填发布核验」并再推私有+公开增量；因仅改 Markdown 文档、不改前端输入数据，**不重跑 `build_frontend.py`**，线上 HTML 与渠道③ 发布产物保持不变（第二段推送后的远端 tree、Deploy 状态与站点三计数复核见收尾汇报与 `STATUS.md`）。
