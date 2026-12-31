@@ -608,5 +608,20 @@ CharmHand将手分为16个解剖区域（掌+每指3节）。YOLOv8检测crop后
 
 ## 七、发布记录
 
-（发布后回填）
+### 7.1 渠道②：GitHub 双仓与 Pages（Git Data API）
+- 第一段提交：本地 commit `5ff774ee90718cf21902736db0f8ec3100e36e78`，tree **`a72969cc998950449f1b3c4cc381c509df8a969c`**。
+- 私有全量备份仓 `Aber2210/xr-paper-radar-private`：`push_to_github.py --repo xr-paper-radar-private --incremental` 已推送，远端 main **`b3456b63de5ca79d0318fc893e0c79c13954b9ff`**，`commit.tree.sha` = **`a72969cc998950449f1b3c4cc381c509df8a969c`** 与本地该提交 `HEAD^{tree}` **完全一致**（2027-01-01 收尾核验 `gh api repos/.../commits/main` 复核一致）。
+- 公开 Pages 子集仓 `Aber2210/xr-paper-radar`：`push_pages_subset.py` 已推送，远端 main **`64c207b250834669dbd7beba46c804a79bb9745c`**，远端 tree `5ef6ee7614f19249a203790e1af9cf97e56c2af2`（`git/trees/<tree>?recursive=1` 实测 `type=blob` 数 **2,819**），与本地 `pages_subset.select(ls_tree('5ff774e'))` **2,819** 完全一致（路径差集 0 / 0）。
+- Deploy Pages：push run `52820481790` 被并发取消（cancelled），随后同 headSha `64c207b2` 上 `workflow_dispatch` run **`52822352278`** 与 `schedule` run **`52882918888`**（2026-12-31T02:00:29Z 触发）均 **completed / success**。
+- 线上站点 `https://aber2210.github.io/xr-paper-radar/`：**HTTP 200**，实测 **13,838,380 bytes**，与本地 12-31 构建产物 **13,838,380 bytes 等长**；含 `id="hub-data"`；线上 `DATA` 三计数 **papers 2,819 / notes 2,295 / batches 134** 与本地一致；剔除 `meta.generated` 后归一化 DATA JSON md5 线上与本地均为 **`37fa07f515a9137363df53503c695bd7`**（判等 True），整页归一化 HTML md5 均为 `389d009c611a58295422bc51eaafec40`。
+
+### 7.2 渠道③：资料库 Page（固定 node `0eBD76vDhz62bdyUlDMgqj`，未新建节点）
+- 12-31 批 `import_html.py` → `publish_page.py` 已执行完成（本次运行前发布产物即为 12-31 构建版本）；本次收尾用新版 marketplace `library` 套件 `download_page_artifacts.py --source publish --node-id 0eBD76vDhz62bdyUlDMgqj --token-stdin` 复核（stdout `KS_ARTIFACTS_OK`，无 `error`）。
+- 编辑态链接：`https://www.workbuddy.cn/space/d/0eBD76vDhz62bdyUlDMgqj`（工作区内编辑/预览入口）。
+- 发布态链接：`https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`（公开访问入口，`curl -sIL` 301 跳转至 `https://www.workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj` 后最终 **HTTP 200**）。
+- 发布产物核验：取回 `xr-paper-hub.html` 实测 **13,840,547 bytes**（本地 + **2,167 bytes** 平台注入）；正则 `<script[^>]*id="hub-data"[^>]*>` 抽取 DATA 段与本地 `DATA` 段 **JSON 判等 True、DATA 段原文 md5 均为 `656285979bb6303240c824a14c4bd7e2`**，三计数 **2,819 / 2,295 / 134** 一致。
+
+### 7.3 第二段回填与再发布
+- 12-31 会话在第一段推送、Pages 构建与渠道③ 发布完成后中断，未执行第二段回填提交（当时日报 §七、`run_log` 与 `STATUS.md` 保留「进行中/待回填」字样，而两端线上产物均已核实为 12-31 版本，见 7.1/7.2 实测数据）。
+- 本次（2027-01-01 批）在跑新批前已用 `gh api` / `curl` / `download_page_artifacts.py --source publish` 补齐上述实测核验并回填本节与 `run_log.md`；第二段回填提交将并入 2027-01-01 批的第二段「回填发布核验」提交一并推送（12-31 HTML 未改动，渠道③ 在 2027-01-01 新批发布后按新 DATA 三计数重新核验）。
 
