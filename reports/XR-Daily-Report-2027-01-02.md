@@ -620,5 +620,5 @@ XR头显或移动机器人若没有IMU融合需求、只有标定双目相机，
 
 ### 7.3 第二段回填说明
 - 本节 7.1/7.2 全部数据均为实测核验结果；回填日报 §七与 `papers/daily/2027-01-02/run_log.md` §7、更新 `STATUS.md` 后执行第二段提交并再次推送私有仓与公开 Pages 子集。
-- 第二段仅修改 Markdown 文档，不改动任何前端输入数据，**不重跑 `build_frontend.py`**，前端 HTML 与渠道③ 已发布产物保持不变（HTML 未变故渠道③ 不重复上传 HTML）。第二段推送后的远端 tree、Deploy run 与站点核验结果写入 `STATUS.md` 收尾记录。
+- 第二段仅修改 Markdown 文档，不改动任何前端输入数据，**不重跑 `build_frontend.py`**，前端 HTML 与渠道③ 已发布产物保持不变（HTML 未变故渠道③ 不重复上传 HTML）。第二段回填提交 **`934193c710b1a5517a54b4c8cdc8a6214483f2ec`**（短 `934193c7`，tree **`1135867c417210802439a498156e7f9ac6a628ef`**）再推：私有远端 **`b0d2146e3ac0f0e8cfc47e827756d2cd83566cef`**（增量 7 blob，远端 tree 与本地 `HEAD^{tree}` 完全一致 True）；公开远端 **`249f1ae379344ed27d3d0d1efc5ad9da8663bc14`**（增量 3 blob，2,937 文件不变、递归 blob 路径集与 sha 与本地 select 全等、`truncated=false`）；Deploy Pages run **`53185224720`** **completed/success** → 线上站点 **HTTP 200 / 14,569,681 B** / DATA **2933/2397/138** / 归一化 md5 **`1dddd6a4a41b385d2422eacf87e5e8e1`** 与第一段完全一致（HTML 未变，渠道③ 未重发）。
 
