@@ -3,7 +3,7 @@
 > 批次：**2027-01-01（周五）公告组**（7 分类 listing 实测最新公告日头 = `2027-01-01`；上批 2027-01-01 02:30 北京时间实测最新日期头仍为 2026-12-31、`2027-01-01` 组 `declared=None`，本批 `2027-01-02` 02:30 拉取时该组已完整可见且 7/7 `declared=got`；`2027-01-02` 周六 `skipDays` 日期头 `declared=None / got=0`）。**官方 2026-11-25 假期公告原称 2027-01-01 无公告，与实测 listing 日期头存在出入——本库按「listing 日期头为权威」判 2A 真实批**；**公告日 2027-01-01 ≠ 拉取日 2027-01-02（周六 02:30）**，报告所有「本批/今日」均指本次运行处理的 `2027-01-01` 公告组，**不伪装成 2027-01-02 周六当日新提交**。
 > 数据源：arXiv listing 对账 7/7 分类（`2027-01-01` 组 **443 槽位 / 372 篇唯一**，CV 141 / GR 10 / HC 23 / MM 1 / RO 100 / AI 160 / IV 8，逐分类 `declared=got` 单页 `show=500` 采齐）+ RSS `--no-filter` 7/7 分类（**650 条**：new 270 / replace 278 / cross 102，`published` 全 `2027-01-01`，listing 372 篇覆盖率 **1.0000**，免 `id_list`）+ **47 篇全文抓取**（主批候选 41 + backfill-0102 6；FULL 46 / PARTIAL 1）。上一公告组 2026-12-31 未入馆 **356** 篇全落上批处置集合、摘要覆盖 **1.0000** → **0 漏网**。
 > **实际入馆 47 篇 = 主批 41（主池 28 + 残差采纳 13，门①同质剔除 0）+ backfill-0102 6（旧稿 replace 再公告，单列）**。
-> **评分校准披露**：5 组子代理首评主批五维 5 分率 **9.27%（19/205）**（含 backfill 全批 8.09% = 19/235，接近历史约 10% 基准）；主会话逐篇复核全部 17 篇含 5 分论文后施加 **6 篇 6 维全部 5→4 下调 OVERRIDE**（CATCH NOV：解析剔除包络改进非全新范式；反向动作效应 TEC、PrefixSplat TEC、ScoutNVS TEC：系统/实证完整但无理论证明；OGAM-VO PER：EuRoC 仍逊 DVI-SLAM/DROID-SLAM 未全面领先；TwinRecon PER：主几何指标 CD 降幅 16.7%–28.5% 未达 30%），定稿主批五维 5 分率 **6.34%（13/205）**、全批 5.53%（13/235）；总分一律按标准权重主会话重算，定稿保留 1 个 IMP 5（WorldRW 长程世界生成一致性）与 1 个 NOV 5（智能体集群演化模拟器源码），TRL/REP 全程 0 个 5 分
+> **评分校准披露**：5 组子代理首评主批五维 5 分率 **9.27%（19/205）**（含 backfill 全批 8.09% = 19/235，接近历史约 10% 基准）；主会话逐篇复核全部 16 篇含 5 分论文后施加 **6 篇 6 维全部 5→4 下调 OVERRIDE**（CATCH NOV：解析剔除包络改进非全新范式；反向动作效应 TEC、PrefixSplat TEC、ScoutNVS TEC：系统/实证完整但无理论证明；OGAM-VO PER：EuRoC 仍逊 DVI-SLAM/DROID-SLAM 未全面领先；TwinRecon PER：主几何指标 CD 降幅 16.7%–28.5% 未达 30%），定稿主批五维 5 分率 **6.34%（13/205）**、全批 5.53%（13/235）；总分一律按标准权重主会话重算，定稿保留 1 个 IMP 5（WorldRW 长程世界生成一致性）与 1 个 NOV 5（智能体集群演化模拟器源码），TRL/REP 全程 0 个 5 分
 
 ## 一、执行摘要
 
@@ -604,5 +604,21 @@ XR头显或移动机器人若没有IMU融合需求、只有标定双目相机，
 
 ## 七、发布记录
 
-（发布后回填）
+### 7.1 渠道②：GitHub 双仓与 Pages（Git Data API）
+- 第一段本地提交：commit **`8f5b4657acc825e8a4892e069e0f6e263c233861`**（短 `8f5b4657`），tree **`e767f9f41cb134fb3556a214088f35b3ee4859a1`**（含本批全部产物、质量门基线刷新 `data/health_baseline.json` 与 `data/verdicts.jsonl` 第 45 批记账）。提交后工作区干净，随后两段推送均走 Git Data API（未用 `git push`）。
+- 私有全量备份仓 `Aber2210/xr-paper-radar-private`：`python scripts/push_to_github.py --repo xr-paper-radar-private --incremental` 推送成功，远端 main **`be5eee3932cf9f6922d667f1efc190c770ea3aab`**，`gh api` 实测远端 commit tree = **`e767f9f41cb134fb3556a214088f35b3ee4859a1`**，与本地 `HEAD^{tree}` **完全一致（True）**。
+- 公开 Pages 子集仓 `Aber2210/xr-paper-radar`：`python scripts/push_pages_subset.py` 推送成功，远端 main **`3b6f614132f2ac5b7fd66298c5d42ceb75cd03c0`**；`gh api .../git/trees/<sha>?recursive=1` 实测 `truncated=false`、`type=blob` 数 **2,937**（与本地 `pages_subset.select(ptg.ls_tree('HEAD'))` 路径集合差集 **0**、blob sha 不匹配 **0**，集合与逐文件 sha 全部判等 True）。
+- Deploy Pages：run **`53184441213`**（workflow `deploy-pages.yml`，event `push`，headSha `3b6f6141…`）实测 **status=completed / conclusion=success**（`https://github.com/Aber2210/xr-paper-radar/actions/runs/53184441213`）。
+- 线上站点核验：`https://aber2210.github.io/xr-paper-radar/` 实测 **HTTP 200**，HTML 字节数 **14,569,681 B**（与本地 `web/xr-paper-hub.html` 等长）；`<script id="hub-data">` 解析后 DATA 三计数 **papers=2,933 / notes=2,397 / batches=138**，去除 `meta.generated` 后线上与本地 JSON 逐字段判等 **True**，归一化 DATA md5 双方均为 **`1dddd6a4a41b385d2422eacf87e5e8e1`**。
+
+### 7.2 渠道③：资料库 Page（固定 node `0eBD76vDhz62bdyUlDMgqj`，未新建节点）
+- 使用新版 marketplace `library` 套件（先 `runtime_context.py` 探得 `mode=client`，调用 `page/` 下脚本并以 `--token-stdin` 经 stdin 传令牌）执行：`import_html.py` 输出 `KS_IMPORT_OK`（node `0eBD76vDhz62bdyUlDMgqj`，stdout 无 `"error"`）→ `publish_page.py` 返回 `{"code":0,"msg":"OK","data":{"publishUrl":"https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj"}}` 与 `KS_PAGE_PUBLISH`、`KS_USER_REPLY 页面已发布`（stdout 无 `"error"`）。
+- 发布态短链可达性：`curl -sL https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj` 经 301 跳转至 `https://www.workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj` 最终 **HTTP 200**。
+- `download_page_artifacts.py --node-id 0eBD76vDhz62bdyUlDMgqj --source publish` 显式拉取**发布态**产物（输出 `KS_ARTIFACTS_OK`），`xr-paper-hub.html` 字节数 **14,571,848 B**（= 本地 14,569,681 B + 平台注入 **2,167 B**，差值精确吻合）；正则抽取 `<script[^>]*id="hub-data"[^>]*>` 解析 JSON：DATA 与本地 **JSON 判等 True**，三计数 **2,933 / 2,397 / 138** 完全一致。
+- 编辑态链接：`https://www.workbuddy.cn/space/d/0eBD76vDhz62bdyUlDMgqj`（需登录进入工作区编辑器，面向协作者查看/修改编辑态版本）。
+- 发布态链接：`https://workbuddy.link/p/0eBD76vDhz62bdyUlDMgqj`（面向读者的公开分享快照，读取最近一次 `publish_page.py` 固化的发布版本，不随编辑态改动自动实时刷新）。两者指向同一 node，区别在「工作区编辑态」与「已发布固化快照」。
+
+### 7.3 第二段回填说明
+- 本节 7.1/7.2 全部数据均为实测核验结果；回填日报 §七与 `papers/daily/2027-01-02/run_log.md` §7、更新 `STATUS.md` 后执行第二段提交并再次推送私有仓与公开 Pages 子集。
+- 第二段仅修改 Markdown 文档，不改动任何前端输入数据，**不重跑 `build_frontend.py`**，前端 HTML 与渠道③ 已发布产物保持不变（HTML 未变故渠道③ 不重复上传 HTML）。第二段推送后的远端 tree、Deploy run 与站点核验结果写入 `STATUS.md` 收尾记录。
 

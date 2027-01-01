@@ -53,7 +53,7 @@
 ## 统计
 
 - 档位：S 0 / A 21 / B 14 / C 6；均值 **3.557**、中位 3.62。
-- 口径：5 组子代理首评主批五维 5 分率 **9.27%（19/205）**（含 backfill 全批 8.09% = 19/235，接近历史约 10% 基准）；主会话逐篇复核全部 17 篇含 5 分论文后施加 **6 篇 6 维全部 5→4 下调 OVERRIDE**（CATCH NOV：解析剔除包络改进非全新范式；反向动作效应 TEC、PrefixSplat TEC、ScoutNVS TEC：系统/实证完整但无理论证明；OGAM-VO PER：EuRoC 仍逊 DVI-SLAM/DROID-SLAM 未全面领先；TwinRecon PER：主几何指标 CD 降幅 16.7%–28.5% 未达 30%），定稿主批五维 5 分率 **6.34%（13/205）**、全批 5.53%（13/235）；总分一律按标准权重主会话重算，定稿保留 1 个 IMP 5（WorldRW 长程世界生成一致性）与 1 个 NOV 5（智能体集群演化模拟器源码），TRL/REP 全程 0 个 5 分（依据见 `scripts/build_scored_0102.py` 与 `data/calib_0102.json`）。
+- 口径：5 组子代理首评主批五维 5 分率 **9.27%（19/205）**（含 backfill 全批 8.09% = 19/235，接近历史约 10% 基准）；主会话逐篇复核全部 16 篇含 5 分论文后施加 **6 篇 6 维全部 5→4 下调 OVERRIDE**（CATCH NOV：解析剔除包络改进非全新范式；反向动作效应 TEC、PrefixSplat TEC、ScoutNVS TEC：系统/实证完整但无理论证明；OGAM-VO PER：EuRoC 仍逊 DVI-SLAM/DROID-SLAM 未全面领先；TwinRecon PER：主几何指标 CD 降幅 16.7%–28.5% 未达 30%），定稿主批五维 5 分率 **6.34%（13/205）**、全批 5.53%（13/235）；总分一律按标准权重主会话重算，定稿保留 1 个 IMP 5（WorldRW 长程世界生成一致性）与 1 个 NOV 5（智能体集群演化模拟器源码），TRL/REP 全程 0 个 5 分（依据见 `scripts/build_scored_0102.py` 与 `data/calib_0102.json`）。
 - 门①：最大 Jaccard **0.500**（watch 1 对）；首轮 max 0.500 < 0.62 直接通过，未触发同质闭环剔除（gate1_excluded 为空）；watch 1 对（SHaRe vs ESTHER）判读为同领域近缘但技术路线不同的独立工作，保留入馆
 - 门③ 判定：today_max **4.15** vs 库内均分 **4.572**，margin **-0.422**、`heavy_day_raw=false`、`blockbuster=false` → 非重磅日，0 篇 S。
 - L1 分布（7 类有稿）：空间感知与建图定位 11 / 生成与世界模型 9 / 三维表征与渲染 9 / 评测与数据 4 / 人机交互与界面 4 / 化身与人体 2 / 感知与认知 2。
