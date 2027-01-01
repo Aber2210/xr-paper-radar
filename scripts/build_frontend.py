@@ -150,7 +150,9 @@ BATCH_LABELS = {"2026-09-20": "2026-09-20 · 基线建库",
     "2026-12-31": "12-30 周三公告批次 · 12-31 凌晨拉取（2A 真实批，公告日≠拉取日；479 槽位 / 402 篇唯一，入馆主批 43 篇，门① 0.429 / 门② 5 L1 / 门③ 4.20 vs 4.579 非重磅日 0 S）",
     "backfill-1231": "backfill · 12-30 公告 RSS 混入旧稿 replace 再公告（284 条 replace 中 XR 未入馆 42 篇，筛 12 篇：DGV-DLIVO 4.45 A / MeshOctave 3.90 A / 4 篇 3.85 A 等；首发月 2024-12~2026-09，RSS published 为 replacement 公告日；不参与当日重磅日判定、永不记 S、最高记 A）",
     "2027-01-01": "12-31 周四元旦前提前释放公告批次 · 01-01 元旦拉取（2A 真实批，公告日≠拉取日；479 槽位 / 413 篇唯一，入馆主批 57 篇，门① 0.500 / 门② 6 L1 / 门③ 4.15 vs 4.572 非重磅日 0 S）",
-    "backfill-0101": "backfill · 12-31 公告 RSS 旧稿 replace 再公告（261 条 replace 中 XR 未入馆 29 篇，筛 10 篇：Causal Forcing++ 4.07 A / PostCam 3.85 A / InternW0 3.85 A 等；首发月 2025-05~2026-12，RSS published 为 replacement 公告日；不参与当日重磅日判定、永不记 S、最高记 A）"}
+      "backfill-0101": "backfill · 12-31 公告 RSS 旧稿 replace 再公告（261 条 replace 中 XR 未入馆 29 篇，筛 10 篇：Causal Forcing++ 4.07 A / PostCam 3.85 A / InternW0 3.85 A 等；首发月 2025-05~2026-12，RSS published 为 replacement 公告日；不参与当日重磅日判定、永不记 S、最高记 A）",
+    "2027-01-02": "01-01 周五公告组 · 01-02 周六拉取（2A 真实批，公告日≠拉取日；官方假期公告原称 01-01 无公告但 listing 实测 443 槽位 / 372 篇唯一，入馆主批 41 篇，门① 0.500 / 门② 5 L1 / 门③ 4.15 vs 4.572 非重磅日 0 S）",
+    "backfill-0102": "backfill · 01-01 公告 RSS 旧稿 replace 再公告（278 条 replace 中 XR 未入馆 31 篇，筛 6 篇：MoSAT 3.77 A 等，其余 5 篇 B；首发月 2023-01~2026-12，RSS published 为 replacement 公告日；不参与当日重磅日判定、永不记 S、最高记 A）"}
 
 
 # 发布形态：GitHub Pages 的站点根就是 web/，`../reports/...` 会落到站点根之外（实测 404）。
